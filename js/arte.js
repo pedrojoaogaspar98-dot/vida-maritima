@@ -13,6 +13,8 @@ const PLANKS = 8;
 // Divisões que separam popa | meio | proa.
 const STERN_WALL_Z = -2.5;
 const BOW_WALL_Z = 1.65;
+// Fim do piso da ponta da proa; daqui à divisão fica o espaço aberto do peixe.
+const BOW_DECK_Z = 3.05;
 
 // Secções de controlo: z, meia-largura, altura da borda e altura da quilha.
 const SECTIONS = [
@@ -75,7 +77,7 @@ function closestSection(z) {
   return sectionAt((low + high) / 2);
 }
 
-/** Altura do piso fechado da proa: raso junto ao mestre, a subir para a ponta. */
+/** Altura do piso da ponta da proa: raso junto ao poste, a subir para o pico. */
 function bowDeckY(z) {
   const k = Math.max(0, Math.min(1, (z - 3.6) / 1.4));
   return closestSection(z).rail - 0.42 + 0.28 * k * k * (3 - 2 * k);
@@ -205,6 +207,7 @@ function createMaterials(scene) {
     transom: plain('transom', '#ffffff', 0.08, hullPaint('transom', 512, { name: false })),
     inside: plain('inside', '#86bcc0', 0.08, planks),
     floor: plain('floor', '#8f9ca0', 0.05, planks),
+    deck: plain('deck', '#24568c', 0.1, planks), // pisos, no azul do barco
     wall: plain('wall', '#e6e2d6', 0.08, planks),
     trim: plain('trim', '#24568c', 0.12),
     sandbag: plain('sandbag', '#c2ad83', 0.01),
@@ -334,11 +337,14 @@ function buildHull(shop, mats) {
   // Fundos: mais baixos na popa e na proa, que são espaços de carga.
   const bottom = (from, to, y) => {
     const part = Array.from({ length: 10 }, (_, i) => closestSection(from + ((to - from) * i) / 9));
-    shop.surface(mats.floor, [-1, 1].map((side) => part.map((s) => v3(side * widthAt(s, y), y, s.z))), 1.2, 1);
+    const floor = shop.surface(mats.floor, [-1, 1].map((side) => part.map((s) => v3(side * widthAt(s, y), y, s.z))));
+    // Tábuas direitas, da popa para a proa, seja qual for a curva do casco.
+    const points = Array.from(floor.getVerticesData('position'));
+    floor.setVerticesData('uv', points.flatMap((_, i) => (i % 3 ? [] : [points[i + 2] / 2.4, points[i] / 1.6])));
   };
   bottom(-4.42, STERN_WALL_Z, HOLD_Y);
   bottom(STERN_WALL_Z, BOW_WALL_Z, FLOOR_Y);
-  bottom(BOW_WALL_Z, 4.4, HOLD_Y); // espaço do peixe, debaixo do piso fechado
+  bottom(BOW_WALL_Z, 4.4, HOLD_Y); // espaço do peixe
 
   buildWall(shop, mats, STERN_WALL_Z);
   buildWall(shop, mats, BOW_WALL_Z);
@@ -392,7 +398,8 @@ function buildWall(shop, mats, z) {
 
 /** Tábua atravessada de borda a borda, com os pregos à vista. */
 function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
-  const half = widthAt(closestSection(z), y) + 0.02;
+  // Mede no topo mais estreito, para as pontas não saírem pelo casco.
+  const half = Math.min(...[-0.5, 0.5].map((k) => widthAt(closestSection(z + k * depth), y))) + 0.04;
   shop.box(material, [half * 2, thickness, depth], [0, y, z]);
   for (const x of [-half + 0.1, half - 0.1]) {
     for (const dz of [-depth * 0.25, depth * 0.25]) {
@@ -449,18 +456,19 @@ function buildNetPile(shop, mats) {
   }
 }
 
-/** Proa: piso fechado de lado a lado, poste fixo em cima dele e banco do mestre. */
+/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {
   const mastZ = 3.35;
 
-  // Piso fechado, da divisão à ponta. Por baixo fica o espaço fundo do peixe.
-  const rows = Array.from({ length: 24 }, (_, i) => {
-    const z = BOW_WALL_Z + ((5.32 - BOW_WALL_Z) * i) / 23;
+  // Piso, do pico até logo atrás do poste.
+  const rows = Array.from({ length: 16 }, (_, i) => {
+    const z = BOW_DECK_Z + ((5.32 - BOW_DECK_Z) * i) / 15;
     const y = bowDeckY(z);
     const half = widthAt(closestSection(z), y) + 0.04;
     return [-1, -0.5, 0, 0.5, 1].map((n) => v3(n * half, y, z));
   });
-  shop.surface(mats.floor, rows, 1.2, 2.6);
+  shop.surface(mats.deck, rows, 1.2, 1.7);
+  crossPlank(shop, mats.trim, mats, BOW_DECK_Z, bowDeckY(BOW_DECK_Z) - 0.045, 0.07, 0.11);
 
   // Poste, pregado em cima do piso por uma base; não o atravessa.
   const deck = bowDeckY(mastZ);
@@ -473,22 +481,16 @@ function buildBow(shop, mats) {
     shop.tube(mats.rope, [top, v3(x * (s.beam - 0.03), s.rail + 0.05, z)], 0.014);
   }
 
-  // Madeiras altas, até à altura da borda, a apertar o poste.
-  const high = closestSection(mastZ).rail - 0.05;
-  for (const z of [mastZ - 0.13, mastZ + 0.13]) crossPlank(shop, mats.inside, mats, z, high, 0.11, 0.09);
-  for (const x of [-0.36, 0.36]) {
-    shop.box(mats.inside, [0.09, high - deck, 0.09], [x, (high + deck) / 2, mastZ]);
-    shop.box(mats.inside, [0.1, 0.08, 0.86], [x, high + 0.085, mastZ + 0.25]);
-  }
-  // Banco do mestre: uma tábua larga atravessada, pregada nessas madeiras.
-  crossPlank(shop, mats.trim, mats, mastZ + 0.46, high + 0.15, 0.44, 0.055);
+  // Banco do mestre, à frente do poste: tábua larga pregada de borda a borda.
+  const benchZ = mastZ + 0.46;
+  crossPlank(shop, mats.trim, mats, benchZ, closestSection(benchZ).rail - 0.05, 0.44, 0.06);
 }
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
 // desenhadas à volta da origem e colocadas aqui.
-const WINCH = { x: 0.79, y: STRUCTURE_Y + 0.12, z: 2.17, turn: -0.15, scale: 0.8, axis: 0.3, drumZ: -0.55 };
+const WINCH = { x: 0.71, y: STRUCTURE_Y + 0.12, z: 2.56, turn: -0.18, scale: 0.75, axis: 0.3, drumZ: -0.55 };
 
-/** Madeiras do guincho, pregadas por cima da divisão da proa e apoiadas no piso. */
+/** Madeiras do guincho: da divisão da proa ao piso da ponta, sem entrar no meio. */
 function buildWinchFrame(shop, mats) {
   const wall = (BOW_WALL_Z - WINCH.z) / WINCH.scale;
   for (let i = 0; i < 4; i++) {
@@ -496,9 +498,9 @@ function buildWinchFrame(shop, mats) {
     shop.box(mats.wall, [0.145, 0.05, 2.56], [x, -0.025, -0.07]);
     for (const z of [wall, 1.12]) shop.cylinder(mats.metal, [0.03, 0.03, 0.014], [x, 0.006, z], [0, 0, 0], 6);
   }
-  for (const z of [0.25, 1.1]) {
+  for (const z of [0.8, 1.12]) {
     shop.box(mats.trim, [0.64, 0.08, 0.1], [0, -0.09, z]);
-    for (const x of [-0.27, 0.27]) shop.box(mats.trim, [0.09, 0.32, 0.09], [x, -0.24, z]);
+    for (const x of [-0.27, 0.27]) shop.box(mats.trim, [0.09, 0.2, 0.09], [x, -0.17, z]);
   }
 }
 
@@ -645,9 +647,9 @@ function buildStern(shop, mats) {
   for (const side of [-1, 1]) {
     const edge = widthAt(closestSection(-4.3), DECK_Y) + 0.02;
     const width = edge - NOTCH.half - 0.02;
-    shop.box(mats.floor, [width, 0.045, beside], [side * (edge - width / 2), DECK_Y, NOTCH.front - beside / 2]);
+    shop.box(mats.deck, [width, 0.045, beside], [side * (edge - width / 2), DECK_Y, NOTCH.front - beside / 2]);
   }
-  for (let z = NOTCH.front + 0.08; z < -3.65; z += 0.165) crossPlank(shop, mats.floor, mats, z, DECK_Y, 0.155);
+  for (let z = NOTCH.front + 0.08; z < -3.65; z += 0.165) crossPlank(shop, mats.deck, mats, z, DECK_Y, 0.155);
   crossPlank(shop, mats.trim, mats, -3.63, DECK_Y - 0.03, 0.06, 0.11);
 }
 
@@ -783,7 +785,7 @@ export function createArte(scene, sun) {
   shop.place(winchShop, winch);
   winch.parent = root;
   // Cabo da rede, do tambor para o monte.
-  shop.tube(mats.rope, [v3(0.76, 1.47, 1.6), v3(0.5, 1.33, 1.42), v3(0.2, 0.9, 0.95)], 0.018);
+  shop.tube(mats.rope, [v3(0.7, 1.44, 1.95), v3(0.52, 1.3, 1.55), v3(0.22, 0.92, 1.05)], 0.018);
   buildStern(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
