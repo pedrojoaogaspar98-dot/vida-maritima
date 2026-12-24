@@ -1,11 +1,15 @@
-// Modelo 3D da arte: barco aberto de madeira da pesca artesanal, com rede,
-// guincho e motor fora de borda. Só aparência; a condução está em boat.js.
+// Modelo 3D da arte: barco aberto da pesca artesanal, todo pintado e dividido em
+// popa (motor, combustível, areia), meio (rede, guincho) e proa (poste, mestre, peixe).
+// Só aparência; a condução está em boat.js.
 
 const NAME = 'Estrela do Mar';
 const FLOOR_Y = 0.3;
 const ROWS = 9;      // pontos da quilha à borda
 const COLUMNS = 28;  // secções da popa à proa
 const PLANKS = 8;
+// Divisões que separam popa | meio | proa.
+const STERN_WALL_Z = -2.55;
+const BOW_WALL_Z = 1.65;
 
 // Secções de controlo: z, meia-largura, altura da borda e altura da quilha.
 const SECTIONS = [
@@ -74,24 +78,24 @@ function paint(scene, name, width, height, draw) {
   return texture;
 }
 
-/** Veios, nós e juntas entre tábuas, por cima da cor que já lá está. */
+/** Marcas leves e juntas entre tábuas, por cima da cor que já lá está. */
 function drawPlanks(ctx, w, h, random, planks, strength) {
   for (let i = 0; i < h * 1.6; i++) {
     ctx.fillStyle = random() < 0.6
-      ? `rgba(40,22,8,${random() * strength})`
-      : `rgba(255,235,200,${random() * strength * 0.7})`;
+      ? `rgba(30,40,45,${random() * strength})`
+      : `rgba(255,255,255,${random() * strength * 0.7})`;
     ctx.fillRect(random() * w - w * 0.2, random() * h, w * (0.08 + random() * 0.4), 1 + random() * 1.5);
   }
   for (let i = 0; i <= planks; i++) {
     const y = (i / planks) * h;
-    ctx.fillStyle = 'rgba(25,14,6,.6)';
+    ctx.fillStyle = 'rgba(20,28,34,.5)';
     ctx.fillRect(0, y - 1.5, w, 3);
-    ctx.fillStyle = 'rgba(255,240,215,.16)';
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
     ctx.fillRect(0, y + 1.5, w, 2);
   }
 }
 
-function drawHullPaint(ctx, w, h, random, mirrored) {
+function drawHullPaint(ctx, w, h, random, { mirrored = false, name = true } = {}) {
   ctx.fillStyle = '#ddd6c6';
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#214f86';           // faixa azul e linha de água
@@ -100,18 +104,19 @@ function drawHullPaint(ctx, w, h, random, mirrored) {
   ctx.fillStyle = '#8b2c22';           // fundo vermelho
   ctx.fillRect(0, h * 0.60, w, h * 0.40);
 
-  // Tinta gasta: lascas onde se vê a madeira e escorridos.
+  // Tinta gasta pelo sol e escorridos, sem madeira à vista.
   for (let i = 0; i < 260; i++) {
     const nearPlank = (Math.floor(random() * PLANKS) / PLANKS) * h;
-    ctx.fillStyle = `rgba(118,82,48,${0.25 + random() * 0.55})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.05 + random() * 0.16})`;
     ctx.fillRect(random() * w, nearPlank + (random() - 0.5) * 12, 6 + random() * 46, 1 + random() * 5);
   }
   for (let i = 0; i < 70; i++) {
-    ctx.fillStyle = `rgba(90,60,30,${random() * 0.16})`;
+    ctx.fillStyle = `rgba(70,75,75,${random() * 0.12})`;
     ctx.fillRect(random() * w, h * 0.1, 2 + random() * 5, h * (0.1 + random() * 0.4));
   }
   drawPlanks(ctx, w, h, random, PLANKS, 0.16);
 
+  if (!name) return;
   ctx.save();
   ctx.translate(w * 0.70, h * 0.36);
   if (mirrored) ctx.scale(-1, 1);
@@ -146,13 +151,13 @@ function createMaterials(scene) {
     m.diffuseTexture = texture;
     return m;
   };
-  const wood = paint(scene, 'arte-wood', 512, 512, (ctx, w, h, random) => {
+  const planks = paint(scene, 'arte-planks', 512, 512, (ctx, w, h, random) => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, w, h);
-    drawPlanks(ctx, w, h, random, 5, 0.3);
+    drawPlanks(ctx, w, h, random, 5, 0.12);
   });
-  const hullPaint = (mirrored) => paint(scene, `arte-hull-${mirrored}`, 2048, 512,
-    (ctx, w, h, random) => drawHullPaint(ctx, w, h, random, mirrored));
+  const hullPaint = (id, width, options) => paint(scene, `arte-hull-${id}`, width, 512,
+    (ctx, w, h, random) => drawHullPaint(ctx, w, h, random, options));
   const netTexture = paint(scene, 'arte-net', 256, 256, drawNet);
   netTexture.hasAlpha = true;
   const net = plain('net', '#4f8f7c', 0.02, netTexture);
@@ -168,10 +173,14 @@ function createMaterials(scene) {
   powerTexture.hasAlpha = true;
 
   return {
-    hullRight: plain('hull-right', '#ffffff', 0.08, hullPaint(false)),
-    hullLeft: plain('hull-left', '#ffffff', 0.08, hullPaint(true)),
-    wood: plain('wood', '#a87b4c', 0.05, wood),
-    woodDark: plain('wood-dark', '#74502f', 0.04, wood),
+    hullRight: plain('hull-right', '#ffffff', 0.08, hullPaint('right', 2048)),
+    hullLeft: plain('hull-left', '#ffffff', 0.08, hullPaint('left', 2048, { mirrored: true })),
+    transom: plain('transom', '#ffffff', 0.08, hullPaint('transom', 512, { name: false })),
+    inside: plain('inside', '#86bcc0', 0.08, planks),
+    floor: plain('floor', '#8f9ca0', 0.05, planks),
+    wall: plain('wall', '#e6e2d6', 0.08, planks),
+    trim: plain('trim', '#24568c', 0.12),
+    sandbag: plain('sandbag', '#c2ad83', 0.01),
     net,
     netCore: plain('net-core', '#23453c', 0),
     rope: plain('rope', '#b99a63'),
@@ -260,45 +269,57 @@ function buildHull(shop, mats) {
   for (const side of [-1, 1]) {
     shop.surface(side > 0 ? mats.hullRight : mats.hullLeft,
       heights.map((t) => sections.map((s) => hullPoint(s, t, side))));
-    shop.surface(mats.wood,
+    shop.surface(mats.inside,
       heights.map((t) => sections.map((s) => hullPoint(s, t, side, 0.07))), 3, 1.4);
     // Borda grossa e verdugo.
-    shop.tube(mats.woodDark, sections.map((s) => v3(side * (s.beam - 0.03), s.rail + 0.01, s.z)), 0.075);
-    shop.tube(mats.woodDark, sections.map((s) => hullPoint(s, 0.8, side, -0.02)), 0.035);
+    shop.tube(mats.trim, sections.map((s) => v3(side * (s.beam - 0.03), s.rail + 0.01, s.z)), 0.075);
+    shop.tube(mats.trim, sections.map((s) => hullPoint(s, 0.8, side, -0.02)), 0.035);
     // Cavernas à vista.
     for (let z = -3.8; z <= 3.8; z += 0.76) {
       const s = closestSection(z);
-      shop.tube(mats.woodDark, [0.35, 0.5, 0.65, 0.8, 0.96].map((t) => hullPoint(s, t, side, 0.09)), 0.045);
+      shop.tube(mats.inside, [0.35, 0.5, 0.65, 0.8, 0.96].map((t) => hullPoint(s, t, side, 0.09)), 0.045);
     }
   }
 
-  // Painel de popa.
+  // Painel de popa, onde prende o motor: pintado por fora e por dentro.
   const stern = sections[0];
-  for (const [inset, material] of [[0, mats.wood], [0.09, mats.woodDark]]) {
-    const edge = (side) => heights.map((t) => {
+  for (const [inset, material] of [[0, mats.transom], [0.09, mats.inside]]) {
+    shop.surface(material, heights.map((t) => [-1, 1].map((side) => {
       const p = hullPoint(stern, t, side);
       p.z += inset;
       return p;
-    });
-    shop.surface(material, [edge(-1), edge(1)], 1.5);
+    })));
   }
-  shop.box(mats.woodDark, [stern.beam * 2 + 0.1, 0.1, 0.2], [0, stern.rail + 0.02, stern.z + 0.04]);
-  shop.box(mats.woodDark, [0.6, 0.7, 0.12], [0, 0.72, stern.z - 0.03]);
+  shop.box(mats.trim, [stern.beam * 2 + 0.1, 0.1, 0.2], [0, stern.rail + 0.02, stern.z + 0.04]);
+  shop.box(mats.trim, [0.6, 0.7, 0.12], [0, 0.72, stern.z - 0.03]);
 
   // Roda de proa saliente, como nas maquetes.
-  shop.box(mats.woodDark, [0.16, 1.5, 0.2], [0, 1.45, 5.46], [0.42, 0, 0]);
+  shop.box(mats.trim, [0.16, 1.5, 0.2], [0, 1.45, 5.46], [0.42, 0, 0]);
 
-  // Fundo de tábuas, bancos e coberta de proa.
+  // Fundo e coberta da ponta da proa.
   const flat = sections.filter((s) => s.z < 4.1);
-  shop.surface(mats.wood, [-1, 1].map((side) => flat.map((s) => v3(side * widthAt(s, FLOOR_Y), FLOOR_Y, s.z))), 2, 1);
-  for (const z of [-3.55, 0.35, 2.75]) {
-    shop.box(mats.wood, [widthAt(closestSection(z), 0.72) * 2, 0.07, 0.36], [0, 0.72, z]);
-  }
+  shop.surface(mats.floor, [-1, 1].map((side) => flat.map((s) => v3(side * widthAt(s, FLOOR_Y), FLOOR_Y, s.z))), 2, 1);
   const bow = sections.filter((s) => s.z > 3.7 && s.z < 5.3);
-  shop.surface(mats.wood, [-1, 1].map((side) => bow.map((s) => v3(side * widthAt(s, s.rail - 0.12), s.rail - 0.12, s.z))), 1, 1);
+  shop.surface(mats.inside, [-1, 1].map((side) => bow.map((s) => v3(side * widthAt(s, s.rail - 0.12), s.rail - 0.12, s.z))), 1, 1);
+
+  buildWall(shop, mats, STERN_WALL_Z);
+  buildWall(shop, mats, BOW_WALL_Z);
 }
 
-/** Monte de rede: núcleo escuro irregular, coberto por malhas e boias de cortiça. */
+/** Divisão a toda a largura, com a forma do casco e um remate em cima. */
+function buildWall(shop, mats, z) {
+  const section = closestSection(z);
+  const top = section.rail - 0.08;
+  const levels = Array.from({ length: 6 }, (_, i) => FLOOR_Y + ((top - FLOOR_Y) * i) / 5);
+  for (const offset of [-0.035, 0.035]) {
+    shop.surface(mats.wall, levels.map((y) => [-1, 1].map((side) => v3(side * (widthAt(section, y) + 0.03), y, z + offset))));
+  }
+  shop.box(mats.trim, [widthAt(section, top) * 2 + 0.04, 0.06, 0.16], [0, top, z]);
+}
+
+const NET = { x: -0.18, z: -0.85 };
+
+/** Rede deitada e amontoada no meio: núcleo escuro irregular, malhas e boias. */
 function buildNetPile(shop, mats) {
   const lumpy = (material, scale, uv) => {
     const mesh = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 14 });
@@ -306,16 +327,16 @@ function buildNetPile(shop, mats) {
     for (let i = 0; i < positions.length; i += 3) {
       const [x, y, z] = [positions[i], positions[i + 1], positions[i + 2]];
       const lump = 1 + 0.10 * Math.sin(x * 5 + z * 3) + 0.08 * Math.sin(z * 8 - x * 4) + 0.06 * Math.sin(y * 9 + x * 7);
-      positions[i] = x * 0.86 * lump * scale;
+      positions[i] = x * 0.88 * lump * scale;
       positions[i + 1] = Math.max(-0.1, y) * 0.62 * lump * scale;
-      positions[i + 2] = z * 1.2 * lump * scale;
+      positions[i + 2] = z * 1.45 * lump * scale;
     }
     const normals = [];
     BABYLON.VertexData.ComputeNormals(positions, mesh.getIndices(), normals);
     mesh.setVerticesData('position', positions);
     mesh.setVerticesData('normal', normals);
     mesh.setVerticesData('uv', mesh.getVerticesData('uv').map((n) => n * uv));
-    mesh.position.set(0, FLOOR_Y + 0.05, -1.75);
+    mesh.position.set(NET.x, FLOOR_Y + 0.05, NET.z);
     shop.add(mesh, material);
   };
   lumpy(mats.netCore, 0.95, 1);
@@ -328,69 +349,108 @@ function buildNetPile(shop, mats) {
     const r = 0.35 + random() * 0.5;
     const height = 0.62 * Math.sqrt(Math.max(0.05, 1 - r * r));
     shop.sphere(i % 4 ? mats.orange : mats.white, 0.15,
-      [Math.cos(angle) * r * 0.84, FLOOR_Y + 0.1 + height, -1.75 + Math.sin(angle) * r * 1.15], 6);
+      [NET.x + Math.cos(angle) * r * 0.86, FLOOR_Y + 0.1 + height, NET.z + Math.sin(angle) * r * 1.4], 6);
   }
 }
 
-/** Mastro curto com uma rede a secar até à borda. */
-function buildMast(shop, mats) {
-  const z = 0.35;
-  shop.cylinder(mats.woodDark, [0.09, 0.14, 3.6], [0, 2.05, z], [0, 0, 0], 10);
-  const top = v3(0, 3.7, z);
-  for (const [x, y, zz] of [[1.3, 0.95, 0.9], [-1.3, 0.95, 0.9], [0, 1.75, 5.1], [-0.9, 0.98, -4.3]]) {
+/** Proa: poste, lugar do mestre e espaço para o peixe. */
+function buildBow(shop, mats) {
+  const z = 2.75;
+  shop.cylinder(mats.trim, [0.09, 0.14, 3.5], [0, 2.0, z], [0, 0, 0], 12);
+  const top = v3(0, 3.6, z);
+  for (const [x, y, zz] of [[1.2, 1.1, 2.0], [-1.2, 1.1, 2.0], [0, 1.8, 5.1]]) {
     shop.tube(mats.rope, [top, v3(x, y, zz)], 0.014);
   }
-  const rows = [];
-  for (let r = 0; r <= 8; r++) {
-    const t = r / 8;
-    const a = v3(0, 3.5 - t * 2.3, z - 0.05);
-    const b = v3(0.98 * (1 - t * 0.1), 1.75 - t * 0.7, -2.6 + t * 0.6);
-    rows.push(Array.from({ length: 11 }, (_, c) => {
-      const s = c / 10;
-      const p = BABYLON.Vector3.Lerp(a, b, s);
-      p.y -= Math.sin(s * Math.PI) * 0.35;
-      p.x += Math.sin(s * 9 + t * 4) * 0.05;
-      return p;
-    }));
-  }
-  shop.surface(mats.net, rows, 4, 3);
+
+  // Assento do mestre, encostado à divisão e virado para o poste.
+  const seatZ = BOW_WALL_Z + 0.36;
+  shop.box(mats.wall, [0.86, 0.42, 0.44], [0, FLOOR_Y + 0.21, seatZ]);
+  shop.box(mats.trim, [0.98, 0.07, 0.54], [0, FLOOR_Y + 0.45, seatZ]);
+  shop.box(mats.trim, [0.98, 0.42, 0.06], [0, FLOOR_Y + 0.86, BOW_WALL_Z + 0.1], [-0.14, 0, 0]);
+
+  // Caixas vazias no espaço do peixe.
+  for (const [x, turn] of [[-0.36, 0.06], [0.36, -0.06]]) buildCrate(shop, mats, x, 3.4, turn);
 }
 
+function buildCrate(shop, mats, x, z, turn) {
+  shop.box(mats.white, [0.5, 0.05, 0.7], [x, FLOOR_Y + 0.05, z], [0, turn, 0]);
+  for (const s of [-1, 1]) {
+    shop.box(mats.white, [0.04, 0.28, 0.7], [x + s * 0.24, FLOOR_Y + 0.16, z], [0, turn, 0]);
+    shop.box(mats.white, [0.5, 0.28, 0.04], [x, FLOOR_Y + 0.16, z + s * 0.34], [0, turn, 0]);
+  }
+}
+
+/** Guincho na lateral direita do meio, ao longo da borda, sobre um estrado só dele. */
 function buildWinch(shop, mats) {
-  const z = 1.6;
-  const y = FLOOR_Y + 0.52;
-  const across = [0, 0, Math.PI / 2];
-  for (const x of [-0.52, 0.52]) {
-    shop.box(mats.metal, [0.07, 0.75, 0.1], [x, FLOOR_Y + 0.36, z - 0.16], [0.28, 0, 0]);
-    shop.box(mats.metal, [0.07, 0.75, 0.1], [x, FLOOR_Y + 0.36, z + 0.16], [-0.28, 0, 0]);
-    shop.box(mats.metal, [0.1, 0.06, 0.75], [x, FLOOR_Y + 0.04, z]);
-    shop.cylinder(mats.rust, [0.56, 0.56, 0.05], [x * 0.78, y, z], across, 24);
+  const x = 0.84;
+  const z = 0.72;
+  const deck = 0.68;
+  const y = deck + 0.34;
+  const along = [Math.PI / 2, 0, 0];
+
+  // Estrado: tábuas pintadas, com folga entre elas, sobre travessas e pés.
+  for (let i = 0; i < 5; i++) shop.box(mats.wall, [0.135, 0.05, 1.62], [x - 0.3 + i * 0.15, deck, z]);
+  for (const dz of [-0.62, 0.62]) {
+    shop.box(mats.trim, [0.78, 0.08, 0.1], [x, deck - 0.06, z + dz]);
+    shop.box(mats.trim, [0.09, deck - FLOOR_Y, 0.09], [x - 0.32, (deck + FLOOR_Y) / 2 - 0.04, z + dz]);
   }
-  shop.cylinder(mats.metal, [0.09, 0.09, 1.5], [0.05, y, z], across);
-  shop.cylinder(mats.rope, [0.36, 0.36, 0.76], [0, y, z], across, 20);
-  for (let i = 0; i < 9; i++) shop.ring(mats.rope, 0.36, 0.075, [-0.33 + i * 0.083, y, z], across);
-  // Saia para puxar o cabo, e motor do guincho com a correia.
-  shop.cylinder(mats.metal, [0.24, 0.16, 0.2], [0.86, y, z], across);
-  shop.box(mats.red, [0.34, 0.3, 0.42], [-0.86, FLOOR_Y + 0.22, z]);
-  shop.cylinder(mats.rubber, [0.4, 0.4, 0.05], [-0.65, y, z], across, 24);
-  shop.tube(mats.rope, [v3(0.1, y + 0.18, z), v3(0.1, 1.0, z - 1.2), v3(0.2, 0.85, -0.9)], 0.02);
+
+  // Cavaletes, veio e tambor comprido no sentido popa-proa.
+  for (const dz of [-0.56, 0.3]) {
+    for (const s of [-1, 1]) {
+      shop.box(mats.metal, [0.08, 0.42, 0.06], [x + s * 0.11, deck + 0.19, z + dz], [0, 0, s * 0.42]);
+    }
+    shop.box(mats.metal, [0.5, 0.05, 0.1], [x, deck + 0.04, z + dz]);
+    shop.cylinder(mats.rust, [0.42, 0.42, 0.04], [x, y, z + dz * 0.86 + (dz < 0 ? 0.02 : -0.02)], along, 24);
+  }
+  shop.cylinder(mats.metal, [0.07, 0.07, 1.5], [x, y, z - 0.05], along);
+  shop.cylinder(mats.rope, [0.25, 0.25, 0.72], [x, y, z - 0.12], along, 20);
+  for (let i = 0; i < 10; i++) shop.ring(mats.rope, 0.26, 0.068, [x, y, z - 0.43 + i * 0.069], along);
+  // Saia na ponta de ré, para puxar o cabo, e motor na ponta da frente.
+  shop.cylinder(mats.metal, [0.14, 0.22, 0.18], [x, y, z - 0.72], along);
+  shop.box(mats.red, [0.34, 0.32, 0.32], [x, deck + 0.19, z + 0.6]);
+  shop.cylinder(mats.rubber, [0.34, 0.34, 0.05], [x, y, z + 0.4], along, 24);
+  shop.tube(mats.rope, [v3(x - 0.12, y - 0.04, z - 0.2), v3(0.3, 0.95, 0.2), v3(0.05, 0.9, -0.25)], 0.02);
 }
 
-function buildGear(shop, mats) {
-  // Bidões de 60 litros junto à popa e caixas de peixe.
-  for (const [x, z] of [[-0.62, -4.0], [0.62, -4.0], [-0.78, -3.1], [0.78, -3.1]]) {
+/** Popa: combustível e sacos de areia para dar peso; sobra pouco espaço para peixe. */
+function buildStern(shop, mats) {
+  for (const [x, z] of [[-0.6, -3.95], [0.6, -3.95], [-0.82, -3.0], [0.82, -3.0]]) {
     shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, FLOOR_Y + 0.3, z], [0, 0, 0], 18);
     shop.ring(mats.blue, 0.37, 0.035, [x, FLOOR_Y + 0.2, z]);
     shop.ring(mats.blue, 0.37, 0.035, [x, FLOOR_Y + 0.42, z]);
     shop.cylinder(mats.white, [0.09, 0.09, 0.06], [x + 0.08, FLOOR_Y + 0.62, z]);
   }
-  for (const [x, z, turn] of [[-0.72, 0.85, 0.08], [0.76, -0.25, -0.1]]) {
-    shop.box(mats.white, [0.5, 0.05, 0.7], [x, FLOOR_Y + 0.05, z], [0, turn, 0]);
-    for (const s of [-1, 1]) {
-      shop.box(mats.white, [0.04, 0.28, 0.7], [x + s * 0.24, FLOOR_Y + 0.16, z], [0, turn, 0]);
-      shop.box(mats.white, [0.5, 0.28, 0.04], [x, FLOOR_Y + 0.16, z + s * 0.34], [0, turn, 0]);
-    }
+  const bags = [
+    [-0.27, 0, -2.98, 0.1], [0.27, 0, -3.0, -0.12], [-0.02, 0, -3.42, 1.5], [-0.62, 0, -3.47, 0.5], [0.62, 0, -3.47, -0.4],
+    [0.0, 0.2, -3.05, 1.35], [0.1, 0.19, -3.42, 0.3],
+  ];
+  for (const [x, lift, z, turn] of bags) buildSandbag(shop, mats, [x, FLOOR_Y + 0.12 + lift, z], turn);
+}
+
+function buildSandbag(shop, mats, [x, y, z], turn) {
+  const bag = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 10 });
+  const positions = bag.getVerticesData('position');
+  const squash = (n) => Math.sign(n) * Math.abs(n) ** 0.6;
+  for (let i = 0; i < positions.length; i += 3) {
+    const [px, py, pz] = [positions[i], positions[i + 1], positions[i + 2]];
+    positions[i] = squash(px) * 0.19;
+    positions[i + 1] = squash(py) * 0.115 * (1 + 0.12 * Math.sin(pz * 5 + x * 9));
+    positions[i + 2] = squash(pz) * 0.29;
   }
+  const normals = [];
+  BABYLON.VertexData.ComputeNormals(positions, bag.getIndices(), normals);
+  bag.setVerticesData('position', positions);
+  bag.setVerticesData('normal', normals);
+  bag.position.set(x, y, z);
+  bag.rotation.y = turn;
+  shop.add(bag, mats.sandbag);
+  // Boca atada.
+  const tip = 0.3;
+  shop.sphere(mats.sandbag, 0.1, [x + Math.sin(turn) * tip, y, z + Math.cos(turn) * tip], 6);
+}
+
+function buildGear(shop, mats) {
   // Pneus de defesa, boia de salvação e cabo na proa.
   for (const side of [-1, 1]) {
     for (const z of [-3.0, 2.0]) {
@@ -480,8 +540,9 @@ export function createArte(scene, sun) {
   const shop = createWorkshop(scene);
   buildHull(shop, mats);
   buildNetPile(shop, mats);
-  buildMast(shop, mats);
+  buildBow(shop, mats);
   buildWinch(shop, mats);
+  buildStern(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
 

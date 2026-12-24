@@ -25,12 +25,19 @@
 - Objetivo: simulador 3D realista.
 - Fase atual da carreira: Mestre artesanal, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
+## A arte (barco artesanal), como é na realidade
+- Toda pintada, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua à vista.
+- Três partes com divisões: **popa** (motor, combustível, sacos de areia para dar peso, pouco peixe), **meio** (rede) e **proa** (poste, assento do mestre, espaço para peixe).
+- A rede fica deitada e amontoada no meio. Nunca pendurada.
+- O guincho fica na lateral direita, sobre um estrado de madeiras só dele, com o tambor comprido no sentido frente-trás.
+- Sem cabine.
+
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
-- `js/arte.js`: modelo 3D da arte (casco, rede, guincho, motor fora de borda)
+- `js/arte.js`: modelo 3D da arte
 - `js/beach.js`: praia, base e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
