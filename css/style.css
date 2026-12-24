@@ -1,5 +1,6 @@
 :root {
-  --gap: 14px;
+  --gap: 10px;
+  --button: min(88px, 23vw);
   --panel: rgba(8, 32, 46, .62);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
@@ -97,33 +98,41 @@ button {
   pointer-events: none;
 }
 
-/* Botões de condução */
+/* Botões de condução: virar à esquerda, acelerar por cima de travar à direita */
 .pad {
   position: absolute;
-  bottom: calc(22px + var(--safe-b));
+  bottom: calc(14px + var(--safe-b));
   display: flex;
-  align-items: flex-end;
   gap: var(--gap);
 }
-.pad-left { left: calc(16px + var(--safe-l)); }
-.pad-right { right: calc(16px + var(--safe-r)); }
+.pad-left { left: calc(14px + var(--safe-l)); }
+.pad-right { right: calc(14px + var(--safe-r)); flex-direction: column; }
 .pad button {
-  width: 76px;
-  height: 76px;
+  width: var(--button);
+  height: var(--button);
   padding: 0;
   border-radius: 50%;
-  font-size: 28px;
+  font-size: 32px;
 }
 .pad .gas, .pad .brake { font-size: 12px; font-weight: 700; }
-.pad .gas { height: 104px; border-radius: 38px; background: rgba(28, 120, 78, .7); }
+.pad .gas { background: rgba(28, 120, 78, .7); }
 .pad .brake { background: rgba(150, 60, 35, .7); }
 .pad small { display: block; font-weight: 400; }
 .pad button.pressed { filter: brightness(1.5); transform: scale(.94); }
 
+/* Deitado há pouca altura: o mini-mapa passa para o lado do botão de ecrã inteiro. */
+@media (orientation: landscape) {
+  :root { --button: min(92px, 25vh); }
+  #minimap {
+    top: calc(10px + var(--safe-t));
+    right: calc(64px + var(--safe-r));
+    width: min(116px, 34vh);
+    height: min(116px, 34vh);
+  }
+  #notice { right: calc(190px + var(--safe-r)); }
+}
+
 @media (max-width: 380px) {
-  :root { --gap: 8px; }
-  .pad button { width: 68px; height: 68px; }
-  .pad .gas { height: 96px; }
   .stat { min-width: 0; padding: 6px 8px; }
   .value b { font-size: 15px; }
 }
