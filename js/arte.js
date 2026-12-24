@@ -215,7 +215,7 @@ function createMaterials(scene) {
     sandbag: plain('sandbag', '#c2ad83', 0.01),
     net,
     netCore: plain('net-core', '#23453c', 0),
-    hawser: plain('hawser', '#d8cfae', 0.05), // espias, os cabos de puxar
+    hawser: plain('hawser', '#2f9e4f', 0.05), // espias, os cabos de puxar
     rope: plain('rope', '#b99a63'),
     lead: plain('lead', '#7b848b', 0.25),
     metal: plain('metal', '#7d858a', 0.35),
@@ -591,22 +591,22 @@ function buildCableBox(shop, mats) {
   });
 
   // Cabos enrolados de parede a parede, uns dentro dos outros, até à boca da caixa.
-  const squash = (n) => Math.sign(n) * Math.abs(n) ** 0.7;
+  const squash = (n) => Math.sign(n) * Math.abs(n) ** 0.25;
   const inside = (u, v) => {
     const at = (aft + fore) / 2 + (v * (fore - aft)) / 2;
     const half = (inner - outer(at)) / 2;
-    return [inner - half + u * (half - 0.045), (aft + fore) / 2 + v * ((fore - aft) / 2 - 0.045)];
+    return [inner - half + u * (half - 0.04), (aft + fore) / 2 + v * ((fore - aft) / 2 - 0.04)];
   };
-  for (let ring = 0; ring < 6; ring++) {
-    const size = 1 - ring * 0.165;
+  for (let ring = 0; ring < 7; ring++) {
+    const size = 1 - ring * 0.145;
     const top = y + height - 0.015 + 0.012 * Math.sin(ring * 2.3);
     const path = Array.from({ length: 4 * 24 + 1 }, (_, i) => {
-      const angle = (i / 24) * 2 * Math.PI + ring * 1.1;
-      const loose = size * (1 - 0.04 * (1 + Math.sin(i * 0.23 + ring)));
+      const angle = (i / 24) * 2 * Math.PI + (ring * Math.PI) / 3;
+      const loose = size * (1 - 0.012 * (1 + Math.sin(i * 0.23 + ring)));
       const [x, z] = inside(squash(Math.cos(angle)) * loose, squash(Math.sin(angle)) * loose);
       return v3(x, top - (4 - i / 24) * 0.036, z);
     });
-    shop.tube(ring % 3 === 1 ? mats.rope : mats.hawser, path, 0.024);
+    shop.tube(mats.hawser, path, 0.026);
   }
 }
 
