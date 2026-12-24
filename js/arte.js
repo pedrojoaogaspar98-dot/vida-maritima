@@ -427,7 +427,9 @@ function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
 }
 
 // Rede: panagem dobrada em ziguezague, com as boias a bombordo e o chumbo a estibordo.
-const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 25, bag: 20, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
+// Rede de cerco real: 200 m de comprimento e 24 argolas, uma a cada 8,7 m. No barco vai toda dobrada.
+const SEINE = { rings: 24 };
+const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 32, bag: 26, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Borda do lado do chumbo: a rede faz um degrau, e as argolas ficam penduradas nele.
 const EDGE = { x: 0.76, drop: 0.2, rings: 0.87 };
@@ -438,6 +440,9 @@ const clamp01 = (n) => Math.max(0, Math.min(1, n));
 function foldHeight(x, i) {
   let height = 0.52 + 0.05 * Math.sin(i * 2.1) + 0.05 * Math.sin(x * 4 + i * 1.3) + 0.04 * Math.sin(x * 1.7 - i * 0.6);
   height *= 1 - 0.2 * Math.min(1, Math.abs(x / 1.25) ** 4);
+  // Monte alto a meio, como pede uma rede tão comprida, e mais baixo junto às divisões e às bordas.
+  const along = (2 * (i + 0.5)) / NET.folds - 1;
+  height += 0.28 * (1 - along ** 4) * Math.max(0, 1 - (x / 1.1) ** 2);
   height -= EDGE.drop * clamp01((x - EDGE.x) / 0.08);
   return height;
 }
@@ -506,22 +511,24 @@ function buildNet(shop, mats) {
 
   const corks = buildNetEdge(shop, {
     material: mats.rope, radius: 0.014, zFrom: NET.from + 0.15, zTo: NET.to - 0.12,
-    near: -1.08, far: -0.7, lift: 0.085, step: 0.13,
-    piece: (at, i) => shop.sphere(i % 7 === 3 ? mats.white : mats.orange, 0.125, at, 4),
+    near: -1.08, far: -0.7, lift: 0.08, step: 0.125, pitch: 0.115,
+    piece: (at, i) => shop.sphere(i % 7 === 3 ? mats.white : mats.orange, 0.112, at, 4),
   });
+  const [leadFrom, leadTo] = [-1.65, 0.95];
   const leads = buildNetEdge(shop, {
-    material: mats.lead, radius: 0.012, zFrom: -1.65, zTo: 0.95,
-    near: 0.74, far: 0.56, lift: 0.055, step: 0.075, pitch: 0.108,
-    piece: (at) => shop.sphere(mats.lead, 0.065, at, 3),
+    material: mats.lead, radius: 0.012, zFrom: leadFrom, zTo: leadTo,
+    near: 0.74, far: 0.56, lift: 0.055, step: 0.09,
+    pitch: (leadTo - leadFrom) / (2 * (SEINE.rings - 1)), // uma argola em cada volta de fora
+    piece: (at) => shop.sphere(mats.lead, 0.06, at, 2),
   });
   // Argolas: cada uma pende da linha do chumbo por um fio curto, atado nas duas pontas.
   const rings = leads.near.map((knot) => {
     const at = v3(EDGE.rings, netTop(EDGE.rings, knot.z) + 0.08, knot.z);
     const eye = v3(at.x - 0.012, at.y + 0.06, at.z);
-    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2, 0, 0], 16);
-    shop.tube(mats.rope, [knot, v3((knot.x + eye.x) / 2 + 0.02, (knot.y + eye.y) / 2 + 0.02, at.z), eye], 0.011);
-    shop.sphere(mats.rope, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 4);
-    shop.sphere(mats.rope, 0.04, eye.asArray(), 4);
+    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2, 0, 0], 12);
+    shop.tube(mats.rope, [knot, v3((knot.x + eye.x) / 2 + 0.035, (knot.y + eye.y) / 2 + 0.045, at.z), eye], 0.011);
+    shop.sphere(mats.rope, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 2);
+    shop.sphere(mats.rope, 0.04, eye.asArray(), 2);
     return at;
   });
   return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]], rings };
