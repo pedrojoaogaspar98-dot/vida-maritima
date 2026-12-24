@@ -27,5 +27,6 @@
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
 - `js/minimap.js`: mini-mapa (desenha `mapAreas` e `mapMarker` do porto)
+- `js/impact.js`: som, vibração e abanão da câmara ao bater
 
 Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).

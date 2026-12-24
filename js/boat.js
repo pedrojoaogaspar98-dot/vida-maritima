@@ -147,6 +147,7 @@ export function createBoat(scene, { position, heading }) {
     position: root.position,
     heading,
     speed: 0, // m/s, negativo em marcha atrás
+    impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
     get knots() { return Math.abs(boat.speed) * KNOTS_PER_MS; },
@@ -183,6 +184,7 @@ export function createBoat(scene, { position, heading }) {
 
   /** Afasta o casco (três círculos) dos retângulos sólidos do porto. */
   function collide(colliders) {
+    boat.impactSpeed = 0;
     const sin = Math.sin(boat.heading);
     const cos = Math.cos(boat.heading);
     for (const offset of COLLISION_OFFSETS) {
@@ -199,7 +201,10 @@ export function createBoat(scene, { position, heading }) {
         boat.position.z += nz * (COLLISION_RADIUS - distance);
         // Perde só a parte da velocidade que ia contra a parede.
         const into = (sin * nx + cos * nz) * Math.sign(boat.speed);
-        if (into < 0) boat.speed *= 1 - into * into;
+        if (into < 0) {
+          boat.impactSpeed = Math.max(boat.impactSpeed, -into * Math.abs(boat.speed));
+          boat.speed *= 1 - into * into;
+        }
       }
     }
   }
