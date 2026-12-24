@@ -31,10 +31,13 @@
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé e ver os bidões e os sacos de areia no fundo.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
-- A rede enche o meio todo, de divisão a divisão, deitada e amontoada. Nunca pendurada.
-- O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras apoiadas na divisão da proa. Não entra no meio, que é só da rede.
+- **Poste:** o fio da frente parte do pico da proa. Os outros dois prendem no piso da proa, um de cada lado, perto do poste.
+- **Rede no meio:** enche o espaço todo, de divisão a divisão, dobrada em camadas em ziguezague. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, as boias ficam de um lado e o chumbo do outro. O que entra primeiro na água fica por cima.
+- **Pontas da rede:** juntam-se em cabrestos e ligam, por manilhas e destorcedores, às espias encostadas ao guincho. As espias ficam enroladas à parte.
+- **Uso do guincho (para quando se fizer o lançamento e a alagem):** quase nunca enrola a rede toda. Segura a ponta antes de lançar, trava e controla a saída das espias, e puxa os cabos na volta, com 3 a 5 voltas no cabrestante. A tripulação arruma a rede no meio.
+- O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras azuis, sem pernas, assentes na divisão da proa e no piso da proa. Não entra no meio, que é só da rede.
 - Os pisos da proa e da popa são do mesmo azul do barco.
-- O guincho é uma máquina: tambor onde se passam os cabos da rede, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
+- O guincho é uma máquina: tambor em forma de caixa arredondada (como o depósito de um gerador, mais pequeno), cabrestante, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
 - Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
 
