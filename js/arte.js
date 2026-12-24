@@ -430,7 +430,9 @@ function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
 const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 25, bag: 20, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Cabos de puxar, enrolados à parte nos dois cantos de estibordo.
-const COILS = [{ x: 0.84, z: 1.33 }, { x: 0.88, z: -2.05 }];
+const COILS = [{ x: 0.84, z: 1.33 }, { x: 0.86, z: -2.2 }];
+// Borda do lado do chumbo: a rede faz um degrau, e as argolas ficam penduradas nele.
+const EDGE = { x: 0.76, drop: 0.2, rings: 0.87 };
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
@@ -439,8 +441,9 @@ function foldHeight(x, i) {
   const z = NET.from + (i + 0.7) * NET_PITCH;
   let height = 0.52 + 0.05 * Math.sin(i * 2.1) + 0.05 * Math.sin(x * 4 + i * 1.3) + 0.04 * Math.sin(x * 1.7 - i * 0.6);
   height *= 1 - 0.2 * Math.min(1, Math.abs(x / 1.25) ** 4);
+  height -= EDGE.drop * clamp01((x - EDGE.x) / 0.08);
   for (const coil of COILS) {
-    const near = clamp01((x - 0.42) / 0.2) * clamp01((0.62 - Math.abs(z - coil.z)) / 0.2);
+    const near = clamp01((x - 0.42) / 0.2) * clamp01((0.44 - Math.abs(z - coil.z)) / 0.2);
     height += (0.16 - height) * near;
   }
   return height;
@@ -455,8 +458,8 @@ function netTop(x, z) {
 }
 
 /** Cabo da borda da rede, às dobras com ela, com uma peça (boia ou chumbo) a cada passo. */
-function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, step, piece }) {
-  const turns = Math.round((zTo - zFrom) / 0.14);
+function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, step, piece, pitch = 0.14 }) {
+  const turns = Math.round((zTo - zFrom) / pitch);
   const corners = Array.from({ length: turns + 1 }, (_, i) => {
     const z = zFrom + ((zTo - zFrom) * i) / turns;
     const x = i % 2 ? far : near;
@@ -472,14 +475,14 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
     walked = 0;
     piece(path[i].asArray(), count++);
   }
-  return [path[0], path[path.length - 1]];
+  return { ends: [path[0], path[path.length - 1]], near: corners.filter((_, i) => i % 2 === 0) };
 }
 
 /** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas e as argolas. */
 function buildNet(shop, mats) {
   // Perfil de uma dobra: sobe, deita-se por cima da seguinte e volta para baixo.
   const fold = [[0, 0.3], [0.35, 0.72], [1, 0.9], [1.7, 1], [1.86, 0.97], [1.84, 0.9], [1.4, 0.76], [1, 0.3]];
-  const ACROSS = 20;
+  const ACROSS = 28;
   const layer = (material, lift, u, v, first = 0, end = NET.folds) => {
     const rows = [];
     for (let i = first; i < end; i++) {
@@ -508,19 +511,21 @@ function buildNet(shop, mats) {
     piece: (at, i) => shop.sphere(i % 7 === 3 ? mats.white : mats.orange, 0.125, at, 4),
   });
   const leads = buildNetEdge(shop, {
-    material: mats.lead, radius: 0.012, zFrom: COILS[1].z + 0.68, zTo: COILS[0].z - 0.68,
-    near: 1.04, far: 0.7, lift: 0.055, step: 0.1,
-    piece: (at) => shop.sphere(mats.lead, 0.075, at, 3),
+    material: mats.lead, radius: 0.012, zFrom: -1.55, zTo: 0.75,
+    near: 0.74, far: 0.56, lift: 0.055, step: 0.075, pitch: 0.105,
+    piece: (at) => shop.sphere(mats.lead, 0.065, at, 3),
   });
-  // Argolas penduradas na linha do chumbo, por onde corre a retenida.
-  const rings = [];
-  for (let z = COILS[1].z + 0.82; z < COILS[0].z - 0.7; z += 0.28) {
-    const at = v3(0.58, netTop(0.58, z) + 0.065, z);
+  // Argolas: cada uma pende da linha do chumbo por um fio curto, atado nas duas pontas.
+  const rings = leads.near.map((knot) => {
+    const at = v3(EDGE.rings, netTop(EDGE.rings, knot.z) + 0.08, knot.z);
+    const eye = v3(at.x - 0.012, at.y + 0.06, at.z);
     shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2, 0, 0], 16);
-    shop.tube(mats.rope, [v3(0.7, netTop(0.7, z) + 0.055, z), v3(0.64, at.y + 0.02, z)], 0.011);
-    rings.push(at);
-  }
-  return { aft: [corks[0], leads[0]], fore: [corks[1], leads[1]], rings };
+    shop.tube(mats.rope, [knot, v3((knot.x + eye.x) / 2 + 0.02, (knot.y + eye.y) / 2 + 0.02, at.z), eye], 0.011);
+    shop.sphere(mats.rope, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 4);
+    shop.sphere(mats.rope, 0.04, eye.asArray(), 4);
+    return at;
+  });
+  return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]], rings };
 }
 
 /** Cabo enrolado em voltas largas, solto para correr livre. Devolve a altura do topo. */
@@ -535,13 +540,14 @@ function buildCoil(shop, material, { x, z }, y, radius = 0.16, turns = 7) {
   return y + 0.05 + turns * 0.036;
 }
 
-/** Manilha e destorcedor entre o cabresto e a espia. */
-function buildShackle(shop, mats, at) {
-  const [x, y, z] = at.asArray();
-  shop.ring(mats.motorTrim, 0.085, 0.022, [x, y, z], [0, 0, 0], 12);
-  shop.cylinder(mats.motorTrim, [0.045, 0.045, 0.09], [x + 0.085, y, z], [0, 0, Math.PI / 2], 10);
-  shop.ring(mats.motorTrim, 0.07, 0.02, [x + 0.155, y, z], [Math.PI / 2, 0, 0], 12);
-  return v3(x + 0.19, y, z);
+/** Manilha e destorcedor entre dois cabos, virados para bordo ou ao comprido (along = 1 proa, -1 popa). */
+function buildShackle(shop, mats, at, along = 0) {
+  const step = (d) => (along ? at.add(v3(0, 0, along * d)) : at.add(v3(d, 0, 0)));
+  const quarter = Math.PI / 2;
+  shop.ring(mats.motorTrim, 0.085, 0.022, at.asArray(), [0, 0, 0], 12);
+  shop.cylinder(mats.motorTrim, [0.045, 0.045, 0.09], step(0.085).asArray(), along ? [quarter, 0, 0] : [0, 0, quarter], 10);
+  shop.ring(mats.motorTrim, 0.07, 0.02, step(0.155).asArray(), along ? [0, 0, quarter] : [quarter, 0, 0], 12);
+  return step(0.19);
 }
 
 /** Prateleira azul presa à divisão, para o rolo da espia não pousar na rede. Devolve o topo. */
@@ -618,21 +624,24 @@ function buildNetLines(shop, mats, ends, winch) {
   secure(ends.aft, over(0.05, -2.0, 0.09), [v3(0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), cleat]);
   shop.ring(mats.metal, 0.08, 0.02, cleat.asArray(), [0, 0, 0], 12);
 
-  // Retenida: passa em todas as argolas; as duas pontas saem pelo passa-cabos para o cabrestante.
-  hawser([over(0.62, ends.rings[0].z - 0.12, 0.1), ...ends.rings, over(0.62, ends.rings[ends.rings.length - 1].z + 0.12, 0.1)]);
-  const coilUp = (from, coil, base) => {
+  // Retenida: enfiada em todas as argolas, de uma ponta à outra. Puxada, junta-as e fecha o fundo da rede.
+  const first = ends.rings[0].add(v3(0, 0.01, -0.11));
+  const last = ends.rings[ends.rings.length - 1].add(v3(0, 0.01, 0.11));
+  hawser([first, ...ends.rings, last]);
+  // Cada ponta liga, por manilha, à espia que vai ao guincho pelo passa-cabos.
+  const coilUp = (end, along, coil, base) => {
+    const from = buildShackle(shop, mats, end.add(v3(0, 0, along * 0.03)), along);
     const top = buildCoil(shop, mats.hawser, coil, base);
-    hawser([from, over((from.x + coil.x - 0.16) / 2, (from.z + coil.z) / 2, 0.13), v3(coil.x - 0.16, top, coil.z)]);
+    hawser([from, v3(coil.x - 0.11, (from.y + top) / 2 + 0.06, coil.z - along * 0.2), v3(coil.x - 0.16, top, coil.z)]);
     return v3(coil.x + 0.11, top, coil.z + 0.11);
   };
   const guide = buildFairlead(shop, mats, onWinch(0, WINCH.axis, WINCH.headZ));
   const toHead = (side) => onWinch(0.02, WINCH.axis + 0.1, WINCH.headZ + side * 0.095);
 
-  const lastRing = ends.rings[ends.rings.length - 1];
-  const fore = coilUp(over(0.62, lastRing.z + 0.12, 0.1), COILS[0], buildCoilShelf(shop, mats, COILS[0]));
+  const fore = coilUp(last, 1, COILS[0], buildCoilShelf(shop, mats, COILS[0]));
   hawser([fore, v3(0.98, 1.38, 1.5), ...guide(0.1), toHead(-1)]);
 
-  const aft = coilUp(over(0.62, ends.rings[0].z - 0.12, 0.1), COILS[1], netTop(COILS[1].x, COILS[1].z));
+  const aft = coilUp(first, -1, COILS[1], netTop(COILS[1].x, COILS[1].z));
   const side = [-1.5, -0.7, 0.1, 0.9, 1.3].map((z) => v3(widthAt(closestSection(z), 1.02) - 0.09, 1.02, z));
   hawser([aft, ...side, v3(1.13, 1.25, 1.42), v3(1.19, 1.48, 1.53), ...guide(0.15), toHead(1)]);
 }
