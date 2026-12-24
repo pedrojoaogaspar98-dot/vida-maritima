@@ -4,6 +4,7 @@ import { createBoat } from './boat.js';
 import { createPort } from './port.js';
 import { createControls } from './controls.js';
 import { createHud } from './hud.js';
+import { createMinimap } from './minimap.js';
 
 const START_MONEY = 50000; // Kz
 const MAX_PIXEL_RATIO = 1.5;
@@ -152,6 +153,7 @@ function start() {
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
   const hud = createHud();
+  const minimap = createMinimap(port);
   const player = { money: START_MONEY };
 
   scene.onBeforeRenderObservable.add(() => {
@@ -162,6 +164,7 @@ function start() {
     chase.update(dt, ocean);
     ocean.follow(boat, chase.camera.position);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money });
+    minimap.update(dt, boat);
     checkQuality(seconds);
   });
 

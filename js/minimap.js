@@ -1,0 +1,85 @@
+// Mini-mapa: norte para cima, barco sempre ao centro.
+
+const RANGE = 260; // metros do centro à margem
+const REFRESH = 0.05; // s entre desenhos
+const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', port: '#ffcf4a', boat: '#ffffff' };
+
+export function createMinimap(port) {
+  const canvas = document.getElementById('minimap');
+  const ctx = canvas.getContext('2d');
+  let elapsed = REFRESH;
+
+  /** Ajusta a resolução ao tamanho no ecrã e devolve o lado em píxeis CSS. */
+  function fit() {
+    const size = canvas.clientWidth;
+    const ratio = window.devicePixelRatio || 1;
+    const pixels = Math.round(size * ratio);
+    if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return size;
+  }
+
+  function drawPortMarker(x, y) {
+    ctx.fillStyle = COLORS.port;
+    ctx.strokeStyle = '#3a2c00';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3a2c00';
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.fillText('P', x, y + 0.5);
+  }
+
+  function drawBoat(center, heading) {
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(heading);
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(5.5, 6);
+    ctx.lineTo(0, 3);
+    ctx.lineTo(-5.5, 6);
+    ctx.closePath();
+    ctx.fillStyle = COLORS.boat;
+    ctx.strokeStyle = '#c4302a';
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return {
+    update(dt, boat) {
+      elapsed += dt;
+      if (elapsed < REFRESH) return;
+      elapsed = 0;
+
+      const size = fit();
+      const center = size / 2;
+      const scale = center / RANGE;
+      const toX = (x) => center + (x - boat.position.x) * scale;
+      const toY = (z) => center - (z - boat.position.z) * scale;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = COLORS.water;
+      ctx.fillRect(0, 0, size, size);
+      for (const area of port.mapAreas) {
+        ctx.fillStyle = COLORS[area.type];
+        ctx.fillRect(toX(area.minX), toY(area.maxZ),
+          (area.maxX - area.minX) * scale, (area.maxZ - area.minZ) * scale);
+      }
+
+      // Longe do porto, o marcador fica na margem a indicar a direção.
+      const clamp = (value) => Math.max(10, Math.min(size - 10, value));
+      drawPortMarker(clamp(toX(port.mapMarker.x)), clamp(toY(port.mapMarker.z)));
+      drawBoat(center, boat.heading);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.fillText('N', center, 8);
+    },
+  };
+}

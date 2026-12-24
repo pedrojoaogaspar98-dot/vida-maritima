@@ -213,6 +213,9 @@ export function createPort(scene) {
 
   return {
     colliders: [QUAY, LAND],
+    /** Áreas a desenhar no mini-mapa, de baixo para cima, e posição do marcador do porto. */
+    mapAreas: [{ ...LAND, type: 'land' }, { ...QUAY, type: 'quay' }],
+    mapMarker: { x: (QUAY.minX + QUAY.maxX) / 2, z: (QUAY.minZ + QUAY.maxZ) / 2 },
     /** Lugar de atracação: junto ao cais, com a proa virada a norte. */
     berth: { position: new BABYLON.Vector3(8, 0, -30), heading: 0 },
   };

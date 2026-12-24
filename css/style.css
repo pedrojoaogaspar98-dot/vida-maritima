@@ -71,6 +71,17 @@ button {
   line-height: 1;
 }
 
+#minimap {
+  position: absolute;
+  top: calc(64px + var(--safe-t));
+  right: calc(10px + var(--safe-r));
+  width: 116px;
+  height: 116px;
+  border: 2px solid rgba(255, 255, 255, .55);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
 #notice {
   position: absolute;
   top: calc(76px + var(--safe-t));

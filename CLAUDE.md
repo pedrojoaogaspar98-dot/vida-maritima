@@ -25,6 +25,7 @@
 - `js/boat.js`: modelo, condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado
-- `js/hud.js`: velocidade, combustível, dinheiro, ecrã inteiro
+- `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
+- `js/minimap.js`: mini-mapa (desenha `mapAreas` e `mapMarker` do porto)
 
 Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).
