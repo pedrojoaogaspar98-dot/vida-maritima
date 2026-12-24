@@ -218,7 +218,7 @@ function createMaterials(scene) {
     net,
     netBag,
     netCore: plain('net-core', '#23453c', 0),
-    hawser: plain('hawser', '#2f9e4f', 0.05), // espias, os cabos de puxar
+    hawser: plain('hawser', '#2f9e4f', 0.05), // retenida e cabos das argolas
     rope: plain('rope', '#b99a63'),
     lead: plain('lead', '#7b848b', 0.25),
     metal: plain('metal', '#7d858a', 0.35),
@@ -431,8 +431,8 @@ function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
 const SEINE = { rings: 24, strop: 2 * 1.83 }; // strop: cabo de cada argola, duas braças
 const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 32, bag: 26, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
-// Borda do lado do chumbo: a rede faz um degrau, onde pousa a ponta da retenida.
-const EDGE = { x: 0.76, drop: 0.2, lead: 0.87 };
+// Borda do lado do chumbo: a rede faz um degrau.
+const EDGE = { x: 0.76, drop: 0.2 };
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
@@ -512,6 +512,7 @@ function buildStrop(shop, mats, knot, eye, i) {
   const measure = (path) => path.reduce((sum, at, n) => (n ? sum + BABYLON.Vector3.Distance(path[n - 1], at) : 0), 0);
   // Procura o desalinho que gasta exatamente o comprimento do cabo.
   let [low, high] = [0, 1.5];
+  while (measure(lay(high)) < SEINE.strop && high < 6) high *= 1.1;
   for (let n = 0; n < 14; n++) {
     const middle = (low + high) / 2;
     if (measure(lay(middle)) < SEINE.strop) low = middle; else high = middle;
@@ -565,22 +566,21 @@ function buildNet(shop, mats) {
     pitch: (leadTo - leadFrom) / (2 * (SEINE.rings - 1)), // uma argola em cada volta de fora
     piece: (at) => shop.sphere(mats.lead, 0.06, at, 2),
   });
-  // Argolas: pousadas soltas em cima do monte, cada uma presa ao chumbo por um cabo de duas
-  // braças, com a folga largada ao acaso. É esse cabo que, no fecho, puxa o fundo para o centro.
-  const rings = leads.near.map((knot, i) => {
+  // Argolas: com o barco parado estão fora da retenida, pousadas soltas em cima do monte. Cada uma
+  // está presa ao chumbo por um cabo de duas braças, com a folga largada ao acaso.
+  leads.near.forEach((knot, i) => {
     const wobble = (n) => Math.sin(i * n + n);
-    const z = -0.33 + (knot.z + 0.35) * 0.86 + 0.02 * wobble(2.3);
-    const x = 0.02 + 0.07 * wobble(1.9);
-    const at = v3(x, netTop(x, z) + 0.065, z);
-    const yaw = 0.45 * wobble(3.1);
-    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2 + 0.5 * wobble(4.7), yaw, 0], 12);
-    const eye = v3(at.x + 0.06 * Math.cos(yaw), at.y, at.z - 0.06 * Math.sin(yaw));
+    const z = -0.33 + (knot.z + 0.35) * 0.92 + 0.03 * wobble(2.3);
+    const x = 0.02 + 0.13 * ((i % 3) - 1) + 0.05 * wobble(1.9);
+    const at = v3(x, netTop(x, z) + 0.035, z);
+    const [tilt, yaw] = [0.3 * wobble(4.7), 0.7 * wobble(3.1)];
+    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [tilt, yaw, 0], 14);
+    const eye = v3(at.x + 0.06 * Math.cos(yaw), at.y + 0.008, at.z - 0.06 * Math.sin(yaw));
     buildStrop(shop, mats, knot, eye, i);
     shop.sphere(mats.hawser, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 2);
     shop.sphere(mats.hawser, 0.04, eye.asArray(), 2);
-    return at;
   });
-  return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]], rings };
+  return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]] };
 }
 
 /** Manilha e destorcedor entre dois cabos, virados para bordo ou ao comprido (along = 1 proa, -1 popa). */
@@ -595,7 +595,6 @@ function buildShackle(shop, mats, at, along = 0) {
 
 /**
  * Passa-cabos de rolos em cima da borda, à altura e no enfiamento do cabeço do guincho.
- * Devolve os pontos por onde a espia passa: à volta do rolo de ré, sem tocar no casco.
  */
 function buildFairlead(shop, mats, head) {
   const out = v3(Math.cos(WINCH.turn), 0, -Math.sin(WINCH.turn));   // do cabeço para a borda
@@ -619,7 +618,6 @@ function buildFairlead(shop, mats, head) {
     shop.cylinder(mats.motorTrim, [0.05, 0.05, 0.15], at(0, 0.14, w), [0, 0, 0], 16);
     shop.cylinder(mats.metal, [0.075, 0.075, 0.018], at(0, 0.222, w), [0, 0, 0], 16);
   }
-  return [[0.01, -0.2], [0.048, -0.085], [0.034, -0.04], [-0.01, -0.026]].map(([u, w]) => v3(...at(u, 0.105, w)));
 }
 
 /** Corrente de elos entre dois pontos. */
@@ -632,13 +630,12 @@ function buildChain(shop, mats, from, to) {
   }
 }
 
-/** Cabos da rede de cerco: pontas seguras por cabrestos e manilhas, e a retenida ligada ao guincho. */
-function buildNetLines(shop, mats, ends, winch, stowed) {
+/** Pontas da rede, seguras por cabrestos e manilhas: a da frente ao guincho, a de trás à popa. */
+function buildNetLines(shop, mats, ends, winch) {
   const matrix = winch.computeWorldMatrix(true);
   const onWinch = (x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), matrix);
   const curve = (points) => BABYLON.Curve3.CreateCatmullRomSpline(points, 6).getPoints();
   const over = (x, z, lift = 0.05) => v3(x, netTop(x, z) + lift, z);
-  const hawser = (points) => shop.tube(mats.hawser, curve(points), 0.022);
 
   // Pontas da rede: cabrestos, manilha e um cabo curto, cor de corda, até onde fica presa.
   const secure = (edges, joint, path) => {
@@ -658,35 +655,12 @@ function buildNetLines(shop, mats, ends, winch, stowed) {
   const cleat = v3(0.34, STRUCTURE_Y + 0.085, STERN_WALL_Z + 0.06);
   secure(ends.aft, over(0.05, -2.0, 0.09), [v3(0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), cleat]);
   shop.ring(mats.metal, 0.08, 0.02, cleat.asArray(), [0, 0, 0], 12);
-
-  // Retenida: um cabo só. Sai da caixa, segue pela borda esquerda e pela divisão da proa
-  // e passa enfiada em todas as argolas, até à ponta de trás da rede.
-  const deck = STRUCTURE_Y + 0.065 + 0.027;
-  const wallZ = BOW_WALL_Z - 0.075;
-  const side = (z, y) => widthAt(closestSection(z), y) - 0.1;
-  const rings = [...ends.rings].reverse();
-  const end = over(EDGE.lead, -1.77, 0.09);
-  const route = curve([
-    stowed[stowed.length - 1],
-    ...[2.5, 2.2, 1.9].map((z) => v3(-side(z, 1.27), 1.27, z)),
-    v3(0.12 - side(BOW_WALL_Z, deck), deck, wallZ + 0.03), v3(-0.7, deck, wallZ), v3(-0.45, deck, wallZ),
-    over(-0.24, 1.36, 0.1), over(-0.12, 1.16, 0.12), over(-0.03, 0.98, 0.1), ...rings,
-    over(0.25, -1.57, 0.1), over(0.55, -1.68, 0.13), end,
-  ]);
-  shop.tube(mats.hawser, [...stowed, ...route.slice(1)], 0.026);
-  for (const x of [-0.72, -0.5]) shop.ring(mats.metal, 0.1, 0.018, [x, deck + 0.008, wallZ], [0, 0, Math.PI / 2], 14);
-
-  // Manilha na ponta da retenida; dela parte a espia, junto à borda, pelo passa-cabos, até ao guincho.
-  const from = buildShackle(shop, mats, end.add(v3(0, 0, -0.03)), -1);
-  const guide = buildFairlead(shop, mats, onWinch(0, WINCH.axis, WINCH.headZ));
-  hawser([
-    from, v3(0.93, from.y + 0.05, -2.13), v3(1.06, 0.97, -2.08),
-    ...[-1.6, -0.7, 0.1, 0.9, 1.3].map((z) => v3(side(z, 1.02) + 0.01, 1.02, z)),
-    v3(1.13, 1.25, 1.42), v3(1.19, 1.46, 1.53), ...guide, onWinch(0.02, WINCH.axis + 0.1, WINCH.headZ),
-  ]);
 }
 
-/** Caixa dos cabos, encostada à borda esquerda, com a retenida enrolada. Devolve o cabo até à saída. */
+/**
+ * Caixa dos cabos, encostada à borda esquerda, com a retenida toda arrumada lá dentro: com o
+ * barco parado, o cabo está solto da rede e do guincho.
+ */
 function buildCableBox(shop, mats) {
   const height = 0.32;
   const [aft, fore, inner] = [BOW_DECK_Z + 0.05, 3.57, -0.31];
@@ -723,21 +697,29 @@ function buildCableBox(shop, mats) {
   });
   shop.tube(mats.hawser, layer(top - 0.045), 0.026);
 
-  // Saída livre: o cabo sobe por uma guia de metal no rebordo de ré.
+  // A ponta, com a manilha, fica pousada em cima das voltas.
   const spiral = layer(top);
   const last = spiral[spiral.length - 1];
+  const above = (u, v) => {
+    const [x, z] = inside(u, v);
+    return v3(x, top + 0.055, z);
+  };
+  const joint = above(-0.3, 0.1);
+  const tail = BABYLON.Curve3.CreateCatmullRomSpline([
+    last, above(-0.1, -0.72), above(0.3, -0.35), above(-0.15, -0.12), joint.add(v3(-0.03, 0, 0)),
+  ], 8).getPoints();
+  shop.tube(mats.hawser, [...spiral, ...tail.slice(1)], 0.026);
+  buildShackle(shop, mats, joint);
+
+  // Guia de metal no rebordo de ré, por onde o cabo corre quando a rede é largada.
   const rim = y + height + 0.018;
-  const exit = BABYLON.Curve3.CreateCatmullRomSpline([
-    last, v3(last.x - 0.01, rim + 0.035, aft + 0.02), v3(last.x - 0.02, rim + 0.02, aft - 0.07),
-  ], 6).getPoints();
   shop.box(mats.metal, [0.14, 0.012, 0.07], [last.x - 0.012, rim + 0.002, aft]);
   for (const s of [-1, 1]) {
     shop.cylinder(mats.motorTrim, [0.024, 0.024, 0.1], [last.x - 0.012 + s * 0.05, rim + 0.05, aft], [0, 0, 0], 12);
   }
-  return [...spiral, ...exit.slice(1)];
 }
 
-/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. Devolve a retenida que sai da caixa. */
+/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {
   const mastZ = 3.35;
 
@@ -767,12 +749,11 @@ function buildBow(shop, mats) {
     shop.ring(mats.metal, 0.07, 0.018, [x, foot + 0.035, z], [Math.PI / 2, 0, 0], 12);
   }
 
-  const stowed = buildCableBox(shop, mats);
+  buildCableBox(shop, mats);
 
   // Banco do mestre, à frente do poste: tábua larga pregada de borda a borda.
   const benchZ = mastZ + 0.46;
   crossPlank(shop, mats.trim, mats, benchZ, closestSection(benchZ).rail - 0.05, 0.44, 0.06);
-  return stowed;
 }
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
@@ -844,7 +825,7 @@ function buildWinch(shop, mats) {
   }
 }
 
-/** Tambor em caixa arredondada, como o depósito de um gerador, e cabeço com as voltas da espia. */
+/** Tambor em caixa arredondada, como o depósito de um gerador, e cabrestante livre, sem cabo. */
 function buildDrum(scene, mats) {
   const node = new BABYLON.TransformNode('winch-drum', scene);
   const shop = createWorkshop(scene);
@@ -855,11 +836,10 @@ function buildDrum(scene, mats) {
   for (const z of [-0.17, 0, 0.17]) box(mats.metal, [0.425, 0.365, z ? 0.035 : 0.05], z, 0.42);
   shop.cylinder(mats.metal, [0.07, 0.07, 1.34], [0, 0, -0.05], along);
 
-  // Cabrestante na ponta de ré, com quatro voltas da espia que puxa a retenida.
+  // Cabrestante na ponta de ré, livre: só leva cabo quando se fecha ou se ala a rede.
   const head = WINCH.headZ - WINCH.drumZ;
   shop.cylinder(mats.metal, [0.15, 0.15, 0.22], [0, 0, head], along, 18);
   for (const z of [-0.12, 0.12]) shop.cylinder(mats.motorTrim, [0.27, 0.27, 0.025], [0, 0, head + z], along, 20);
-  for (let i = 0; i < 4; i++) shop.ring(mats.hawser, 0.185, 0.045, [0, 0, head - 0.07 + i * 0.047], along);
   return { node, meshes: shop.finish(node) };
 }
 
@@ -1048,7 +1028,7 @@ export function createArte(scene, sun) {
   const shop = createWorkshop(scene);
   buildHull(shop, mats);
   const netEnds = buildNet(shop, mats);
-  const stowed = buildBow(shop, mats);
+  buildBow(shop, mats);
   const winch = new BABYLON.TransformNode('winch', scene);
   winch.position.set(WINCH.x, WINCH.y, WINCH.z);
   winch.rotation.y = WINCH.turn;
@@ -1056,7 +1036,9 @@ export function createArte(scene, sun) {
   const winchShop = createWorkshop(scene);
   buildWinch(winchShop, mats);
   shop.place(winchShop, winch);
-  buildNetLines(shop, mats, netEnds, winch, stowed);
+  buildNetLines(shop, mats, netEnds, winch);
+  winch.computeWorldMatrix(true);
+  buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);
   buildGear(shop, mats);
