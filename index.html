@@ -21,12 +21,15 @@
       <span class="bar"><i id="hud-fuel-bar"></i></span>
     </div>
     <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
+    <div class="stat stat-fish"><span class="value">🐟 <b id="hud-fish">0</b> kg</span></div>
   </div>
   <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
   <div id="notice" hidden></div>
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
+  <button id="btn-fish" type="button" hidden>🎣 PESCAR</button>
+  <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
 
   <div class="pad pad-left">
     <button type="button" data-action="left" aria-label="Virar à esquerda">◀&#xFE0E;</button>

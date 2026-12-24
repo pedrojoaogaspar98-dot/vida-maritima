@@ -4,7 +4,7 @@ const RANGE = 260; // metros do centro à margem
 const REFRESH = 0.05; // s entre desenhos
 const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', port: '#ffcf4a', boat: '#ffffff' };
 
-export function createMinimap(port) {
+export function createMinimap(port, zones) {
   const canvas = document.getElementById('minimap');
   const ctx = canvas.getContext('2d');
   let elapsed = REFRESH;
@@ -30,6 +30,19 @@ export function createMinimap(port) {
     ctx.fillStyle = '#3a2c00';
     ctx.font = 'bold 10px system-ui, sans-serif';
     ctx.fillText('P', x, y + 0.5);
+  }
+
+  /** Círculo da zona e 🐟; apagado enquanto a zona descansa. */
+  function drawZone(zone, x, y, markerX, markerY, radius) {
+    ctx.globalAlpha = zone.cooldown > 0 ? 0.45 : 1;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(95, 211, 138, .55)';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('🐟', markerX, markerY);
+    ctx.globalAlpha = 1;
   }
 
   function drawBoat(center, heading) {
@@ -72,9 +85,14 @@ export function createMinimap(port) {
           (area.maxX - area.minX) * scale, (area.maxZ - area.minZ) * scale);
       }
 
-      // Longe do porto, o marcador fica na margem a indicar a direção.
+      // Longe, os marcadores ficam na margem a indicar a direção.
       const clamp = (value) => Math.max(10, Math.min(size - 10, value));
       drawPortMarker(clamp(toX(port.mapMarker.x)), clamp(toY(port.mapMarker.z)));
+      for (const zone of zones) {
+        const x = toX(zone.x);
+        const y = toY(zone.z);
+        drawZone(zone, x, y, clamp(x), clamp(y), zone.radius * scale);
+      }
       drawBoat(center, boat.heading);
 
       ctx.fillStyle = '#fff';

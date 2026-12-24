@@ -7,8 +7,11 @@ import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
+import { createZones } from './zones.js';
+import { createFishing } from './fishing.js';
 
 const START_MONEY = 50000; // Kz
+const HOLD_CAPACITY = 200; // kg de peixe
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 
@@ -152,13 +155,16 @@ function start() {
   const ocean = createOcean(scene, environment);
   const port = createPort(scene);
   const boat = createBoat(scene, port.berth);
+  const zones = createZones(scene);
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
   const hud = createHud();
-  const minimap = createMinimap(port);
+  const minimap = createMinimap(port, zones.list);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
   const refuel = createRefuel(port.refuelArea, boat, player, hud);
+  const hold = { fish: 0, capacity: HOLD_CAPACITY };
+  const fishing = createFishing(zones, boat, hold, hud);
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
@@ -169,9 +175,11 @@ function start() {
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish });
+    zones.update(dt, boat, ocean);
     minimap.update(dt, boat);
     refuel.update();
+    fishing.update(dt);
     checkQuality(seconds);
   });
 

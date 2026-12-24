@@ -44,6 +44,7 @@ button {
   left: calc(10px + var(--safe-l));
   right: calc(64px + var(--safe-r));
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   pointer-events: none;
 }
@@ -54,6 +55,8 @@ button {
   background: var(--panel);
   white-space: nowrap;
 }
+/* Ao alto não cabe na primeira linha e passa para baixo. */
+.stat-fish { display: flex; align-items: center; min-width: 0; padding: 4px 10px; }
 .label { display: block; font-size: 11px; opacity: .8; }
 .value { font-size: 13px; }
 .value b { font-size: 17px; font-variant-numeric: tabular-nums; }
@@ -85,7 +88,7 @@ button {
 
 #notice {
   position: absolute;
-  top: calc(76px + var(--safe-t));
+  top: calc(108px + var(--safe-t));
   left: calc(10px + var(--safe-l));
   right: calc(136px + var(--safe-r)); /* deixa livre o mini-mapa */
   width: fit-content;
@@ -101,7 +104,7 @@ button {
 #notice.ok { background: rgba(24, 110, 70, .9); }
 
 /* Ao alto fica por baixo do mini-mapa; deitado, à esquerda, por cima dos botões de virar. */
-#btn-refuel {
+#btn-refuel, #btn-fish, #fishing-progress {
   position: absolute;
   top: calc(190px + var(--safe-t));
   left: 50%;
@@ -114,6 +117,18 @@ button {
   font-weight: 700;
   white-space: nowrap;
 }
+#btn-fish { background: rgba(20, 110, 160, .92); }
+#btn-fish:disabled { background: var(--panel); color: #fff; }
+#fishing-progress {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 200px;
+  background: rgba(8, 32, 46, .85);
+  text-align: center;
+  pointer-events: none;
+}
+#fishing-progress .bar { height: 10px; border-radius: 5px; }
 
 /* Botões de condução: virar à esquerda, acelerar por cima de travar à direita */
 .pad {
@@ -146,8 +161,8 @@ button {
     width: min(116px, 34vh);
     height: min(116px, 34vh);
   }
-  #notice { right: calc(190px + var(--safe-r)); }
-  #btn-refuel {
+  #notice { top: calc(76px + var(--safe-t)); right: calc(190px + var(--safe-r)); }
+  #btn-refuel, #btn-fish, #fishing-progress {
     top: auto;
     bottom: calc(24px + var(--button) + var(--safe-b));
     left: calc(14px + var(--safe-l));
@@ -170,4 +185,9 @@ button {
   background: #0d3b52;
   font-size: 18px;
   text-align: center;
+}
+
+@media (max-width: 340px) {
+  #hud { gap: 4px; }
+  .stat { padding: 6px; }
 }
