@@ -19,6 +19,11 @@
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e tripulação.
 
+## Visual
+- Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
+- São o esqueleto do jogo: seguir esse visual, ou mais realista. Não inventar outro estilo.
+- Objetivo: simulador 3D realista.
+
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
