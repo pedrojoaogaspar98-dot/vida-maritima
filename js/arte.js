@@ -476,22 +476,48 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
   return { ends: [path[0], path[path.length - 1]], near: corners.filter((_, i) => i % 2 === 0) };
 }
 
-/** Cabo de uma argola: do chumbo à argola, com o comprimento que sobra colhido em voltas soltas. */
+/**
+ * Cabo de uma argola: do chumbo à argola, sempre com as duas braças. A folga fica largada ao
+ * acaso por cima do monte, estendida, a cair entre as dobras e a cruzar os cabos vizinhos.
+ */
 function buildStrop(shop, mats, knot, eye, i) {
-  const x = 0.29 + (i % 2) * 0.13;
-  const z = (knot.z + eye.z) / 2;
-  const reach = Math.hypot(knot.x - x, knot.z - z) + Math.hypot(x - eye.x, z - eye.z);
-  const size = 0.062;
-  const turns = Math.round((SEINE.strop - reach) / (2 * Math.PI * size));
-  const path = [knot, v3(knot.x - 0.08, netTop(knot.x - 0.08, knot.z) + 0.1, knot.z)];
-  for (let n = 0; n <= turns * 10; n++) {
-    const angle = (n / 10) * 2 * Math.PI;
-    const loose = size * (1 + 0.22 * Math.sin(n * 0.44 + i));
-    const at = v3(x + 1.25 * loose * Math.cos(angle), 0, z + 0.85 * loose * Math.sin(angle));
-    at.y = Math.max(netTop(at.x, at.z), netTop(x, z) - 0.03) + 0.02 + 0.045 * (n / (turns * 10));
-    path.push(at);
+  const chance = (n) => {
+    const r = Math.sin(i * 127.1 + n * 311.7) * 43758.5453;
+    return (r - Math.floor(r)) * 2 - 1;
+  };
+  // Quem passaria do limite volta para dentro, para os cabos não se alinharem na borda.
+  const within = (n, low, high) => {
+    const span = high - low;
+    const t = (((n - low) % (2 * span)) + 2 * span) % (2 * span);
+    return low + (t > span ? 2 * span - t : t);
+  };
+  const bends = 6;
+  const layer = 0.02 + 0.012 * (i % 4);
+  const lay = (spread) => {
+    const points = [knot];
+    for (let n = 1; n <= bends; n++) {
+      const along = BABYLON.Vector3.Lerp(knot, eye, n / (bends + 1));
+      points.push(v3(
+        within(along.x - 0.08 + spread * chance(n), -0.55, 0.5), 0,
+        within(along.z + spread * 1.3 * chance(n + 20), NET.from + 0.25, NET.to - 0.3),
+      ));
+    }
+    const path = BABYLON.Curve3.CreateCatmullRomSpline([...points, eye], 13).getPoints();
+    return path.map((at, n) => {
+      if (n < 3 || n > path.length - 4) return n === 0 ? knot : n === path.length - 1 ? eye : v3(at.x, netTop(at.x, at.z) + 0.06, at.z);
+      const dip = Math.max(0, Math.sin((at.z / NET_PITCH) * 2.4 + at.x * 3));
+      return v3(at.x, netTop(at.x, at.z) + layer - 0.045 * dip, at.z);
+    });
+  };
+  const measure = (path) => path.reduce((sum, at, n) => (n ? sum + BABYLON.Vector3.Distance(path[n - 1], at) : 0), 0);
+  // Procura o desalinho que gasta exatamente o comprimento do cabo.
+  let [low, high] = [0, 1.5];
+  for (let n = 0; n < 14; n++) {
+    const middle = (low + high) / 2;
+    if (measure(lay(middle)) < SEINE.strop) low = middle; else high = middle;
   }
-  shop.tube(mats.rope, [...path, eye], 0.008, 5);
+  const path = lay(low);
+  shop.tube(mats.hawser, path, 0.009, 5);
 }
 
 /** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas e as argolas. */
@@ -540,7 +566,7 @@ function buildNet(shop, mats) {
     piece: (at) => shop.sphere(mats.lead, 0.06, at, 2),
   });
   // Argolas: pousadas soltas em cima do monte, cada uma presa ao chumbo por um cabo de duas
-  // braças, com a folga colhida ao lado. É esse cabo que, no fecho, puxa o fundo para o centro.
+  // braças, com a folga largada ao acaso. É esse cabo que, no fecho, puxa o fundo para o centro.
   const rings = leads.near.map((knot, i) => {
     const wobble = (n) => Math.sin(i * n + n);
     const z = -0.33 + (knot.z + 0.35) * 0.86 + 0.02 * wobble(2.3);
@@ -550,8 +576,8 @@ function buildNet(shop, mats) {
     shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2 + 0.5 * wobble(4.7), yaw, 0], 12);
     const eye = v3(at.x + 0.06 * Math.cos(yaw), at.y, at.z - 0.06 * Math.sin(yaw));
     buildStrop(shop, mats, knot, eye, i);
-    shop.sphere(mats.rope, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 2);
-    shop.sphere(mats.rope, 0.04, eye.asArray(), 2);
+    shop.sphere(mats.hawser, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 2);
+    shop.sphere(mats.hawser, 0.04, eye.asArray(), 2);
     return at;
   });
   return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]], rings };
