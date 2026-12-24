@@ -190,6 +190,7 @@ button {
 @media (max-width: 340px) {
   #hud { gap: 4px; }
   .stat { padding: 6px; }
+  .label { font-size: 10px; }
 }
 
 /* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */

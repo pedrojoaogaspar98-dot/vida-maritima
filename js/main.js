@@ -2,6 +2,7 @@
 import { createOcean } from './ocean.js';
 import { createBoat } from './boat.js';
 import { createPort } from './port.js';
+import { createBeach } from './beach.js';
 import { createControls } from './controls.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
@@ -11,7 +12,7 @@ import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { isMenuOpen } from './menu.js';
 
-const START_MONEY = 50000; // Kz
+const START_MONEY = 15000; // Kz
 const HOLD_CAPACITY = 200; // kg de peixe
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
@@ -37,6 +38,7 @@ function createEnvironment(scene) {
   sun.intensity = 0.85;
   sun.diffuse = BABYLON.Color3.FromHexString('#fff0d2');
 
+  environment.sun = sun;
   createSky(scene, environment);
   return environment;
 }
@@ -155,15 +157,19 @@ function start() {
   const environment = createEnvironment(scene);
   const ocean = createOcean(scene, environment);
   const port = createPort(scene);
-  const boat = createBoat(scene, port.berth);
+  const beach = createBeach(scene);
+  const colliders = [...port.colliders, beach.collider];
+  const boat = createBoat(scene, beach.berth, environment.sun);
   const zones = createZones(scene);
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
   const hud = createHud();
-  const minimap = createMinimap(port, zones.list);
+  const minimap = createMinimap({
+    areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker,
+  }, zones.list);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
-  const refuel = createRefuel(port.refuelArea, boat, player, hud);
+  const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
   const fishing = createFishing(zones, boat, hold, hud);
 
@@ -171,7 +177,7 @@ function start() {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
-    boat.update(dt, controls.read(), ocean, port.colliders);
+    boat.update(dt, controls.read(), ocean, colliders);
     chase.update(dt, ocean);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);

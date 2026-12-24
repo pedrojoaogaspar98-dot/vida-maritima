@@ -30,14 +30,16 @@
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
-- `js/boat.js`: modelo, condução, combustível, flutuação, colisões
+- `js/arte.js`: modelo 3D da arte (casco, rede, guincho, motor fora de borda)
+- `js/beach.js`: praia, base e destino do jogador
+- `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
-- `js/minimap.js`: mini-mapa (desenha `mapAreas` e `mapMarker` do porto)
+- `js/minimap.js`: mini-mapa (áreas do porto e da praia, destino Praia)
 - `js/impact.js`: som, vibração e abanão da câmara ao bater
 - `js/zones.js`: zonas de pesca, boias e marcadores 🐟
 - `js/fishing.js`: pescar, progresso, captura, espera por zona
-- `js/refuel.js`: abastecer no cais (250 Kz por litro)
+- `js/refuel.js`: abastecer na praia ou no cais (250 Kz por litro)
 
 Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).

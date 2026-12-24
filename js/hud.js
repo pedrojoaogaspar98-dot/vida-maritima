@@ -1,5 +1,6 @@
 // Informação no ecrã: velocidade, combustível, dinheiro, avisos e ecrã inteiro.
 
+const DRUM_LITRES = 60; // um bidão
 const MESSAGE_TIME = 4000; // ms que uma mensagem fica no ecrã
 const LOW_FUEL = 0.2; // fração do depósito
 
@@ -7,6 +8,12 @@ const $ = (id) => document.getElementById(id);
 
 /** 30000 → "30.000" */
 export const formatNumber = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
+
+/** 11.8 → "11,8 bidões"; 1 → "1 bidão" */
+function formatDrums(count) {
+  const rounded = Math.round(count * 10) / 10;
+  return `${String(rounded).replace('.', ',')} ${rounded === 1 ? 'bidão' : 'bidões'}`;
+}
 
 function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
@@ -29,6 +36,7 @@ function setupFullscreen(button) {
 export function createHud() {
   const speed = $('hud-speed');
   const fuel = $('hud-fuel');
+  const drums = $('hud-drums');
   const fuelBar = $('hud-fuel-bar');
   const money = $('hud-money');
   const fish = $('hud-fish');
@@ -54,6 +62,7 @@ export function createHud() {
       const ratio = state.fuel / state.fuelCapacity;
       setText(speed, state.knots.toFixed(1).replace('.', ','));
       setText(fuel, String(Math.ceil(state.fuel)));
+      setText(drums, formatDrums(Math.ceil(state.fuel) / DRUM_LITRES));
       setText(money, formatNumber(state.money));
       setText(fish, String(state.fish));
       fuelBar.style.transform = `scaleX(${ratio.toFixed(3)})`;

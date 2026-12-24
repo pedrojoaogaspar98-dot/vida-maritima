@@ -1,8 +1,8 @@
-// Abastecimento no cais: quando é possível, quanto custa e o que dizer ao jogador.
+// Abastecimento na praia e no cais: quando é possível, quanto custa e o que dizer ao jogador.
 import { formatNumber } from './hud.js';
 
 const PRICE = 250;        // Kz por litro
-const MAX_DISTANCE = 12;  // m do centro do barco à beira do cais
+const MAX_DISTANCE = 12;  // m do centro do barco à margem
 const SHOW_SPEED = 1;     // m/s: quase parado
 const HIDE_SPEED = 1.5;   // m/s: folga para o botão não piscar
 
@@ -32,7 +32,7 @@ function refuel(boat, player) {
     : { text: `Dinheiro insuficiente: abasteceste só ${summary}`, ok: false };
 }
 
-export function createRefuel(area, boat, player, hud) {
+export function createRefuel(areas, boat, player, hud) {
   const button = document.getElementById('btn-refuel');
   button.addEventListener('click', () => {
     const { text, ok } = refuel(boat, player);
@@ -42,7 +42,7 @@ export function createRefuel(area, boat, player, hud) {
   return {
     update() {
       const limit = button.hidden ? SHOW_SPEED : HIDE_SPEED;
-      const available = Math.abs(boat.speed) < limit && distanceTo(area, boat.position) < MAX_DISTANCE;
+      const available = Math.abs(boat.speed) < limit && areas.some((area) => distanceTo(area, boat.position) < MAX_DISTANCE);
       if (button.hidden === available) button.hidden = !available;
     },
   };

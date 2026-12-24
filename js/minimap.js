@@ -2,9 +2,9 @@
 
 const RANGE = 260; // metros do centro à margem
 const REFRESH = 0.05; // s entre desenhos
-const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', port: '#ffcf4a', boat: '#ffffff' };
+const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', boat: '#ffffff' };
 
-export function createMinimap(port, zones) {
+export function createMinimap({ areas, destination }, zones) {
   const canvas = document.getElementById('minimap');
   const ctx = canvas.getContext('2d');
   let elapsed = REFRESH;
@@ -19,17 +19,19 @@ export function createMinimap(port, zones) {
     return size;
   }
 
-  function drawPortMarker(x, y) {
-    ctx.fillStyle = COLORS.port;
-    ctx.strokeStyle = '#3a2c00';
-    ctx.lineWidth = 1;
+  function drawDestination({ icon, name }, x, y) {
     ctx.beginPath();
-    ctx.arc(x, y, 7, 0, 2 * Math.PI);
+    ctx.arc(x, y, 9, 0, 2 * Math.PI);
+    ctx.fillStyle = COLORS.destination;
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#3a2c00';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(icon, x, y + 1);
     ctx.font = 'bold 10px system-ui, sans-serif';
-    ctx.fillText('P', x, y + 0.5);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0a2c3d';
+    ctx.strokeText(name, x, y + 15);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(name, x, y + 15);
   }
 
   /** Círculo da zona e 🐟; apagado enquanto a zona descansa. */
@@ -79,7 +81,7 @@ export function createMinimap(port, zones) {
       ctx.textBaseline = 'middle';
       ctx.fillStyle = COLORS.water;
       ctx.fillRect(0, 0, size, size);
-      for (const area of port.mapAreas) {
+      for (const area of areas) {
         ctx.fillStyle = COLORS[area.type];
         ctx.fillRect(toX(area.minX), toY(area.maxZ),
           (area.maxX - area.minX) * scale, (area.maxZ - area.minZ) * scale);
@@ -87,7 +89,9 @@ export function createMinimap(port, zones) {
 
       // Longe, os marcadores ficam na margem a indicar a direção.
       const clamp = (value) => Math.max(10, Math.min(size - 10, value));
-      drawPortMarker(clamp(toX(port.mapMarker.x)), clamp(toY(port.mapMarker.z)));
+      const markerX = Math.max(17, Math.min(size - 17, toX(destination.x)));
+      const markerY = Math.max(24, Math.min(size - 24, toY(destination.z)));
+      drawDestination(destination, markerX, markerY);
       for (const zone of zones) {
         const x = toX(zone.x);
         const y = toY(zone.z);
