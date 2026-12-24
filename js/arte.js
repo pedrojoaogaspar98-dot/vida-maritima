@@ -287,9 +287,9 @@ function createWorkshop(scene) {
       mesh.rotation.set(rx, ry, rz);
       return add(mesh, material);
     },
-    tube(material, path, radius) {
+    tube(material, path, radius, tessellation = 8) {
       return add(BABYLON.MeshBuilder.CreateTube('part', {
-        path, radius, tessellation: 8, cap: BABYLON.Mesh.CAP_ALL,
+        path, radius, tessellation, cap: BABYLON.Mesh.CAP_ALL,
       }, scene), material);
     },
     /** Superfície por linhas de pontos, com u ao longo da linha e v entre linhas. */
@@ -428,11 +428,11 @@ function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
 
 // Rede: panagem dobrada em ziguezague, com as boias a bombordo e o chumbo a estibordo.
 // Rede de cerco real: 200 m de comprimento e 24 argolas, uma a cada 8,7 m. No barco vai toda dobrada.
-const SEINE = { rings: 24 };
+const SEINE = { rings: 24, strop: 2 * 1.83 }; // strop: cabo de cada argola, duas braças
 const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 32, bag: 26, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
-// Borda do lado do chumbo: a rede faz um degrau, e as argolas ficam penduradas nele.
-const EDGE = { x: 0.76, drop: 0.2, rings: 0.87 };
+// Borda do lado do chumbo: a rede faz um degrau, onde pousa a ponta da retenida.
+const EDGE = { x: 0.76, drop: 0.2, lead: 0.87 };
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
@@ -474,6 +474,24 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
     piece(path[i].asArray(), count++);
   }
   return { ends: [path[0], path[path.length - 1]], near: corners.filter((_, i) => i % 2 === 0) };
+}
+
+/** Cabo de uma argola: do chumbo à argola, com o comprimento que sobra colhido em voltas soltas. */
+function buildStrop(shop, mats, knot, eye, i) {
+  const x = 0.29 + (i % 2) * 0.13;
+  const z = (knot.z + eye.z) / 2;
+  const reach = Math.hypot(knot.x - x, knot.z - z) + Math.hypot(x - eye.x, z - eye.z);
+  const size = 0.062;
+  const turns = Math.round((SEINE.strop - reach) / (2 * Math.PI * size));
+  const path = [knot, v3(knot.x - 0.08, netTop(knot.x - 0.08, knot.z) + 0.1, knot.z)];
+  for (let n = 0; n <= turns * 10; n++) {
+    const angle = (n / 10) * 2 * Math.PI;
+    const loose = size * (1 + 0.22 * Math.sin(n * 0.44 + i));
+    const at = v3(x + 1.25 * loose * Math.cos(angle), 0, z + 0.85 * loose * Math.sin(angle));
+    at.y = Math.max(netTop(at.x, at.z), netTop(x, z) - 0.03) + 0.02 + 0.045 * (n / (turns * 10));
+    path.push(at);
+  }
+  shop.tube(mats.rope, [...path, eye], 0.008, 5);
 }
 
 /** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas e as argolas. */
@@ -521,12 +539,17 @@ function buildNet(shop, mats) {
     pitch: (leadTo - leadFrom) / (2 * (SEINE.rings - 1)), // uma argola em cada volta de fora
     piece: (at) => shop.sphere(mats.lead, 0.06, at, 2),
   });
-  // Argolas: cada uma pende da linha do chumbo por um fio curto, atado nas duas pontas.
-  const rings = leads.near.map((knot) => {
-    const at = v3(EDGE.rings, netTop(EDGE.rings, knot.z) + 0.08, knot.z);
-    const eye = v3(at.x - 0.012, at.y + 0.06, at.z);
-    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2, 0, 0], 12);
-    shop.tube(mats.rope, [knot, v3((knot.x + eye.x) / 2 + 0.035, (knot.y + eye.y) / 2 + 0.045, at.z), eye], 0.011);
+  // Argolas: pousadas soltas em cima do monte, cada uma presa ao chumbo por um cabo de duas
+  // braças, com a folga colhida ao lado. É esse cabo que, no fecho, puxa o fundo para o centro.
+  const rings = leads.near.map((knot, i) => {
+    const wobble = (n) => Math.sin(i * n + n);
+    const z = -0.33 + (knot.z + 0.35) * 0.86 + 0.02 * wobble(2.3);
+    const x = 0.02 + 0.07 * wobble(1.9);
+    const at = v3(x, netTop(x, z) + 0.065, z);
+    const yaw = 0.45 * wobble(3.1);
+    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2 + 0.5 * wobble(4.7), yaw, 0], 12);
+    const eye = v3(at.x + 0.06 * Math.cos(yaw), at.y, at.z - 0.06 * Math.sin(yaw));
+    buildStrop(shop, mats, knot, eye, i);
     shop.sphere(mats.rope, 0.05, knot.add(v3(0.03, 0, 0)).asArray(), 2);
     shop.sphere(mats.rope, 0.04, eye.asArray(), 2);
     return at;
@@ -616,15 +639,16 @@ function buildNetLines(shop, mats, ends, winch, stowed) {
   const wallZ = BOW_WALL_Z - 0.075;
   const side = (z, y) => widthAt(closestSection(z), y) - 0.1;
   const rings = [...ends.rings].reverse();
-  const end = rings[rings.length - 1].add(v3(0, 0.01, -0.12));
+  const end = over(EDGE.lead, -1.77, 0.09);
   const route = curve([
     stowed[stowed.length - 1],
     ...[2.5, 2.2, 1.9].map((z) => v3(-side(z, 1.27), 1.27, z)),
-    v3(0.12 - side(BOW_WALL_Z, deck), deck, wallZ + 0.03), v3(-0.7, deck, wallZ), v3(0, deck, wallZ), v3(0.5, deck, wallZ),
-    over(0.68, 1.42, 0.1), over(0.74, 1.3, 0.11), over(0.82, 1.14, 0.1), ...rings, end,
+    v3(0.12 - side(BOW_WALL_Z, deck), deck, wallZ + 0.03), v3(-0.7, deck, wallZ), v3(-0.45, deck, wallZ),
+    over(-0.24, 1.36, 0.1), over(-0.12, 1.16, 0.12), over(-0.03, 0.98, 0.1), ...rings,
+    over(0.25, -1.57, 0.1), over(0.55, -1.68, 0.13), end,
   ]);
   shop.tube(mats.hawser, [...stowed, ...route.slice(1)], 0.026);
-  for (const x of [-0.7, -0.2, 0.3]) shop.ring(mats.metal, 0.1, 0.018, [x, deck + 0.008, wallZ], [0, 0, Math.PI / 2], 14);
+  for (const x of [-0.72, -0.5]) shop.ring(mats.metal, 0.1, 0.018, [x, deck + 0.008, wallZ], [0, 0, Math.PI / 2], 14);
 
   // Manilha na ponta da retenida; dela parte a espia, junto à borda, pelo passa-cabos, até ao guincho.
   const from = buildShackle(shop, mats, end.add(v3(0, 0, -0.03)), -1);
