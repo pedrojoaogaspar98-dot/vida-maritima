@@ -33,16 +33,17 @@
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente parte do pico da proa. Os outros dois prendem no piso da proa, um de cada lado, perto do poste.
 - **Rede no meio:** é uma **rede de cerco**. Enche o espaço todo, de divisão a divisão, dobrada em camadas em ziguezague. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, as boias ficam de um lado e o chumbo do outro. O que entra primeiro na água fica por cima.
-- **Argolas e retenida:** cada argola de metal pende da linha do chumbo, a parte de baixo da rede, por um fio curto. Nunca soltas em cima da rede. A retenida (cabo verde de fecho) vai enfiada por dentro de todas, de uma ponta à outra. As suas pontas ligam às espias que vão, pelo passa-cabos, ao cabrestante do guincho. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.
+- **Argolas:** cada argola de metal pende da linha do chumbo, a parte de baixo da rede, por um fio curto. Nunca soltas em cima da rede.
+- **Retenida (o utilizador também lhe chama artinida):** é um cabo verde só, contínuo, por esta ordem: caixa da proa (esquerda) → por dentro de todas as argolas → manilha e destorcedor → espia → passa-cabos → cabrestante do guincho. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco. Nunca com pontas soltas, nem molhos de cabo em cima da rede.
 - **Saco:** malha mais apertada e forte, na ponta da rede junto à proa, ao lado do espaço do peixe.
-- **Pontas da rede:** juntam-se em cabrestos e ligam, por manilhas e destorcedores, a espias curtas. A da frente fica segura pelo guincho e a de trás na divisão da popa.
+- **Pontas da rede:** juntam-se em cabrestos e ligam, por manilhas e destorcedores, a cabos curtos cor de corda, para só a retenida e a sua espia serem verdes. A da frente fica segura pelo guincho e a de trás na divisão da popa.
 - **Uso do guincho (para quando se fizer o lançamento e a alagem):** quase nunca enrola a rede toda. Segura a ponta antes de lançar, trava e controla a saída das espias, puxa a retenida para fechar a rede e puxa os cabos na volta, com 3 a 5 voltas no cabrestante. A tripulação arruma a rede no meio.
 - O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras azuis, sem pernas, assentes na divisão da proa e no piso da proa. Não entra no meio, que é só da rede.
 - Os pisos da proa e da popa são do mesmo azul do barco.
 - O guincho é uma máquina: tambor em forma de caixa arredondada (como o depósito de um gerador, mais pequeno), cabrestante, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
 - O depósito do gasóleo é vermelho, em caixa arredondada como o de um gerador, mais pequeno. O tambor é de metal.
-- **Caixa dos cabos:** no piso da proa, do lado esquerdo. Grande, azul, aberta em cima e cheia, de parede a parede, de cabo verde enrolado. As espias e a retenida são do mesmo cabo verde. O cabo sai por uma guia de metal no rebordo, com o caminho livre.
-- **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabrestante, para a retenida não roçar no casco. O rolo de cabo ao pé do guincho é compacto e fica numa prateleira azul, sem tocar na rede nem na borda.
+- **Caixa dos cabos:** no piso da proa, do lado esquerdo. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada. O cabo sai por uma guia de metal no rebordo.
+- **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabrestante, para a espia não roçar no casco.
 - Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
 
