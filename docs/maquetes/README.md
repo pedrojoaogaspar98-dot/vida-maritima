@@ -16,6 +16,11 @@ Direção pedida: **simulador 3D realista**, com este aspeto ou mais realista. N
 | `09-peixeiras.webp` | Peixeiras | Peixe em kg, oferta única, Aceitar, Negociar |
 | `10-navegar-sonda.webp` | Navegar com sonda | Profundidade, temperatura da água, ecos de peixe, fundo do mar |
 
+## Fases da carreira
+
+- **Mestre artesanal (fase atual):** valem `08-praia` e `09-peixeiras`.
+- **Capitão (mais tarde):** `07-mercado`. Não fazer agora.
+
 ## A corrigir ao implementar
 
 A regra do jogo proíbe cana, anzol e linha, mas aparecem em:

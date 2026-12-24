@@ -23,6 +23,7 @@
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir esse visual, ou mais realista. Não inventar outro estilo.
 - Objetivo: simulador 3D realista.
+- Fase atual da carreira: Mestre artesanal, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
