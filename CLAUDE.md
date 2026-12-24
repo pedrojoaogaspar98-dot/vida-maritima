@@ -39,7 +39,7 @@
 - Os pisos da proa e da popa são do mesmo azul do barco.
 - O guincho é uma máquina: tambor em forma de caixa arredondada (como o depósito de um gerador, mais pequeno), cabrestante, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
 - O depósito do gasóleo é vermelho, em caixa arredondada como o de um gerador, mais pequeno. O tambor é de metal.
-- **Caixa dos cabos:** no piso da proa, do lado esquerdo, com os cabos enrolados lá dentro.
+- **Caixa dos cabos:** no piso da proa, do lado esquerdo. Grande, azul, aberta em cima e cheia de cabos enrolados.
 - Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
 

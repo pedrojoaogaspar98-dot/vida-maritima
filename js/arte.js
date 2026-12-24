@@ -14,7 +14,7 @@ const PLANKS = 8;
 const STERN_WALL_Z = -2.5;
 const BOW_WALL_Z = 1.65;
 // Fim do piso da ponta da proa; daqui à divisão fica o espaço aberto do peixe.
-const BOW_DECK_Z = 3.05;
+const BOW_DECK_Z = 2.8;
 // Topo da divisão e do piso da proa: a madeira do guincho assenta direta nos dois.
 const BEARING_Y = STRUCTURE_Y + 0.065;
 
@@ -512,8 +512,7 @@ function buildNet(shop, mats) {
 }
 
 /** Cabo enrolado em voltas largas, solto para correr livre. Devolve a altura do topo. */
-function buildCoil(shop, material, { x, z }, y, [across, along] = [0.2, 0.2]) {
-  const turns = 6;
+function buildCoil(shop, material, { x, z }, y, [across, along] = [0.2, 0.2], turns = 6) {
   const path = Array.from({ length: turns * 20 + 1 }, (_, i) => {
     const angle = (i / 20) * 2 * Math.PI;
     const loose = 1 + 0.12 * Math.sin(i * 0.26);
@@ -572,21 +571,43 @@ function buildNetLines(shop, mats, ends, winch) {
   }
 }
 
-/** Caixa dos cabos: aberta em cima, pousada no piso da proa a bombordo, com os cabos enrolados. */
+/** Caixa dos cabos: grande, azul e aberta em cima, encostada à borda esquerda e cheia de cabos. */
 function buildCableBox(shop, mats) {
-  const [width, height, depth] = [0.54, 0.25, 0.38];
-  const [x, z] = [-0.52, 3.29];
-  const y = Math.max(bowDeckY(z - depth / 2), bowDeckY(z + depth / 2));
-  shop.box(mats.wall, [width, 0.03, depth], [x, y + 0.015, z]);
-  for (const s of [-1, 1]) {
-    shop.box(mats.wall, [width, height, 0.03], [x, y + height / 2, z + (s * (depth - 0.03)) / 2]);
-    shop.box(mats.wall, [0.03, height, depth], [x + (s * (width - 0.03)) / 2, y + height / 2, z]);
-    // Rebordo azul.
-    shop.box(mats.trim, [width + 0.03, 0.03, 0.05], [x, y + height, z + (s * (depth - 0.03)) / 2]);
-    shop.box(mats.trim, [0.05, 0.03, depth + 0.03], [x + (s * (width - 0.03)) / 2, y + height, z]);
+  const height = 0.32;
+  const [aft, fore, inner] = [BOW_DECK_Z + 0.05, 3.57, -0.31];
+  const y = Math.max(bowDeckY(aft), bowDeckY(fore));
+  // O lado de fora acompanha a curva do casco.
+  const outer = (z) => 0.07 - widthAt(closestSection(z), y);
+  const corners = [[inner, aft], [inner, fore], [outer(fore), fore], [outer(aft), aft]];
+  shop.surface(mats.deck, [[corners[3], corners[2]], [corners[0], corners[1]]]
+    .map((row) => row.map(([x, z]) => v3(x, y + 0.012, z))));
+  corners.forEach(([x, z], i) => {
+    const [nx, nz] = corners[(i + 1) % 4];
+    const length = Math.hypot(nx - x, nz - z);
+    const turn = [0, Math.atan2(-(nz - z), nx - x), 0];
+    const middle = [(x + nx) / 2, (z + nz) / 2];
+    shop.box(mats.deck, [length, height, 0.03], [middle[0], y + height / 2, middle[1]], turn);
+    shop.box(mats.trim, [length + 0.04, 0.035, 0.055], [middle[0], y + height, middle[1]], turn);
+  });
+
+  // Cabos enrolados de parede a parede, uns dentro dos outros, até à boca da caixa.
+  const squash = (n) => Math.sign(n) * Math.abs(n) ** 0.7;
+  const inside = (u, v) => {
+    const at = (aft + fore) / 2 + (v * (fore - aft)) / 2;
+    const half = (inner - outer(at)) / 2;
+    return [inner - half + u * (half - 0.045), (aft + fore) / 2 + v * ((fore - aft) / 2 - 0.045)];
+  };
+  for (let ring = 0; ring < 6; ring++) {
+    const size = 1 - ring * 0.165;
+    const top = y + height - 0.015 + 0.012 * Math.sin(ring * 2.3);
+    const path = Array.from({ length: 4 * 24 + 1 }, (_, i) => {
+      const angle = (i / 24) * 2 * Math.PI + ring * 1.1;
+      const loose = size * (1 - 0.04 * (1 + Math.sin(i * 0.23 + ring)));
+      const [x, z] = inside(squash(Math.cos(angle)) * loose, squash(Math.sin(angle)) * loose);
+      return v3(x, top - (4 - i / 24) * 0.036, z);
+    });
+    shop.tube(ring % 3 === 1 ? mats.rope : mats.hawser, path, 0.024);
   }
-  buildCoil(shop, mats.hawser, { x, z }, y + 0.02, [0.19, 0.12]);
-  buildCoil(shop, mats.rope, { x, z }, y + 0.02, [0.11, 0.055]);
 }
 
 /** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
@@ -612,7 +633,7 @@ function buildBow(shop, mats) {
   const top = v3(0, mastTop - 0.1, mastZ);
   shop.tube(mats.rope, [top, v3(0, 2.24, 5.68)], 0.014);
   shop.box(mats.rope, [0.18, 0.05, 0.22], [0, 2.2, 5.735], [0.42, 0, 0]);
-  for (const x of [-0.5, 0.5]) {
+  for (const x of [-0.255, 0.5]) { // o da esquerda passa entre o poste e a caixa dos cabos
     const z = mastZ + 0.18;
     const foot = bowDeckY(z);
     shop.tube(mats.rope, [top, v3(x, foot + 0.06, z)], 0.014);
