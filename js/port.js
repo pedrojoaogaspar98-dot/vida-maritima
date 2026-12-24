@@ -213,6 +213,7 @@ export function createPort(scene) {
 
   return {
     colliders: [QUAY, LAND],
+    refuelArea: QUAY,
     /** Áreas a desenhar no mini-mapa, de baixo para cima, e posição do marcador do porto. */
     mapAreas: [{ ...LAND, type: 'land' }, { ...QUAY, type: 'quay' }],
     mapMarker: { x: (QUAY.minX + QUAY.maxX) / 2, z: (QUAY.minZ + QUAY.maxZ) / 2 },

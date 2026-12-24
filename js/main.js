@@ -6,6 +6,7 @@ import { createControls } from './controls.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
+import { createRefuel } from './refuel.js';
 
 const START_MONEY = 50000; // Kz
 const MAX_PIXEL_RATIO = 1.5;
@@ -157,6 +158,7 @@ function start() {
   const minimap = createMinimap(port);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
+  const refuel = createRefuel(port.refuelArea, boat, player, hud);
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
@@ -169,6 +171,7 @@ function start() {
     ocean.follow(boat, chase.camera.position);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money });
     minimap.update(dt, boat);
+    refuel.update();
     checkQuality(seconds);
   });
 

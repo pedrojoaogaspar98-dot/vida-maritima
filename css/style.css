@@ -98,6 +98,23 @@ button {
   pointer-events: none;
 }
 
+#notice.ok { background: rgba(24, 110, 70, .9); }
+
+/* Ao alto fica por baixo do mini-mapa; deitado, à esquerda, por cima dos botões de virar. */
+#btn-refuel {
+  position: absolute;
+  top: calc(190px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  height: 58px;
+  padding: 0 24px;
+  border-radius: 29px;
+  background: rgba(214, 140, 20, .92);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Botões de condução: virar à esquerda, acelerar por cima de travar à direita */
 .pad {
   position: absolute;
@@ -130,6 +147,13 @@ button {
     height: min(116px, 34vh);
   }
   #notice { right: calc(190px + var(--safe-r)); }
+  #btn-refuel {
+    top: auto;
+    bottom: calc(24px + var(--button) + var(--safe-b));
+    left: calc(14px + var(--safe-l));
+    transform: none;
+    height: min(58px, 18vh);
+  }
 }
 
 @media (max-width: 380px) {

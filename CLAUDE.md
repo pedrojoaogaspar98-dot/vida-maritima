@@ -16,7 +16,7 @@
 ## Fases
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
-- **Fase 1 (atual):** mar, porto de Luanda, lancha, condução, câmara, HUD, ecrã inteiro.
+- **Fase 1 (atual):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (não começar sem pedido):** peixe, rede, mercado e tripulação.
 
 ## Ficheiros
@@ -28,5 +28,6 @@
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
 - `js/minimap.js`: mini-mapa (desenha `mapAreas` e `mapMarker` do porto)
 - `js/impact.js`: som, vibração e abanão da câmara ao bater
+- `js/refuel.js`: abastecer no cais (250 Kz por litro)
 
 Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).
