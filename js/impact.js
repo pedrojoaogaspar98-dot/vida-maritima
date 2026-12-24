@@ -1,4 +1,5 @@
 // Sensação de batida: som, vibração e abanão da câmara. Não mexe na física.
+import { settings } from './settings.js';
 
 const MIN_SPEED = 0.8;   // m/s contra a parede; abaixo disto é só encostar
 const FULL_SPEED = 8;    // m/s a que a batida é máxima
@@ -44,8 +45,8 @@ export function createImpactFeedback() {
   function hit() {
     // O Chrome só permite som e vibração depois do primeiro toque no ecrã.
     if (!navigator.userActivation?.hasBeenActive) return;
-    navigator.vibrate?.(Math.round(60 + 200 * strength));
-    if (!window.AudioContext) return;
+    if (settings.vibration) navigator.vibrate?.(Math.round(60 + 200 * strength));
+    if (!settings.sound || !window.AudioContext) return;
     audio ??= new AudioContext();
     if (audio.state === 'running') playThud(audio, strength);
     else audio.resume().then(() => playThud(audio, strength)).catch(() => {});

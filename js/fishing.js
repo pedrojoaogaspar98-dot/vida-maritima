@@ -39,7 +39,7 @@ export function createFishing(zones, boat, hold, hud) {
     button.hidden = !zone || fishing;
     if (!zone) return;
     const waiting = zone.cooldown > 0;
-    const label = waiting ? `⏳ Espera ${Math.ceil(zone.cooldown)} s` : '🎣 PESCAR';
+    const label = waiting ? `⏳ Espera ${Math.ceil(zone.cooldown)} s` : '🕸️ PESCAR';
     button.disabled = waiting;
     if (button.textContent !== label) button.textContent = label;
   }

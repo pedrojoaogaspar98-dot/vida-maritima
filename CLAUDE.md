@@ -21,6 +21,8 @@
 
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
+- `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
+- `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/boat.js`: modelo, condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade

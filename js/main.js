@@ -9,6 +9,7 @@ import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
+import { isMenuOpen } from './menu.js';
 
 const START_MONEY = 50000; // Kz
 const HOLD_CAPACITY = 200; // kg de peixe
@@ -185,7 +186,7 @@ function start() {
 
   window.addEventListener('resize', () => engine.resize());
   scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
-  engine.runRenderLoop(() => scene.render());
+  engine.runRenderLoop(() => { if (!isMenuOpen()) scene.render(); });
 }
 
 function fail(message) {

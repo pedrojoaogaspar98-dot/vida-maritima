@@ -191,3 +191,72 @@ button {
   #hud { gap: 4px; }
   .stat { padding: 6px; }
 }
+
+/* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */
+#menu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #d9966a url("../assets/menu-blur.webp") center / cover;
+}
+/* Ao alto enche o ecrã, cortando só margens sem logótipo nem botões. */
+.menu-stage {
+  --fit: calc(100cqh * .5625);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(max(100cqw, var(--fit)), 100cqw / .79, var(--fit) / .83);
+  aspect-ratio: 1125 / 2000;
+  transform: translate(-50%, -50%);
+}
+/* Deitado mostra a faixa do logótipo até ao último botão. */
+@container (orientation: landscape) {
+  .menu-stage { width: calc(var(--fit) / .64); transform: translate(-50%, -39.5%); }
+}
+.menu-stage img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.menu-stage button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+.menu-stage button:active { background: rgba(255, 255, 255, .3); }
+.menu-stage button:focus-visible { outline: 3px solid #fff; }
+#menu-play { left: 18.4%; top: 35.8%; width: 63.6%; height: 11.5%; }
+#menu-help { left: 20.9%; top: 50.9%; width: 57.7%; height: 8.5%; }
+#menu-options { left: 25.6%; top: 62.1%; width: 47.9%; height: 8.5%; }
+
+.panel {
+  width: min(420px, 90%);
+  max-height: 88%;
+  padding: 18px 20px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  background: #0e4f7d;
+  color: #fff;
+}
+.panel::backdrop { background: rgba(0, 20, 35, .6); }
+.panel h2 { margin: 0 0 10px; outline: none; text-align: center; }
+.panel ul { margin: 0 0 16px; padding-left: 20px; line-height: 1.4; }
+.panel li { margin-bottom: 8px; }
+.panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  font-size: 18px;
+}
+.panel input { width: 30px; height: 30px; accent-color: #4caf2f; }
+.panel button {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 8px;
+  border-radius: 25px;
+  background: #3d9a22;
+  font-weight: 700;
+}

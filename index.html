@@ -7,7 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>Vida Marítima</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+  <link rel="preload" as="image" href="assets/menu.webp">
   <link rel="stylesheet" href="css/style.css">
+  <script type="module" async src="js/menu.js"></script>
   <script defer src="https://cdn.babylonjs.com/v9.40.0/babylon.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
@@ -28,7 +30,7 @@
   <div id="notice" hidden></div>
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
-  <button id="btn-fish" type="button" hidden>🎣 PESCAR</button>
+  <button id="btn-fish" type="button" hidden>🕸️ PESCAR</button>
   <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
 
   <div class="pad pad-left">
@@ -41,6 +43,39 @@
   </div>
 
   <div id="loading">A carregar…</div>
+
+  <div id="menu">
+    <div class="menu-stage">
+      <img src="assets/menu.webp" width="1125" height="2000" alt="Vida Marítima">
+      <button id="menu-play" type="button" aria-label="Jogar"></button>
+      <button id="menu-help" type="button" aria-label="Como jogar"></button>
+      <button id="menu-options" type="button" aria-label="Opções"></button>
+    </div>
+  </div>
+
+  <dialog id="panel-help" class="panel" aria-labelledby="help-title">
+    <form method="dialog">
+      <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
+      <ul>
+        <li><b>Conduzir:</b> ACELERAR e TRAVAR/ré à direita, ◀&#xFE0E; ▶&#xFE0E; à esquerda.</li>
+        <li><b>Pescar:</b> segue os 🐟 no mini-mapa, para dentro das boias e toca em 🕸️ PESCAR.</li>
+        <li><b>Porão:</b> leva até 200 kg de peixe.</li>
+        <li><b>Abastecer:</b> encosta ao cais (P), para e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
+        <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
+      </ul>
+      <button>FECHAR</button>
+    </form>
+  </dialog>
+
+  <dialog id="panel-options" class="panel" aria-labelledby="options-title">
+    <form method="dialog">
+      <h2 id="options-title">Opções</h2>
+      <label>Som <input type="checkbox" data-setting="sound"></label>
+      <label>Vibração <input type="checkbox" data-setting="vibration"></label>
+      <button>FECHAR</button>
+    </form>
+  </dialog>
+
   <noscript>Este jogo precisa de JavaScript.</noscript>
 </body>
 </html>
