@@ -267,6 +267,18 @@ function createWorkshop(scene) {
       mesh.position.set(x, y, z);
       return add(mesh, material);
     },
+    /** Caixa de cantos redondos; quanto menor a potência, mais quadrada. */
+    rounded(material, [w, h, d], [x, y, z], power = 0.4) {
+      const mesh = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 12 }, scene);
+      const squash = (n) => Math.sign(n) * Math.abs(n) ** power;
+      const positions = mesh.getVerticesData('position').map((n, i) => squash(n) * [w, h, d][i % 3] / 2);
+      const normals = [];
+      BABYLON.VertexData.ComputeNormals(positions, mesh.getIndices(), normals);
+      mesh.setVerticesData('position', positions);
+      mesh.setVerticesData('normal', normals);
+      mesh.position.set(x, y, z);
+      return add(mesh, material);
+    },
     ring(material, diameter, thickness, [x, y, z], [rx, ry, rz] = [0, 0, 0], tessellation = 20) {
       const mesh = BABYLON.MeshBuilder.CreateTorus('part', { diameter, thickness, tessellation }, scene);
       mesh.position.set(x, y, z);
@@ -500,12 +512,13 @@ function buildNet(shop, mats) {
 }
 
 /** Cabo enrolado em voltas largas, solto para correr livre. Devolve a altura do topo. */
-function buildCoil(shop, material, { x, z }, y) {
+function buildCoil(shop, material, { x, z }, y, [across, along] = [0.2, 0.2]) {
   const turns = 6;
   const path = Array.from({ length: turns * 20 + 1 }, (_, i) => {
     const angle = (i / 20) * 2 * Math.PI;
-    const radius = 0.2 + 0.025 * Math.sin(i * 0.26);
-    return v3(x + Math.cos(angle) * radius, y + 0.03 + (i / 20) * 0.036, z + Math.sin(angle) * radius);
+    const loose = 1 + 0.12 * Math.sin(i * 0.26);
+    return v3(
+      x + Math.cos(angle) * across * loose, y + 0.03 + (i / 20) * 0.036, z + Math.sin(angle) * along * loose);
   });
   shop.tube(material, path, 0.022);
   return y + 0.05 + turns * 0.036;
@@ -559,6 +572,23 @@ function buildNetLines(shop, mats, ends, winch) {
   }
 }
 
+/** Caixa dos cabos: aberta em cima, pousada no piso da proa a bombordo, com os cabos enrolados. */
+function buildCableBox(shop, mats) {
+  const [width, height, depth] = [0.54, 0.25, 0.38];
+  const [x, z] = [-0.52, 3.29];
+  const y = Math.max(bowDeckY(z - depth / 2), bowDeckY(z + depth / 2));
+  shop.box(mats.wall, [width, 0.03, depth], [x, y + 0.015, z]);
+  for (const s of [-1, 1]) {
+    shop.box(mats.wall, [width, height, 0.03], [x, y + height / 2, z + (s * (depth - 0.03)) / 2]);
+    shop.box(mats.wall, [0.03, height, depth], [x + (s * (width - 0.03)) / 2, y + height / 2, z]);
+    // Rebordo azul.
+    shop.box(mats.trim, [width + 0.03, 0.03, 0.05], [x, y + height, z + (s * (depth - 0.03)) / 2]);
+    shop.box(mats.trim, [0.05, 0.03, depth + 0.03], [x + (s * (width - 0.03)) / 2, y + height, z]);
+  }
+  buildCoil(shop, mats.hawser, { x, z }, y + 0.02, [0.19, 0.12]);
+  buildCoil(shop, mats.rope, { x, z }, y + 0.02, [0.11, 0.055]);
+}
+
 /** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {
   const mastZ = 3.35;
@@ -588,6 +618,8 @@ function buildBow(shop, mats) {
     shop.tube(mats.rope, [top, v3(x, foot + 0.06, z)], 0.014);
     shop.ring(mats.metal, 0.07, 0.018, [x, foot + 0.035, z], [Math.PI / 2, 0, 0], 12);
   }
+
+  buildCableBox(shop, mats);
 
   // Banco do mestre, à frente do poste: tábua larga pregada de borda a borda.
   const benchZ = mastZ + 0.46;
@@ -631,16 +663,15 @@ function buildWinch(shop, mats) {
   shop.cylinder(mats.rubber, [0.15, 0.15, 0.12], [-0.26, 0.4, 0.42], [0, 0, 0], 16);
   shop.tube(mats.rubber, [v3(-0.26, 0.36, 0.42), v3(-0.2, 0.3, 0.42)], 0.03);
 
-  // Tanque de gasóleo, com tampa, letras e tubo para o motor.
-  shop.cylinder(mats.red, [0.32, 0.32, 0.5], [0, 0.72, 0.75], [0, 0, Math.PI / 2], 24);
-  for (const s of [-1, 1]) {
-    shop.box(mats.metal, [0.04, 0.62, 0.05], [s * 0.18, 0.3, 0.8]);
-    shop.ring(mats.metal, 0.32, 0.02, [s * 0.18, 0.72, 0.75], [0, 0, Math.PI / 2]);
-  }
-  shop.cylinder(mats.metal, [0.1, 0.1, 0.06], [-0.12, 0.9, 0.75]);
+  // Depósito de gasóleo: caixa arredondada, como a de um gerador, com junta, tampa e letras.
+  shop.rounded(mats.red, [0.54, 0.27, 0.42], [0, 0.73, 0.76], 0.36);
+  shop.rounded(mats.metal, [0.57, 0.03, 0.45], [0, 0.71, 0.76], 0.36);
+  for (const x of [-0.18, 0.18]) shop.box(mats.metal, [0.04, 0.6, 0.05], [x, 0.31, 0.8]);
+  shop.cylinder(mats.metal, [0.13, 0.13, 0.05], [-0.1, 0.88, 0.76]);
+  shop.cylinder(mats.rubber, [0.1, 0.1, 0.03], [-0.1, 0.915, 0.76]);
   shop.tube(mats.rubber, [v3(-0.1, 0.57, 0.72), v3(-0.18, 0.45, 0.66), v3(-0.12, 0.36, 0.58)], 0.014);
-  const label = BABYLON.MeshBuilder.CreatePlane('part', { width: 0.34, height: 0.085 });
-  label.position.set(0, 0.74, 0.75 - 0.163);
+  const label = BABYLON.MeshBuilder.CreatePlane('part', { width: 0.36, height: 0.09 });
+  label.position.set(0, 0.785, 0.76 - 0.214);
   shop.add(label, mats.dieselLabel);
 
   // Bateria ao lado do motor, com bornes e cabos.
@@ -672,17 +703,7 @@ function buildDrum(scene, mats) {
   const node = new BABYLON.TransformNode('winch-drum', scene);
   const shop = createWorkshop(scene);
   const along = [Math.PI / 2, 0, 0];
-  const box = (material, [w, h, d], z, power) => {
-    const mesh = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 12 }, scene);
-    const squash = (n) => Math.sign(n) * Math.abs(n) ** power;
-    const positions = mesh.getVerticesData('position').map((n, i) => squash(n) * [w, h, d][i % 3] / 2);
-    const normals = [];
-    BABYLON.VertexData.ComputeNormals(positions, mesh.getIndices(), normals);
-    mesh.setVerticesData('position', positions);
-    mesh.setVerticesData('normal', normals);
-    mesh.position.z = z;
-    shop.add(mesh, material);
-  };
+  const box = (material, size, z, power) => shop.rounded(material, size, [0, 0, z], power);
   box(mats.motorTrim, [0.4, 0.34, 0.66], 0, 0.42);
   // Junta a meio e cintas, como na chapa de um depósito.
   for (const z of [-0.17, 0, 0.17]) box(mats.metal, [0.425, 0.365, z ? 0.035 : 0.05], z, 0.42);
@@ -783,7 +804,7 @@ function buildSandbag(shop, mats, [x, y, z], turn) {
 }
 
 function buildGear(shop, mats) {
-  // Pneus de defesa, boia de salvação e cabo na proa.
+  // Pneus de defesa e boia de salvação.
   for (const side of [-1, 1]) {
     for (const z of [-3.0, 2.0]) {
       const s = closestSection(z);
@@ -793,7 +814,6 @@ function buildGear(shop, mats) {
   }
   const s = closestSection(-0.6);
   shop.ring(mats.orange, 0.58, 0.13, [s.beam + 0.07, s.rail - 0.36, -0.6], [0, 0, Math.PI / 2]);
-  for (let i = 0; i < 3; i++) shop.ring(mats.rope, 0.34 - i * 0.05, 0.045, [0, bowDeckY(4.6) + 0.03 + i * 0.04, 4.6], [-0.4, 0, 0]);
 }
 
 /** Motor fora de borda de 40 cavalos. O nó roda com o leme; a hélice gira. */
