@@ -1,0 +1,183 @@
+// Arranque: motor, céu e luz, câmara e ciclo do jogo.
+import { createOcean } from './ocean.js';
+import { createBoat } from './boat.js';
+import { createPort } from './port.js';
+import { createControls } from './controls.js';
+import { createHud } from './hud.js';
+
+const START_MONEY = 50000; // Kz
+const MAX_PIXEL_RATIO = 1.5;
+const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
+
+function createEnvironment(scene) {
+  const environment = {
+    sunDirection: new BABYLON.Vector3(-0.55, 0.5, 0.67).normalize(),
+    horizonColor: BABYLON.Color3.FromHexString('#c3d6dd'),
+    zenithColor: BABYLON.Color3.FromHexString('#3478b5'),
+    fogDensity: 0.0016,
+  };
+
+  scene.clearColor = environment.horizonColor.toColor4(1);
+  scene.ambientColor = BABYLON.Color3.Black();
+  scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+  scene.fogDensity = environment.fogDensity;
+  scene.fogColor = environment.horizonColor;
+
+  const skyLight = new BABYLON.HemisphericLight('sky', BABYLON.Vector3.Up(), scene);
+  skyLight.intensity = 0.62;
+  skyLight.groundColor = BABYLON.Color3.FromHexString('#6f8288');
+  const sun = new BABYLON.DirectionalLight('sun', environment.sunDirection.scale(-1), scene);
+  sun.intensity = 0.85;
+  sun.diffuse = BABYLON.Color3.FromHexString('#fff0d2');
+
+  createSky(scene, environment);
+  return environment;
+}
+
+function createSky(scene, environment) {
+  const material = new BABYLON.ShaderMaterial('sky', scene, {
+    vertexSource: `
+      precision highp float;
+      attribute vec3 position;
+      uniform mat4 worldViewProjection;
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = worldViewProjection * vec4(position, 1.0);
+      }`,
+    fragmentSource: `
+      precision highp float;
+      varying vec3 vDir;
+      uniform vec3 sunDir;
+      uniform vec3 horizonColor;
+      uniform vec3 zenithColor;
+      float hash(vec2 p) {
+        p = fract(p * vec2(0.1031, 0.1030));
+        p += dot(p, p.yx + 33.33);
+        return fract((p.x + p.y) * p.x);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+                   mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        float up = max(d.y, 0.0);
+        vec3 color = mix(horizonColor, zenithColor, pow(up, 0.55));
+        vec2 p = d.xz / (up + 0.12) * 1.6 + 40.0;
+        float n = noise(p) * 0.55 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.15;
+        float cloud = smoothstep(0.52, 0.85, n) * smoothstep(0.04, 0.3, up);
+        color = mix(color, vec3(0.97, 0.97, 0.95), cloud * 0.6);
+        float s = max(dot(d, sunDir), 0.0);
+        color += vec3(1.0, 0.85, 0.6) * (pow(s, 12.0) * 0.16 + pow(s, 180.0) * 0.35);
+        color = mix(color, vec3(1.0, 0.98, 0.9), smoothstep(0.9992, 0.9996, s));
+        gl_FragColor = vec4(color, 1.0);
+      }`,
+  }, { attributes: ['position'], uniforms: ['worldViewProjection', 'sunDir', 'horizonColor', 'zenithColor'] });
+  material.setVector3('sunDir', environment.sunDirection);
+  material.setColor3('horizonColor', environment.horizonColor);
+  material.setColor3('zenithColor', environment.zenithColor);
+  material.backFaceCulling = false;
+
+  const dome = BABYLON.MeshBuilder.CreateSphere('sky', { diameter: 3000, segments: 12 }, scene);
+  dome.material = material;
+  dome.infiniteDistance = true;
+  dome.isPickable = false;
+  dome.applyFog = false;
+}
+
+/**
+ * Câmara atrás do barco. A distância ao barco é fixa e só o ângulo e a altura
+ * são suavizados: assim não treme quando os fotogramas variam.
+ */
+function createChaseCamera(scene, engine, boat) {
+  const camera = new BABYLON.FreeCamera('chase', BABYLON.Vector3.Zero(), scene);
+  camera.minZ = 0.5;
+  camera.maxZ = 3200;
+  const target = new BABYLON.Vector3();
+  let yaw = boat.heading;
+  let baseY = boat.position.y;
+
+  return {
+    camera,
+    update(dt, ocean) {
+      const portrait = engine.getAspectRatio(camera) < 1;
+      camera.fov = portrait ? 1.15 : 0.85;
+      const distance = portrait ? 15 : 13;
+      yaw += (boat.heading - yaw) * (1 - Math.exp(-2.2 * dt));
+      baseY += (boat.position.y - baseY) * (1 - Math.exp(-1.5 * dt));
+
+      const x = boat.position.x - Math.sin(yaw) * distance;
+      const z = boat.position.z - Math.cos(yaw) * distance;
+      camera.position.set(x, Math.max(baseY + 5.6, ocean.heightAt(x, z) + 1.5), z);
+      target.set(boat.position.x + Math.sin(yaw) * 5, baseY + 2, boat.position.z + Math.cos(yaw) * 5);
+      camera.setTarget(target);
+    },
+  };
+}
+
+/** Baixa a resolução aos poucos se o telemóvel não aguentar a fluidez. */
+function createQualityGuard(engine) {
+  let ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+  let elapsed = 0;
+  let frames = 0;
+  engine.setHardwareScalingLevel(1 / ratio);
+  return (seconds) => {
+    if (seconds > 0.5) return; // regresso de uma pausa, não conta
+    elapsed += seconds;
+    frames += 1;
+    if (elapsed < 4) return;
+    if (frames / elapsed < 32 && ratio > 0.7) {
+      ratio = Math.max(0.7, ratio * 0.8);
+      engine.setHardwareScalingLevel(1 / ratio);
+    }
+    elapsed = 0;
+    frames = 0;
+  };
+}
+
+function start() {
+  const canvas = document.getElementById('game');
+  const engine = new BABYLON.Engine(canvas, true, { stencil: false, audioEngine: false });
+  const checkQuality = createQualityGuard(engine);
+  const scene = new BABYLON.Scene(engine);
+  scene.skipPointerMovePicking = true;
+
+  const environment = createEnvironment(scene);
+  const ocean = createOcean(scene, environment);
+  const port = createPort(scene);
+  const boat = createBoat(scene, port.berth);
+  const chase = createChaseCamera(scene, engine, boat);
+  const controls = createControls();
+  const hud = createHud();
+  const player = { money: START_MONEY };
+
+  scene.onBeforeRenderObservable.add(() => {
+    const seconds = engine.getDeltaTime() / 1000;
+    const dt = Math.min(seconds, MAX_STEP);
+    ocean.animate(dt);
+    boat.update(dt, controls.read(), ocean, port.colliders);
+    chase.update(dt, ocean);
+    ocean.follow(boat, chase.camera.position);
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money });
+    checkQuality(seconds);
+  });
+
+  window.addEventListener('resize', () => engine.resize());
+  scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
+  engine.runRenderLoop(() => scene.render());
+}
+
+function fail(message) {
+  document.getElementById('loading').textContent = message;
+}
+
+if (!window.BABYLON) {
+  fail('Não foi possível carregar o motor 3D. Verifica a internet e recarrega a página.');
+} else if (!BABYLON.Engine.isSupported()) {
+  fail('Este browser não suporta 3D (WebGL). Atualiza o Chrome.');
+} else {
+  start();
+}

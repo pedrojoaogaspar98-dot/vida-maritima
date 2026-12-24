@@ -1,0 +1,30 @@
+# VIDA MARÍTIMA: regras permanentes
+
+## O jogo
+- Simulador de pesca em Angola.
+- Só se pesca com **redes de cerco** e **redes artesanais**.
+- **Proibido** em todo o jogo: cana, anzol, linha e arrasto.
+
+## Técnica
+- Babylon.js por CDN oficial, a correr no Chrome do telemóvel.
+- Sem Unity, sem build, sem npm.
+- Publicação: GitHub Pages, branch `main`, pasta raiz. Usar sempre caminhos relativos.
+- Mais tarde será empacotado em APK com Capacitor.
+- Código limpo e modular: cada ficheiro com uma responsabilidade.
+- Sem erros na consola.
+
+## Fases
+- Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
+- Não adiantar trabalho de fases futuras.
+- **Fase 1 (atual):** mar, porto de Luanda, lancha, condução, câmara, HUD, ecrã inteiro.
+- **Fase 2 (não começar sem pedido):** peixe, rede, mercado e tripulação.
+
+## Ficheiros
+- `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
+- `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
+- `js/boat.js`: modelo, condução, combustível, flutuação, colisões
+- `js/port.js`: cais, contentores, grua, cidade
+- `js/controls.js`: botões táteis e teclado
+- `js/hud.js`: velocidade, combustível, dinheiro, ecrã inteiro
+
+Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).

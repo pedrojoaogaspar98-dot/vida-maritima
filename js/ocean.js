@@ -1,0 +1,222 @@
+// Oceano: ondas partilhadas entre a GPU (malha) e a CPU (flutuação do barco).
+
+const GRAVITY = 9.81;
+const CELL = 2;            // tamanho da célula perto do barco (m)
+const HALF_CELLS = 64;     // células para cada lado
+const UNIFORM_CELLS = 32;  // células de tamanho fixo antes de começarem a crescer
+const GROWTH = 1.16;
+
+// Direção (x, z), comprimento de onda (m) e amplitude (m).
+const WAVES = [
+  { dir: [0.80, 0.60], length: 62, amp: 0.34 },
+  { dir: [0.96, -0.28], length: 37, amp: 0.20 },
+  { dir: [0.28, 0.96], length: 23, amp: 0.11 },
+  { dir: [-0.60, 0.80], length: 14, amp: 0.05 },
+].map(({ dir, length, amp }) => {
+  const k = (2 * Math.PI) / length;
+  return { kx: dir[0] * k, kz: dir[1] * k, amp, omega: Math.sqrt(GRAVITY * k), phase: 0 };
+});
+
+const VERTEX = `
+precision highp float;
+attribute vec3 position;
+uniform mat4 world;
+uniform mat4 viewProjection;
+uniform vec2 center;
+uniform vec4 waves[${WAVES.length}];
+varying vec3 vPos;
+varying float vFade;
+void main() {
+  vec3 p = (world * vec4(position, 1.0)).xyz;
+  vFade = 1.0 - smoothstep(90.0, 450.0, distance(p.xz, center));
+  float h = 0.0;
+  for (int i = 0; i < ${WAVES.length}; i++) {
+    h += waves[i].z * sin(dot(waves[i].xy, p.xz) - waves[i].w);
+  }
+  p.y += h * vFade;
+  vPos = p;
+  gl_Position = viewProjection * vec4(p, 1.0);
+}`;
+
+const FRAGMENT = `
+precision highp float;
+varying vec3 vPos;
+varying float vFade;
+uniform vec4 waves[${WAVES.length}];
+uniform vec4 ripple;      // deslocamento das duas camadas de ondulação fina
+uniform vec3 eye;
+uniform vec3 sunDir;
+uniform vec3 horizonColor;
+uniform vec3 zenithColor;
+uniform float fogDensity;
+uniform vec4 boat;        // x, z, sin(rumo), cos(rumo)
+uniform float boatSpeed;
+uniform sampler2D ripples;
+
+void main() {
+  vec3 toEye = eye - vPos;
+  float dist = length(toEye);
+  vec3 V = toEye / dist;
+
+  vec2 slope = vec2(0.0);
+  for (int i = 0; i < ${WAVES.length}; i++) {
+    slope += waves[i].xy * waves[i].z * cos(dot(waves[i].xy, vPos.xz) - waves[i].w);
+  }
+  vec3 a = texture2D(ripples, vPos.xz * 0.045 + ripple.xy).xyz - 0.5;
+  vec3 b = texture2D(ripples, vPos.zx * 0.131 + ripple.zw).xyz - 0.5;
+  slope = slope * vFade + (a.xy * 0.55 + b.xy * 0.4) * (0.25 + 0.75 * exp(-dist * 0.006));
+  vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
+
+  vec3 R = reflect(-V, N);
+  R.y = abs(R.y);
+  float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
+  vec3 water = mix(vec3(0.015, 0.14, 0.20), vec3(0.04, 0.34, 0.38), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
+  vec3 color = mix(water, sky, fresnel);
+  color += vec3(1.0, 0.92, 0.75) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+
+  // Espuma à volta do casco e esteira atrás da popa.
+  vec2 d = vPos.xz - boat.xy;
+  float side = abs(d.x * boat.w - d.y * boat.z);
+  float ahead = d.x * boat.z + d.y * boat.w;
+  float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
+  float behind = -ahead - 3.0;
+  float width = 1.1 + max(behind, 0.0) * 0.16;
+  float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
+             * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed);
+  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 5.0))) * (0.12 + 0.6 * speed);
+  float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
+  color = mix(color, vec3(0.90, 0.95, 0.96), foam);
+
+  float fog = exp(-pow(dist * fogDensity, 2.0));
+  gl_FragColor = vec4(mix(horizonColor, color, fog), 1.0);
+}`;
+
+function createGridMesh(scene) {
+  const coords = [0];
+  let step = CELL;
+  for (let i = 1; i <= HALF_CELLS; i++) {
+    if (i > UNIFORM_CELLS) step *= GROWTH;
+    const value = coords[coords.length - 1] + step;
+    coords.push(value);
+    coords.unshift(-value);
+  }
+  const size = coords.length;
+  const positions = [];
+  const indices = [];
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      positions.push(coords[col], 0, coords[row]);
+      if (row < size - 1 && col < size - 1) {
+        const i = row * size + col;
+        indices.push(i, i + 1, i + size, i + 1, i + size + 1, i + size);
+      }
+    }
+  }
+  const data = new BABYLON.VertexData();
+  data.positions = positions;
+  data.indices = indices;
+  const mesh = new BABYLON.Mesh('ocean', scene);
+  data.applyToMesh(mesh);
+  mesh.alwaysSelectAsActiveMesh = true;
+  mesh.isPickable = false;
+  return mesh;
+}
+
+/** Textura repetível de ondulação fina: rg = inclinação, b = altura. */
+function createRippleTexture(scene) {
+  const size = 256;
+  const parts = [];
+  for (let i = 0; i < 22; i++) {
+    const angle = i * 2.399;
+    const freq = 2 + i * 0.75;
+    const fx = Math.round(Math.cos(angle) * freq);
+    const fz = Math.round(Math.sin(angle) * freq);
+    parts.push({ fx, fz, phase: i * 1.7, amp: 1 / (3 + i * 0.6) });
+  }
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let h = 0, sx = 0, sz = 0;
+      for (const p of parts) {
+        const t = ((p.fx * x + p.fz * y) / size) * 2 * Math.PI + p.phase;
+        const c = Math.cos(t) * p.amp;
+        h += Math.sin(t) * p.amp;
+        sx += p.fx * c;
+        sz += p.fz * c;
+      }
+      const o = (y * size + x) * 4;
+      pixels[o] = Math.max(0, Math.min(255, 128 + sx * 9));
+      pixels[o + 1] = Math.max(0, Math.min(255, 128 + sz * 9));
+      pixels[o + 2] = Math.max(0, Math.min(255, 128 + h * 55));
+      pixels[o + 3] = 255;
+    }
+  }
+  const texture = BABYLON.RawTexture.CreateRGBATexture(
+    pixels, size, size, scene, true, false, BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
+  texture.wrapU = texture.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+  return texture;
+}
+
+export function createOcean(scene, environment) {
+  const mesh = createGridMesh(scene);
+  const material = new BABYLON.ShaderMaterial('ocean', scene, {
+    vertexSource: VERTEX, fragmentSource: FRAGMENT,
+  }, {
+    attributes: ['position'],
+    uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
+      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatSpeed'],
+    samplers: ['ripples'],
+  });
+  material.backFaceCulling = false;
+  material.setTexture('ripples', createRippleTexture(scene));
+  material.setVector3('sunDir', environment.sunDirection);
+  material.setColor3('horizonColor', environment.horizonColor);
+  material.setColor3('zenithColor', environment.zenithColor);
+  material.setFloat('fogDensity', environment.fogDensity);
+  mesh.material = material;
+
+  const waveData = new Array(WAVES.length * 4).fill(0);
+  const ripple = new BABYLON.Vector4(0, 0, 0, 0);
+  const boatData = new BABYLON.Vector4(0, 0, 0, 1);
+  const center = new BABYLON.Vector2(0, 0);
+
+  return {
+    /** Altura da água no ponto (x, z), igual à que a GPU desenha perto do barco. */
+    heightAt(x, z) {
+      let h = 0;
+      for (const w of WAVES) h += w.amp * Math.sin(w.kx * x + w.kz * z - w.phase);
+      return h;
+    },
+
+    animate(dt) {
+      // As fases dão a volta para não perderem precisão em sessões longas.
+      WAVES.forEach((w, i) => {
+        w.phase = (w.phase + w.omega * dt) % (2 * Math.PI);
+        waveData[i * 4] = w.kx;
+        waveData[i * 4 + 1] = w.kz;
+        waveData[i * 4 + 2] = w.amp;
+        waveData[i * 4 + 3] = w.phase;
+      });
+      ripple.x = (ripple.x + dt * 0.022) % 1;
+      ripple.y = (ripple.y + dt * 0.015) % 1;
+      ripple.z = (ripple.z - dt * 0.041) % 1;
+      ripple.w = (ripple.w + dt * 0.033) % 1;
+      material.setArray4('waves', waveData);
+      material.setVector4('ripple', ripple);
+    },
+
+    /** Centra a malha no barco e atualiza espuma e reflexos. */
+    follow(boat, eye) {
+      const { x, z } = boat.position;
+      mesh.position.x = Math.round(x / CELL) * CELL;
+      mesh.position.z = Math.round(z / CELL) * CELL;
+      center.set(x, z);
+      boatData.set(x, z, Math.sin(boat.heading), Math.cos(boat.heading));
+      material.setVector2('center', center);
+      material.setVector4('boat', boatData);
+      material.setFloat('boatSpeed', boat.speed);
+      material.setVector3('eye', eye);
+    },
+  };
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d3b52">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Vida Marítima</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="https://cdn.babylonjs.com/v9.40.0/babylon.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="stat"><span class="label">Velocidade</span><span class="value"><b id="hud-speed">0,0</b> nós</span></div>
+    <div class="stat">
+      <span class="label">Combustível</span><span class="value"><b id="hud-fuel">0</b> L</span>
+      <span class="bar"><i id="hud-fuel-bar"></i></span>
+    </div>
+    <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
+  </div>
+  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
+  <div id="notice" hidden></div>
+
+  <div class="pad pad-left">
+    <button type="button" data-action="left" aria-label="Virar à esquerda">◀&#xFE0E;</button>
+    <button type="button" data-action="right" aria-label="Virar à direita">▶&#xFE0E;</button>
+  </div>
+  <div class="pad pad-right">
+    <button type="button" data-action="reverse" class="brake">TRAVAR<small>ré</small></button>
+    <button type="button" data-action="forward" class="gas">ACELERAR</button>
+  </div>
+
+  <div id="loading">A carregar…</div>
+  <noscript>Este jogo precisa de JavaScript.</noscript>
+</body>
+</html>
