@@ -187,6 +187,7 @@ function start() {
     minimap.update(dt, boat);
     refuel.update();
     fishing.update(dt);
+    boat.winchOn = fishing.isHauling();
     checkQuality(seconds);
   });
 

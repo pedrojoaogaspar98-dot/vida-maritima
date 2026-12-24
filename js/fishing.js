@@ -45,6 +45,9 @@ export function createFishing(zones, boat, hold, hud) {
   }
 
   return {
+    /** A rede está a ser puxada. */
+    isHauling: () => remaining > 0,
+
     update(dt) {
       const limit = zone ? HIDE_SPEED : SHOW_SPEED;
       zone = (Math.abs(boat.speed) < limit && zones.at(boat.position)) || null;

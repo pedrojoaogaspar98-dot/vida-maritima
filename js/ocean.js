@@ -82,7 +82,7 @@ void main() {
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
   // Sem água dentro do barco, que é aberto.
   float along = ahead > 0.0 ? ahead / 4.6 : ahead / 7.0;
-  if (ahead > -4.3 && side < 0.85 * (1.0 - along * along)) discard;
+  if (ahead > -4.3 && side < 0.82 * (1.0 - along * along)) discard;
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)

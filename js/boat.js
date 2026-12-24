@@ -34,6 +34,7 @@ export function createBoat(scene, { position, heading }, sun) {
     heading,
     speed: 0, // m/s, negativo em marcha atrás
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
+    winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
     get knots() { return Math.abs(boat.speed) * KNOTS_PER_MS; },
@@ -42,7 +43,7 @@ export function createBoat(scene, { position, heading }, sun) {
       drive(dt, input);
       collide(colliders);
       float(dt, ocean);
-      model.animate(dt, rudder, power);
+      model.animate(dt, { rudder, power, winchOn: boat.winchOn });
     },
   };
 

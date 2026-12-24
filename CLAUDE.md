@@ -27,9 +27,13 @@
 
 ## A arte (barco artesanal), como é na realidade
 - Toda pintada, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua à vista.
-- Três partes com divisões: **popa** (motor, combustível, sacos de areia para dar peso, pouco peixe), **meio** (rede) e **proa** (poste, assento do mestre, espaço para peixe).
+- Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
+- **Proa:** espaço fundo para o peixe, com um piso de madeiras por cima, aberto em parte. O poste é fixo a esse piso, não desce ao fundo. Madeiras mais altas, até à borda, seguram o poste; nelas está pregada uma tábua larga atravessada, o banco do mestre.
+- **Popa:** espaço fundo com os bidões e sacos de areia, com um piso por cima, aberto em parte, onde se senta quem leva o motor.
 - A rede fica deitada e amontoada no meio. Nunca pendurada.
-- O guincho fica na lateral direita, sobre um estrado de madeiras só dele, com o tambor comprido no sentido frente-trás.
+- Há madeiras pregadas por cima das duas divisões. O **guincho** está fixo nelas, só na lateral direita, no sentido frente-trás.
+- O guincho é uma máquina: tambor onde se passam os cabos da rede, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
+- Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
 
 ## Ficheiros
