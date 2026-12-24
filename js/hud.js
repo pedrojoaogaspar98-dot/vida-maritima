@@ -1,5 +1,7 @@
 // Informação no ecrã: velocidade, combustível, dinheiro, avisos e ecrã inteiro.
 
+const LOW_FUEL = 0.2; // fração do depósito
+
 const $ = (id) => document.getElementById(id);
 const groupThousands = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 
@@ -36,9 +38,11 @@ export function createHud() {
       setText(fuel, String(Math.ceil(state.fuel)));
       setText(money, groupThousands(state.money));
       fuelBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
-      fuelBar.classList.toggle('low', ratio < 0.2);
-      notice.hidden = state.fuel > 0;
-      setText(notice, 'Sem combustível: motor de reserva, só devagar');
+      fuelBar.classList.toggle('low', ratio < LOW_FUEL);
+      notice.hidden = ratio >= LOW_FUEL;
+      setText(notice, state.fuel > 0
+        ? 'Combustível baixo: menos de 20%'
+        : 'Sem combustível: motor de reserva, só devagar');
     },
   };
 }

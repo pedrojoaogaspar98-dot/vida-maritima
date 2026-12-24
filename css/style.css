@@ -85,9 +85,10 @@ button {
 #notice {
   position: absolute;
   top: calc(76px + var(--safe-t));
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 90%;
+  left: calc(10px + var(--safe-l));
+  right: calc(136px + var(--safe-r)); /* deixa livre o mini-mapa */
+  width: fit-content;
+  margin: 0 auto;
   padding: 8px 14px;
   border-radius: 10px;
   background: rgba(150, 45, 20, .85);
