@@ -180,6 +180,8 @@ function createMaterials(scene) {
   netTexture.hasAlpha = true;
   const net = plain('net', '#4f8f7c', 0.02, netTexture);
   net.backFaceCulling = false;
+  const netBag = plain('net-bag', '#b9b26c', 0.02, netTexture); // malha do saco
+  netBag.backFaceCulling = false;
   const lettering = (text, color, width, size) => {
     const texture = paint(scene, `arte-text-${text}`, width, 128, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
@@ -214,6 +216,7 @@ function createMaterials(scene) {
     trim: plain('trim', '#24568c', 0.12),
     sandbag: plain('sandbag', '#c2ad83', 0.01),
     net,
+    netBag,
     netCore: plain('net-core', '#23453c', 0),
     hawser: plain('hawser', '#2f9e4f', 0.05), // espias, os cabos de puxar
     rope: plain('rope', '#b99a63'),
@@ -424,7 +427,7 @@ function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
 }
 
 // Rede: panagem dobrada em ziguezague, com as boias a bombordo e o chumbo a estibordo.
-const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 25, base: FLOOR_Y + 0.12 };
+const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 25, bag: 20, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Cabos de puxar, enrolados à parte nos dois cantos de estibordo.
 const COILS = [{ x: 0.84, z: 1.33 }, { x: 0.88, z: -2.05 }];
@@ -472,14 +475,14 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
   return [path[0], path[path.length - 1]];
 }
 
-/** Rede arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas. */
+/** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas e as argolas. */
 function buildNet(shop, mats) {
   // Perfil de uma dobra: sobe, deita-se por cima da seguinte e volta para baixo.
   const fold = [[0, 0.3], [0.35, 0.72], [1, 0.9], [1.7, 1], [1.86, 0.97], [1.84, 0.9], [1.4, 0.76], [1, 0.3]];
   const ACROSS = 20;
-  const layer = (material, lift, u, v) => {
+  const layer = (material, lift, u, v, first = 0, end = NET.folds) => {
     const rows = [];
-    for (let i = 0; i < NET.folds; i++) {
+    for (let i = first; i < end; i++) {
       for (const [along, up] of fold) {
         const z = NET.from + 0.04 + (i + along) * NET_PITCH;
         const section = closestSection(z);
@@ -495,7 +498,9 @@ function buildNet(shop, mats) {
     shop.surface(material, rows, u, v);
   };
   layer(mats.netCore, 0, 1, 1);
-  layer(mats.net, 0.012, 3.8, 30);
+  layer(mats.net, 0.012, 3.8, 1.2 * NET.bag, 0, NET.bag);
+  // Saco: a ponta junto ao espaço do peixe, de malha mais apertada e forte.
+  layer(mats.netBag, 0.012, 8, 2.6 * (NET.folds - NET.bag), NET.bag);
 
   const corks = buildNetEdge(shop, {
     material: mats.rope, radius: 0.014, zFrom: NET.from + 0.15, zTo: NET.to - 0.12,
@@ -507,7 +512,15 @@ function buildNet(shop, mats) {
     near: 1.04, far: 0.7, lift: 0.055, step: 0.1,
     piece: (at) => shop.sphere(mats.lead, 0.075, at, 3),
   });
-  return { aft: [corks[0], leads[0]], fore: [corks[1], leads[1]] };
+  // Argolas penduradas na linha do chumbo, por onde corre a retenida.
+  const rings = [];
+  for (let z = COILS[1].z + 0.82; z < COILS[0].z - 0.7; z += 0.28) {
+    const at = v3(0.58, netTop(0.58, z) + 0.065, z);
+    shop.ring(mats.motorTrim, 0.12, 0.02, at.asArray(), [Math.PI / 2, 0, 0], 16);
+    shop.tube(mats.rope, [v3(0.7, netTop(0.7, z) + 0.055, z), v3(0.64, at.y + 0.02, z)], 0.011);
+    rings.push(at);
+  }
+  return { aft: [corks[0], leads[0]], fore: [corks[1], leads[1]], rings };
 }
 
 /** Cabo enrolado em voltas largas, solto para correr livre. Devolve a altura do topo. */
@@ -541,7 +554,7 @@ function buildCoilShelf(shop, mats, { x, z }) {
 
 /**
  * Passa-cabos de rolos em cima da borda, à altura e no enfiamento do cabeço do guincho.
- * Devolve os pontos por onde a espia passa: à volta do rolo de ré, sem tocar no casco.
+ * Devolve os pontos por onde um cabo passa, à altura dada: à volta do rolo de ré, sem tocar no casco.
  */
 function buildFairlead(shop, mats, head) {
   const out = v3(Math.cos(WINCH.turn), 0, -Math.sin(WINCH.turn));   // do cabeço para a borda
@@ -565,18 +578,29 @@ function buildFairlead(shop, mats, head) {
     shop.cylinder(mats.motorTrim, [0.05, 0.05, 0.15], at(0, 0.14, w), [0, 0, 0], 16);
     shop.cylinder(mats.metal, [0.075, 0.075, 0.018], at(0, 0.222, w), [0, 0, 0], 16);
   }
-  const line = 0.105;
-  return [[0.01, -0.2], [0.048, -0.085], [0.034, -0.04], [-0.01, -0.026]].map(([u, w]) => v3(...at(u, line, w)));
+  return (line) => [[0.01, -0.2], [0.048, -0.085], [0.034, -0.04], [-0.01, -0.026]].map(([u, w]) => v3(...at(u, line, w)));
 }
 
-/** Pontas da rede engatadas: cabrestos, manilhas, espias enroladas e a ligação ao guincho. */
+/** Corrente de elos entre dois pontos. */
+function buildChain(shop, mats, from, to) {
+  const links = Math.round(BABYLON.Vector3.Distance(from, to) / 0.04);
+  const heading = Math.atan2(to.x - from.x, to.z - from.z);
+  for (let i = 0; i <= links; i++) {
+    const at = BABYLON.Vector3.Lerp(from, to, i / links);
+    shop.ring(mats.metal, 0.05, 0.014, at.asArray(), [0, heading, i % 2 ? Math.PI / 2 : 0], 8);
+  }
+}
+
+/** Cabos da rede de cerco: pontas seguras por cabrestos e manilhas, e a retenida ligada ao guincho. */
 function buildNetLines(shop, mats, ends, winch) {
   const matrix = winch.computeWorldMatrix(true);
   const onWinch = (x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), matrix);
   const curve = (points) => BABYLON.Curve3.CreateCatmullRomSpline(points, 6).getPoints();
   const over = (x, z, lift = 0.05) => v3(x, netTop(x, z) + lift, z);
+  const hawser = (points) => shop.tube(mats.hawser, curve(points), 0.022);
 
-  const rig = (edges, coil, joint, base) => {
+  // Pontas da rede: cabrestos, manilha e uma espia curta até onde fica presa.
+  const secure = (edges, joint, path) => {
     for (const edge of edges) {
       const between = [0.2, 0.4, 0.6, 0.8].map((k) => {
         const at = BABYLON.Vector3.Lerp(edge, joint, k);
@@ -584,31 +608,33 @@ function buildNetLines(shop, mats, ends, winch) {
       });
       shop.tube(mats.rope, curve([edge, ...between, joint]), 0.018);
     }
-    const start = buildShackle(shop, mats, joint);
+    hawser([buildShackle(shop, mats, joint), ...path]);
+  };
+  // A da frente fica segura pelo guincho, por corrente; a de trás, numa argola da divisão da popa.
+  const hold = v3(0.44, 1.27, 1.46);
+  secure(ends.fore, over(0.12, 1.2, 0.09), [v3(0.37, 1.2, 1.34), hold]);
+  buildChain(shop, mats, hold, onWinch(-0.2, 0.08, -1.1));
+  const cleat = v3(0.34, STRUCTURE_Y + 0.085, STERN_WALL_Z + 0.06);
+  secure(ends.aft, over(0.05, -2.0, 0.09), [v3(0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), cleat]);
+  shop.ring(mats.metal, 0.08, 0.02, cleat.asArray(), [0, 0, 0], 12);
+
+  // Retenida: passa em todas as argolas; as duas pontas saem pelo passa-cabos para o cabrestante.
+  hawser([over(0.62, ends.rings[0].z - 0.12, 0.1), ...ends.rings, over(0.62, ends.rings[ends.rings.length - 1].z + 0.12, 0.1)]);
+  const coilUp = (from, coil, base) => {
     const top = buildCoil(shop, mats.hawser, coil, base);
-    shop.tube(mats.hawser, curve([start, over((start.x + coil.x - 0.16) / 2, joint.z), v3(coil.x - 0.16, top, coil.z)]), 0.022);
+    hawser([from, over((from.x + coil.x - 0.16) / 2, (from.z + coil.z) / 2, 0.13), v3(coil.x - 0.16, top, coil.z)]);
     return v3(coil.x + 0.11, top, coil.z + 0.11);
   };
-
-  // Ponta da frente: do rolo passa pelo passa-cabos da borda e dá as voltas no cabeço do guincho.
-  const fore = rig(ends.fore, COILS[0], over(0.12, 1.2, 0.09), buildCoilShelf(shop, mats, COILS[0]));
   const guide = buildFairlead(shop, mats, onWinch(0, WINCH.axis, WINCH.headZ));
-  shop.tube(mats.hawser, curve([
-    fore, v3(0.98, 1.38, 1.5), ...guide, onWinch(0.02, WINCH.axis + 0.1, WINCH.headZ),
-  ]), 0.022);
+  const toHead = (side) => onWinch(0.02, WINCH.axis + 0.1, WINCH.headZ + side * 0.095);
 
-  // Ponta de trás: corre junto à borda e acaba em corrente, presa ao guincho.
-  const aft = rig(ends.aft, COILS[1], over(0.05, -2.0, 0.09), netTop(COILS[1].x, COILS[1].z));
-  const side = [-1.5, -0.7, 0.1, 0.9, 1.35].map((z) => v3(widthAt(closestSection(z), 1.02) - 0.09, 1.02, z));
-  const chainStart = v3(1.15, 1.245, 1.47);
-  shop.tube(mats.hawser, curve([aft, ...side, chainStart]), 0.022);
-  const chainEnd = onWinch(0.2, 0.08, -0.8);
-  const links = 13;
-  const heading = Math.atan2(chainEnd.x - chainStart.x, chainEnd.z - chainStart.z);
-  for (let i = 0; i <= links; i++) {
-    const at = BABYLON.Vector3.Lerp(chainStart, chainEnd, i / links);
-    shop.ring(mats.metal, 0.05, 0.014, at.asArray(), [0, heading, i % 2 ? Math.PI / 2 : 0], 8);
-  }
+  const lastRing = ends.rings[ends.rings.length - 1];
+  const fore = coilUp(over(0.62, lastRing.z + 0.12, 0.1), COILS[0], buildCoilShelf(shop, mats, COILS[0]));
+  hawser([fore, v3(0.98, 1.38, 1.5), ...guide(0.1), toHead(-1)]);
+
+  const aft = coilUp(over(0.62, ends.rings[0].z - 0.12, 0.1), COILS[1], netTop(COILS[1].x, COILS[1].z));
+  const side = [-1.5, -0.7, 0.1, 0.9, 1.3].map((z) => v3(widthAt(closestSection(z), 1.02) - 0.09, 1.02, z));
+  hawser([aft, ...side, v3(1.13, 1.25, 1.42), v3(1.19, 1.48, 1.53), ...guide(0.15), toHead(1)]);
 }
 
 /** Caixa dos cabos: grande, azul e aberta em cima, encostada à borda esquerda e cheia de cabos. */
@@ -701,7 +727,7 @@ function buildBow(shop, mats) {
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
 // desenhadas à volta da origem e colocadas aqui.
-const WINCH = { x: 0.71, y: BEARING_Y + 0.038, z: 2.56, turn: -0.18, scale: 0.75, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
+const WINCH = { x: 0.71, y: BEARING_Y + 0.038, z: 2.56, turn: -0.18, scale: 0.75, axis: 0.3, drumZ: -0.45, headZ: -1.11 };
 
 /** Madeiras do guincho: assentam diretas na divisão da proa e no piso da ponta, sem pernas. */
 function buildWinchFrame(shop, mats) {
@@ -777,13 +803,15 @@ function buildDrum(scene, mats) {
   box(mats.motorTrim, [0.4, 0.34, 0.66], 0, 0.42);
   // Junta a meio e cintas, como na chapa de um depósito.
   for (const z of [-0.17, 0, 0.17]) box(mats.metal, [0.425, 0.365, z ? 0.035 : 0.05], z, 0.42);
-  shop.cylinder(mats.metal, [0.07, 0.07, 1.34], [0, 0, -0.05], along);
+  shop.cylinder(mats.metal, [0.07, 0.07, 1.5], [0, 0, -0.13], along);
 
-  // Cabeço (cabrestante) na ponta de ré, com quatro voltas de cabo.
+  // Cabrestante na ponta de ré: duas gargantas, uma para cada ponta da retenida, com três voltas.
   const head = WINCH.headZ - WINCH.drumZ;
-  shop.cylinder(mats.metal, [0.15, 0.15, 0.22], [0, 0, head], along, 18);
-  for (const z of [-0.12, 0.12]) shop.cylinder(mats.motorTrim, [0.27, 0.27, 0.025], [0, 0, head + z], along, 20);
-  for (let i = 0; i < 4; i++) shop.ring(mats.hawser, 0.185, 0.045, [0, 0, head - 0.07 + i * 0.047], along);
+  shop.cylinder(mats.metal, [0.15, 0.15, 0.36], [0, 0, head], along, 18);
+  for (const z of [-0.19, 0, 0.19]) shop.cylinder(mats.motorTrim, [0.27, 0.27, 0.025], [0, 0, head + z], along, 20);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) shop.ring(mats.hawser, 0.185, 0.045, [0, 0, head + side * (0.048 + i * 0.047)], along);
+  }
   return { node, meshes: shop.finish(node) };
 }
 
