@@ -28,10 +28,11 @@
 ## A arte (barco artesanal), como é na realidade
 - Toda pintada, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua à vista.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
-- **Proa:** espaço fundo para o peixe, com um piso de madeiras por cima, aberto em parte. O poste é fixo a esse piso, não desce ao fundo. Madeiras mais altas, até à borda, seguram o poste; nelas está pregada uma tábua larga atravessada, o banco do mestre.
-- **Popa:** espaço fundo com os bidões e sacos de areia, com um piso por cima, aberto em parte, onde se senta quem leva o motor.
-- A rede fica deitada e amontoada no meio. Nunca pendurada.
-- Há madeiras pregadas por cima das duas divisões. O **guincho** está fixo nelas, só na lateral direita, no sentido frente-trás.
+- **Proa:** piso fechado por completo, da divisão à ponta, sem aberturas. O poste é fixo em cima dele, não o atravessa. Por baixo fica o espaço fundo do peixe. Madeiras mais altas, até à borda, seguram o poste; nelas está pregada uma tábua larga atravessada, o banco do mestre.
+- **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé e ver os bidões e os sacos de areia no fundo.
+- **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
+- A rede enche o meio todo, de divisão a divisão, deitada e amontoada. Nunca pendurada.
+- O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras pregadas por cima da divisão da proa.
 - O guincho é uma máquina: tambor onde se passam os cabos da rede, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
 - Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
