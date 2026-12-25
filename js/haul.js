@@ -6,7 +6,6 @@ import { DUMP_AT } from './salabardo.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
 
-const HAUL_TIME = 26;     // s a alar até o peixe ficar no saco
 const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
 const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
 const PASS_TIME = 1.6;    // s a passar ou a soltar a espia
@@ -24,6 +23,8 @@ const TIDY = [
   { ids: ['rail'], seconds: 2.5, name: 'Atritos', say: 'Safa os pontos de atrito' },
 ];
 
+const TIDY_TIME = TIDY.reduce((sum, { seconds }) => sum + seconds, 0); // com a tripulação mínima
+
 const $ = (id) => document.getElementById(id);
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -31,7 +32,7 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, onEnd }) {
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, roster, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
   const fish = createCatch(scene, ocean);
@@ -50,6 +51,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
   let stage = 'off';   // off, haul, couple, transfer, release, last, done
   let time = 0;
+  let crew = roster.effects; // o que a tripulação contratada muda
   let given = null;    // { caught, current, mishaps, hurry, log }
   let home = null;     // onde estava o cardume quando se começou a alar
   let share = 0;       // rede a bordo
@@ -81,6 +83,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   /** from: { caught, current, mishaps, hurry, log } do cerco. */
   function begin(from) {
     given = from;
+    crew = roster.effects;
     go('haul');
     share = tied = scoop = crooked = moved = 0;
     whole = bag = from.caught;
@@ -109,7 +112,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     const { mishaps } = given;
     boat.winchOn = pulling;
     const { active } = mishaps;
-    if (pulling && !active) share = Math.min(BAG, share + (dt / HAUL_TIME) * BAG);
+    if (pulling && !active) share = Math.min(BAG, share + (dt / crew.haulTime) * BAG);
     mishaps.check('haul', share / BAG, given.hurry);
     // Pano dobrado: o monte cresce torto até se safar.
     crooked += ((mishaps.active ? 1 : 0) - crooked) * (1 - Math.exp(-(mishaps.active ? 1.2 : 2.5) * dt));
@@ -155,7 +158,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   function arrange(dt, working) {
     const step = tidy.findIndex((t) => t < 1);
     if (!working || step < 0) return;
-    tidy[step] = Math.min(1, tidy[step] + dt / TIDY[step].seconds);
+    tidy[step] = Math.min(1, tidy[step] + (dt / TIDY[step].seconds) * (TIDY_TIME / crew.tidyTime));
     for (const id of TIDY[step].ids) gear.set(id, tidy[step]);
   }
 

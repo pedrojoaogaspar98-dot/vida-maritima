@@ -16,9 +16,6 @@ const HOME = 14;               // m da boia para fechar a volta
 const BUOY_SIDE = 5;           // m: a arte passa por fora da boia
 const CLOSE_SPEED = 2.6;       // m/s
 const SCARE = 11.5;            // m do cardume
-const FOUL = 2.7;              // m da própria rede: vai à hélice
-const PURSE_TIME = 12;         // s a puxar cada ponta
-const UNEVEN = 0.3;            // diferença entre as pontas até o fecho entortar
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
 
@@ -33,7 +30,7 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, player, onHaul }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, player, roster, onHaul }) {
   seine.attach(boat);
   const plan = createPlan();
   const mishaps = createMishaps();
@@ -42,6 +39,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
   const { shoal } = search;
   const [action, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
   let stage = 'off';    // off, call, set, purse, done, lost, handed (já na alagem)
+  let crew = roster.effects; // o que a tripulação contratada muda
   let count = loadCount();
   let time = 0;         // s nesta etapa
   let start = null;
@@ -80,6 +78,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
   function begin() {
     if (!search.ready) return;
     stage = 'call';
+    crew = roster.effects;
     time = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
     winchBroken = above = false;
@@ -96,7 +95,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
     const sea = clamp(0.1 + 0.08 * count + 0.3 * Math.random(), 0, 1);
     ocean.setCurrent(current);
     ocean.setSea(sea);
-    mishaps.begin({ level: count, sea, current: speed / 0.4 });
+    mishaps.begin({ level: count, sea, current: speed / 0.4, crew });
     start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: RADIUS };
     count += 1;
     saveCount(count);
@@ -173,7 +172,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
       search.scare();
       return fail('Passaste depressa por cima do cardume: assustou-se e fugiu.');
     }
-    if (speed > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < FOUL)) {
+    if (speed > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < crew.foul)) {
       return fail('Passaste por cima da própria rede: foi à hélice e o motor teve de parar.');
     }
 
@@ -224,16 +223,16 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
     const [a, b] = seine.pulls;
     boat.winchOn = pulling && !winchBroken;
     if (!mishaps.active) {
-      const speed = (dt / PURSE_TIME) * (winchBroken ? 0.5 : 1);
+      const speed = (dt / crew.purseTime) * (winchBroken ? 0.5 : 1);
       held.forEach((on, i) => {
         if (!on) return;
         const ahead = seine.pulls[i] - seine.pulls[1 - i];
-        seine.pulls[i] = Math.min(1, seine.pulls[i] + speed * (ahead > UNEVEN ? 0.1 : 1));
-        if (ahead > UNEVEN && seine.pulls[i] < 1) uneven += dt;
+        seine.pulls[i] = Math.min(1, seine.pulls[i] + speed * (ahead > crew.uneven ? 0.1 : 1));
+        if (ahead > crew.uneven && seine.pulls[i] < 1) uneven += dt;
       });
     }
     mishaps.check('purse', (a + b) / 2, hurry);
-    if (time > OPEN_TIME + PURSE_TIME && a + b < 2) {
+    if (time > OPEN_TIME + crew.purseTime && a + b < 2) {
       leaked += dt;
       lose(dt * 0.012);
     }
@@ -310,7 +309,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
     if (stage === 'call') return time < 1.9 ? order.say('Safa... safa...', '!') : order.say('Arreia!', '⚓', 'ok');
     if (stage === 'purse') {
       const [a, b] = seine.pulls;
-      if (Math.abs(a - b) > UNEVEN && Math.min(a, b) < 1) return order.say(`Fecho torto: puxa a ${a > b ? '2.ª' : '1.ª'} ponta`, '!', 'bad');
+      if (Math.abs(a - b) > crew.uneven && Math.min(a, b) < 1) return order.say(`Fecho torto: puxa a ${a > b ? '2.ª' : '1.ª'} ponta`, '!', 'bad');
       if (leaked > 0) return order.say('Fundo aberto: puxa!', '!', 'bad');
       return order.say('Puxa as duas pontas do cabo', '⇊');
     }

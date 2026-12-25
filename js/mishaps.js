@@ -47,13 +47,13 @@ const KINDS = [
     id: 'alagem', stage: 'haul', at: 0.4,
     warn: 'O monte cresce torto!', fix: 'Pára de alar e toca em SAFAR',
     good: 'Pano dobrado na alagem: paraste, aliviaste o peso e rearrumaste em camadas.',
-    fail: () => ({ loss: 0.25, text: 'Alaste à força com o pano dobrado: rasgou o saco e saiu peixe.' }),
+    fail: (speed, crew) => ({ loss: crew.tear, text: 'Alaste à força com o pano dobrado: rasgou o saco e saiu peixe.' }),
   },
 ];
 
-/** level: lanços já feitos; sea e current: 0 a 1. */
+/** level: lanços já feitos; sea e current: 0 a 1; crew: efeitos da tripulação (ver roster.js). */
 export function createMishaps() {
-  let conditions = { level: 0, sea: 0, current: 0 };
+  let conditions = null;
   let pending = [];
   let allowed = 0;
   let active = null;
@@ -74,9 +74,10 @@ export function createMishaps() {
       const due = pending.filter((kind) => kind.stage === stage && progress >= kind.at);
       for (const kind of due) {
         pending.splice(pending.indexOf(kind), 1);
-        const { level, sea, current } = conditions;
-        const risk = 0.05 + 0.035 * Math.min(8, level) + 0.4 * hurry + 0.12 * sea + 0.15 * current;
-        if (allowed <= 0 || Math.random() >= Math.min(0.8, risk)) continue;
+        const { level, sea, current, crew } = conditions;
+        const danger = 0.05 + 0.035 * Math.min(8, level) + 0.4 * hurry + 0.12 * sea + 0.15 * current;
+        const risk = Math.min(0.8, danger) * (crew.risks[kind.id] ?? 1);
+        if (allowed <= 0 || Math.random() >= risk) continue;
         allowed--;
         const time = level < 3 ? 9 : 6.5;
         active = { ...kind, time, left: time, clearing: 0 };
@@ -107,7 +108,7 @@ export function createMishaps() {
       // O tempo só corre enquanto se força.
       if (!calm) active.left -= dt;
       if (active.left > 0) return null;
-      const failed = active.fail(speed);
+      const failed = active.fail(speed, conditions.crew);
       active = null;
       return { failed };
     },

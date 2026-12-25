@@ -42,6 +42,7 @@ export function createBoat(scene, { position, heading }, sun) {
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
     handsBusy: false, // a alagem é que manda nos camaradas
+    response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
@@ -60,21 +61,22 @@ export function createBoat(scene, { position, heading }, sun) {
 
   /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. */
   function drive(dt, { throttle, steer, curve = null, limit = 1 }) {
+    const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
     const engine = boat.fuel > 0 ? 1 : RESERVE_POWER;
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
-    power = smooth(power, targetPower, 3, dt);
-    rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4, dt);
+    power = smooth(power, targetPower, 3 * boat.response, dt);
+    rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4 * toPort, dt);
 
     const braking = throttle * boat.speed < 0;
     const drag = DRAG + (braking ? BRAKE_DRAG : 0);
-    boat.speed = smooth(boat.speed, (power * MAX_SPEED * DRAG) / drag, drag, dt);
+    boat.speed = smooth(boat.speed, (power * MAX_SPEED * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
     if (throttle === 0 && Math.abs(boat.speed) < 0.03) boat.speed = 0;
 
     // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.
     const flow = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
     const highSpeed = 1 - 0.35 * Math.min(1, Math.abs(boat.speed) / MAX_SPEED);
-    turning = smooth(turning, curve === null ? 0 : curve * boat.speed, 2.5, dt);
-    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE : turning) * dt;
+    turning = smooth(turning, curve === null ? 0 : curve * boat.speed, 2.5 * toPort, dt);
+    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE * (rudder < 0 ? toPort : 1) : turning) * dt;
 
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;

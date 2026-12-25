@@ -252,15 +252,17 @@ function start() {
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
   const roster = createRoster();
+  const crewUp = () => { boat.response = roster.effects.response; };
+  crewUp();
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order);
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, player, onHaul: (lance) => haul.begin(lance),
+    scene, boat, ocean, search, seine, order, player, roster, onHaul: (lance) => haul.begin(lance),
   });
-  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, onEnd: () => launch.reset() });
+  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, roster, onEnd: () => launch.reset() });
   let preparation = SAILING || PREPARED ? null : createPreparation(scene, boat, hud, () => {
     preparation = null;
     chase.glide();
@@ -268,7 +270,7 @@ function start() {
     search.start();
   });
   if (PREPARED) search?.start();
-  else if (preparation) whenMenuCloses(createHiring(roster).open); // a tripulação escolhida é que prepara a arte
+  else if (preparation) whenMenuCloses(createHiring(roster, crewUp).open); // a tripulação escolhida é que prepara a arte
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
