@@ -1,5 +1,6 @@
 // Barco: condução, consumo, flutuação e colisões. O modelo 3D está em arte.js.
 import { createArte } from './arte.js';
+import { restOnWaves } from './ocean.js';
 
 const KNOTS_PER_MS = 1.943844;
 const MAX_SPEED = 11.3;        // m/s, cerca de 22 nós
@@ -8,7 +9,7 @@ const RESERVE_POWER = 0.2;     // força do motor quando o depósito está vazio
 const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
 const TURN_RATE = 0.6;         // rad/s
-const FUEL_CAPACITY = 720;     // litros: 12 bidões de 60, entre a arte e o dourado
+const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte
 const FUEL_IDLE = 0.002;       // L/s
 const FUEL_FULL = 0.1;         // L/s (acelerado face à realidade, para se notar)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
@@ -98,22 +99,15 @@ export function createBoat(scene, { position, heading }, sun) {
   }
 
   function float(dt, ocean) {
-    const { x, z } = boat.position;
-    const sin = Math.sin(boat.heading);
-    const cos = Math.cos(boat.heading);
-    const bow = ocean.heightAt(x + sin * HALF_LENGTH, z + cos * HALF_LENGTH);
-    const aft = ocean.heightAt(x - sin * HALF_LENGTH, z - cos * HALF_LENGTH);
-    const right = ocean.heightAt(x + cos * HALF_BEAM, z - sin * HALF_BEAM);
-    const left = ocean.heightAt(x - cos * HALF_BEAM, z + sin * HALF_BEAM);
-
+    const rest = restOnWaves(ocean, boat.position, boat.heading, HALF_LENGTH, HALF_BEAM);
     const planing = Math.max(0, boat.speed) / MAX_SPEED;
     const bowRise = 0.05 * planing + 0.05 * Math.max(0, power - planing);
-    const targetPitch = -Math.atan2(bow - aft, 2 * HALF_LENGTH) - bowRise;
-    const targetRoll = Math.atan2(right - left, 2 * HALF_BEAM) * 1.3 - rudder * planing * 0.16;
+    const targetPitch = rest.pitch - bowRise;
+    const targetRoll = rest.roll - rudder * planing * 0.16;
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);
-    boat.position.y = smooth(boat.position.y, (bow + aft + right + left) / 4 + 0.12 * planing, 8, dt);
+    boat.position.y = smooth(boat.position.y, rest.level + 0.12 * planing, 8, dt);
     root.rotation.set(pitch, boat.heading, roll);
   }
 

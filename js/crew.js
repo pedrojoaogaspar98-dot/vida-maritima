@@ -1,0 +1,286 @@
+// Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa da arte e dá a direção; o contramestre
+// leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda.
+
+const THIGH = 0.44;
+const SHIN = 0.42;
+const UPPER_ARM = 0.3;
+const FOREARM = 0.29;
+const SHOULDER = { x: 0.19, y: 0.45 };
+const GRIP = [0, 0.812, 0.74];  // onde a mão agarra a cana, nas medidas do motor
+const MAX_LEAN = 0.5;           // rad, até onde o corpo se inclina para chegar à cana
+
+const OUTFITS = {
+  // Fato impermeável laranja completo.
+  master: { skin: '#5a3a28', jacket: '#e4571f', trousers: '#e4571f', hat: '#1d2b45', bib: false },
+  // Casaco caqui e calças impermeáveis azuis.
+  mate: { skin: '#4a2f21', jacket: '#8d8468', trousers: '#24477f', hat: '#22242a', bib: false },
+  // Camisola escura e jardineiras laranja.
+  boatman: { skin: '#573726', jacket: '#2b3145', trousers: '#e8641f', hat: '#b3261e', bib: true },
+};
+const BOOTS = '#17181a';
+
+const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
+
+/** Um só material para toda a gente: a cor vai em cada vértice, para desenhar com poucas chamadas. */
+const materials = new WeakMap();
+function crewMaterial(scene) {
+  if (!materials.has(scene)) {
+    const material = new BABYLON.StandardMaterial('crew', scene);
+    material.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
+    materials.set(scene, material);
+  }
+  return materials.get(scene);
+}
+
+/** Peças coloridas que no fim se fundem numa só malha. */
+function createParts(scene) {
+  const parts = [];
+  const add = (mesh, hex) => {
+    const { r, g, b } = BABYLON.Color3.FromHexString(hex);
+    mesh.setVerticesData('color', Array.from({ length: mesh.getTotalVertices() }, () => [r, g, b, 1]).flat());
+    parts.push(mesh);
+    return mesh;
+  };
+  return {
+    ball(hex, [w, h, d], [x, y, z], segments = 6) {
+      const mesh = BABYLON.MeshBuilder.CreateSphere('part', { diameterX: w, diameterY: h, diameterZ: d, segments }, scene);
+      mesh.position.set(x, y, z);
+      return add(mesh, hex);
+    },
+    tube(hex, path, radii) {
+      return add(BABYLON.MeshBuilder.CreateTube('part', {
+        path: path.map((p) => v3(...p)), radiusFunction: (i) => radii[i], tessellation: 10, cap: BABYLON.Mesh.CAP_ALL,
+      }, scene), hex);
+    },
+    /** Volume por fatias: altura, meia-largura, meia-profundidade e desvio em z. */
+    loft(hex, slices) {
+      const pathArray = slices.map(([y, w, d, z = 0]) => Array.from({ length: 19 }, (_, i) => {
+        const angle = (i / 18) * 2 * Math.PI;
+        return v3(Math.cos(angle) * w, y, z + Math.sin(angle) * d);
+      }));
+      return add(BABYLON.MeshBuilder.CreateRibbon('part', { pathArray, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene), hex);
+    },
+    finish(name, parent) {
+      const mesh = BABYLON.Mesh.MergeMeshes(parts, true, true);
+      mesh.name = name;
+      mesh.material = crewMaterial(scene);
+      mesh.parent = parent;
+      mesh.isPickable = false;
+      return mesh;
+    },
+  };
+}
+
+function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib }) {
+  const parts = createParts(scene);
+  parts.loft(trousers, [[-0.12, 0.05, 0.05], [-0.1, 0.15, 0.12], [0, 0.175, 0.13], [0.12, 0.16, 0.12]]);
+  parts.loft(jacket, [
+    [0.02, 0.178, 0.133], [0.16, 0.165, 0.123], [0.32, 0.19, 0.132], [0.43, 0.2, 0.118], [0.5, 0.14, 0.092], [0.545, 0.066, 0.066],
+  ]);
+  if (bib) {
+    // Peitilho e alças das jardineiras.
+    parts.loft(trousers, [[0.06, 0.182, 0.139], [0.18, 0.171, 0.13], [0.3, 0.188, 0.138]]);
+    for (const x of [-0.09, 0.09]) {
+      parts.tube(trousers, [[x, 0.29, 0.128], [x, 0.43, 0.118], [x * 0.95, 0.51, 0.03], [x * 0.9, 0.44, -0.112], [x * 0.6, 0.29, -0.134]], Array(5).fill(0.016));
+    }
+  }
+  // Pescoço e cabeça.
+  parts.loft(skin, [[0.5, 0.058, 0.058], [0.62, 0.05, 0.055, 0.01]]);
+  parts.loft(skin, [
+    [0.585, 0.03, 0.035, 0.045], [0.61, 0.055, 0.065, 0.032], [0.67, 0.074, 0.092, 0.016], [0.73, 0.08, 0.1, 0.01], [0.8, 0.074, 0.094, 0.004], [0.84, 0.03, 0.04, 0],
+  ]);
+  parts.ball(skin, [0.034, 0.044, 0.04], [0, 0.69, 0.112], 4);
+  for (const side of [-1, 1]) {
+    parts.ball(skin, [0.02, 0.05, 0.035], [side * 0.082, 0.7, 0.005], 4);
+    parts.ball('#f1ece4', [0.026, 0.015, 0.012], [side * 0.031, 0.722, 0.1], 4);
+    parts.ball('#140f0d', [0.013, 0.014, 0.012], [side * 0.031, 0.722, 0.105], 4);
+  }
+  parts.ball('#3a211a', [0.046, 0.012, 0.014], [0, 0.644, 0.094], 4);
+  // Gorro com a dobra.
+  parts.loft(hat, [[0.745, 0.088, 0.107, 0.004], [0.785, 0.089, 0.108, 0.004], [0.79, 0.083, 0.102, 0.002], [0.84, 0.068, 0.086, -0.004], [0.875, 0.035, 0.045, -0.008], [0.882, 0.001, 0.001, -0.008]]);
+  return parts.finish('crew-torso', parent);
+}
+
+/** Troço de um membro, direito ao longo de +y e com pontas redondas. */
+function buildSegment(scene, parent, hex, length, [from, to], hand = null) {
+  const parts = createParts(scene);
+  parts.tube(hex, [[0, 0, 0], [0, length * 0.45, 0], [0, length, 0]], [from, (from + to) / 2 + 0.004, to]);
+  parts.ball(hex, [from * 2, from * 2, from * 2], [0, 0, 0]);
+  if (hand) parts.ball(hand, [0.075, 0.1, 0.055], [0, length + 0.02, 0]);
+  else parts.ball(hex, [to * 2, to * 2, to * 2], [0, length, 0]);
+  return parts.finish('crew-limb', parent);
+}
+
+/** Onde dobra o joelho ou o cotovelo, entre a e b, para o lado de pole. */
+function bend(a, b, first, second, pole) {
+  const line = b.subtract(a);
+  const reach = Math.min(line.length(), (first + second) * 0.999);
+  const along = line.normalize();
+  const near = (first * first - second * second + reach * reach) / (2 * reach);
+  const side = pole.subtract(along.scale(BABYLON.Vector3.Dot(pole, along))).normalize();
+  return a.add(along.scale(near)).add(side.scale(Math.sqrt(Math.max(0, first * first - near * near))));
+}
+
+/** Estica um troço de a até b. */
+function aim(mesh, a, b, length) {
+  const line = b.subtract(a);
+  mesh.position.copyFrom(a);
+  mesh.scaling.y = line.length() / length;
+  mesh.rotationQuaternion ??= new BABYLON.Quaternion();
+  BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Vector3.UpReadOnly, line.normalize(), mesh.rotationQuaternion);
+}
+
+/**
+ * Pessoa sentada, nas medidas do barco. seat: ancas; turn: para onde estão viradas.
+ * Pernas, esquerda e direita: ou feet (tornozelos pousados), ou hanging (direções da coxa e da canela, com os pés no ar).
+ */
+function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, size = 1 }) {
+  const holder = new BABYLON.TransformNode('crew', scene);
+  holder.parent = parent;
+  holder.position.copyFrom(seat);
+  holder.rotation.y = turn;
+  holder.scaling.setAll(size);
+  const unturn = BABYLON.Matrix.RotationY(-turn);
+  const direction = (vector) => BABYLON.Vector3.TransformNormal(vector, unturn);
+  const local = (point) => direction(point.subtract(seat)).scale(1 / size);
+
+  const torso = buildTorso(scene, holder, outfit);
+  const sides = [-1, 1];
+  const knees = sides.map((side, i) => {
+    const hip = v3(side * 0.095, -0.01, 0.02);
+    let knee;
+    let ankle;
+    if (hanging) {
+      knee = hip.add(direction(hanging[i].thigh).normalize().scale(THIGH));
+      ankle = knee.add(direction(hanging[i].shin).normalize().scale(SHIN));
+    } else {
+      ankle = local(feet[i]);
+      knee = bend(hip, ankle, THIGH, SHIN, v3(side * 0.12, 1, 0.25));
+    }
+    aim(buildSegment(scene, holder, outfit.trousers, THIGH, [0.09, 0.068]), hip, knee, THIGH);
+    aim(buildSegment(scene, holder, outfit.trousers, SHIN, [0.066, 0.062]), knee, ankle, SHIN);
+    const boot = createParts(scene);
+    boot.tube(BOOTS, [[0, 0.16, -0.005], [0, 0, 0]], [0.07, 0.058]);
+    boot.ball(BOOTS, [0.14, 0.14, 0.14], [0, 0, 0]);
+    boot.ball(BOOTS, [0.1, 0.1, 0.27], [0, -0.03, 0.06]);
+    const sole = boot.finish('crew-boot', holder);
+    sole.position.copyFrom(ankle);
+    if (hanging) sole.rotation.x = 0.25; // sem apoio, a ponta do pé cai
+    return knee;
+  });
+  // As pernas não mexem: ficam numa só malha.
+  const still = holder.getChildMeshes().filter((mesh) => mesh !== torso);
+  for (const mesh of still) mesh.parent = null;
+  const legs = BABYLON.Mesh.MergeMeshes(still, true, true);
+  legs.name = 'crew-legs';
+  legs.parent = holder;
+  legs.isPickable = false;
+
+  const arms = sides.map(() => [
+    buildSegment(scene, holder, outfit.jacket, UPPER_ARM, [0.066, 0.052]),
+    buildSegment(scene, holder, outfit.jacket, FOREARM, [0.05, 0.036], outfit.skin),
+  ]);
+
+  const shoulderAt = (i, [pitch, turn, roll]) => BABYLON.Vector3.TransformCoordinates(
+    v3(sides[i] * SHOULDER.x, SHOULDER.y, 0), BABYLON.Matrix.RotationYawPitchRoll(turn, pitch, roll));
+
+  return {
+    knees,
+    local,
+    shoulderAt,
+    meshes: [torso, legs, ...arms.flat()],
+    /** Põe o corpo nesta posição (rotação) e as mãos, esquerda e direita, nestes pontos. */
+    pose(rotation, hands) {
+      torso.rotation.set(...rotation);
+      hands.forEach((hand, i) => {
+        const shoulder = shoulderAt(i, rotation);
+        const elbow = bend(shoulder, hand, UPPER_ARM, FOREARM, v3(sides[i] * 0.5, -1, -0.35));
+        aim(arms[i][0], shoulder, elbow, UPPER_ARM);
+        aim(arms[i][1], elbow, hand, FOREARM);
+      });
+    },
+  };
+}
+
+const onKnee = (knee) => knee.add(v3(0, 0.085, -0.05));
+
+/**
+ * Quem leva o motor: sentado na ponta do piso da popa, à esquerda da cana, com a mão direita nela.
+ * As pernas dobram e ficam penduradas ao meio, entre os bidões, sem chegar ao fundo.
+ */
+function createHelmsman(scene, parent, outboard, outfit, size) {
+  const person = createPerson(scene, parent, outfit, {
+    seat: v3(-0.55, 0.905 + 0.1 * size, -3.92),
+    turn: 0.6,
+    hanging: [
+      { thigh: v3(0.37, -0.05, 0.25), shin: v3(0.06, -0.41, 0.05) },
+      { thigh: v3(0.35, -0.05, 0.27), shin: v3(0.06, -0.41, 0.05) },
+    ],
+    size,
+  });
+  const rest = person.local(v3(-0.83, 0.93, -3.95)); // mão esquerda apoiada no piso, fora do caminho da cana
+  const reach = (UPPER_ARM + FOREARM) * 0.98;
+  let drawn = null;
+  const follow = () => {
+    const turn = outboard.rotation.y;
+    if (turn === drawn) return;
+    drawn = turn;
+    const [x, y, z] = GRIP;
+    const grip = person.local(outboard.position.add(v3(
+      x * Math.cos(turn) + z * Math.sin(turn), y + 0.03, z * Math.cos(turn) - x * Math.sin(turn))));
+    // Inclina-se só o preciso para a mão nunca largar a cana.
+    let lean = 0;
+    const pose = () => [0.12, -0.4, -lean]; // tronco virado para a frente
+    while (lean < MAX_LEAN && BABYLON.Vector3.Distance(person.shoulderAt(1, pose()), grip) > reach) lean += 0.01;
+    person.pose(pose(), [rest, grip]);
+  };
+  follow();
+  return { meshes: person.meshes, follow };
+}
+
+/** Contramestre da arte: segue com a cana a direção que o mestre manda. */
+export function createMate(scene, parent, outboard) {
+  return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1);
+}
+
+/**
+ * Lancheiro do dourado, durante a venda: o motor está levantado e ele larga a cana. Senta-se na divisão
+ * da popa, virado para a areia, de olho no cabo, com o piso da popa livre. scale: tamanho do barco,
+ * para a pessoa não encolher com ele.
+ */
+export function createBoatman(scene, parent, bench, scale) {
+  const size = 1 / scale;
+  const leg = { thigh: v3(0, -0.06, -0.44), shin: v3(0, -0.41, -0.06) };
+  const person = createPerson(scene, parent, OUTFITS.boatman, {
+    seat: bench.add(v3(0, 0.1 * size, 0)), turn: Math.PI, hanging: [leg, leg], size,
+  });
+  person.pose([0.14, 0, 0], person.knees.map(onKnee));
+}
+
+/** Mestre da arte: sentado no seu banco, à proa, virado para a frente. */
+export function createMaster(scene, parent, { bench, floor }) {
+  const person = createPerson(scene, parent, OUTFITS.master, {
+    seat: bench.add(v3(0, 0.1, 0)),
+    feet: [-0.27, 0.27].map((x) => v3(x, floor + 0.085, bench.z + 0.42)),
+  });
+  let drawn = null;
+  return {
+    meshes: person.meshes,
+    /** Aponta com o braço para o lado para onde manda virar; a direito, tem as mãos nos joelhos. */
+    direct(rudder) {
+      if (rudder === drawn) return;
+      drawn = rudder;
+      const rotation = [0.08, rudder * 0.35, 0];
+      const amount = clamp01((Math.abs(rudder) - 0.08) / 0.5);
+      const pointing = amount * amount * (3 - 2 * amount);
+      const hands = person.knees.map((knee, i) => {
+        const side = i ? 1 : -1;
+        if (side * rudder <= 0) return onKnee(knee);
+        const out = person.shoulderAt(i, rotation).add(v3(side * 0.42, 0.06, 0.36));
+        return BABYLON.Vector3.Lerp(onKnee(knee), out, pointing);
+      });
+      person.pose(rotation, hands);
+    },
+  };
+}

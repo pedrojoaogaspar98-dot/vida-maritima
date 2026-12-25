@@ -185,12 +185,12 @@ function buildBackdrop(batch, mats) {
     batch.box(mats.concrete, [16, 8, 36], [84, top + 4, z]);
     batch.box(mats.roof, [18, 0.6, 38], [84, top + 8.3, z]);
   }
-  // Prédios de Luanda, com variação fixa para o porto ser sempre igual.
+  // Prédios de Luanda, só atrás do porto, com variação fixa para o porto ser sempre igual.
   for (let i = 0; i < 26; i++) {
     const vary = (n) => (Math.sin(i * n) + 1) / 2;
     const height = 14 + vary(12.9) * 58;
     batch.box(mats.buildings[i % 3], [16 + vary(7.3) * 12, height, 16 + vary(4.1) * 14],
-      [150 + vary(5.7) * 130, top + height / 2, -420 + i * 40]);
+      [150 + vary(5.7) * 130, top + height / 2, -50 + i * 34]);
   }
   // Palmeiras simples na margem, fora do cais.
   for (let i = 0; i < 16; i++) {
