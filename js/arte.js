@@ -1349,7 +1349,7 @@ export function createArte(scene, sun) {
       hose.follow();
       master.direct(order); // o mestre manda a direção e o contramestre segue-a com a cana
       mate.follow();
-      deckhands.update(dt);
+      deckhands.update(dt, 1 - gear.paid);
       outboard.propeller.rotation.z += dt * power * 40;
 
       // Só se vê a hélice através da água quando se olha de trás e não a pique.

@@ -252,7 +252,10 @@ function start() {
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
   const roster = createRoster();
-  const crewUp = () => { boat.response = roster.effects.response; };
+  const crewUp = () => {
+    boat.response = roster.effects.response;
+    boat.deckhands.board(roster.counts);
+  };
   crewUp();
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };

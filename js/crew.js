@@ -39,8 +39,9 @@ function crewMaterial(scene) {
   return materials.get(scene);
 }
 
-/** Peças coloridas que no fim se fundem numa só malha. */
-function createParts(scene) {
+/** Peças coloridas que no fim se fundem numa só malha. simple: menos pontos, para quem vai em grupo. */
+function createParts(scene, simple = false) {
+  const around = simple ? 12 : 18;
   const parts = [];
   const add = (mesh, hex) => {
     const { r, g, b } = BABYLON.Color3.FromHexString(hex);
@@ -49,20 +50,20 @@ function createParts(scene) {
     return mesh;
   };
   return {
-    ball(hex, [w, h, d], [x, y, z], segments = 6) {
+    ball(hex, [w, h, d], [x, y, z], segments = simple ? 3 : 6) {
       const mesh = BABYLON.MeshBuilder.CreateSphere('part', { diameterX: w, diameterY: h, diameterZ: d, segments }, scene);
       mesh.position.set(x, y, z);
       return add(mesh, hex);
     },
     tube(hex, path, radii) {
       return add(BABYLON.MeshBuilder.CreateTube('part', {
-        path: path.map((p) => v3(...p)), radiusFunction: (i) => radii[i], tessellation: 10, cap: BABYLON.Mesh.CAP_ALL,
+        path: path.map((p) => v3(...p)), radiusFunction: (i) => radii[i], tessellation: simple ? 7 : 10, cap: BABYLON.Mesh.CAP_ALL,
       }, scene), hex);
     },
     /** Volume por fatias: altura, meia-largura, meia-profundidade e desvio em z. */
     loft(hex, slices) {
-      const pathArray = slices.map(([y, w, d, z = 0]) => Array.from({ length: 19 }, (_, i) => {
-        const angle = (i / 18) * 2 * Math.PI;
+      const pathArray = slices.map(([y, w, d, z = 0]) => Array.from({ length: around + 1 }, (_, i) => {
+        const angle = (i / around) * 2 * Math.PI;
         return v3(Math.cos(angle) * w, y, z + Math.sin(angle) * d);
       }));
       return add(BABYLON.MeshBuilder.CreateRibbon('part', { pathArray, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene), hex);
@@ -78,8 +79,8 @@ function createParts(scene) {
   };
 }
 
-function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib }) {
-  const parts = createParts(scene);
+function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib, simple }) {
+  const parts = createParts(scene, simple);
   parts.loft(trousers, [[-0.12, 0.05, 0.05], [-0.1, 0.15, 0.12], [0, 0.175, 0.13], [0.12, 0.16, 0.12]]);
   parts.loft(jacket, [
     [0.02, 0.178, 0.133], [0.16, 0.165, 0.123], [0.32, 0.19, 0.132], [0.43, 0.2, 0.118], [0.5, 0.14, 0.092], [0.545, 0.066, 0.066],
@@ -109,8 +110,8 @@ function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib }) {
 }
 
 /** Troço de um membro, direito ao longo de +y e com pontas redondas. */
-function buildSegment(scene, parent, hex, length, [from, to], hand = null, sleeve = null) {
-  const parts = createParts(scene);
+function buildSegment(scene, parent, hex, length, [from, to], hand = null, sleeve = null, simple = false) {
+  const parts = createParts(scene, simple);
   if (sleeve) {
     parts.tube(sleeve, [[0, 0, 0], [0, length * 0.3, 0], [0, length * 0.55, 0]], [from + 0.008, from + 0.008, from + 0.006]);
     parts.ball(sleeve, [from * 2 + 0.016, from * 2 + 0.016, from * 2 + 0.016], [0, 0, 0]);
@@ -142,6 +143,44 @@ function aim(mesh, a, b, length) {
 }
 
 /**
+ * As duas pernas numa só malha, porque não mexem. Medidas a partir das ancas: ou ankles (tornozelos pousados),
+ * ou hanging (direções da coxa e da canela, com os pés no ar).
+ */
+function buildLegs(scene, holder, outfit, { ankles, hanging, standing = false }) {
+  const pieces = [];
+  const knees = [-1, 1].map((side, i) => {
+    const hip = v3(side * 0.095, -0.01, 0.02);
+    let knee;
+    let ankle;
+    if (hanging) {
+      knee = hip.add(hanging[i].thigh.normalize().scale(THIGH));
+      ankle = knee.add(hanging[i].shin.normalize().scale(SHIN));
+    } else {
+      ankle = ankles[i];
+      knee = bend(hip, ankle, THIGH, SHIN, standing ? v3(side * 0.15, 0, 1) : v3(side * 0.12, 1, 0.25));
+    }
+    const thigh = buildSegment(scene, null, outfit.trousers, THIGH, [0.09, 0.068], null, null, outfit.simple);
+    const shin = buildSegment(scene, null, outfit.trousers, SHIN, [0.066, 0.062], null, null, outfit.simple);
+    aim(thigh, hip, knee, THIGH);
+    aim(shin, knee, ankle, SHIN);
+    const boot = createParts(scene, outfit.simple);
+    boot.tube(BOOTS, [[0, 0.16, -0.005], [0, 0, 0]], [0.07, 0.058]);
+    boot.ball(BOOTS, [0.14, 0.14, 0.14], [0, 0, 0]);
+    boot.ball(BOOTS, [0.1, 0.1, 0.27], [0, -0.03, 0.06]);
+    const sole = boot.finish('crew-boot', null);
+    sole.position.copyFrom(ankle);
+    if (hanging) sole.rotation.x = 0.25; // sem apoio, a ponta do pé cai
+    pieces.push(thigh, shin, sole);
+    return knee;
+  });
+  const legs = BABYLON.Mesh.MergeMeshes(pieces, true, true);
+  legs.name = 'crew-legs';
+  legs.parent = holder;
+  legs.isPickable = false;
+  return { knees, legs };
+}
+
+/**
  * Pessoa sentada, nas medidas do barco. seat: ancas; turn: para onde estão viradas.
  * Pernas, esquerda e direita: ou feet (tornozelos pousados), ou hanging (direções da coxa e da canela, com os pés no ar).
  */
@@ -157,41 +196,15 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 
   const torso = buildTorso(scene, holder, outfit);
   const sides = [-1, 1];
-  const knees = sides.map((side, i) => {
-    const hip = v3(side * 0.095, -0.01, 0.02);
-    let knee;
-    let ankle;
-    if (hanging) {
-      knee = hip.add(direction(hanging[i].thigh).normalize().scale(THIGH));
-      ankle = knee.add(direction(hanging[i].shin).normalize().scale(SHIN));
-    } else {
-      ankle = local(feet[i]);
-      knee = bend(hip, ankle, THIGH, SHIN, standing ? v3(side * 0.15, 0, 1) : v3(side * 0.12, 1, 0.25));
-    }
-    aim(buildSegment(scene, holder, outfit.trousers, THIGH, [0.09, 0.068]), hip, knee, THIGH);
-    aim(buildSegment(scene, holder, outfit.trousers, SHIN, [0.066, 0.062]), knee, ankle, SHIN);
-    const boot = createParts(scene);
-    boot.tube(BOOTS, [[0, 0.16, -0.005], [0, 0, 0]], [0.07, 0.058]);
-    boot.ball(BOOTS, [0.14, 0.14, 0.14], [0, 0, 0]);
-    boot.ball(BOOTS, [0.1, 0.1, 0.27], [0, -0.03, 0.06]);
-    const sole = boot.finish('crew-boot', holder);
-    sole.position.copyFrom(ankle);
-    if (hanging) sole.rotation.x = 0.25; // sem apoio, a ponta do pé cai
-    return knee;
-  });
-  // As pernas não mexem: ficam numa só malha.
-  const still = holder.getChildMeshes().filter((mesh) => mesh !== torso);
-  for (const mesh of still) mesh.parent = null;
-  const legs = BABYLON.Mesh.MergeMeshes(still, true, true);
-  legs.name = 'crew-legs';
-  legs.parent = holder;
-  legs.isPickable = false;
+  const { knees, legs } = buildLegs(scene, holder, outfit, hanging
+    ? { hanging: hanging.map(({ thigh, shin }) => ({ thigh: direction(thigh), shin: direction(shin) })) }
+    : { ankles: feet.map(local), standing });
 
   const arms = sides.map(() => [
     outfit.shortSleeves
       ? buildSegment(scene, holder, outfit.skin, UPPER_ARM, [0.06, 0.046], null, outfit.jacket)
-      : buildSegment(scene, holder, outfit.jacket, UPPER_ARM, [0.066, 0.052]),
-    buildSegment(scene, holder, outfit.shortSleeves ? outfit.skin : outfit.jacket, FOREARM, [0.05, 0.036], outfit.skin),
+      : buildSegment(scene, holder, outfit.jacket, UPPER_ARM, [0.066, 0.052], null, null, outfit.simple),
+    buildSegment(scene, holder, outfit.shortSleeves ? outfit.skin : outfit.jacket, FOREARM, [0.05, 0.036], outfit.skin, null, outfit.simple),
   ]);
 
   const shoulderAt = (i, [pitch, turn, roll]) => BABYLON.Vector3.TransformCoordinates(
@@ -199,6 +212,7 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 
   return {
     holder,
+    legs,
     knees,
     local,
     shoulderAt,
@@ -218,17 +232,21 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 
 /**
  * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
- * stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
+ * wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
  * a dobrar e a rodar o corpo só o preciso.
  */
-export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
+export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {} }) {
   const HIP = 0.9; // das solas às ancas, com os joelhos um pouco dobrados
-  const person = createPerson(scene, parent, OUTFITS[outfit], {
+  const clothes = { ...OUTFITS[outfit], ...wear };
+  const person = createPerson(scene, parent, clothes, {
     seat: v3(0, 0, 0), turn, size, standing: true,
     feet: [[-0.17, 0.1], [0.17, -0.06]].map(([x, z]) => v3(
       (x * Math.cos(turn) + z * Math.sin(turn)) * size, (0.085 - HIP) * size, (z * Math.cos(turn) - x * Math.sin(turn)) * size)),
   });
   const { holder } = person;
+  const seatedLegs = buildLegs(scene, holder, clothes, { ankles: [-0.12, 0.12].map((x) => v3(x, -0.4, 0.44)) }).legs;
+  seatedLegs.scaling.setAll(0);
+  let sitting = false;
   let [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   const full = (UPPER_ARM + FOREARM) * 0.98;
   const local = (p) => {
@@ -236,13 +254,20 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
     return v3((x * cos - z * sin) / size, y / size, (x * sin + z * cos) / size);
   };
   return {
-    meshes: person.meshes,
+    meshes: [...person.meshes, seatedLegs],
     holder,
     face(angle) {
       holder.rotation.y = angle;
       [sin, cos] = [Math.sin(angle), Math.cos(angle)];
     },
-    stand(x, y, z) { holder.position.set(x, y + HIP * size, z); },
+    stand(x, y, z) { holder.position.set(x, y + (sitting ? 0.1 : HIP) * size, z); },
+    /** Sentado ou de pé: muda as pernas. Sentado, stand diz onde se senta. */
+    sit(on) {
+      if (on === sitting) return;
+      sitting = on;
+      person.legs.scaling.setAll(on ? 0 : 1);
+      seatedLegs.scaling.setAll(on ? 1 : 0);
+    },
     reach(left, right, lean = 0) {
       const hands = [local(left), local(right)];
       const yaw = Math.max(-1.1, Math.min(1.1, 0.75 * Math.atan2(hands[0].x + hands[1].x, Math.max(0.15, hands[0].z + hands[1].z))));

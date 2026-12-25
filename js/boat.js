@@ -54,7 +54,7 @@ export function createBoat(scene, { position, heading }, sun) {
       float(dt, ocean);
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
       // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
-      if (!boat.handsBusy) boat.deckhands.work(boat.gear.busy ?? (boat.winchOn ? 'purse' : 'rest'));
+      if (!boat.handsBusy) boat.deckhands.work(boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
       model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn });
     },
   };

@@ -460,6 +460,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     for (const id of Object.keys(parts)) draw(id);
   };
   jump(1);
+  let paid = 0; // parte da rede largada
 
   const rod = portRail(WORK_RAIL.rodZ);
   const gun = portRail(WORK_RAIL.gunZ);
@@ -485,6 +486,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Tudo desarrumado, como no princípio da preparação. */
     scatter: () => jump(0),
     prepare(id) { state[id].target = 1; },
+    get paid() { return paid; },
     /** Material que está a ser preparado agora. */
     get busy() { return Object.keys(parts).find((id) => state[id].time < state[id].target); },
     isReady: (id) => state[id].time >= 1,
@@ -503,6 +505,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     skew(angle) { for (const mesh of netMeshes) mesh.rotation.z = angle; },
     /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem do varão e o cabo sai da caixa. */
     pay(share, ringsOut = 0) {
+      paid = share;
       const left = Math.max(0.04, 1 - share);
       for (const mesh of netMeshes) {
         mesh.scaling.y = left;

@@ -119,8 +119,13 @@
   - **A levantar da cova:** puxam os dois juntos no cabo do salabardo, porque o arco pesa.
   - **No despejo:** só um vira o aro no monte; o outro segura o cabo.
   - **Pá:** entre despejos, espalha o cocuruto que o salabardo deixou.
-- **Camaradas da arte (2):** de pé na zona de trabalho do meio. Um a bombordo, do lado do chumbo e das argolas; o outro a estibordo, do lado das boias. Alam, dobram o pano, enfiam as argolas, passam os cabos e safam os atritos quando o jogador manda; com o guincho a trabalhar, guiam o cabo.
-- **No jogo, agora:** 1 mestre, 1 contramestre e 2 camaradas na arte, 4 pessoas no dourado. Só aparência: a condução do jogador não muda.
+- **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se.
+  - **Rede (6 a 8):** um de pé na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
+  - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
+  - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com as mãos nas alavancas.
+  - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.
+  - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
+- **No jogo, agora:** 11 a 16 pessoas na arte, conforme a contratação, e 4 no dourado. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
@@ -157,7 +162,8 @@
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: pessoas: as sentadas nos seus postos (mestre, contramestre e lancheiro) e o molde de quem trabalha de pé
-- `js/deckhands.js`: os dois camaradas da arte e o gesto de cada tarefa
+- `js/deckhands.js`: gente do convés da arte: onde está cada homem e o gesto de cada tarefa
+- `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco
 - `js/beach.js`: praia, falésia e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
