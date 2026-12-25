@@ -28,6 +28,7 @@ export function createBoat(scene, { position, heading }, sun) {
   let pitch = 0;
   let roll = 0;
   let power = 0;
+  let pointing = 0;
 
   const boat = {
     root,
@@ -36,6 +37,7 @@ export function createBoat(scene, { position, heading }, sun) {
     heading,
     speed: 0, // m/s, negativo em marcha atrás
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
+    order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
@@ -45,7 +47,8 @@ export function createBoat(scene, { position, heading }, sun) {
       drive(dt, input);
       collide(colliders);
       float(dt, ocean);
-      model.animate(dt, { rudder, power, winchOn: boat.winchOn });
+      pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
+      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn });
     },
   };
 

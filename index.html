@@ -50,12 +50,18 @@
   </section>
   <button id="prep-next" type="button">AVANÇAR</button>
 
-  <dialog id="prep-done" class="panel" aria-labelledby="prep-done-title">
+  <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
+  <section id="sonar" aria-label="Sonda" hidden>
+    <canvas id="sonar-screen"></canvas>
+    <p><span>Profundidade <b id="sonar-depth">0 m</b></span><span>Água <b id="sonar-water">0 °C</b></span></p>
+  </section>
+
+  <dialog id="found" class="panel" aria-labelledby="found-title">
     <form method="dialog">
-      <h2 id="prep-done-title">✓ Arte preparada</h2>
-      <p>Está tudo no seu sítio e a arte está em posição de preparação.</p>
-      <p>A saída e a procura do peixe são a fase seguinte.</p>
-      <button>VER A ARTE</button>
+      <h2 id="found-title">🐟 Peixe encontrado</h2>
+      <p>A arte está parada em cima do cardume.</p>
+      <p>O lançamento da rede é a fase seguinte.</p>
+      <button>VER O CARDUME</button>
     </form>
   </dialog>
 
@@ -78,7 +84,11 @@
         <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo.</li>
         <li><b>Verificar:</b> toca na borracha e no poste.</li>
         <li><b>Ver melhor:</b> arrasta o dedo para rodar à volta da arte.</li>
-        <li><b>Avançar:</b> só quando as seis estações tiverem o sinal verde ✓.</li>
+        <li><b>Sair:</b> só quando as seis estações tiverem o sinal verde ✓. A arte larga a boia.</li>
+        <li><b>Procurar o peixe:</b> segue as gaivotas e as ordens do mestre. Na sonda, muitos ecos vermelhos são o cardume.</li>
+        <li><b>Encontrar:</b> pára a arte em cima do cardume.</li>
+        <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
+        <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
       </ul>
       <button>FECHAR</button>

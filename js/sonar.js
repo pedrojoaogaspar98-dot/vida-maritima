@@ -1,0 +1,136 @@
+// Sonda: fundura, temperatura da água, fundo do mar e ecos de peixe a passar da direita para a esquerda.
+import { seabedAt } from './shoal.js';
+
+const SPAN = 13;        // s que cabem no ecrã da sonda
+const REFRESH = 0.07;   // s entre desenhos
+const MAX_DEPTH = 30;   // m, no fundo do ecrã
+const REACH = 115;      // m: a partir daqui já apanha o cardume
+const MARGIN = 24;      // px para a escala
+
+const $ = (id) => document.getElementById(id);
+const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+/** Força do eco: 0 longe do cardume, 1 em cima dele. */
+export const echoAt = (distance) => Math.max(0, Math.min(1, 1 - (distance - 8) / (REACH - 8)));
+
+export function createSonar() {
+  const canvas = $('sonar-screen');
+  const ctx = canvas.getContext('2d');
+  const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
+  const floor = [];    // { time, depth }
+  const echoes = [];   // { time, depth, size, color }
+  let time = 0;
+  let elapsed = 0;
+  let nextEcho = 0;
+  let nextStray = 2;
+
+  function record(dt, position, shoal, distance) {
+    time += dt;
+    const depth = seabedAt(position.x, position.z);
+    if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9) }); // a sonda já vinha ligada
+    if (time - floor[floor.length - 1].time > 0.09) {
+      const rough = 0.25 * Math.sin(time * 9) + 0.2 * Math.sin(time * 23);
+      floor.push({ time, depth: depth + rough });
+    }
+    const strength = echoAt(distance);
+    nextEcho -= dt;
+    if (strength > 0 && nextEcho <= 0) {
+      // Longe, um eco verde de vez em quando; perto, muitos e vermelhos.
+      nextEcho = 0.07 + 1.3 * (1 - strength) ** 2;
+      const spread = 1 + 2.5 * strength;
+      echoes.push({
+        time,
+        depth: Math.min(depth - 1, Math.max(1.5, shoal.depth + (Math.random() * 2 - 1) * spread)),
+        size: 0.7 + 0.5 * Math.random(),
+        color: Math.random() < strength ** 1.5 ? (Math.random() < 0.5 ? '#ff4d2a' : '#ffa52e') : '#46e05a',
+      });
+    }
+    // Peixe solto, que não é cardume.
+    nextStray -= dt;
+    if (nextStray <= 0) {
+      nextStray = 3 + Math.random() * 5;
+      if (depth > 5) echoes.push({ time, depth: 2 + Math.random() * (depth - 4), size: 1.1, color: '#2fa844' });
+    }
+    while (floor.length > 2 && time - floor[1].time > SPAN) floor.shift();
+    while (echoes.length && time - echoes[0].time > SPAN + 1) echoes.shift();
+    return depth;
+  }
+
+  function draw() {
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    if (!width) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const toX = (t) => width - ((time - t) / SPAN) * (width - MARGIN);
+    const toY = (depth) => (depth / MAX_DEPTH) * height;
+
+    const water = ctx.createLinearGradient(0, 0, 0, height);
+    water.addColorStop(0, '#0b2f6b');
+    water.addColorStop(1, '#041331');
+    ctx.fillStyle = water;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(90, 160, 230, .22)';
+    ctx.fillStyle = '#6fc3ff';
+    ctx.font = '10px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let depth = 10; depth < MAX_DEPTH; depth += 10) {
+      ctx.beginPath();
+      ctx.moveTo(MARGIN, toY(depth));
+      ctx.lineTo(width, toY(depth));
+      ctx.stroke();
+      ctx.fillText(String(depth), MARGIN - 5, toY(depth));
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(MARGIN, 0, width - MARGIN, height);
+    ctx.clip();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2;
+    for (const { time: at, depth, size, color } of echoes) {
+      const [x, y, r] = [toX(at), toY(depth), 7 * size];
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - r, y + r * 0.7);
+      ctx.quadraticCurveTo(x, y - r * 0.8, x + r, y + r * 0.7);
+      ctx.stroke();
+    }
+
+    if (floor.length > 1) {
+      ctx.beginPath();
+      floor.forEach(({ time: at, depth }, i) => (i ? ctx.lineTo(toX(at), toY(depth)) : ctx.moveTo(toX(at), toY(depth))));
+      ctx.lineTo(width, toY(floor[floor.length - 1].depth));
+      ctx.strokeStyle = '#ffc43a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.lineTo(width, height);
+      ctx.lineTo(toX(floor[0].time), height);
+      ctx.closePath();
+      const sand = ctx.createLinearGradient(0, height * 0.2, 0, height);
+      sand.addColorStop(0, '#c9741a');
+      sand.addColorStop(1, '#3a1c08');
+      ctx.fillStyle = sand;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  return {
+    update(dt, position, shoal, distance) {
+      const depth = record(dt, position, shoal, distance);
+      elapsed += dt;
+      if (elapsed < REFRESH) return;
+      elapsed = 0;
+      setText(depthText, `${Math.round(depth)} m`);
+      setText(waterText, `${Math.round(26 - depth * 0.12)} °C`);
+      draw();
+    },
+  };
+}

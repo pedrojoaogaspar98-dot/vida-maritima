@@ -1341,10 +1341,10 @@ export function createArte(scene, sun) {
   return {
     root,
     gear,
-    animate(dt, { rudder, power, winchOn }) {
+    animate(dt, { rudder, power, order, winchOn }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
-      master.direct(rudder); // o mestre manda a direção e o contramestre segue-a com a cana
+      master.direct(order); // o mestre manda a direção e o contramestre segue-a com a cana
       mate.follow();
       outboard.propeller.rotation.z += dt * power * 40;
 

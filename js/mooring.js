@@ -46,6 +46,7 @@ export function createMooring(scene, boat, hud) {
   let held = 1;        // 1: cabo na proa; 0: a boiar
   let waiting = 0;     // s parado ao pé da boia
   let aside = 0;       // m que o casco afasta a boia ao passar
+  let leaving = false; // largada à mão: só volta a amarrar depois de se afastar
   let time = 0;
   const drift = { range: 0, angle: 0 };
 
@@ -119,12 +120,20 @@ export function createMooring(scene, boat, hud) {
     mapMarker: SPOT,
     get tied() { return tied; },
 
+    /** Larga a boia sem ser preciso acelerar. */
+    release() {
+      if (!tied) return;
+      letGo();
+      leaving = true;
+    },
+
     update(dt, { throttle }, ocean) {
       time += dt;
       const distance = Math.hypot(SPOT.x - boat.position.x, SPOT.z - boat.position.z);
       if (tied && (throttle !== 0 || distance > TIE_RANGE * 2)) letGo();
       if (!tied) {
-        const near = throttle === 0 && Math.abs(boat.speed) < TIE_SPEED && distance < TIE_RANGE;
+        if (distance > TIE_RANGE * 1.5) leaving = false;
+        const near = !leaving && throttle === 0 && Math.abs(boat.speed) < TIE_SPEED && distance < TIE_RANGE;
         waiting = near ? waiting + dt : 0;
         if (waiting > TIE_DELAY) tie();
       }

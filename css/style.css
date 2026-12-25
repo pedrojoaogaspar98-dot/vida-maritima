@@ -314,6 +314,73 @@ button {
   #prep-hint { font-size: 13px; white-space: nowrap; }
 }
 
+/* Procura do peixe: sonda por cima dos comandos, como na maquete 10 */
+.searching { --arrow: min(76px, 20.5vw); --pads: calc(118px + 22px + var(--safe-b)); }
+.searching .pad-left button { width: var(--arrow); height: var(--arrow); border: 3px solid #dfe9f2; background: #0d58b5; }
+.searching .pad-left { height: 118px; align-items: center; gap: 8px; left: calc(10px + var(--safe-l)); }
+.searching .pad-right {
+  left: calc(2 * var(--arrow) + 28px + var(--safe-l));
+  right: calc(10px + var(--safe-r));
+  gap: 8px;
+}
+.searching .pad-right button {
+  width: 100%;
+  height: 55px;
+  border: 3px solid #dfe9f2;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.searching .pad .gas { background: #23962a; }
+.searching .pad .brake { background: #c62a20; }
+.searching .pad small { display: inline; font-size: 14px; font-weight: 800; }
+.searching .pad small::before { content: '/'; }
+#sonar {
+  position: absolute;
+  bottom: var(--pads);
+  left: calc(10px + var(--safe-l));
+  right: calc(10px + var(--safe-r));
+  height: clamp(104px, 17vh, 150px);
+  border: 3px solid #4f8fd0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #041331;
+  pointer-events: none;
+}
+#sonar-screen { display: block; width: 100%; height: 100%; }
+#sonar p {
+  position: absolute;
+  top: 5px;
+  left: 28px;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+}
+#sonar p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
+#order {
+  position: absolute;
+  bottom: calc(var(--pads) + clamp(104px, 17vh, 150px) - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  border: 2px solid #4f8fd0;
+  border-radius: 20px;
+  background: #0a2a5e;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#order.ok { border-color: #9be08a; background: #1f7a2c; }
+@media (orientation: landscape) {
+  .searching { --arrow: min(76px, 22vh); }
+  .searching .pad-right { left: auto; width: 150px; }
+  .searching #btn-refuel { bottom: calc(118px + var(--safe-b)); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
+  #sonar { bottom: calc(14px + var(--safe-b)); left: calc(2 * var(--arrow) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
+  #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + var(--arrow) - 71px); }
+}
+
 /* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */
 #menu {
   position: absolute;

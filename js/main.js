@@ -10,6 +10,7 @@ import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
+import { createSearch } from './search.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
@@ -20,7 +21,7 @@ const HOLD_CAPACITY = 200; // kg de peixe
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 const STILL = { throttle: 0, steer: 0 };
-// A saída e a procura do peixe são a fase seguinte. Até lá, ?navegar abre o que já havia, com a arte pronta.
+// ?navegar salta a preparação e abre a condução livre com as zonas de pesca antigas, para experiências.
 const SAILING = new URLSearchParams(window.location.search).has('navegar');
 
 function createEnvironment(scene) {
@@ -114,20 +115,35 @@ function createChaseCamera(scene, engine, boat) {
   const target = new BABYLON.Vector3();
   let yaw = boat.heading;
   let baseY = boat.position.y;
+  let glide = null; // passagem de outra câmara para esta: { eye, aim, fov, share }
 
   return {
     camera,
-    update(dt, ocean) {
+    /** Vem devagar de onde a câmara está agora. */
+    glide() {
+      glide = { eye: camera.position.clone(), aim: camera.position.add(camera.getForwardRay().direction.scale(12)), fov: camera.fov, share: 0 };
+      yaw = boat.heading;
+    },
+    /** raised: a arte fica mais acima no ecrã, para a sonda não a tapar. */
+    update(dt, ocean, raised) {
       const portrait = engine.getAspectRatio(camera) < 1;
       camera.fov = portrait ? 1.15 : 0.85;
-      const distance = portrait ? 15 : 13;
+      const distance = (portrait ? 15 : 13) + (raised ? (portrait ? 3 : 8) : 0);
       yaw += (boat.heading - yaw) * (1 - Math.exp(-2.2 * dt));
       baseY += (boat.position.y - baseY) * (1 - Math.exp(-1.5 * dt));
 
       const x = boat.position.x - Math.sin(yaw) * distance;
       const z = boat.position.z - Math.cos(yaw) * distance;
-      camera.position.set(x, Math.max(baseY + 5.6, ocean.heightAt(x, z) + 1.5), z);
-      target.set(boat.position.x + Math.sin(yaw) * 5, baseY + 2, boat.position.z + Math.cos(yaw) * 5);
+      camera.position.set(x, Math.max(baseY + (raised ? 7.2 : 5.6), ocean.heightAt(x, z) + 1.5), z);
+      target.set(boat.position.x + Math.sin(yaw) * 5, baseY + (raised ? (portrait ? -2 : -2.8) : 2), boat.position.z + Math.cos(yaw) * 5);
+      if (glide) {
+        glide.share = Math.min(1, glide.share + dt / 2);
+        const k = glide.share * glide.share * (3 - 2 * glide.share);
+        BABYLON.Vector3.LerpToRef(glide.eye, camera.position, k, camera.position);
+        BABYLON.Vector3.LerpToRef(glide.aim, target, k, target);
+        camera.fov = glide.fov + (camera.fov - glide.fov) * k;
+        if (glide.share === 1) glide = null;
+      }
       camera.setTarget(target);
     },
   };
@@ -167,20 +183,27 @@ function start() {
   const boat = createBoat(scene, BERTH, environment.sun);
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
   const colliders = [...port.colliders, beach.collider, dourado.collider];
-  const zones = createZones(scene);
+  const zones = SAILING ? createZones(scene) : null;
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
   const hud = createHud();
   const mooring = createMooring(scene, boat, hud);
+  const mapZones = zones ? zones.list : [];
   const minimap = createMinimap({
     areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
-  }, zones.list);
+  }, mapZones);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
-  const fishing = createFishing(zones, boat, hold, hud);
-  const preparation = SAILING ? null : createPreparation(scene, boat, hud);
+  const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, mapZones);
+  let preparation = SAILING ? null : createPreparation(scene, boat, hud, () => {
+    preparation = null;
+    chase.glide();
+    mooring.release();
+    search.start();
+  });
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
@@ -191,16 +214,19 @@ function start() {
     mooring.update(dt, input, ocean);
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
-    else chase.update(dt, ocean);
+    else chase.update(dt, ocean, Boolean(search));
+    search?.update(dt, chase.camera.position);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish });
-    zones.update(dt, boat, ocean);
+    zones?.update(dt, boat, ocean);
     minimap.update(dt, boat);
-    refuel.update();
-    fishing.update(dt);
-    boat.winchOn = fishing.isHauling();
+    if (!preparation) refuel.update();
+    if (fishing) {
+      fishing.update(dt);
+      boat.winchOn = fishing.isHauling();
+    }
     checkQuality(seconds);
   });
 

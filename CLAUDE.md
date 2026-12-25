@@ -19,7 +19,8 @@
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e o resto da tripulação.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
-- **Fase seguinte (só com pedido):** saída e procura do peixe, depois o lançamento. Até lá, conduzir, pescar e abastecer só se abrem com `?navegar` no endereço, com a arte já preparada.
+- **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido e muda de sítio em cada saída. Procura-se com as gaivotas (mostram só a zona geral, voam baixo e mergulham com o peixe à superfície), a sonda (maquete 10) e as ordens do mestre. A fase acaba com a arte parada em cima do cardume: "Peixe encontrado". Só então o cardume aparece no mini-mapa.
+- **Fase seguinte (só com pedido):** lançamento da rede. O botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
@@ -105,6 +106,10 @@
 - `js/arte.js`: modelo 3D da arte
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
+- `js/search.js`: fase da saída e da procura: ordens do mestre e peixe encontrado
+- `js/shoal.js`: cardume escondido e fundura do mar
+- `js/gulls.js`: gaivotas por cima do cardume
+- `js/sonar.js`: ecrã da sonda
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
@@ -116,8 +121,8 @@
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
 - `js/minimap.js`: mini-mapa (áreas do porto e da praia, destino Praia)
 - `js/impact.js`: som, vibração e abanão da câmara ao bater
-- `js/zones.js`: zonas de pesca, boias e marcadores 🐟
-- `js/fishing.js`: pescar, progresso, captura, espera por zona
+- `js/zones.js`: zonas de pesca antigas, boias e marcadores 🐟 (só com `?navegar`)
+- `js/fishing.js`: pesca antiga por zona (só com `?navegar`)
 - `js/refuel.js`: abastecer na praia ou no cais (250 Kz por litro)
 
 Unidades: metros, segundos, m/s. Rumo 0 = norte (+z), a crescer para a direita (+x = leste, terra).

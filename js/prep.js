@@ -96,10 +96,11 @@ function createOrbit(scene, canvas, onTap) {
   };
 }
 
-export function createPreparation(scene, boat, hud) {
+/** onReady: com tudo pronto, o jogador mandou sair. */
+export function createPreparation(scene, boat, hud, onReady) {
   const { gear } = boat;
   const canvas = $('game');
-  const [panel, list, count, hint, next, finish, markers] = ['prep', 'prep-list', 'prep-count', 'prep-hint', 'prep-next', 'prep-done', 'prep-markers'].map($);
+  const [panel, list, count, hint, next, markers] = ['prep', 'prep-list', 'prep-count', 'prep-hint', 'prep-next', 'prep-markers'].map($);
   let selected = null;  // material à espera de sítio
   let working = null;   // estação em curso
   let linger = 0;       // s a olhar para o trabalho feito
@@ -171,8 +172,9 @@ export function createPreparation(scene, boat, hud) {
     const left = missing();
     if (!left.length) {
       finished = true;
-      finish.showModal();
-      refresh();
+      panel.hidden = true;
+      document.body.classList.remove('preparing');
+      onReady();
       return;
     }
     selected = null;
@@ -190,8 +192,7 @@ export function createPreparation(scene, boat, hud) {
     if (working === 'rings') return `A enfiar as argolas no varão: ${gear.ringsOnRod} de ${gear.ringCount}`;
     if (working) return `${station(working).name}: a preparar…`;
     if (selected) return `${station(selected).name}: toca no sítio certo`;
-    if (finished) return 'Arte em posição de preparação';
-    return missing().length ? 'Toca num material para o preparar' : 'Tudo pronto. Toca em AVANÇAR';
+    return missing().length ? 'Toca num material para o preparar' : 'Tudo pronto para sair';
   }
 
   function refresh() {
@@ -211,7 +212,7 @@ export function createPreparation(scene, boat, hud) {
       spot.marker.textContent = ready ? '✓' : station(spot.id).icon;
     }
     next.classList.toggle('ready', !left.length);
-    next.hidden = finished;
+    next.textContent = left.length ? 'AVANÇAR' : 'SAIR PARA O MAR';
   }
 
   const orbit = createOrbit(scene, canvas, (x, y) => {
@@ -244,7 +245,7 @@ export function createPreparation(scene, boat, hud) {
     const gap = small ? 41 : 49.5;
     const shown = [];
     for (const spot of spots) {
-      spot.marker.hidden = Boolean(working) || linger > 0 || finished || !spot.shown();
+      spot.marker.hidden = Boolean(working) || linger > 0 || !spot.shown();
       if (spot.marker.hidden) continue;
       const at = BABYLON.Vector3.Project(spot.at(), world, project, view);
       const half = spot.id ? gap / 2 : 42;
