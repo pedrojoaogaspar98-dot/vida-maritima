@@ -29,7 +29,9 @@
 - Toda pintada, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua à vista.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
-- **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé e ver os bidões e os sacos de areia no fundo.
+- **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
+- **Combustível:** 6 bidões atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles e liga direto ao motor: é daí que ele puxa o combustível.
+- **Sacos de areia:** 2 ou 3 e não mais, distribuídos pelo barco para equilibrar o peso. Nunca amontoados num canto.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente parte do pico da proa. Os outros dois prendem no piso da proa, um de cada lado, perto do poste.
 - **Rede no meio:** é uma **rede de cerco**. Enche o espaço todo, de divisão a divisão, dobrada em camadas em ziguezague. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, as boias ficam de um lado e o chumbo do outro. O que entra primeiro na água fica por cima.

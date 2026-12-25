@@ -1,5 +1,5 @@
 // Modelo 3D da arte: barco aberto da pesca artesanal, todo pintado e dividido em
-// popa (motor, combustível, areia), meio (rede) e proa (guincho, poste, mestre, peixe).
+// popa (motor, combustível), meio (rede) e proa (guincho, poste, mestre, peixe).
 // Só aparência; a condução está em boat.js.
 
 const NAME = 'Estrela do Mar';
@@ -880,19 +880,26 @@ function createSmoke(scene, parent) {
   return smoke;
 }
 
-/** Popa: piso curto à frente do motor; o resto fica aberto, com bidões e areia à vista. */
+/** Seis bidões, três de cada lado, logo à frente do motor. O primeiro da direita é o que está em uso. */
+const FUEL = { x: 0.5, zs: [-3.42, -3.045, -2.67], top: HOLD_Y + 0.6, mouth: 0.08 };
+
+/** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
 function buildStern(shop, mats) {
-  for (const x of [-0.63, -0.21, 0.21, 0.63]) {
-    const z = STERN_WALL_Z - 0.3;
-    shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
-    shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
-    shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
-    shop.cylinder(mats.white, [0.09, 0.09, 0.06], [x + 0.08, HOLD_Y + 0.62, z]);
-  }
-  // Sacos de areia dos dois lados: ao meio fica espaço para estar de pé.
   for (const side of [-1, 1]) {
-    buildSandbag(shop, mats, [side * 0.46, HOLD_Y + 0.12, -3.36], side * 0.1);
-    buildSandbag(shop, mats, [side * 0.56, HOLD_Y + 0.33, -3.33], -side * 0.12);
+    FUEL.zs.forEach((z, i) => {
+      const x = side * FUEL.x;
+      const mouth = x - side * FUEL.mouth;
+      shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
+      shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
+      shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
+      if (side > 0 && i === 0) {
+        // Em uso: sem tampa, com a boca aberta por onde entra a mangueira.
+        shop.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
+        shop.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
+      } else {
+        shop.cylinder(mats.white, [0.09, 0.09, 0.06], [mouth, FUEL.top + 0.02, z]);
+      }
+    });
   }
 
   // Piso: ladeia a caixa do motor e avança só mais um pouco para a frente.
@@ -905,6 +912,13 @@ function buildStern(shop, mats) {
   }
   for (let z = NOTCH.front + 0.08; z < -3.65; z += 0.165) crossPlank(shop, mats.deck, mats, z, DECK_Y, 0.155);
   crossPlank(shop, mats.trim, mats, -3.63, DECK_Y - 0.03, 0.06, 0.11);
+}
+
+/** Três sacos de areia, espalhados pelo barco para equilibrar o peso. */
+function buildBallast(shop, mats) {
+  buildSandbag(shop, mats, [0, HOLD_Y + 0.12, -2.86], 0.12);                 // popa, ao meio
+  buildSandbag(shop, mats, [-0.42, HOLD_Y + 0.12, 2.2], 0.15);              // espaço do peixe, à esquerda
+  buildSandbag(shop, mats, [0.05, bowDeckY(4.4) + 0.12, 4.4], -0.1);         // ponta da proa
 }
 
 function buildSandbag(shop, mats, [x, y, z], turn) {
@@ -940,6 +954,36 @@ function buildGear(shop, mats) {
   }
   const s = closestSection(-0.6);
   shop.ring(mats.orange, 0.58, 0.13, [s.beam + 0.07, s.rail - 0.36, -0.6], [0, 0, Math.PI / 2]);
+}
+
+const FUEL_INLET = v3(0.12, 0.72, 0.05); // no motor, à frente da tampa
+
+/** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
+function createFuelHose(scene, mats, root, outboard) {
+  const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[0]];
+  const floor = DECK_Y + 0.042;
+  const path = () => {
+    const matrix = outboard.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
+    const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(FUEL_INLET.add(v3(0, 0, dz)), matrix);
+    return BABYLON.Curve3.CreateCatmullRomSpline([
+      v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x - 0.02, floor + 0.06, z - 0.1),
+      v3(0.27, floor, -3.72), v3(0.24, floor, -3.98), onMotor(0.17), onMotor(0),
+    ], 7).getPoints();
+  };
+  const tube = { radius: 0.017, tessellation: 7 };
+  const hose = BABYLON.MeshBuilder.CreateTube('fuel-hose', { ...tube, path: path(), updatable: true }, scene);
+  hose.material = mats.rubber;
+  hose.parent = root;
+  let drawn = outboard.rotation.y;
+  return {
+    mesh: hose,
+    /** Acompanha o motor quando ele vira. */
+    follow() {
+      if (Math.abs(outboard.rotation.y - drawn) < 0.004) return;
+      drawn = outboard.rotation.y;
+      BABYLON.MeshBuilder.CreateTube('fuel-hose', { ...tube, path: path(), instance: hose });
+    },
+  };
 }
 
 /** Motor fora de borda de 40 cavalos. O nó roda com o leme; a hélice gira. */
@@ -983,6 +1027,8 @@ function buildOutboard(scene, mats) {
   shop.cylinder(mats.motor, [0.09, 0.16, 0.5], [0, -1.07, -0.36], [Math.PI / 2, 0, 0]);
   shop.box(mats.motor, [0.03, 0.22, 0.24], [0, -1.2, -0.3]);
   shop.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]);
+  // Entrada do combustível, onde encaixa a mangueira.
+  shop.cylinder(mats.metal, [0.05, 0.05, 0.1], FUEL_INLET.asArray(), [Math.PI / 2, 0, 0], 12);
   // Cana do motor (punho de direção).
   shop.tube(mats.rubber, [v3(0, 0.62, 0), v3(0, 0.74, 0.16), v3(0, 0.78, 0.8)], 0.032);
 
@@ -1041,6 +1087,7 @@ export function createArte(scene, sun) {
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);
+  buildBallast(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
 
@@ -1048,17 +1095,19 @@ export function createArte(scene, sun) {
   outboard.node.parent = root;
   // Encaixado no corte: o topo da tampa fica à altura da borda.
   outboard.node.position.set(0, 0.25, SECTIONS[0][0] + 0.14);
+  const hose = createFuelHose(scene, mats, root, outboard.node);
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
   const smoke = createSmoke(scene, winch);
-  createShadows(sun, [...meshes, ...outboard.meshes, ...drum.meshes]);
+  createShadows(sun, [...meshes, ...outboard.meshes, ...drum.meshes, hose.mesh]);
   let drumSpeed = 0;
 
   return {
     root,
     animate(dt, { rudder, power, winchOn }) {
       outboard.node.rotation.y = -rudder * 0.5;
+      hose.follow();
       outboard.propeller.rotation.z += dt * power * 40;
 
       // Só se vê a hélice através da água quando se olha de trás e não a pique.
