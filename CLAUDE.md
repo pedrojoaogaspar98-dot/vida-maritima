@@ -26,7 +26,12 @@
 - Fase atual da carreira: Mestre artesanal, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
 ## A arte (barco artesanal), como é na realidade
-- Toda pintada, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua à vista.
+- **Barco novo:** todo pintado, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua, tinta lascada ou gasta, mesmo que as fotografias reais mostrem barcos antigos assim.
+- **Cor:** turquesa por fora e por dentro, com borda, bancos e faixas num turquesa mais escuro, fundo vermelho e o nome em branco.
+- **Borda:** larga e plana, para a tripulação ficar de pé.
+- **Cores da rede:** preta e bordô, com uma faixa verde junto às boias. Boias amarelas, grandes e ovais. O monte é mole e irregular.
+- **Amarração (por fazer, só com pedido):** a arte tem uma boia fixa no seu lugar. Ao sair larga-a, ela fica lá, e no fim volta sempre a esse lugar. A arte não tem âncora grande.
+- **Varão com cordas perto da proa (por analisar com o utilizador):** por lá passam as argolas e o cabo da artinida. Não pôr até ele explicar.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
@@ -45,7 +50,7 @@
 - **Pontas da rede:** juntam-se em cabrestos e ligam, por manilhas e destorcedores, a cabos curtos cor de corda, para não se confundirem com a retenida, a espia e os cabos das argolas, que são verdes. A da frente fica segura pelo guincho e a de trás na divisão da popa.
 - **Uso do guincho (para quando se fizer o lançamento e a alagem):** quase nunca enrola a rede toda. Segura a ponta antes de lançar, trava e controla a saída das espias, puxa a retenida para fechar a rede e puxa os cabos na volta, com 3 a 5 voltas no cabrestante. A tripulação arruma a rede no meio.
 - O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras azuis, sem pernas, assentes na divisão da proa e no piso da proa. Não entra no meio, que é só da rede.
-- Os pisos da proa e da popa são do mesmo azul do barco.
+- Os pisos da proa e da popa são do mesmo turquesa do barco.
 - O guincho é uma máquina: tambor em forma de caixa arredondada (como o depósito de um gerador, mais pequeno), cabrestante, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
 - O depósito do gasóleo é vermelho, em caixa arredondada como o de um gerador, mais pequeno. O tambor é de metal.
 - **Caixa dos cabos:** no piso da proa, do lado esquerdo. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada e organizada. Tem no rebordo uma guia de metal, por onde o cabo corre no lançamento. Serve só para arrumar o cabo enquanto as argolas não estão na água: cheia com a embarcação parada, vazia ou quase com a rede largada, e volta a encher quando um tripulante arruma o cabo.
@@ -57,12 +62,19 @@
 - Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, poste, banco do mestre, rede nem caixa dos cabos.
 - Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
 - **Proa:** um piso em cima, na ponta, mais curto do que o da arte.
-- **Meio:** um banco de madeira atravessado, de borda a borda.
-- **Lado direito:** madeiras compridas encostadas à borda, iguais às do guincho da arte, pousadas no banco do meio e no piso da proa.
+- **Âncora:** só o dourado tem âncora grande, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
+- **Meio:** um banco atravessado, de borda a borda, com um pé ao centro, e um segundo banco mais à proa.
+- **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
+- **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor.
+- Ripas ao comprido por dentro do casco. Sem peixe, por enquanto.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - Encalha de proa na beira e fica amarrado com uma corda, enquanto o peixe é descarregado em caixas para as peixeiras que o compram na praia.
 - Feito: o modelo, encalhado e amarrado. Por fazer, só com pedido: conduzi-lo, pessoas, descarga e venda.
+
+## O ambiente
+- Mar cinzento-azulado e claro, céu pálido com neblina.
+- Atrás da praia há falésia. A cidade fica só junto ao porto.
 
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
@@ -71,7 +83,7 @@
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
 - `js/dourado.js`: modelo 3D do dourado, encalhado e amarrado na praia (usa peças de `arte.js`)
-- `js/beach.js`: praia, base e destino do jogador
+- `js/beach.js`: praia, falésia, base e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado

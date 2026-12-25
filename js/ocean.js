@@ -88,7 +88,7 @@ void main() {
   R.y = abs(R.y);
   float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
-  vec3 water = mix(vec3(0.015, 0.14, 0.20), vec3(0.04, 0.34, 0.38), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
+  vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   vec3 color = mix(water, sky, fresnel);
   color += vec3(1.0, 0.92, 0.75) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
 

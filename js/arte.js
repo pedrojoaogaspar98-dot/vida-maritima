@@ -114,23 +114,22 @@ function drawPlanks(ctx, w, h, random, planks, strength) {
 }
 
 function drawHullPaint(ctx, w, h, random, { mirrored = false, name = true } = {}) {
-  ctx.fillStyle = '#ddd6c6';
+  ctx.fillStyle = '#2597a6';           // turquesa
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#214f86';           // faixa azul e linha de água
+  ctx.fillStyle = '#17678a';           // faixa junto à borda e linha de água
   ctx.fillRect(0, h * 0.10, w, h * 0.10);
-  ctx.fillRect(0, h * 0.50, w, h * 0.10);
+  ctx.fillRect(0, h * 0.52, w, h * 0.08);
+  ctx.fillStyle = '#e4e2d6';           // filetes claros
+  ctx.fillRect(0, h * 0.20, w, h * 0.018);
+  ctx.fillRect(0, h * 0.502, w, h * 0.018);
   ctx.fillStyle = '#8b2c22';           // fundo vermelho
   ctx.fillRect(0, h * 0.60, w, h * 0.40);
 
-  // Tinta gasta pelo sol e escorridos, sem madeira à vista.
-  for (let i = 0; i < 260; i++) {
+  // Tinta nova, só com o brilho desigual do pincel. Sem madeira à vista.
+  for (let i = 0; i < 180; i++) {
     const nearPlank = (Math.floor(random() * PLANKS) / PLANKS) * h;
-    ctx.fillStyle = `rgba(255,255,255,${0.05 + random() * 0.16})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.03 + random() * 0.08})`;
     ctx.fillRect(random() * w, nearPlank + (random() - 0.5) * 12, 6 + random() * 46, 1 + random() * 5);
-  }
-  for (let i = 0; i < 70; i++) {
-    ctx.fillStyle = `rgba(70,75,75,${random() * 0.12})`;
-    ctx.fillRect(random() * w, h * 0.1, 2 + random() * 5, h * (0.1 + random() * 0.4));
   }
   drawPlanks(ctx, w, h, random, PLANKS, 0.16);
 
@@ -138,7 +137,7 @@ function drawHullPaint(ctx, w, h, random, { mirrored = false, name = true } = {}
   ctx.save();
   ctx.translate(w * 0.70, h * 0.36);
   if (mirrored) ctx.scale(-1, 1);
-  ctx.fillStyle = '#1b3f70';
+  ctx.fillStyle = '#f4efdf';
   ctx.font = `italic bold ${h * 0.19}px Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -188,10 +187,8 @@ function createMaterials(scene) {
   });
   const netTexture = paint(scene, 'arte-net', 256, 256, drawNet);
   netTexture.hasAlpha = true;
-  const net = plain('net', '#4f8f7c', 0.02, netTexture);
+  const net = plain('net', '#ffffff', 0.02, netTexture);
   net.backFaceCulling = false;
-  const netBag = plain('net-bag', '#b9b26c', 0.02, netTexture); // malha do saco
-  netBag.backFaceCulling = false;
   const lettering = (text, color, width, size) => {
     const texture = paint(scene, `arte-text-${text}`, width, 128, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
@@ -219,15 +216,14 @@ function createMaterials(scene) {
     hullRight: plain('hull-right', '#ffffff', 0.08, paintHull(scene, 'right', 2048)),
     hullLeft: plain('hull-left', '#ffffff', 0.08, paintHull(scene, 'left', 2048, { mirrored: true })),
     transom: plain('transom', '#ffffff', 0.08, paintHull(scene, 'transom', 512, { name: false })),
-    inside: plain('inside', '#86bcc0', 0.08, planks),
-    floor: plain('floor', '#8f9ca0', 0.05, planks),
-    deck: plain('deck', '#24568c', 0.1, planks), // pisos, no azul do barco
-    wall: plain('wall', '#e6e2d6', 0.08, planks),
-    trim: plain('trim', '#24568c', 0.12),
+    inside: plain('inside', '#35a3ad', 0.08, planks),
+    floor: plain('floor', '#4b8f97', 0.05, planks),
+    deck: plain('deck', '#1f86a0', 0.1, planks), // pisos, bancos e tábuas
+    wall: plain('wall', '#3ba9b2', 0.08, planks),
+    trim: plain('trim', '#17678a', 0.12),
     sandbag: plain('sandbag', '#c2ad83', 0.01),
     net,
-    netBag,
-    netCore: plain('net-core', '#23453c', 0),
+    netCore: plain('net-core', '#ffffff', 0),
     hawser: plain('hawser', '#2f9e4f', 0.05), // retenida e cabos das argolas
     rope: plain('rope', '#b99a63'),
     lead: plain('lead', '#7b848b', 0.25),
@@ -243,6 +239,7 @@ function createMaterials(scene) {
     engine: plain('engine', '#2f6b48', 0.25),
     red: plain('red', '#b3261e', 0.3),
     orange: plain('orange', '#e2641f', 0.15),
+    yellow: plain('yellow', '#f2b51d', 0.18),
     white: plain('white', '#e9e6dd', 0.1),
     blue: plain('blue', '#1f5c9c', 0.2),
   };
@@ -339,7 +336,7 @@ export function createWorkshop(scene) {
 }
 
 /** Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. */
-export function buildHull(shop, mats, { bowWall = true } = {}) {
+export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true } = {}) {
   const sections = Array.from({ length: COLUMNS }, (_, i) => sectionAt(i / (COLUMNS - 1)));
   const heights = Array.from({ length: ROWS }, (_, r) => r / (ROWS - 1));
 
@@ -348,8 +345,8 @@ export function buildHull(shop, mats, { bowWall = true } = {}) {
       heights.map((t) => sections.map((s) => hullPoint(s, t, side))));
     shop.surface(mats.inside,
       heights.map((t) => sections.map((s) => hullPoint(s, t, side, 0.07))), 3, 1.4);
-    // Borda grossa e verdugo.
-    shop.tube(mats.trim, sections.map((s) => v3(side * (s.beam - 0.03), s.rail + 0.01, s.z)), 0.075);
+    // Borda larga e plana, onde a tripulação fica de pé, e verdugo.
+    buildRail(shop, mats, sections, side);
     shop.tube(mats.trim, sections.map((s) => hullPoint(s, 0.8, side, -0.02)), 0.035);
     // Cavernas à vista.
     for (let z = -3.8; z <= 3.8; z += 0.76) {
@@ -371,16 +368,23 @@ export function buildHull(shop, mats, { bowWall = true } = {}) {
     const points = Array.from(floor.getVerticesData('position'));
     floor.setVerticesData('uv', points.flatMap((_, i) => (i % 3 ? [] : [points[i + 2] / 2.4, points[i] / 1.6])));
   };
-  bottom(-4.42, STERN_WALL_Z, HOLD_Y);
+  bottom(-4.42, sternWall, HOLD_Y);
   if (bowWall) {
-    bottom(STERN_WALL_Z, BOW_WALL_Z, FLOOR_Y);
+    bottom(sternWall, BOW_WALL_Z, FLOOR_Y);
     bottom(BOW_WALL_Z, 4.4, HOLD_Y); // espaço do peixe
   } else {
-    bottom(STERN_WALL_Z, 4.9, HOLD_Y);
+    bottom(sternWall, 4.9, HOLD_Y);
   }
 
-  buildWall(shop, mats, STERN_WALL_Z);
+  buildWall(shop, mats, sternWall);
   if (bowWall) buildWall(shop, mats, BOW_WALL_Z);
+}
+
+/** Borda de topo plano: quatro faces, para as arestas ficarem vivas. */
+function buildRail(shop, mats, sections, side) {
+  const corner = (inward, y) => sections.map((s) => v3(side * Math.max(0, s.beam + inward), s.rail + y, s.z));
+  const [inTop, outTop, outLow, inLow] = [corner(-0.17, 0.085), corner(0.06, 0.085), corner(0.06, -0.01), corner(-0.17, -0.01)];
+  for (const face of [[inTop, outTop], [outTop, outLow], [outLow, inLow], [inLow, inTop]]) shop.surface(mats.trim, face);
 }
 
 /** Painel de popa com um corte quadrado ao meio e a caixa onde o motor encaixa. */
@@ -448,12 +452,19 @@ const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 32, bag: 
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Borda do lado do chumbo: a rede faz um degrau.
 const EDGE = { x: 0.76, drop: 0.2 };
+// Cores da malha: preta e bordô, com uma faixa verde junto às boias.
+const NET_BLACK = ['#3b4048', '#15171b'];
+const NET_RED = ['#a03350', '#4a1424'];
+const NET_GREEN = ['#3fc08d', '#145542'];
+const NET_RED_FOLDS = [9, 15]; // pano bordô, a meio da rede
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
 /** Altura da dobra i em x. */
 function foldHeight(x, i) {
   let height = 0.52 + 0.05 * Math.sin(i * 2.1) + 0.05 * Math.sin(x * 4 + i * 1.3) + 0.04 * Math.sin(x * 1.7 - i * 0.6);
+  // Rede mole: altos e baixos largos, sem dobras iguais.
+  height += 0.06 * Math.sin(x * 2.9 + i * 0.47) + 0.045 * Math.sin(x * 5.3 - i * 0.83 + 1);
   height *= 1 - 0.2 * Math.min(1, Math.abs(x / 1.25) ** 4);
   // Monte alto a meio, como pede uma rede tão comprida, e mais baixo junto às divisões e às bordas.
   const along = (2 * (i + 0.5)) / NET.folds - 1;
@@ -486,7 +497,7 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
     walked += BABYLON.Vector3.Distance(path[i - 1], path[i]);
     if (walked < step) continue;
     walked = 0;
-    piece(path[i].asArray(), count++);
+    piece(path[i].asArray(), count++, path[i].subtract(path[i - 1]).normalize());
   }
   return { ends: [path[0], path[path.length - 1]], near: corners.filter((_, i) => i % 2 === 0) };
 }
@@ -547,32 +558,48 @@ function buildNet(shop, mats) {
     const over = Math.abs(z - middle) - (half - 0.12);
     return over > 0 ? middle + Math.sign(z - middle) * (half - 0.12 + 0.12 * Math.tanh(over / 0.12)) : z;
   };
-  const layer = (material, lift, u, v, first = 0, end = NET.folds) => {
+  const layer = (material, color, lift, [u, v], [first, end], [left, right]) => {
     const rows = [];
     for (let i = first; i < end; i++) {
       for (const [along, up] of fold) {
         const z = NET.from + 0.04 + (i + along) * NET_PITCH;
         const section = closestSection(z);
-        rows.push(Array.from({ length: ACROSS }, (_, c) => {
-          const k = (2 * c) / (ACROSS - 1) - 1;
+        rows.push(Array.from({ length: right - left + 1 }, (_, c) => {
+          const k = (2 * (left + c)) / (ACROSS - 1) - 1;
           const y = NET.base + foldHeight(k * 1.2, i) * up + lift;
           const x = k * widthAt(section, y - lift);
-          const wave = 0.045 * Math.sin(x * 2.6 + i * 1.3) + 0.025 * Math.sin(x * 7 + i * 2);
+          const wave = 0.075 * Math.sin(x * 2.6 + i * 0.9) + 0.035 * Math.sin(x * 6.1 + i * 2);
           return v3(x, y, squeeze(z + wave));
         }));
       }
     }
-    shop.surface(material, rows, u, v);
+    const mesh = shop.surface(material, rows, (u * (right - left)) / (ACROSS - 1), v * (end - first));
+    const { r, g, b } = BABYLON.Color3.FromHexString(color);
+    mesh.setVerticesData('color', Array.from({ length: mesh.getTotalVertices() }, () => [r, g, b, 1]).flat());
   };
-  layer(mats.netCore, 0, 1, 1);
-  layer(mats.net, 0.012, 3.8, 1.2 * NET.bag, 0, NET.bag);
+  const panel = ([thread, shade], mesh, folds, columns) => {
+    layer(mats.netCore, shade, 0, [1, 1], folds, columns);
+    layer(mats.net, thread, 0.012, mesh, folds, columns);
+  };
+  const [open, tight] = [[3.8, 1.2], [8, 2.6]];
+  const green = 9; // colunas da faixa junto às boias
+  const [redFrom, redTo] = NET_RED_FOLDS;
+  panel(NET_GREEN, open, [0, NET.bag], [0, green]);
+  panel(NET_BLACK, open, [0, redFrom], [green, ACROSS - 1]);
+  panel(NET_RED, open, [redFrom, redTo], [green, ACROSS - 1]);
+  panel(NET_BLACK, open, [redTo, NET.bag], [green, ACROSS - 1]);
   // Saco: a ponta junto ao espaço do peixe, de malha mais apertada e forte.
-  layer(mats.netBag, 0.012, 8, 2.6 * (NET.folds - NET.bag), NET.bag);
+  panel(NET_RED, tight, [NET.bag, NET.folds], [0, ACROSS - 1]);
 
   const corks = buildNetEdge(shop, {
     material: mats.rope, radius: 0.014, zFrom: NET.from + 0.15, zTo: NET.to - 0.12,
-    near: -1.08, far: -0.7, lift: 0.08, step: 0.125, pitch: 0.115,
-    piece: (at, i) => shop.sphere(i % 7 === 3 ? mats.white : mats.orange, 0.112, at, 4),
+    near: -1.08, far: -0.7, lift: 0.085, step: 0.215, pitch: 0.165,
+    // Flutuadores grandes e ovais, enfiados no cabo.
+    piece: (at, i, along) => {
+      const float = shop.sphere(i % 9 === 4 ? mats.white : mats.yellow, 0.135, at, 5);
+      float.scaling.z = 1.5;
+      float.rotation.set(-Math.asin(along.y), Math.atan2(along.x, along.z), 0);
+    },
   });
   const [leadFrom, leadTo] = [-1.65, 0.95];
   const leads = buildNetEdge(shop, {
@@ -903,15 +930,15 @@ function createSmoke(scene, parent) {
 const FUEL = { x: 0.5, zs: [-3.42, -3.045, -2.67], top: HOLD_Y + 0.6, mouth: 0.08 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
-export function buildStern(shop, mats) {
+export function buildStern(shop, mats, { drums = FUEL.zs, inUse = 0, deckEnd = -3.65 } = {}) {
   for (const side of [-1, 1]) {
-    FUEL.zs.forEach((z, i) => {
+    drums.forEach((z, i) => {
       const x = side * FUEL.x;
       const mouth = x - side * FUEL.mouth;
       shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
-      if (side > 0 && i === 0) {
+      if (side > 0 && i === inUse) {
         // Em uso: sem tampa, com a boca aberta por onde entra a mangueira.
         shop.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
         shop.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
@@ -929,8 +956,8 @@ export function buildStern(shop, mats) {
     const width = edge - NOTCH.half - 0.02;
     shop.box(mats.deck, [width, 0.045, beside], [side * (edge - width / 2), DECK_Y, NOTCH.front - beside / 2]);
   }
-  for (let z = NOTCH.front + 0.08; z < -3.65; z += 0.165) crossPlank(shop, mats.deck, mats, z, DECK_Y, 0.155);
-  crossPlank(shop, mats.trim, mats, -3.63, DECK_Y - 0.03, 0.06, 0.11);
+  for (let z = NOTCH.front + 0.08; z < deckEnd; z += 0.165) crossPlank(shop, mats.deck, mats, z, DECK_Y, 0.155);
+  crossPlank(shop, mats.trim, mats, deckEnd + 0.02, DECK_Y - 0.03, 0.06, 0.11);
 }
 
 /** Sacos de areia espalhados pelo barco, para equilibrar o peso: x, altura do piso, z e rotação. */
@@ -978,9 +1005,9 @@ const FUEL_INLET = v3(0.12, 0.72, 0.05); // no motor, à frente da tampa
 /** Onde o motor aperta, no corte do painel de popa. */
 export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] + 0.14);
 
-/** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
-export function createFuelHose(scene, mats, root, outboard) {
-  const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[0]];
+/** Mangueira do combustível: de dentro do bidão em uso, em z, até ao motor. */
+export function createFuelHose(scene, mats, root, outboard, z = FUEL.zs[0]) {
+  const x = FUEL.x - FUEL.mouth;
   const floor = DECK_Y + 0.042;
   const path = () => {
     const matrix = outboard.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));

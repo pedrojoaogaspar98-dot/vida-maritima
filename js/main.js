@@ -21,9 +21,9 @@ const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 function createEnvironment(scene) {
   const environment = {
     sunDirection: new BABYLON.Vector3(-0.55, 0.5, 0.67).normalize(),
-    horizonColor: BABYLON.Color3.FromHexString('#c3d6dd'),
-    zenithColor: BABYLON.Color3.FromHexString('#3478b5'),
-    fogDensity: 0.0016,
+    horizonColor: BABYLON.Color3.FromHexString('#d0dadd'),
+    zenithColor: BABYLON.Color3.FromHexString('#7ba3c2'),
+    fogDensity: 0.0018,
   };
 
   scene.clearColor = environment.horizonColor.toColor4(1);
