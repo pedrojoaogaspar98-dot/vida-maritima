@@ -73,9 +73,9 @@ bool insideHull(vec4 place, vec4 fit) {
     float aft = clamp(z, -4.5, 0.0) / 4.5;
     beam = 1.38 * (1.0 - pow(fore, 2.4)) - 0.33 * aft * aft;
     float keel = -0.62 + 0.92 * pow(fore, 2.2) + 0.32 * aft * aft;
-    float rail = 1.16 + 0.34 * fore * fore;
+    float rail = 1.16 + 0.5 * fore * fore;
     t = pow(clamp((y - keel) / (rail - keel), 0.0, 1.0), 0.87);
-    z = a + (1.0 - t) * (1.1 * pow(clamp((z - 1.5) / 2.7, 0.0, 1.0), 1.5) - 0.22 * clamp((-3.3 - z) / 1.2, 0.0, 1.0));
+    z = a + (1.0 - t) * (1.1 * pow(clamp((z - 1.59) / 2.61, 0.0, 1.0), 1.5) - 0.22 * clamp((-3.3 - z) / 1.2, 0.0, 1.0));
   }
   return abs(side) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.14;
 }

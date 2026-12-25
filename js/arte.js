@@ -7,7 +7,9 @@ const NAME = 'Estrela do Mar';
 const FLOOR_Y = 0.3;       // fundo do meio, onde está a rede
 export const HOLD_Y = 0.08;       // espaços fundos da proa (peixe) e da popa (combustível)
 const DECK_Y = 0.86;       // piso da popa, onde se senta quem leva o motor
-const STRUCTURE_Y = 0.95;  // topo das divisões; por cima assentam as madeiras do guincho
+const STRUCTURE_Y = 0.95;  // topo da divisão da popa
+const BOW_STRUCTURE_Y = 1.09; // topo da divisão da proa, mais alta: a proa é um estrado elevado
+export const STERN_BEARING_Y = STRUCTURE_Y + 0.065; // em cima da madeira da divisão da popa
 const ROWS = 9;      // pontos da quilha à borda
 const COLUMNS = 36;  // secções da popa à proa
 const PLANKS = 8;
@@ -17,22 +19,27 @@ const BOW_WALL_Z = 0.75;
 // Fim do piso da ponta da proa; daqui à divisão fica o espaço aberto do peixe.
 const BOW_DECK_Z = 1.55;
 // Topo da divisão e do piso da proa: a madeira do guincho assenta direta nos dois.
-export const BEARING_Y = STRUCTURE_Y + 0.065;
+const BEARING_Y = BOW_STRUCTURE_Y + 0.065;
 
-// Secções de controlo: z, meia-largura, altura da borda e altura da quilha.
-// A borda é baixa e quase plana na popa e no meio; a partir de RISE_Z sobe aos poucos até à ponta.
-const RISE_Z = 1.5;
-const SECTIONS = [
-  [-4.5, 1.05, 1.15, -0.30],
-  [-3.0, 1.25, 1.15, -0.52],
-  [-1.2, 1.38, 1.16, -0.62],
-  [0.4, 1.34, 1.17, -0.60],
-  [RISE_Z, 1.20, 1.20, -0.50],
-  [2.4, 0.98, 1.275, -0.30],
-  [3.4, 0.58, 1.39, 0.00],
-  [4.2, 0.06, 1.50, 0.30],
-];
+// Onde a proa começa a subir: a 70% do comprimento.
+const RISE_Z = 1.59;
+const STERN_Z = -4.5;
 const TIP_Z = 4.2;
+// Secções de controlo: z, meia-largura e altura da quilha.
+const SECTIONS = [
+  [STERN_Z, 1.05, -0.30],
+  [-3.0, 1.25, -0.52],
+  [-1.2, 1.38, -0.62],
+  [0.4, 1.34, -0.60],
+  [RISE_Z, 1.19, -0.49],
+  [2.4, 0.98, -0.30],
+  [3.4, 0.58, 0.00],
+  [TIP_Z, 0.06, 0.30],
+];
+// Linha da borda: parte do comprimento, da popa à proa, e altura em % da altura do casco a meio.
+const SHEER = [[0, 102], [0.25, 100], [0.5, 100], [0.7, 104], [0.85, 114], [0.95, 124], [1, 128]];
+const MID_RAIL = 1.16;    // borda a meio do barco
+const MID_HEIGHT = 1.78;  // da quilha à borda, a meio do barco: é o 100
 // Quanto a quilha recua em relação à borda, na ponta da proa e no painel de popa.
 const BOW_RAKE = 1.1;
 const STERN_RAKE = 0.22;
@@ -53,16 +60,33 @@ function createRandom(seed) {
   };
 }
 
+/** Altura da borda em z: curva contínua que passa exatamente pelos pontos de SHEER, sem altos nem baixos entre eles. */
+const railAt = (() => {
+  const zs = SHEER.map(([k]) => STERN_Z + k * (TIP_Z - STERN_Z));
+  const ys = SHEER.map(([, height]) => MID_RAIL + (MID_HEIGHT * (height - 100)) / 100);
+  const slopes = zs.slice(1).map((z, i) => (ys[i + 1] - ys[i]) / (z - zs[i]));
+  const tangents = zs.map((_, i) => {
+    const [before, after] = [slopes[i - 1] ?? slopes[i], slopes[i] ?? slopes[i - 1]];
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return (z) => {
+    const at = Math.max(zs[0], Math.min(TIP_Z, z));
+    let i = 0;
+    while (i < zs.length - 2 && at > zs[i + 1]) i++;
+    const step = zs[i + 1] - zs[i];
+    return BABYLON.Scalar.Hermite(ys[i], tangents[i] * step, ys[i + 1], tangents[i + 1] * step, (at - zs[i]) / step);
+  };
+})();
+
 /** Linha suave que passa pelas secções; k vai de 0 (popa) a 1 (proa). */
 function sectionAt(k) {
   const position = k * (SECTIONS.length - 1);
   const i = Math.min(SECTIONS.length - 2, Math.floor(position));
-  const pick = (n) => BABYLON.Vector4.FromArray(SECTIONS[Math.max(0, Math.min(SECTIONS.length - 1, n))]);
-  const [a, b, c, d] = [pick(i - 1), pick(i), pick(i + 1), pick(i + 2)].map((s) => s.asArray());
+  const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map((n) => SECTIONS[Math.max(0, Math.min(SECTIONS.length - 1, n))]);
   const t = position - i;
-  const [z, beam, rail, keel] = a.map((_, n) => BABYLON.Scalar.Hermite(
+  const [z, beam, keel] = a.map((_, n) => BABYLON.Scalar.Hermite(
     b[n], (c[n] - a[n]) / 2, c[n], (d[n] - b[n]) / 2, t));
-  return { z, beam: Math.max(0.03, beam), rail, keel };
+  return { z, beam: Math.max(0.03, beam), rail: railAt(z), keel };
 }
 
 /** Inclinação das pontas: quanto avança ou recua em z o ponto à altura t desta secção. */
@@ -105,9 +129,9 @@ export function closestSection(z) {
   return sectionAt((low + high) / 2);
 }
 
-/** Altura do piso da ponta da proa: raso junto ao poste, a subir para o pico. */
+/** Altura do piso da ponta da proa: raso debaixo do guincho e do poste, e daí a subir com a borda. */
 export function bowDeckY(z) {
-  return Math.max(BEARING_Y, closestSection(z).rail - 0.42);
+  return Math.max(BEARING_Y, closestSection(z).rail - 0.2);
 }
 
 /* ---------- Texturas ---------- */
@@ -412,8 +436,8 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
     bottom(sternWall, 2.9, HOLD_Y);
   }
 
-  buildWall(shop, mats, sternWall);
-  if (bowWall) buildWall(shop, mats, BOW_WALL_Z);
+  buildWall(shop, mats, sternWall, STRUCTURE_Y);
+  if (bowWall) buildWall(shop, mats, BOW_WALL_Z, BOW_STRUCTURE_Y);
 }
 
 /** Borda de topo plano: quatro faces, para as arestas ficarem vivas. */
@@ -460,13 +484,13 @@ function buildTransom(shop, mats, stern) {
 }
 
 /** Divisão a toda a largura, com a forma do casco e uma madeira grossa pregada em cima. */
-function buildWall(shop, mats, z) {
+function buildWall(shop, mats, z, top) {
   const section = closestSection(z);
-  const levels = Array.from({ length: 7 }, (_, i) => HOLD_Y + ((STRUCTURE_Y - HOLD_Y) * i) / 6);
+  const levels = Array.from({ length: 7 }, (_, i) => HOLD_Y + ((top - HOLD_Y) * i) / 6);
   for (const offset of [-0.035, 0.035]) {
     shop.surface(mats.wall, levels.map((y) => [-1, 1].map((side) => v3(side * (widthAt(section, y) + 0.03), y, z + offset))));
   }
-  crossPlank(shop, mats.trim, mats, z, STRUCTURE_Y + 0.03, 0.24, 0.07);
+  crossPlank(shop, mats.trim, mats, z, top + 0.03, 0.24, 0.07);
 }
 
 /** Tábua atravessada de borda a borda, com os pregos à vista. */
@@ -743,7 +767,7 @@ function buildNetLines(shop, mats, ends, winch) {
  * barco parado, o cabo está solto da rede e do guincho.
  */
 function buildCableBox(shop, mats) {
-  const height = 0.56; // passa a borda, para se ver de lado
+  const height = 0.46; // passa a borda, para se ver de lado
   const [aft, fore, inner] = [1.74, 2.44, -0.31];
   const y = Math.max(bowDeckY(aft), bowDeckY(fore));
   // O lado de fora acompanha a curva do casco.
@@ -813,7 +837,7 @@ export function buildBowFloor(shop, mats, from) {
 }
 
 const BENCH_Z = 2.73; // banco do mestre
-const benchY = () => closestSection(BENCH_Z).rail - 0.05;
+const benchY = () => closestSection(BENCH_Z).rail;
 
 /** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {

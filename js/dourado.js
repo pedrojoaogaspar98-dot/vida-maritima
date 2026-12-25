@@ -3,7 +3,7 @@
 // Está na beira para a venda: a popa quase na areia, para descarregar sem ir à água funda, e a proa a
 // flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Só aparência, por enquanto.
 import {
-  BALLAST, BEARING_Y, FLOAT_Y, HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  BALLAST, FLOAT_Y, HOLD_Y, MOTOR_MOUNT, STERN_BEARING_Y, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman } from './crew.js';
@@ -18,7 +18,7 @@ const BENCH_Z = -0.5;    // banco atravessado, a meio do barco
 const FORE_BENCH_Z = 1.1; // segundo banco, mais à proa
 const ANCHOR = [-0.06, 2.9]; // x e z da âncora, em cima do piso da proa
 const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
-const BITT = { x: 0.9, foot: 1.22, z: -4.36, height: 0.3 }; // cabeços curtos da popa, um de cada lado
+const BITT = { x: 0.9, foot: 1.265, z: -4.36, height: 0.3 }; // cabeços curtos da popa, um de cada lado
 const JOINT = 0.24;      // parte do caminho até ao poste onde os dois cabos se juntam num só
 const ROPE_RANGE = 220;  // m: de mais longe não se vê o cabo mexer
 const DRAUGHT = 0.2;     // m, altura da origem do barco acima da areia quando a popa pousa
@@ -209,7 +209,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   outboard.node.position.copyFrom(MOTOR_MOUNT);
   for (const mesh of outboard.submerged) mesh.setEnabled(false);
   createFuelHose(scene, mats, root, outboard);
-  createBoatman(scene, root, v3(-0.1, BEARING_Y, STERN_WALL), SCALE);
+  createBoatman(scene, root, v3(-0.1, STERN_BEARING_Y, STERN_WALL), SCALE);
 
   // Parado, o cabo está quase esticado e a popa aponta para o poste.
   const aft = -BITT.z * SCALE;
