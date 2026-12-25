@@ -202,9 +202,9 @@ export function createBeach(scene) {
     mapArea: { ...area, type: 'beach' },
     mapMarker: { x: SHORE_X + 8, z: LANDING_Z, icon: '🏖️', name: 'Praia' },
     groundAt,
-    /** Onde o dourado para, para a venda: a popa na água rasa e o poste do cabo na beira. */
+    /** Onde o dourado para, para a venda: a popa quase na areia e o poste do cabo na beira. */
     douradoSpot: {
-      stern: { x: shoreAt(DOURADO_Z, -1), z: DOURADO_Z },
+      stern: { x: shoreAt(DOURADO_Z, -0.35), z: DOURADO_Z },
       stake: { x: shoreAt(DOURADO_Z + 0.8, 0.75), z: DOURADO_Z + 0.8 },
     },
   };

@@ -1,5 +1,5 @@
-// Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa e dá a direção; quem leva o
-// motor (contramestre na arte, lancheiro no dourado) vai na popa, com a mão na cana do leme.
+// Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa da arte e dá a direção; o contramestre
+// leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda.
 
 const THIGH = 0.44;
 const SHIN = 0.42;
@@ -244,9 +244,18 @@ export function createMate(scene, parent, outboard) {
   return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1);
 }
 
-/** Lancheiro do dourado. scale: tamanho do barco, para a pessoa não encolher com ele. */
-export function createBoatman(scene, parent, outboard, scale) {
-  return createHelmsman(scene, parent, outboard, OUTFITS.boatman, 1 / scale);
+/**
+ * Lancheiro do dourado, durante a venda: o motor está levantado e ele larga a cana. Senta-se na divisão
+ * da popa, virado para a areia, de olho no cabo, com o piso da popa livre. scale: tamanho do barco,
+ * para a pessoa não encolher com ele.
+ */
+export function createBoatman(scene, parent, bench, scale) {
+  const size = 1 / scale;
+  const leg = { thigh: v3(0, -0.06, -0.44), shin: v3(0, -0.41, -0.06) };
+  const person = createPerson(scene, parent, OUTFITS.boatman, {
+    seat: bench.add(v3(0, 0.1 * size, 0)), turn: Math.PI, hanging: [leg, leg], size,
+  });
+  person.pose([0.14, 0, 0], person.knees.map(onKnee));
 }
 
 /** Mestre da arte: sentado no seu banco, à proa, virado para a frente. */

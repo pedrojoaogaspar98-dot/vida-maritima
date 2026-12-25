@@ -964,12 +964,12 @@ export function buildStern(shop, mats) {
   crossPlank(shop, mats.trim, mats, deckEnd + 0.02, DECK_Y - 0.03, 0.06, 0.11);
 }
 
-/** Sacos de areia espalhados pelo barco, para equilibrar o peso: x, altura do piso, z e rotação. */
+/** Sacos de areia, para equilibrar o peso: x, altura do piso, z, rotação e quanto tombam de lado. */
 export function buildBallast(shop, mats, spots) {
-  for (const [x, floor, z, turn] of spots) buildSandbag(shop, mats, [x, floor + 0.12, z], turn);
+  for (const [x, floor, z, turn, lean] of spots) buildSandbag(shop, mats, [x, floor + 0.12, z], turn, lean);
 }
 
-function buildSandbag(shop, mats, [x, y, z], turn) {
+function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
   const bag = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 10 });
   const positions = bag.getVerticesData('position');
   const squash = (n) => Math.sign(n) * Math.abs(n) ** 0.6;
@@ -1010,28 +1010,29 @@ const FUEL_INLET = v3(0.15, 0.7, 0.1); // no motor, à frente da tampa
 export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] - 0.02);
 
 /** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
-export function createFuelHose(scene, mats, root, outboard) {
+export function createFuelHose(scene, mats, root, { node, lift, raised }) {
   const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[FUEL.inUse]];
   const floor = DECK_Y + 0.042;
   const path = () => {
-    const matrix = outboard.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
+    const matrix = lift.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
     const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(FUEL_INLET.add(v3(0, 0, dz)), matrix);
     return BABYLON.Curve3.CreateCatmullRomSpline([
       v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x - 0.02, floor + 0.06, z - 0.1),
-      v3(0.27, floor, -3.72), v3(0.24, floor, -3.98), onMotor(0.17), onMotor(0),
+      v3(0.27, floor, -3.72), v3(0.24, floor, -3.98),
+      ...(raised ? [v3(0.2, floor - 0.03, -4.18)] : [onMotor(0.17)]), onMotor(0),
     ], 7).getPoints();
   };
   const tube = { radius: 0.017, tessellation: 7 };
   const hose = BABYLON.MeshBuilder.CreateTube('fuel-hose', { ...tube, path: path(), updatable: true }, scene);
   hose.material = mats.rubber;
   hose.parent = root;
-  let drawn = outboard.rotation.y;
+  let drawn = node.rotation.y;
   return {
     mesh: hose,
     /** Acompanha o motor quando ele vira. */
     follow() {
-      if (Math.abs(outboard.rotation.y - drawn) < 0.004) return;
-      drawn = outboard.rotation.y;
+      if (Math.abs(node.rotation.y - drawn) < 0.004) return;
+      drawn = node.rotation.y;
       BABYLON.MeshBuilder.CreateTube('fuel-hose', { ...tube, path: path(), instance: hose });
     },
   };
@@ -1044,6 +1045,7 @@ const COWL = [
   [0.385, 0.29, 0.45, -0.39], [0.46, 0.3, 0.465, -0.395], [0.58, 0.298, 0.465, -0.4], [0.7, 0.285, 0.45, -0.405],
   [0.8, 0.26, 0.42, -0.41], [0.87, 0.22, 0.365, -0.415], [0.91, 0.16, 0.28, -0.42], [0.93, 0.07, 0.14, -0.42], [0.932, 0, 0, -0.42],
 ];
+const TILT = { angle: 0.9, y: 0.3, z: -0.15 }; // motor levantado: quanto roda e à volta de que ponto
 const LEG = [[-1.0, 0.045, 0.15, -0.4], [-0.6, 0.05, 0.13, -0.39], [-0.2, 0.065, 0.14, -0.39], [0.1, 0.085, 0.17, -0.4], [0.24, 0.11, 0.21, -0.42]];
 
 /** Ponto na superfície de um perfil: ângulo 0 = direita, 90° = frente, que é mais estreita. */
@@ -1083,9 +1085,16 @@ function buildBlade(shop, material, turn) {
   shop.surface(material, rows);
 }
 
-/** Motor fora de borda de 40 cavalos, azul-escuro, sem marca. Roda inteiro com a cana do leme. */
-export function buildOutboard(scene, mats) {
+/**
+ * Motor fora de borda de 40 cavalos, azul-escuro, sem marca. Roda inteiro com a cana do leme.
+ * raised: levantado, com a cana dobrada para cima, para a hélice não bater no fundo junto à areia.
+ */
+export function buildOutboard(scene, mats, { raised = false } = {}) {
   const node = new BABYLON.TransformNode('outboard', scene);
+  // Tudo o que sobe com o motor; só o aperto fica no painel de popa.
+  const lift = new BABYLON.TransformNode('outboard-lift', scene);
+  lift.setPivotPoint(v3(0, TILT.y, TILT.z));
+  lift.rotation.x = raised ? TILT.angle : 0;
   const shop = createWorkshop(scene);
 
   buildProfile(shop, mats.motor, COWL_BASE);
@@ -1120,24 +1129,34 @@ export function buildOutboard(scene, mats) {
     [v3(0, y, front), v3(half * (1 - i / 2), y, (front + back) / 2), v3(0, y, back)]));
   for (const half of [0.022, -0.022]) shop.surface(mats.motor, skeg(half));
 
-  shop.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]); // aperto ao painel de popa
-  for (const y of [-0.1, 0.13]) shop.box(mats.motor, [0.16, 0.1, 0.24], [0, y, -0.2]); // braços do aperto ao veio
   // Entrada do combustível, onde encaixa a mangueira.
   shop.cylinder(mats.metal, [0.05, 0.05, 0.12], [FUEL_INLET.x, FUEL_INLET.y, FUEL_INLET.z - 0.03], [Math.PI / 2, 0, 0], 12);
   // Cana do leme, comprida, com punho de borracha.
-  shop.tube(mats.motor, [v3(-0.04, 0.68, -0.1), v3(-0.03, 0.72, 0.12), v3(0, 0.8, 0.62)], 0.045, 10);
-  shop.tube(mats.rubber, [v3(0, 0.79, 0.6), v3(0, 0.885, 1.18)], 0.034, 12);
+  const tiller = createWorkshop(scene);
+  tiller.tube(mats.motor, [v3(-0.04, 0.68, -0.1), v3(-0.03, 0.72, 0.12), v3(0, 0.8, 0.62)], 0.045, 10);
+  tiller.tube(mats.rubber, [v3(0, 0.79, 0.6), v3(0, 0.885, 1.18)], 0.034, 12);
   for (let i = 0; i < 5; i++) {
     const k = 0.35 + i * 0.13;
-    shop.ring(mats.rubber, 0.07, 0.012, [0, 0.79 + 0.095 * k, 0.6 + 0.58 * k], [Math.PI / 2 - 0.17, 0, 0], 12);
+    tiller.ring(mats.rubber, 0.07, 0.012, [0, 0.79 + 0.095 * k, 0.6 + 0.58 * k], [Math.PI / 2 - 0.17, 0, 0], 12);
   }
+
+  const hinge = new BABYLON.TransformNode('tiller-hinge', scene);
+  hinge.setPivotPoint(v3(-0.03, 0.72, 0.06));
+  hinge.rotation.x = raised ? -1.85 : 0;
+  shop.place(tiller, hinge);
+  hinge.dispose();
+  const whole = createWorkshop(scene);
+  whole.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]); // aperto ao painel de popa
+  for (const y of [-0.1, 0.13]) whole.box(mats.motor, [0.16, 0.1, 0.24], [0, y, -0.2]); // braços do aperto ao veio
+  whole.place(shop, lift);
+  lift.parent = node;
 
   const propeller = new BABYLON.TransformNode('propeller', scene);
   const blades = createWorkshop(scene);
   blades.cylinder(mats.propeller, [0.1, 0.085, 0.17], [0, 0, 0], [Math.PI / 2, 0, 0]);
   for (let i = 0; i < 3; i++) buildBlade(blades, mats.propeller, (i / 3) * 2 * Math.PI);
   const bladeMeshes = blades.finish(propeller);
-  propeller.parent = node;
+  propeller.parent = lift;
   propeller.position.set(0, -1.07, -0.73);
 
   // A água é opaca: estas cópias ténues deixam adivinhar a hélice e a coluna debaixo dela.
@@ -1150,7 +1169,7 @@ export function buildOutboard(scene, mats) {
   const [leg] = ghost.finish(node);
   leg.name = 'leg-submerged';
   const submerged = [leg, blurred];
-  return { node, propeller, submerged, meshes: [...shop.finish(node), ...bladeMeshes] };
+  return { node, lift, raised, propeller, submerged, meshes: [...whole.finish(node), ...bladeMeshes] };
 }
 
 /** Sombras do barco sobre si próprio: dão volume ao casco, à rede e ao guincho. */
@@ -1186,11 +1205,7 @@ export function createArte(scene, sun) {
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);
-  buildBallast(shop, mats, [
-    [0, HOLD_Y, -2.86, 0.12],              // popa, ao meio
-    [-0.42, HOLD_Y, 2.2, 0.15],            // espaço do peixe, à esquerda
-    [0.05, bowDeckY(4.4), 4.4, -0.1],      // ponta da proa
-  ]);
+  buildBallast(shop, mats, [-0.56, 0.56].map((x) => [x, HOLD_Y, -2.76, Math.PI / 2])); // na popa, um de cada lado
   buildGear(shop, mats);
   const meshes = shop.finish(root);
 
@@ -1198,7 +1213,7 @@ export function createArte(scene, sun) {
   outboard.node.parent = root;
   // Encaixado no corte: o topo da tampa fica à altura da borda.
   outboard.node.position.copyFrom(MOTOR_MOUNT);
-  const hose = createFuelHose(scene, mats, root, outboard.node);
+  const hose = createFuelHose(scene, mats, root, outboard);
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);

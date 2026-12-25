@@ -36,7 +36,7 @@
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
 - **Combustível:** 6 bidões de 60 litros (360 L, o máximo do contador) atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles e liga direto ao motor: é daí que ele puxa o combustível.
-- **Sacos de areia:** 2 ou 3 e não mais, distribuídos pelo barco para equilibrar o peso. Nunca amontoados num canto.
+- **Sacos de areia (igual nos dois barcos):** só dois, sempre dentro da popa, um de cada lado. Nunca no meio nem na proa.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente parte do pico da proa. Os outros dois prendem no piso da proa, um de cada lado, perto do poste.
 - **Rede no meio:** é uma **rede de cerco**. Enche o espaço todo, de divisão a divisão, dobrada em camadas em ziguezague. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, as boias ficam de um lado e o chumbo do outro. O que entra primeiro na água fica por cima.
@@ -68,17 +68,18 @@
 - **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
 - **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor.
 - Ripas ao comprido por dentro do casco. Sem peixe, por enquanto.
-- Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
+- Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
-- **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa para a areia e a proa para o mar**, sem chegar à areia: está sempre a flutuar na água rasa, a subir, descer e balançar com as ondas.
-- **Cabo da popa:** grosso e comprido, amarrado nas duas pontas de trás, uma de cada lado. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
+- **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa quase na areia e a proa a flutuar, virada para o mar**, tão perto que dá para tirar o peixe sem as pessoas se molharem demais. Mexe-se com as ondas. O motor fica levantado, com a cana dobrada para cima, para a hélice não bater no fundo.
+- **Cabo da popa:** grosso e comprido. Na popa há dois cabeços de madeira bem curtos, um de cada lado, onde ele é amarrado às voltas. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
+- **Fim das vendas (por fazer, só com pedido):** o cabo é puxado, enrolado e arrumado no lado direito da popa, que fica livre para isso.
 - Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, a flutuar na beira e seguro pelo cabo. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
+- Feito: o modelo, na beira e seguro pelo cabo. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, com as pernas dobradas ao meio, entre os bidões, e os pés no ar, sem chegar ao fundo. Nunca com os pés em cima dos bidões.
-- **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre.
+- **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai com a mão na cana. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
 - **No jogo, agora:** 1 mestre e 1 contramestre na arte, 1 lancheiro no dourado. Só aparência: a condução do jogador não muda.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
@@ -93,7 +94,7 @@
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
-- `js/dourado.js`: modelo 3D do dourado, a flutuar na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
+- `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: tripulação sentada nos seus postos (mestre, contramestre e lancheiro)
