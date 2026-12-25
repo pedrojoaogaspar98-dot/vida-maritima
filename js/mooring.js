@@ -6,7 +6,7 @@ import { createRope, hang } from './ropes.js';
 const SPOT = { x: -70, z: -220 };  // ao largo da praia, longe da beira
 const WIND = -Math.PI / 2;         // rumo da arte amarrada: a proa contra a vaga
 const YAW = 0.3;                   // rad: fica um pouco atravessada, com a boia à vista ao lado da proa
-const BOW = { y: 2.45, z: 5.67 };  // onde o cabo prende, na proa da arte
+const BOW = { y: 1.5, z: 4.32 };  // onde o cabo prende, na proa da arte
 const ROPE = 5.6;                  // m
 const REST = BOW.z + 5;            // m, do centro da arte à boia
 const TIE_RANGE = 15;              // m, do centro da arte à boia
@@ -59,8 +59,8 @@ export function createMooring(scene, boat, hud) {
   /** Quanto falta para um ponto ficar fora do casco, a esta folga. */
   function push(point, room, way) {
     const { ahead, side, right } = fromBoat(point);
-    if (ahead > 6.2 || ahead < -5.8) return { amount: 0, right };
-    const k = ahead > 0 ? ahead / 6.2 : ahead / 8.5;
+    if (ahead > 4.8 || ahead < -5.8) return { amount: 0, right };
+    const k = ahead > 0 ? ahead / 4.8 : ahead / 8.5;
     const beam = 1.55 * (1 - k * k * Math.abs(k)) + room;
     if (Math.abs(side) >= beam) return { amount: 0, right };
     const sign = way || (side < 0 ? -1 : 1);

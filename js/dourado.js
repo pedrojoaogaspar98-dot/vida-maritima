@@ -3,7 +3,7 @@
 // Está na beira para a venda: a popa quase na areia, para descarregar sem ir à água funda, e a proa a
 // flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Só aparência, por enquanto.
 import {
-  BALLAST, HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  BALLAST, BEARING_Y, FLOAT_Y, HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman } from './crew.js';
@@ -13,15 +13,15 @@ import { createRope, sagOf } from './ropes.js';
 const SCALE = 0.9;       // tamanho face à arte
 const HALF_LENGTH = 3.2; // m, pontos de apoio na água
 const HALF_BEAM = 1.15;
-const BOW_FLOOR_Z = 3.7; // o piso da proa vai daqui até ao pico: mais curto do que o da arte
-const BENCH_Z = 0.1;     // banco atravessado, a meio do barco
-const FORE_BENCH_Z = 2.2; // segundo banco, mais à proa
-const ANCHOR = [-0.08, 4.38]; // x e z da âncora, em cima do piso da proa
+const BOW_FLOOR_Z = 2.35; // o piso da proa vai daqui até ao pico: mais curto do que o da arte
+const BENCH_Z = -0.5;    // banco atravessado, a meio do barco
+const FORE_BENCH_Z = 1.1; // segundo banco, mais à proa
+const ANCHOR = [-0.06, 2.9]; // x e z da âncora, em cima do piso da proa
 const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
 const BITT = { x: 0.9, foot: 1.22, z: -4.36, height: 0.3 }; // cabeços curtos da popa, um de cada lado
 const JOINT = 0.24;      // parte do caminho até ao poste onde os dois cabos se juntam num só
 const ROPE_RANGE = 220;  // m: de mais longe não se vê o cabo mexer
-const DRAUGHT = 0.4;     // m, altura da origem do barco acima da areia quando a popa pousa
+const DRAUGHT = 0.2;     // m, altura da origem do barco acima da areia quando a popa pousa
 const PLAY = 0.5;        // m, folga até a areia o travar
 // O que mexe o barco: a encosta da onda empurra-o, a ressaca puxa-o para o mar e o cabo segura-o.
 const GRAVITY = 9.81;
@@ -46,10 +46,10 @@ function createHullMaterials(scene) {
 
 /** Ripas ao comprido, por dentro do casco, por cima das cavernas. */
 function buildBattens(shop, mats) {
-  const sections = Array.from({ length: 24 }, (_, i) => closestSection(-4.3 + (9.2 * i) / 23));
+  const sections = Array.from({ length: 24 }, (_, i) => closestSection(-4.2 + (7.6 * i) / 23));
   for (const side of [-1, 1]) {
     for (const drop of [0.24, 0.5]) {
-      const strip = (dy) => sections.map((s) => v3(side * (widthAt(s, s.rail - drop + dy) - 0.14), s.rail - drop + dy, s.z));
+      const strip = (dy) => sections.map((s) => v3(side * Math.max(0.01, widthAt(s, s.rail - drop + dy) - 0.14), s.rail - drop + dy, s.z));
       const back = (dy) => strip(dy).map((p) => v3(p.x + side * 0.06, p.y, p.z));
       for (const face of [[strip(0.045), strip(-0.045)], [strip(0.045), back(0.045)], [strip(-0.045), back(-0.045)]]) {
         shop.surface(mats.deck, face);
@@ -201,9 +201,6 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildWoodwork(shop, mats);
   buildAnchor(shop, mats);
   buildBallast(shop, mats, BALLAST);
-  // Roda de proa a fechar o casco, de cima até à quilha.
-  const forefoot = [3.8, 4.2, 4.6, 5, 5.25, 5.42].map((d) => v3(0, closestSection(d).keel, d));
-  shop.tube(mats.trim, [...forefoot, v3(0, 0.75, 5.5), v3(0, 1.4, 5.5), v3(0, 2.5, 5.5)], 0.05);
   buildBitts(shop, mats);
   shop.finish(root);
 
@@ -212,7 +209,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   outboard.node.position.copyFrom(MOTOR_MOUNT);
   for (const mesh of outboard.submerged) mesh.setEnabled(false);
   createFuelHose(scene, mats, root, outboard);
-  createBoatman(scene, root, v3(-0.1, 1.205, STERN_WALL), SCALE);
+  createBoatman(scene, root, v3(-0.1, BEARING_Y, STERN_WALL), SCALE);
 
   // Parado, o cabo está quase esticado e a popa aponta para o poste.
   const aft = -BITT.z * SCALE;
@@ -250,14 +247,14 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
 
   return {
     /** Retângulo sólido, com o cabo, para os outros barcos não o atravessarem. */
-    collider: { minX: home.x - 5.9 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
+    collider: { minX: home.x - 4.6 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
 
     /** A flutuar: sobe, desce, balança e anda preso ao cabo. */
     update(dt) {
       drift(dt);
       const rest = restOnWaves(support, position, heading, HALF_LENGTH, HALF_BEAM);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      position.y = follow(position.y, rest.level, 8);
+      position.y = follow(position.y, rest.level + FLOAT_Y * SCALE, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);

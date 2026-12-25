@@ -50,25 +50,34 @@ uniform vec3 horizonColor;
 uniform vec3 zenithColor;
 uniform float fogDensity;
 uniform vec4 boat;        // x, z, sin(rumo), cos(rumo)
+uniform vec4 boatFit;     // escala, nível, inclinação e adorno
 uniform float boatSpeed;
 uniform vec4 moored;      // dourado, na beira: x, z, sin(rumo), cos(rumo)
-uniform vec4 mooredFit;    // escala, nível, inclinação e adorno
+uniform vec4 mooredFit;
 uniform sampler2D ripples;
 
-// Dentro do casco do dourado, à altura desta água? Segue as medidas de SECTIONS, em arte.js.
-bool insideMoored() {
-  vec2 d = (vPos.xz - moored.xy) / mooredFit.x;
-  float a = d.x * moored.z + d.y * moored.w;
-  if (a < -4.45 || a > 5.4) return false;
-  float side = d.x * moored.w - d.y * moored.z;
-  float fore = max(a, 0.0) / 5.5;
-  float aft = min(a, 0.0) / 4.5;
-  float beam = 1.4 * (1.0 - pow(fore, 2.6)) - 0.35 * aft * aft;
-  float keel = -0.55 + 1.1 * pow(fore, 4.0) + 0.2 * aft * aft;
-  float rail = 1.2 + 0.92 * fore * fore;
-  float y = vPos.y / mooredFit.x - mooredFit.y + mooredFit.z * a - mooredFit.w * side;
-  float t = pow(clamp((y - keel) / (rail - keel), 0.0, 1.0), 0.87);
-  return abs(side) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.03;
+// Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
+bool insideHull(vec4 place, vec4 fit) {
+  vec2 d = (vPos.xz - place.xy) / fit.x;
+  float a = d.x * place.z + d.y * place.w;
+  if (a < -4.15 || a > 4.1) return false;
+  float side = d.x * place.w - d.y * place.z;
+  if (abs(side) > 1.4) return false;
+  float y = vPos.y / fit.x - fit.y + fit.z * a - fit.w * side;
+  // As pontas são inclinadas: procura a secção que passa aqui a esta altura.
+  float z = a;
+  float t = 0.0;
+  float beam = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float fore = clamp(z, 0.0, 4.2) / 4.2;
+    float aft = clamp(z, -4.5, 0.0) / 4.5;
+    beam = 1.38 * (1.0 - pow(fore, 2.4)) - 0.33 * aft * aft;
+    float keel = -0.62 + 0.92 * pow(fore, 2.2) + 0.32 * aft * aft;
+    float rail = 1.16 + 0.34 * fore * fore;
+    t = pow(clamp((y - keel) / (rail - keel), 0.0, 1.0), 0.87);
+    z = a + (1.0 - t) * (1.1 * pow(clamp((z - 1.5) / 2.7, 0.0, 1.0), 1.5) - 0.22 * clamp((-3.3 - z) / 1.2, 0.0, 1.0));
+  }
+  return abs(side) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.14;
 }
 
 void main() {
@@ -98,15 +107,13 @@ void main() {
   float side = abs(d.x * boat.w - d.y * boat.z);
   float ahead = d.x * boat.z + d.y * boat.w;
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
-  // Sem água dentro do barco, que é aberto.
-  float along = ahead > 0.0 ? ahead / 4.6 : ahead / 7.0;
-  if (ahead > -4.3 && side < 0.82 * (1.0 - along * along)) discard;
-  if (insideMoored()) discard;
+  // Sem água dentro dos barcos, que são abertos.
+  if (insideHull(boat, boatFit) || insideHull(moored, mooredFit)) discard;
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
              * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed);
-  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 5.0))) * (0.12 + 0.6 * speed);
+  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed);
   float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
   color = mix(color, vec3(0.90, 0.95, 0.96), foam);
 
@@ -201,7 +208,7 @@ export function createOcean(scene, environment) {
   }, {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
-      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatSpeed', 'moored', 'mooredFit'],
+      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -257,6 +264,8 @@ export function createOcean(scene, environment) {
       boatData.set(x, z, Math.sin(boat.heading), Math.cos(boat.heading));
       material.setVector2('center', center);
       material.setVector4('boat', boatData);
+      const { x: pitch, z: roll } = boat.root.rotation;
+      material.setVector4('boatFit', new BABYLON.Vector4(1, boat.position.y, pitch, roll));
       material.setFloat('boatSpeed', boat.speed);
       material.setVector3('eye', eye);
     },

@@ -1,5 +1,5 @@
 // Barco: condução, consumo, flutuação e colisões. O modelo 3D está em arte.js.
-import { createArte } from './arte.js';
+import { FLOAT_Y, createArte } from './arte.js';
 import { restOnWaves } from './ocean.js';
 
 const KNOTS_PER_MS = 1.943844;
@@ -15,7 +15,7 @@ const FUEL_FULL = 0.1;         // L/s (acelerado face à realidade, para se nota
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
 const HALF_BEAM = 1.3;
 const COLLISION_RADIUS = 1.5;
-const COLLISION_OFFSETS = [3.9, 0.4, -3.1]; // círculos ao longo do casco
+const COLLISION_OFFSETS = [2.7, -0.2, -3.1]; // círculos ao longo do casco
 
 const smooth = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
 
@@ -107,7 +107,7 @@ export function createBoat(scene, { position, heading }, sun) {
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);
-    boat.position.y = smooth(boat.position.y, rest.level + 0.12 * planing, 8, dt);
+    boat.position.y = smooth(boat.position.y, rest.level + FLOAT_Y + 0.12 * planing, 8, dt);
     root.rotation.set(pitch, boat.heading, roll);
   }
 
