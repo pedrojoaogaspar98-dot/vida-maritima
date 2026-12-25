@@ -1027,13 +1027,14 @@ function createSmoke(scene, parent) {
 }
 
 /** Seis bidões, três de cada lado, encostados ao motor. O do meio, à direita, é o que está em uso. */
-const FUEL = { x: 0.5, zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
+// O de trás fica mais ao centro, porque ali o fundo do casco aperta.
+const FUEL = { xs: [0.39, 0.48, 0.5], zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
 export function buildStern(shop, mats) {
   for (const side of [-1, 1]) {
     FUEL.zs.forEach((z, i) => {
-      const x = side * FUEL.x;
+      const x = side * FUEL.xs[i];
       const mouth = x - side * FUEL.mouth;
       shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
@@ -1162,7 +1163,7 @@ export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] - 0.02);
 
 /** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
 export function createFuelHose(scene, mats, root, { node, lift, raised }) {
-  const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[FUEL.inUse]];
+  const [x, z] = [FUEL.xs[FUEL.inUse] - FUEL.mouth, FUEL.zs[FUEL.inUse]];
   const floor = DECK_Y + 0.042;
   const path = () => {
     const matrix = lift.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
