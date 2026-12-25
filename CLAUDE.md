@@ -75,7 +75,7 @@
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
-- **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda.
+- **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, com as pernas dobradas ao meio, entre os bidões, e os pés no ar, sem chegar ao fundo. Nunca com os pés em cima dos bidões.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
 - **No jogo, agora:** 1 mestre e 1 contramestre na arte, 1 lancheiro no dourado. Só aparência: a condução do jogador não muda.

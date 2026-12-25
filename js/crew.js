@@ -131,26 +131,42 @@ function aim(mesh, a, b, length) {
   BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Vector3.UpReadOnly, line.normalize(), mesh.rotationQuaternion);
 }
 
-/** Pessoa sentada. seat: ancas; feet: tornozelos, esquerdo e direito, nas medidas do barco. */
-function createPerson(scene, parent, outfit, { seat, feet, size = 1 }) {
+/**
+ * Pessoa sentada, nas medidas do barco. seat: ancas; turn: para onde estão viradas.
+ * Pernas, esquerda e direita: ou feet (tornozelos pousados), ou hanging (direções da coxa e da canela, com os pés no ar).
+ */
+function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, size = 1 }) {
   const holder = new BABYLON.TransformNode('crew', scene);
   holder.parent = parent;
   holder.position.copyFrom(seat);
+  holder.rotation.y = turn;
   holder.scaling.setAll(size);
-  const local = (point) => point.subtract(seat).scale(1 / size);
+  const unturn = BABYLON.Matrix.RotationY(-turn);
+  const direction = (vector) => BABYLON.Vector3.TransformNormal(vector, unturn);
+  const local = (point) => direction(point.subtract(seat)).scale(1 / size);
 
   const torso = buildTorso(scene, holder, outfit);
   const sides = [-1, 1];
   const knees = sides.map((side, i) => {
     const hip = v3(side * 0.095, -0.01, 0.02);
-    const ankle = local(feet[i]);
-    const knee = bend(hip, ankle, THIGH, SHIN, v3(side * 0.12, 1, 0.25));
+    let knee;
+    let ankle;
+    if (hanging) {
+      knee = hip.add(direction(hanging[i].thigh).normalize().scale(THIGH));
+      ankle = knee.add(direction(hanging[i].shin).normalize().scale(SHIN));
+    } else {
+      ankle = local(feet[i]);
+      knee = bend(hip, ankle, THIGH, SHIN, v3(side * 0.12, 1, 0.25));
+    }
     aim(buildSegment(scene, holder, outfit.trousers, THIGH, [0.09, 0.068]), hip, knee, THIGH);
     aim(buildSegment(scene, holder, outfit.trousers, SHIN, [0.066, 0.062]), knee, ankle, SHIN);
     const boot = createParts(scene);
     boot.tube(BOOTS, [[0, 0.16, -0.005], [0, 0, 0]], [0.07, 0.058]);
+    boot.ball(BOOTS, [0.14, 0.14, 0.14], [0, 0, 0]);
     boot.ball(BOOTS, [0.1, 0.1, 0.27], [0, -0.03, 0.06]);
-    boot.finish('crew-boot', holder).position.copyFrom(ankle);
+    const sole = boot.finish('crew-boot', holder);
+    sole.position.copyFrom(ankle);
+    if (hanging) sole.rotation.x = 0.25; // sem apoio, a ponta do pé cai
     return knee;
   });
   // As pernas não mexem: ficam numa só malha.
@@ -189,13 +205,21 @@ function createPerson(scene, parent, outfit, { seat, feet, size = 1 }) {
 
 const onKnee = (knee) => knee.add(v3(0, 0.085, -0.05));
 
-/** Quem leva o motor: sentado no piso da popa, à esquerda da cana, com a mão direita nela. */
-function createHelmsman(scene, parent, outboard, outfit, size, feetZ) {
+/**
+ * Quem leva o motor: sentado na ponta do piso da popa, à esquerda da cana, com a mão direita nela.
+ * As pernas dobram e ficam penduradas ao meio, entre os bidões, sem chegar ao fundo.
+ */
+function createHelmsman(scene, parent, outboard, outfit, size) {
   const person = createPerson(scene, parent, outfit, {
-    seat: v3(-0.58, 0.905 + 0.1 * size, -4.0),
-    feet: [v3(-0.66, 0.785, feetZ), v3(-0.5, 0.785, feetZ)], // pousados num bidão
+    seat: v3(-0.55, 0.905 + 0.1 * size, -3.92),
+    turn: 0.6,
+    hanging: [
+      { thigh: v3(0.37, -0.05, 0.25), shin: v3(0.06, -0.41, 0.05) },
+      { thigh: v3(0.35, -0.05, 0.27), shin: v3(0.06, -0.41, 0.05) },
+    ],
     size,
   });
+  const rest = person.local(v3(-0.83, 0.93, -3.95)); // mão esquerda apoiada no piso, fora do caminho da cana
   const reach = (UPPER_ARM + FOREARM) * 0.98;
   let drawn = null;
   const follow = () => {
@@ -207,9 +231,9 @@ function createHelmsman(scene, parent, outboard, outfit, size, feetZ) {
       x * Math.cos(turn) + z * Math.sin(turn), y + 0.03, z * Math.cos(turn) - x * Math.sin(turn))));
     // Inclina-se só o preciso para a mão nunca largar a cana.
     let lean = 0;
-    const pose = () => [0.12, 0.1, -lean];
+    const pose = () => [0.12, -0.4, -lean]; // tronco virado para a frente
     while (lean < MAX_LEAN && BABYLON.Vector3.Distance(person.shoulderAt(1, pose()), grip) > reach) lean += 0.01;
-    person.pose(pose(), [onKnee(person.knees[0]), grip]);
+    person.pose(pose(), [rest, grip]);
   };
   follow();
   return { meshes: person.meshes, follow };
@@ -217,12 +241,12 @@ function createHelmsman(scene, parent, outboard, outfit, size, feetZ) {
 
 /** Contramestre da arte: segue com a cana a direção que o mestre manda. */
 export function createMate(scene, parent, outboard) {
-  return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1, -3.17); // pernas esticadas: a cana passa-lhes por cima ao virar
+  return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1);
 }
 
 /** Lancheiro do dourado. scale: tamanho do barco, para a pessoa não encolher com ele. */
 export function createBoatman(scene, parent, outboard, scale) {
-  return createHelmsman(scene, parent, outboard, OUTFITS.boatman, 1 / scale, -3.31);
+  return createHelmsman(scene, parent, outboard, OUTFITS.boatman, 1 / scale);
 }
 
 /** Mestre da arte: sentado no seu banco, à proa, virado para a frente. */
