@@ -231,6 +231,7 @@ function createMaterials(scene) {
     metal: plain('metal', '#7d858a', 0.35),
     rust: plain('rust', '#6b4a38', 0.1),
     rubber: plain('rubber', '#1b1b1c', 0.05),
+    hose: plain('hose', '#161618', 0.35), // mangueira da borda, lisa
     motor: plain('motor', '#223f68', 0.45),
     power: plain('power', '#ffffff', 0.1, lettering('40', '#fff', 128, 118)),
     propeller: plain('propeller', '#f4f4f0', 0.3),
@@ -991,6 +992,66 @@ function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
   shop.sphere(mats.sandbag, 0.1, [x + Math.sin(turn) * tip, y, z + Math.cos(turn) * tip], 6);
 }
 
+// Borda de trabalho: bombordo, do centro para a proa, antes da base do poste principal.
+// Da popa para a proa: pistola e depois o varão, ao lado da caixa dos cabos.
+const WORK_RAIL = { from: 0.15, to: 3.05, gunZ: 2.3, rodZ: 2.72 };
+const HOSE = { half: 0.135, height: 0.075, lip: 0.05 }; // a mangueira abraça a borda, que tem 0,23 de largo
+
+/** Meio da borda de bombordo, em cima da madeira. */
+function portRail(z) {
+  const s = closestSection(z);
+  return v3(0.055 - s.beam, s.rail + 0.085, z);
+}
+
+/** Mangueira grossa, cortada ao comprido e pregada na borda: a rede desliza por cima sem prender. */
+function buildRailHose(shop, mats) {
+  const { from, to } = WORK_RAIL;
+  const rows = Array.from({ length: 31 }, (_, i) => {
+    const base = portRail(from + ((to - from) * i) / 30);
+    const arch = Array.from({ length: 15 }, (_, c) => {
+      const angle = Math.PI * (1 - c / 14);
+      return base.add(v3(Math.cos(angle) * HOSE.half, Math.sin(angle) * HOSE.height, 0));
+    });
+    const lip = (x) => base.add(v3(x, -HOSE.lip, 0));
+    return [lip(-HOSE.half), ...arch, lip(HOSE.half)];
+  });
+  shop.surface(mats.hose, rows);
+  // Topos: a espessura da borracha.
+  for (const row of [rows[0], rows[rows.length - 1]]) {
+    shop.surface(mats.hose, [row, row.map((p) => v3(p.x, Math.min(p.y, portRail(p.z).y - 0.01), p.z))]);
+  }
+  for (let z = from + 0.12; z < to; z += 0.34) {
+    for (const side of [-1, 1]) {
+      const nail = portRail(z).add(v3(side * (HOSE.half + 0.002), -0.022, 0));
+      shop.cylinder(mats.metal, [0.026, 0.026, 0.01], nail.asArray(), [0, 0, Math.PI / 2], 8);
+    }
+  }
+}
+
+/** Pistola: U invertido, baixo e estreito, na borda. É por dentro dela que há de passar a artinida. */
+function buildGun(shop, mats) {
+  const base = portRail(WORK_RAIL.gunZ).add(v3(0, HOSE.height, 0));
+  const [half, height] = [0.07, 0.17];
+  shop.box(mats.metal, [0.07, 0.03, 0.24], base.add(v3(0, -0.006, 0)).asArray());
+  const bend = Array.from({ length: 13 }, (_, i) => {
+    const angle = Math.PI * (1 - i / 12);
+    return base.add(v3(0, height - half + Math.sin(angle) * half, Math.cos(angle) * half));
+  });
+  shop.tube(mats.motorTrim, [base.add(v3(0, 0, -half)), ...bend, base.add(v3(0, 0, half))], 0.016, 10);
+  for (const side of [-1, 1]) {
+    shop.cylinder(mats.motorTrim, [0.024, 0.024, 0.014], base.add(v3(0, 0.014, side * 0.102)).asArray(), [0, 0, 0], 6);
+  }
+}
+
+/** Varão: pau curto e fino, em pé na borda, onde se hão de enfiar as argolas. */
+function buildRingRod(shop, mats) {
+  const base = portRail(WORK_RAIL.rodZ).add(v3(0, HOSE.height - 0.01, 0));
+  const height = 0.52;
+  shop.cylinder(mats.trim, [0.075, 0.1, 0.03], base.add(v3(0, 0.012, 0)).asArray(), [0, 0, 0], 14);
+  shop.cylinder(mats.trim, [0.032, 0.042, height], base.add(v3(0, height / 2, 0)).asArray(), [0, 0, 0], 12);
+  shop.sphere(mats.trim, 0.032, base.add(v3(0, height, 0)).asArray(), 6);
+}
+
 function buildGear(shop, mats) {
   // Pneus de defesa e boia de salvação.
   for (const side of [-1, 1]) {
@@ -1206,6 +1267,9 @@ export function createArte(scene, sun) {
   winch.parent = root;
   buildStern(shop, mats);
   buildBallast(shop, mats, [-0.56, 0.56].map((x) => [x, HOLD_Y, -2.76, Math.PI / 2])); // na popa, um de cada lado
+  buildRailHose(shop, mats);
+  buildGun(shop, mats);
+  buildRingRod(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
 
