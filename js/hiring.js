@@ -40,10 +40,11 @@ export function createHiring(roster, onConfirm) {
     for (const { post, says, count, buttons } of rows) {
       const n = roster.counts[post.id];
       count.textContent = n;
-      says.textContent = post.says[n - post.min];
+      const away = roster.away(post.id);
+      says.textContent = away ? `${away} de castigo` : post.says[n - post.min];
       if (!buttons.length) continue;
       buttons[0].disabled = n === post.min;
-      buttons[1].disabled = n === post.max;
+      buttons[1].disabled = n === roster.most(post);
     }
     const { haulTime, tidyTime } = roster.effects;
     $('hire-total').textContent = roster.total;

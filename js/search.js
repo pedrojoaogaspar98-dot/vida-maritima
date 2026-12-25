@@ -26,7 +26,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-export function createSearch(scene, boat, mooring, ocean, order) {
+export function createSearch(scene, boat, mooring, ocean, order, faults) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
@@ -169,6 +169,14 @@ export function createSearch(scene, boat, mooring, ocean, order) {
         think = 0;
       }
       think -= dt;
+      if (faults.any) {
+        ready = false;
+        if (think <= 0) {
+          think = THINK;
+          say(`${faults.list[0].words}: vende o peixe ou volta à boia para consertar`, '🔧');
+        }
+        return;
+      }
       if (think <= 0) {
         think = THINK;
         speak(distance);

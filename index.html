@@ -54,6 +54,15 @@
   </section>
   <button id="prep-next" type="button">AVANÇAR</button>
 
+  <section id="loba" aria-labelledby="loba-title" hidden>
+    <h1 id="loba-title">Lobá</h1>
+    <div id="loba-list"></div>
+    <p id="loba-hint" role="status"></p>
+    <span class="bar" id="loba-progress" hidden><i id="loba-bar"></i></span>
+  </section>
+  <button id="loba-mend" type="button" hidden>🔧 CONSERTAR</button>
+  <button id="loba-next" type="button" hidden>AVANÇAR</button>
+
   <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
   <section id="sonar" aria-label="Sonda" hidden>
     <canvas id="sonar-screen"></canvas>
@@ -166,6 +175,8 @@
         <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
         <li><b>Contas:</b> 40% da venda é para a tripulação dos dois barcos, em partes iguais. O resto é do dono e entra no teu dinheiro.</li>
         <li><b>Semana:</b> trabalha-se de segunda a sábado e o domingo é folga. Acaba o dia nas contas ou, amarrado à boia, em 🌙 TERMINAR O DIA.</li>
+        <li><b>Lobá:</b> na segunda leva-se o material para os barcos (motores, bidões, salva-vidas, gerador, sonda e mangueiras); no sábado, depois das vendas, guarda-se.</li>
+        <li><b>Avarias:</b> se a rede rasgar ou o guincho avariar, conserta-se na lobá assim que se chega. Quem falta ao conserto fica de castigo em terra, sem percentagem.</li>
         <li><b>Renda:</b> a lobá, onde se guarda o material, custa 15.000 Kz por mês.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>

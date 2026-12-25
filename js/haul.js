@@ -33,7 +33,7 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, roster, onEnd }) {
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
   const fish = createCatch(scene, ocean);
@@ -126,6 +126,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       tell('Safo! Continua a alar', '✓', 'ok');
     } else if (result) {
       given.log.push({ text: result.failed.text, good: false });
+      faults.add(result.failed.broken);
       bag *= 1 - result.failed.loss;
       tell('Rasgou pano! Está a fugir peixe', '!', 'bad', 3);
     }

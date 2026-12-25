@@ -34,7 +34,7 @@
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
   - **Rede:** 200 m. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
   - **Fecho duplo:** primeiro o perímetro, junto à boia; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
-  - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. Guincho avariado: 5.000 Kz. No fim, o resumo diz o que correu mal e porquê.
+  - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
@@ -52,7 +52,12 @@
 - **Contas (feitas):** depois da venda, um ecrã mostra o que cada comprador pagou, a parte da tripulação, quanto toca a cada um e a parte do dono, que é a que entra no dinheiro do jogador.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
-- **Fase seguinte (só com pedido):** calendário e lobá.
+- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, gerador, sonda e mangueiras.
+  - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
+  - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
+- **Avarias e conserto (feito):** não há dia fixo. Rede rasgada ou guincho avariado consertam-se no quintal da lobá assim que se chega (arte amarrada à boia ou contas fechadas), para se poder voltar ao mar. Até lá não se larga a rede. Mantém-se CONSERTAR premido; o guincho custa 5.000 Kz de peças.
+  - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
+- **Por esclarecer:** os 40% também se repartem pelas cubas, mas falta o utilizador dizer quem são e quantos.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -169,6 +174,11 @@
 - `js/accounts.js`: ecrã das contas da faina
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
+- `js/loba.js`: a lobá em 3D: casa, quintal, material e os pares que o levam
+- `js/store.js`: ecrã de levar e guardar o material
+- `js/faults.js`: o que está por consertar
+- `js/repair.js`: ecrã do conserto e castigo de quem falta
+- `js/mending.js`: o quintal em dia de conserto: rede aberta com o rombo, guincho no cavalete e homens
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas

@@ -31,7 +31,7 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, player, roster, onHaul }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, onHaul }) {
   seine.attach(boat);
   const plan = createPlan();
   const mishaps = createMishaps();
@@ -77,7 +77,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
   function lose(share) { kept *= 1 - share; }
 
   function begin() {
-    if (!search.ready) return;
+    if (!search.ready || faults.any) return;
     stage = 'call';
     crew = roster.effects;
     time = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
@@ -174,6 +174,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
       return fail('Passaste depressa por cima do cardume: assustou-se e fugiu.');
     }
     if (speed > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < crew.foul)) {
+      faults.add('net');
       return fail('Passaste por cima da própria rede: foi à hélice e o motor teve de parar.');
     }
 
@@ -268,14 +269,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
       tell('Safo! Pode seguir', '✓', 'ok');
       return;
     }
-    const { lost, loss = 0, cost = 0, winch, text } = result.failed;
+    const { lost, loss = 0, broken, text } = result.failed;
+    const winch = broken === 'winch';
+    faults.add(broken);
     if (lost) {
       fail(text);
       return;
     }
     note(text);
     lose(loss);
-    player.money = Math.max(0, player.money - cost);
     if (winch) winchBroken = true;
     tell(winch ? 'Guincho avariado: puxa-se à mão' : 'Rebentou! Está a fugir peixe', '!', 'bad', 3);
   }

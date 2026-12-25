@@ -192,8 +192,9 @@ function buildBackdrop(batch, mats) {
     batch.box(mats.buildings[i % 3], [16 + vary(7.3) * 12, height, 16 + vary(4.1) * 14],
       [150 + vary(5.7) * 130, top + height / 2, -50 + i * 34]);
   }
-  // Palmeiras simples na margem, fora do cais.
+  // Palmeiras simples na margem, fora do cais e da lobá (loba.js).
   for (let i = 0; i < 16; i++) {
+    if (i === 3) continue;
     const z = i < 7 ? -120 - i * 34 : 200 + (i - 7) * 34;
     batch.box(mats.concreteDark, [0.5, 8, 0.5], [77, top + 4, z]);
     for (let leaf = 0; leaf < 3; leaf++) {

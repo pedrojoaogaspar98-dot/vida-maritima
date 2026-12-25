@@ -6,8 +6,8 @@ import { CREW_SHARE } from './roster.js';
 const $ = (id) => document.getElementById(id);
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-/** onEndDay: depois das contas, o jogador acaba o dia em vez de voltar ao mar. */
-export function createAccounts(roster, player, onEndDay) {
+/** onClose(endDay): depois das contas, o jogador volta ao mar ou acaba o dia. */
+export function createAccounts(roster, player, onClose) {
   const dialog = $('accounts');
 
   function line(words, amount, className = '') {
@@ -19,11 +19,12 @@ export function createAccounts(roster, player, onEndDay) {
     return row;
   }
 
-  $('accounts-end').addEventListener('click', () => dialog.close());
-  $('accounts-day').addEventListener('click', () => {
-    dialog.close();
-    onEndDay();
-  });
+  for (const [id, endDay] of [['accounts-end', false], ['accounts-day', true]]) {
+    $(id).addEventListener('click', () => {
+      dialog.close();
+      onClose(endDay);
+    });
+  }
   return {
     get open() { return dialog.open; },
     /** sales: [{ name, boxes, paid }], pela ordem em que se vendeu. */
@@ -35,7 +36,7 @@ export function createAccounts(roster, player, onEndDay) {
       $('accounts-split').replaceChildren(
         line('Total vendido', kwanzas(total)),
         line(`Tripulação (${CREW_SHARE}%)`, kwanzas(crew)),
-        line(`Cada um dos ${roster.people}`, kwanzas(each), 'minor'),
+        line(`Cada um dos ${roster.people}${roster.grounded.length ? `, sem ${roster.grounded.length} de castigo` : ''}`, kwanzas(each), 'minor'),
         line(`Dono (${100 - CREW_SHARE}%)`, kwanzas(owner), 'owner'),
       );
       dialog.showModal();

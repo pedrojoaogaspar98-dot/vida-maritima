@@ -5,12 +5,14 @@ import { formatNumber } from './hud.js';
 const $ = (id) => document.getElementById(id);
 
 /**
+ * carry(load, then): leva o material da lobá para os barcos (load) ou guarda-o.
  * canEnd: a arte está amarrada e sem nada em curso? onMoor: a arte volta para a boia, de um dia para o outro.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, player, hiring, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, player, roster, hiring, carry, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
+  let back = []; // quem acabou o castigo esta manhã
 
   $('day-week').replaceChildren(...DAYS.map((name) => {
     const cell = document.createElement('span');
@@ -21,6 +23,8 @@ export function createWeek({ calendar, player, hiring, canEnd, onMoor, onSail })
 
   function news() {
     const lines = [];
+    for (const { who } of back) lines.push(`Acabou o castigo do homem ${who}.`);
+    for (const { who, left } of roster.grounded) lines.push(`De castigo em terra: homem ${who}${left ? `, até ${left === 1 ? 'amanhã' : `daqui a ${left} dias`}` : ', último dia'}.`);
     const rent = calendar.payRent(player);
     if (rent?.owed) lines.push(`Renda da lobá: pagaste ${formatNumber(rent.paid)} Kz e ficaste a dever ${formatNumber(rent.owed)} Kz.`);
     else if (rent) lines.push(`Renda da lobá paga: ${formatNumber(rent.paid)} Kz.`);
@@ -47,8 +51,12 @@ export function createWeek({ calendar, player, hiring, canEnd, onMoor, onSail })
   }
 
   function sail() {
-    open = false;
-    onSail(calendar.monday);
+    const leave = () => {
+      open = false;
+      onSail(calendar.monday);
+    };
+    if (calendar.monday) carry(true, leave); // o material passou o domingo na lobá
+    else leave();
   }
 
   $('day-start').addEventListener('click', () => {
@@ -59,9 +67,15 @@ export function createWeek({ calendar, player, hiring, canEnd, onMoor, onSail })
 
   function endDay() {
     end.hidden = true;
-    calendar.next();
-    onMoor();
-    morning();
+    open = true;
+    const sleep = () => {
+      calendar.next();
+      back = roster.nextDay();
+      onMoor();
+      morning();
+    };
+    if (calendar.saturday) carry(false, sleep);
+    else sleep();
   }
   end.addEventListener('click', () => { if (!end.hidden) endDay(); });
 

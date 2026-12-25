@@ -232,10 +232,10 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 
 /**
  * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
- * wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
+ * walks: também anda, com walk(). wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
  * a dobrar e a rodar o corpo só o preciso.
  */
-export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {} }) {
+export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {}, walks = false }) {
   const HIP = 0.9; // das solas às ancas, com os joelhos um pouco dobrados
   const clothes = { ...OUTFITS[outfit], ...wear };
   const person = createPerson(scene, parent, clothes, {
@@ -246,6 +246,12 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear =
   const { holder } = person;
   const seatedLegs = buildLegs(scene, holder, clothes, { ankles: [-0.12, 0.12].map((x) => v3(x, -0.4, 0.44)) }).legs;
   seatedLegs.scaling.setAll(0);
+  // Passadas: um pé à frente e o outro atrás, e ao contrário.
+  const strides = walks ? [1, -1].map((lead) => {
+    const { legs } = buildLegs(scene, holder, clothes, { ankles: [-0.1, 0.1].map((x, i) => v3(x, 0.105 - HIP + (i ? lead : -lead) * 0.02, (i ? -lead : lead) * 0.25)), standing: true });
+    legs.scaling.setAll(0);
+    return legs;
+  }) : [];
   let sitting = false;
   let [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   const full = (UPPER_ARM + FOREARM) * 0.98;
@@ -254,8 +260,14 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear =
     return v3((x * cos - z * sin) / size, y / size, (x * sin + z * cos) / size);
   };
   return {
-    meshes: [...person.meshes, seatedLegs],
+    meshes: [...person.meshes, seatedLegs, ...strides],
     holder,
+    /** A andar: metres andados desde o princípio; null: parado. */
+    walk(metres) {
+      const beat = metres === null ? 1 : Math.floor(metres / 0.28) % 4;
+      person.legs.scaling.setAll(beat % 2 ? 1 : 0);
+      strides.forEach((legs, i) => legs.scaling.setAll(beat === i * 2 ? 1 : 0));
+    },
     face(angle) {
       holder.rotation.y = angle;
       [sin, cos] = [Math.sin(angle), Math.cos(angle)];

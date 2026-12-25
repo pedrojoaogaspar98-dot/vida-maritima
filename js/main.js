@@ -18,6 +18,11 @@ import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
+import { createLoba } from './loba.js';
+import { createFaults } from './faults.js';
+import { createMending } from './mending.js';
+import { createRepair } from './repair.js';
+import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createYard } from './yard.js';
@@ -273,11 +278,12 @@ function start() {
   const hold = SAILING ? { fish: 0, capacity: OLD_HOLD } : createCargo();
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order);
+  const faults = createFaults();
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults);
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, player, roster, onHaul: (lance) => haul.begin(lance),
+    scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
-  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, roster, onEnd: () => launch.reset() });
+  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
   let preparation = null;
   const prepare = () => {
     search.rest();
@@ -291,42 +297,57 @@ function start() {
 
   const launchButton = document.getElementById('btn-launch');
   const calendar = createCalendar();
+  const loba = createLoba(scene, beach.groundAt);
+  const store = createStore(scene, loba);
+  const mending = createMending(scene, beach.groundAt);
+  const repair = createRepair({ mending, faults, roster, player, onCrew: crewUp });
+  /** Há avaria: a arte fica na boia, conserta-se já e depois segue-se com then. */
+  const mendFirst = (then) => {
+    if (!faults.any) return then();
+    mooring.moor();
+    return repair.start(then);
+  };
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
   let sailed = false; // já se saiu da boia hoje
+  const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
   const week = SAILING ? null : createWeek({
     calendar,
     player,
+    roster,
     hiring: createHiring(roster, crewUp),
-    canEnd: () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open,
+    carry: store.start,
+    canEnd: inPort,
     onMoor() {
       mooring.moor();
       sailed = false;
     },
     onSail: (unprepared) => { if (unprepared) prepare(); },
   });
-  const accounts = createAccounts(roster, player, () => week.endDay());
+  const accounts = createAccounts(roster, player, (endDay) => mendFirst(() => { if (endDay) week.endDay(); }));
   let yard = null; // a gente da beira só se faz quando é precisa
   const sale = SAILING ? null : createSale({
     hold,
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
-    canSell: () => free() && !week.open && launchButton.hidden,
+    canSell: () => free() && !week.open && !repair.open && launchButton.hidden,
     onSold: (sales) => accounts.settle(sales),
   });
 
   if (PREPARED) search?.start();
   else if (week) whenMenuCloses(week.morning);
 
-  let ashore = false;
+  let ashore = null; // yard ou loba, quando se está em terra
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
-    const selling = Boolean(sale?.open || accounts.open); // enquanto se vende, a arte e o cardume esperam
-    if (selling !== ashore) {
-      ashore = selling;
-      if (!ashore) yard.hide();
+    const selling = Boolean(sale?.open || accounts.open || repair.open); // enquanto se vende, a arte e o cardume esperam
+    const place = repair.open ? mending : store.open ? loba : selling ? yard : null;
+    if (place !== ashore) {
+      if (ashore === yard) yard?.hide();
+      ashore = place;
+      document.body.classList.toggle('inland', ashore === loba || ashore === mending);
       canvas.classList.remove('cut');
       void canvas.offsetWidth; // recomeça a passagem do escuro
       canvas.classList.add('cut');
@@ -340,7 +361,7 @@ function start() {
     }
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
-    else if (ashore) chase.stand(yard.view(engine.getAspectRatio(chase.camera) < 1));
+    else if (ashore) chase.stand(ashore.view(engine.getAspectRatio(chase.camera) < 1));
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
     if (!waiting) {
       search?.update(dt, chase.camera.position);
@@ -351,9 +372,13 @@ function start() {
     sale?.update(dt);
     week?.update();
     yard?.update(dt);
+    loba.update(dt);
+    store.update();
+    if (faults.any && inPort() && !week.open) mendFirst(() => {});
+    repair.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
-    ocean.follow(boat, chase.camera.position, ashore ? dourado.root.position : undefined);
+    ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: calendar.short });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat);

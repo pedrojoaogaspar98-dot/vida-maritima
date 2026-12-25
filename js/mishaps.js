@@ -1,12 +1,11 @@
 // Falhas do lanço: quando podem acontecer, que aviso dão, como se safam e o que custam. Nunca sem aviso.
 
-const REPAIR = 5000; // Kz, guincho avariado
 const SAFE_SPEED = 1.3;  // m/s: devagar que chegue para safar
 const CLEARING = 1.6;    // s a safar
 
 /**
  * stage: 'set' (largada), 'purse' (fecho) ou 'haul' (alagem). at: altura do lanço em que pode acontecer (0 a 1).
- * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; cost: Kz.
+ * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js).
  */
 const KINDS = [
   {
@@ -14,40 +13,40 @@ const KINDS = [
     warn: 'Safa... safa... Boias encravadas!', fix: 'Abranda e toca em SAFAR',
     good: 'Boias encravadas na amurada: abrandaste e safaste a dobra.',
     fail: (speed) => (speed > 3.5
-      ? { lost: true, text: 'Forçaste com as boias encravadas: o pano foi à hélice e o motor teve de parar.' }
-      : { loss: 0.35, text: 'Forçaste com as boias encravadas: rasgou pano e saiu peixe pelo rombo.' }),
+      ? { lost: true, broken: 'net', text: 'Forçaste com as boias encravadas: o pano foi à hélice e o motor teve de parar.' }
+      : { loss: 0.35, broken: 'net', text: 'Forçaste com as boias encravadas: rasgou pano e saiu peixe pelo rombo.' }),
   },
   {
     id: 'coca', stage: 'set', at: 0.45,
     warn: 'Coca no cabo de fechar!', fix: 'Alivia: abranda e toca em SAFAR',
     good: 'Coca no cabo de fechar: aliviaste e o cabo voltou a correr.',
-    fail: () => ({ loss: 0.3, text: 'Seguiste com uma coca no cabo: uma patilha partiu e abriu fuga por baixo.' }),
+    fail: () => ({ loss: 0.3, broken: 'net', text: 'Seguiste com uma coca no cabo: uma patilha partiu e abriu fuga por baixo.' }),
   },
   {
     id: 'ponta', stage: 'set', at: 0.7,
     warn: 'Safa... safa... Ponta de caça presa!', fix: 'Abranda e toca em SAFAR',
     good: 'Ponta de caça presa numa dobra: abrandaste e safaste a tempo.',
     fail: (speed) => (speed > 3.5
-      ? { lost: true, text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
+      ? { lost: true, broken: 'net', text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
       : { loss: 0.5, text: 'A ponta de caça saiu antes da hora: abriu fuga por baixo e o peixe escapou.' }),
   },
   {
     id: 'argolas', stage: 'purse', at: 0.3,
     warn: 'Volta cruzada nas argolas!', fix: 'Pára de puxar e toca em SAFAR',
     good: 'Volta cruzada nas argolas: aliviaste a tensão e desfizeste a coca.',
-    fail: () => ({ loss: 0.6, text: 'Puxaste à força com volta cruzada: partiu a patilha e o fundo ficou aberto.' }),
+    fail: () => ({ loss: 0.6, broken: 'net', text: 'Puxaste à força com volta cruzada: partiu a patilha e o fundo ficou aberto.' }),
   },
   {
     id: 'guincho', stage: 'purse', at: 0.62,
     warn: 'Cabo encavalitado no guincho!', fix: 'Pára o guincho e toca em SAFAR',
     good: 'Cabo encavalitado no cabrestante: paraste e enrolaste direito.',
-    fail: () => ({ loss: 0.2, cost: REPAIR, winch: true, text: 'Insististe com o cabo encavalitado: o guincho avariou. Reparação: 5.000 Kz.' }),
+    fail: () => ({ loss: 0.2, broken: 'winch', text: 'Insististe com o cabo encavalitado: o guincho avariou. Conserto em terra: 5.000 Kz.' }),
   },
   {
     id: 'alagem', stage: 'haul', at: 0.4,
     warn: 'O monte cresce torto!', fix: 'Pára de alar e toca em SAFAR',
     good: 'Pano dobrado na alagem: paraste, aliviaste o peso e rearrumaste em camadas.',
-    fail: (speed, crew) => ({ loss: crew.tear, text: 'Alaste à força com o pano dobrado: rasgou o saco e saiu peixe.' }),
+    fail: (speed, crew) => ({ loss: crew.tear, broken: 'net', text: 'Alaste à força com o pano dobrado: rasgou o saco e saiu peixe.' }),
   },
 ];
 

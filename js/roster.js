@@ -4,11 +4,11 @@
 
 export const POSTS = [
   { id: 'master', icon: '🧭', name: 'Mestre', min: 1, max: 1, says: ['Dá o rumo'] },
-  { id: 'engine', icon: '⚙️', name: 'Motor', min: 1, max: 2, says: ['Resposta normal', 'Mais rápido: +40%'] },
+  { id: 'engine', icon: '⚙️', name: 'Motor', who: 'do motor', min: 1, max: 2, says: ['Resposta normal', 'Mais rápido: +40%'] },
   { id: 'winch', icon: '🪢', name: 'Guincho', min: 1, max: 1, says: ['Puxa os cabos'] },
-  { id: 'rings', icon: '⭕', name: 'Argolas', min: 1, max: 2, says: ['Fecho normal', 'Fecho mais limpo'] },
-  { id: 'net', icon: '🕸️', name: 'Rede e safa', min: 6, max: 8, says: ['Alagem normal', 'Ala mais depressa', 'Ala muito depressa'] },
-  { id: 'bow', icon: '👀', name: 'Proa e vigia', min: 1, max: 2, says: ['Vigia normal', 'Hélice mais segura'] },
+  { id: 'rings', icon: '⭕', name: 'Argolas', who: 'das argolas', min: 1, max: 2, says: ['Fecho normal', 'Fecho mais limpo'] },
+  { id: 'net', icon: '🕸️', name: 'Rede e safa', who: 'da rede', min: 6, max: 8, says: ['Alagem normal', 'Ala mais depressa', 'Ala muito depressa'] },
+  { id: 'bow', icon: '👀', name: 'Proa e vigia', who: 'da vigia', min: 1, max: 2, says: ['Vigia normal', 'Hélice mais segura'] },
 ];
 
 const KEY = 'vida-maritima-tripulacao';
@@ -27,6 +27,9 @@ function load() {
 export function createRoster() {
   const counts = load();
   const second = (id) => counts[id] > 1;
+  let grounded = []; // de castigo em terra: { id, left: dias depois de hoje }
+  const away = (id) => grounded.filter((man) => man.id === id).length;
+  const most = ({ id, max }) => max - away(id);
   return {
     counts,
     get total() { return Object.values(counts).reduce((sum, n) => sum + n, 0); },
@@ -39,8 +42,29 @@ export function createRoster() {
     },
     /** Muda um posto em um, sem sair do intervalo. */
     change(id, by) {
-      const { min, max } = POSTS.find((post) => post.id === id);
-      counts[id] = Math.max(min, Math.min(max, counts[id] + by));
+      const post = POSTS.find((p) => p.id === id);
+      counts[id] = Math.max(post.min, Math.min(most(post), counts[id] + by));
+    },
+    most,
+    away,
+    /** Quem está de castigo: não vai ao mar nem entra na divisão das contas. */
+    get grounded() { return grounded; },
+    /** Castiga alguém, sem deixar nenhum posto abaixo do mínimo. Devolve quem foi, ou null se não há folga. */
+    punish(days) {
+      const spare = POSTS.filter(({ id, min }) => counts[id] > min);
+      if (!spare.length) return null;
+      const { id, who } = spare[Math.floor(Math.random() * spare.length)];
+      counts[id] -= 1;
+      grounded.push({ id, who, left: days });
+      return who;
+    },
+    /** Passou um dia: quem acabou o castigo volta ao seu posto. Devolve quem voltou. */
+    nextDay() {
+      for (const man of grounded) man.left -= 1;
+      const back = grounded.filter(({ left }) => left < 0);
+      grounded = grounded.filter(({ left }) => left >= 0);
+      for (const { id } of back) this.change(id, 1);
+      return back;
     },
     save() {
       try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch { /* fica só para esta sessão */ }

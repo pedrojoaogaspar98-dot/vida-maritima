@@ -930,6 +930,18 @@ function buildDrum(scene, mats) {
   return { node, meshes: shop.finish(node) };
 }
 
+/** Guincho completo fora do barco, para o conserto na lobá. */
+export function buildWinchUnit(scene, mats) {
+  const node = new BABYLON.TransformNode('winch-unit', scene);
+  const shop = createWorkshop(scene);
+  buildWinch(shop, mats);
+  shop.finish(node);
+  const drum = buildDrum(scene, mats);
+  drum.node.parent = node;
+  drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
+  return { node, drum: drum.node };
+}
+
 /** Fumo do escape; só sai quando o guincho trabalha. */
 function createSmoke(scene, parent) {
   const texture = paint(scene, 'arte-smoke', 64, 64, (ctx, w) => {
