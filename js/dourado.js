@@ -5,6 +5,7 @@ import {
   HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
+import { createBoatman } from './crew.js';
 
 const SCALE = 0.9;       // tamanho face à arte
 const KEEL_Z = 3.6;      // ponto da quilha que assenta na areia
@@ -173,6 +174,7 @@ export function createDourado(scene, { x, z }, groundAt, ocean) {
   outboard.node.position.copyFrom(MOTOR_MOUNT);
   for (const mesh of outboard.submerged) mesh.setEnabled(false);
   createFuelHose(scene, mats, body, outboard.node);
+  createBoatman(scene, body, outboard.node, SCALE);
 
   const bow = BABYLON.Vector3.TransformCoordinates(v3(0, 1.97, 5.66), body.computeWorldMatrix(true));
   buildMooring(scene, mats, bow, { x: x + STAKE, z: z + 1.6 }, groundAt);

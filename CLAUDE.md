@@ -17,7 +17,7 @@
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
-- **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e tripulação.
+- **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e o resto da tripulação.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
@@ -71,7 +71,15 @@
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - Encalha de proa na beira e fica amarrado com uma corda, enquanto o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, encalhado e amarrado. Por fazer, só com pedido: conduzi-lo, pessoas, descarga e venda.
+- Feito: o modelo, encalhado e amarrado. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
+
+## A tripulação: quem conduz cada barco
+- **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
+- **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda.
+- **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre.
+- Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
+- **No jogo, agora:** 1 mestre e 1 contramestre na arte, 1 lancheiro no dourado. Só aparência: a condução do jogador não muda.
+- Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
 - Mar cinzento-azulado e claro, céu pálido com neblina.
@@ -84,6 +92,7 @@
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
 - `js/dourado.js`: modelo 3D do dourado, encalhado e amarrado na praia (usa peças de `arte.js`)
+- `js/crew.js`: tripulação sentada nos seus postos (mestre, contramestre e lancheiro)
 - `js/beach.js`: praia, falésia, base e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade

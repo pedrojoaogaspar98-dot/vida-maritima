@@ -1,6 +1,7 @@
 // Modelo 3D da arte: barco aberto da pesca artesanal, todo pintado e dividido em
 // popa (motor, combustível), meio (rede) e proa (guincho, poste, mestre, peixe).
 // Só aparência; a condução está em boat.js.
+import { createMaster, createMate } from './crew.js';
 
 const NAME = 'Estrela do Mar';
 const FLOOR_Y = 0.3;       // fundo do meio, onde está a rede
@@ -773,6 +774,9 @@ export function buildBowFloor(shop, mats, from) {
   crossPlank(shop, mats.trim, mats, from, bowDeckY(from) - 0.045, 0.07, 0.11);
 }
 
+const BENCH_Z = 3.81; // banco do mestre
+const benchY = () => closestSection(BENCH_Z).rail - 0.05;
+
 /** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {
   const mastZ = 3.35;
@@ -798,8 +802,7 @@ function buildBow(shop, mats) {
   buildCableBox(shop, mats);
 
   // Banco do mestre, à frente do poste: tábua larga pregada de borda a borda.
-  const benchZ = mastZ + 0.46;
-  crossPlank(shop, mats.trim, mats, benchZ, closestSection(benchZ).rail - 0.05, 0.44, 0.06);
+  crossPlank(shop, mats.trim, mats, BENCH_Z, benchY(), 0.44, 0.06);
 }
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
@@ -1200,7 +1203,9 @@ export function createArte(scene, sun) {
   drum.node.parent = winch;
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
   const smoke = createSmoke(scene, winch);
-  createShadows(sun, [...meshes, ...outboard.meshes, ...drum.meshes, hose.mesh]);
+  const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), floor: bowDeckY(BENCH_Z + 0.42) });
+  const mate = createMate(scene, root, outboard.node);
+  createShadows(sun, [...meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes]);
   let drumSpeed = 0;
 
   return {
@@ -1208,6 +1213,8 @@ export function createArte(scene, sun) {
     animate(dt, { rudder, power, winchOn }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
+      master.direct(rudder); // o mestre manda a direção e o contramestre segue-a com a cana
+      mate.follow();
       outboard.propeller.rotation.z += dt * power * 40;
 
       // Só se vê a hélice através da água quando se olha de trás e não a pique.
