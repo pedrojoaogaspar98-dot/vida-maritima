@@ -1,6 +1,5 @@
-// Contas da faina: só o que entra e o que sai da conta do jogador.
+// Contas da faina: o que se vendeu e o que entra na conta do jogador, que é o mestre.
 import { formatNumber } from './hud.js';
-import { CREW_SHARE } from './roster.js';
 
 const $ = (id) => document.getElementById(id);
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
@@ -29,13 +28,11 @@ export function createAccounts(roster, player, onClose) {
     /** sales: [{ paid }]: o que se vendeu. */
     settle(sales) {
       const total = sales.reduce((sum, { paid }) => sum + paid, 0);
-      const { crew, master, income } = roster.split(total);
+      const income = roster.masterShare(total);
       player.money += income;
       $('accounts-split').replaceChildren(
-        line('Venda do peixe', `+${kwanzas(total)}`),
-        line(`Marinheiros (${CREW_SHARE}%)`, `−${kwanzas(crew)}`),
-        line('A tua parte de mestre', `+${kwanzas(master)}`),
-        line('Entra na tua conta', kwanzas(income), 'owner'),
+        line('Venda do peixe', kwanzas(total)),
+        line('A tua parte de mestre', `+${kwanzas(income)}`, 'owner'),
       );
       dialog.showModal();
       dialog.scrollTop = 0;

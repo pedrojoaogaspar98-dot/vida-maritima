@@ -21,7 +21,7 @@
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
   - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar.
   - **Contas:** 40% fixos da venda para os marinheiros (arte, dourado e cubas), seja qual for o número. Repartem-se por dentro, sem se mostrar pessoa a pessoa nem grupo a grupo.
-    - Desses 40%, 20% são dos oficiais (mestre, contramestre e arguleiros). Desse valor, 35% é do mestre e entra na conta do jogador; o resto dividem-no eles entre si.
+    - Desses 40%, 20% são dos oficiais (mestre, contramestre e arguleiros). Desse valor, 35% é do mestre: **é só isto que entra na conta do jogador** (2,8% da venda). O resto não se mostra.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa:
@@ -50,7 +50,7 @@
   - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
   - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
-- **Contas (feitas):** depois da venda, um ecrã simples só com o que entra e sai da conta do jogador: venda, marinheiros, parte de mestre e total que entra.
+- **Contas (feitas):** depois da venda, um ecrã simples com duas linhas: a venda do peixe e a parte de mestre, que é o que entra na conta do jogador.
   - **Por fazer, só com pedido:** mesa do direito do mestre, 15%. O utilizador ainda vai definir o que sai antes e depois de que despesas.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
@@ -59,7 +59,8 @@
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo. Rede rasgada ou guincho avariado consertam-se no quintal da lobá assim que se chega (arte amarrada à boia ou contas fechadas), para se poder voltar ao mar. Até lá não se larga a rede. Mantém-se CONSERTAR premido; o guincho custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
-- **Cubas:** entram nos 40% como os outros, sem conta separada. Os geradores ficam nas cubas, um por cuba, junto com as luzes. Por esclarecer com o utilizador: quantas são, quantos homens leva cada uma e como são por fora.
+- **Cubas (feitas):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. São barquinhos sem motor, com um gerador e as luzes dele. Entram nos 40% como os outros, sem conta separada, e não se contratam.
+  - **No mar:** vão a reboque da arte, uma atrás da outra, até ao cardume. Ao ARREIA! soltam-se, vão à ginga e acendem a luz em cima do peixe. Com o cerco fechado apagam, saem por cima das boias e voltam à ginga para a popa da arte, onde se prendem outra vez no fim da alagem.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -186,6 +187,8 @@
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã
+- `js/cuba.js`: modelo 3D da cuba: casco, gerador, luzes, ginga e os dois homens
+- `js/tow.js`: o caminho das cubas: reboque, luz no cardume, saída do cerco e volta
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)

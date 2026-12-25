@@ -3,7 +3,7 @@ const ITEMS = [
   { id: 'motors', icon: '⚙️', name: 'Motores' },
   { id: 'drums', icon: '🛢️', name: 'Bidões' },
   { id: 'vests', icon: '🦺', name: 'Salva-vidas' },
-  { id: 'generator', icon: '🔌', name: 'Gerador e luzes' },
+  { id: 'generator', icon: '🔌', name: 'Geradores e luzes' },
   { id: 'sonar', icon: '📟', name: 'Sonda' },
   { id: 'hoses', icon: '➰', name: 'Mangueiras' },
 ];

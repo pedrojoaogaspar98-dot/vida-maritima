@@ -332,6 +332,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     reset,
     /** Rede arrumada e nada em curso. */
     get idle() { return stage === 'off'; },
+    /** Rede a sair, com o cerco ainda aberto. */
+    get open() { return stage === 'call' || stage === 'set'; },
     drive(given) {
       input = given;
       return drive(given);

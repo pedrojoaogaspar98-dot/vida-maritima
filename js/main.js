@@ -22,6 +22,7 @@ import { createLoba } from './loba.js';
 import { createFaults } from './faults.js';
 import { createMending } from './mending.js';
 import { createRepair } from './repair.js';
+import { createTow } from './tow.js';
 import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
@@ -284,6 +285,7 @@ function start() {
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
+  const tow = SAILING ? null : createTow(scene, boat, ocean, search.shoal);
   let preparation = null;
   const prepare = () => {
     search.rest();
@@ -368,6 +370,7 @@ function start() {
       launch?.update(dt);
       haul?.update(dt);
     }
+    if (!selling) tow?.update(dt, launch.open ? 'light' : launch.idle && !haul.active ? 'tow' : 'leave');
     sailed ||= !mooring.tied;
     sale?.update(dt);
     week?.update();

@@ -34,14 +34,10 @@ export function createRoster() {
     counts,
     get total() { return Object.values(counts).reduce((sum, n) => sum + n, 0); },
     /**
-     * Reparte uma venda, em Kz: o que sai para os marinheiros, a parte do mestre dentro dela e o que entra na conta do
-     * jogador. O resto dividem-no eles entre si, sem se mostrar.
+     * De uma venda, em Kz: a parte do mestre, dentro dos 40% dos marinheiros, é a única que entra na conta do
+     * jogador. O resto divide-se por dentro, sem se mostrar.
      */
-    split(sale) {
-      const crew = Math.round((sale * CREW_SHARE) / 100);
-      const master = Math.round((crew * OFFICERS * MASTER) / 10000);
-      return { crew, master, income: sale - crew + master };
-    },
+    masterShare: (sale) => Math.round((sale * CREW_SHARE * OFFICERS * MASTER) / 1e6),
     /** Muda um posto em um, sem sair do intervalo. */
     change(id, by) {
       const post = POSTS.find((p) => p.id === id);

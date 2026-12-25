@@ -2,6 +2,7 @@
 // A casa e os muros estão sempre lá; o material e os homens só se fazem na primeira vez que se lá entra.
 import { boatMaterials, buildOutboard, createWorkshop } from './arte.js';
 import { createWorker } from './crew.js';
+import { buildGenerator, buildLamp } from './cuba.js';
 import { fuseParts } from './puppets.js';
 
 const CORNER = { x: 76, z: -228 }; // canto da entrada; x para terra e z para norte
@@ -207,34 +208,26 @@ function createStock(scene, mats, parent) {
     for (let i = 0; i < 6; i++) vest(shop, [0.02 * Math.sin(i * 2), 0.98 + i * 0.085, 0.42], true);
   })), 'arms');
 
-  // Gerador da cuba, com as luzes e o cabo delas.
+  // Um gerador para cada cuba, com as luzes e o cabo delas.
   const generator = () => assemble(scene, parent, (shop) => {
-    shop.rounded(boat.red, [0.42, 0.24, 0.5], [0, 0.56, 0], 0.35);
-    shop.cylinder(boat.metal, [0.07, 0.07, 0.04], [0, 0.69, 0.08], [0, 0, 0], 10);
-    shop.rounded(boat.metal, [0.34, 0.32, 0.6], [0, 0.29, 0], 0.4);
-    shop.box(boat.rubber, [0.36, 0.2, 0.04], [0, 0.32, 0.31]);
-    shop.cylinder(boat.rust, [0.12, 0.12, 0.26], [0.12, 0.36, -0.36], [PI / 2, 0, 0], 12);
-    for (const side of [-1, 1]) {
-      shop.tube(boat.rubber, [v3(side * 0.25, 0.05, 0.42), v3(side * 0.25, 0.66, 0.42), v3(side * 0.25, 0.66, -0.42), v3(side * 0.25, 0.05, -0.42), v3(side * 0.25, 0.05, 0.42)], 0.02, 6);
-      for (const [y, z] of [[0.05, 0.42], [0.05, -0.42], [0.66, 0.42], [0.66, -0.42]]) shop.cylinder(boat.rubber, [0.035, 0.035, 0.5], [0, y, z], [0, 0, PI / 2], 6);
-    }
+    buildGenerator(shop, boat);
     for (const z of [-0.33, 0.33]) {
-      shop.cylinder(boat.white, [0.08, 0.34, 0.14], [0, 0.93, z], [0, 0, 0], 16);
-      shop.cylinder(boat.rubber, [0.07, 0.07, 0.1], [0, 1.03, z], [0, 0, 0], 10);
-      shop.sphere(boat.yellow, 0.17, [0, 0.84, z], 8);
+      buildLamp(shop, boat, [0, 0.93, z]);
       shop.cylinder(boat.metal, [0.025, 0.025, 0.2], [0, 0.74, z], [0, 0, 0], 6);
     }
     for (let i = 0; i < 4; i++) shop.ring(boat.rubber, 0.3 - i * 0.02, 0.022, [0.29 + i * 0.012, 0.42, 0.05], [0, 0, PI / 2], 16);
   });
-  const parked = generator();
-  parked.position.copyFrom(spot(9.6, 0.03, 7.3));
-  parked.rotation.y = -0.5;
-  const lifted = new BABYLON.TransformNode('generator-carried', scene);
-  lifted.parent = parent;
-  const inner = generator();
-  inner.parent = lifted;
-  inner.position.y = 0.2;
-  add('generator', [8.5, 6.2], parked, [lifted], 'between');
+  for (const x of [8.3, 9.7]) {
+    const parked = generator();
+    parked.position.copyFrom(spot(x, 0.03, 7.25));
+    parked.rotation.y = -0.5;
+    const lifted = new BABYLON.TransformNode('generator-carried', scene);
+    lifted.parent = parent;
+    const inner = generator();
+    inner.parent = lifted;
+    inner.position.y = 0.2;
+    add('generator', [x - 0.9, 6.1], parked, [lifted], 'between');
+  }
 
   // Bancada com a sonda.
   assemble(scene, parent, (shop) => {
