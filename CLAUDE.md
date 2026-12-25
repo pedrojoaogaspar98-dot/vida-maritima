@@ -115,7 +115,8 @@
   - **A levantar da cova:** puxam os dois juntos no cabo do salabardo, porque o arco pesa.
   - **No despejo:** só um vira o aro no monte; o outro segura o cabo.
   - **Pá:** entre despejos, espalha o cocuruto que o salabardo deixou.
-- **No jogo, agora:** 1 mestre e 1 contramestre na arte, 4 pessoas no dourado. Só aparência: a condução do jogador não muda.
+- **Camaradas da arte (2):** de pé na zona de trabalho do meio. Um a bombordo, do lado do chumbo e das argolas; o outro a estibordo, do lado das boias. Alam, dobram o pano, enfiam as argolas, passam os cabos e safam os atritos quando o jogador manda; com o guincho a trabalhar, guiam o cabo.
+- **No jogo, agora:** 1 mestre, 1 contramestre e 2 camaradas na arte, 4 pessoas no dourado. Só aparência: a condução do jogador não muda.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
@@ -149,7 +150,8 @@
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
-- `js/crew.js`: tripulação sentada nos seus postos (mestre, contramestre e lancheiro)
+- `js/crew.js`: pessoas: as sentadas nos seus postos (mestre, contramestre e lancheiro) e o molde de quem trabalha de pé
+- `js/deckhands.js`: os dois camaradas da arte e o gesto de cada tarefa
 - `js/beach.js`: praia, falésia e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade

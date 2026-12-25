@@ -98,6 +98,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     for (const part of [panel, buttons, clearButton]) part.hidden = true;
     fish.hideCova();
     boat.heel = 0;
+    boat.handsBusy = false;
     onEnd();
   }
 
@@ -156,6 +157,19 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     if (!working || step < 0) return;
     tidy[step] = Math.min(1, tidy[step] + dt / TIDY[step].seconds);
     for (const id of TIDY[step].ids) gear.set(id, tidy[step]);
+  }
+
+  /** Os dois camaradas da arte fazem com as mãos o que está mandado. */
+  function direct(main, side) {
+    boat.handsBusy = stage !== 'off';
+    const { deckhands } = boat;
+    const step = TIDY[tidy.findIndex((t) => t < 1)];
+    const { active } = given.mishaps;
+    if (stage === 'haul') return active?.clearing > 0 ? deckhands.work('net') : deckhands.work('haul', main && !active);
+    if (stage === 'couple' || stage === 'release') if (main && dourado.beside) return deckhands.work('rail');
+    if (step && side && stage !== 'couple' && stage !== 'done') return deckhands.work(step.ids[0]);
+    if (stage === 'last' && share < 1) return deckhands.work('haul', main);
+    return deckhands.work('rest');
   }
 
   function showSummary() {
@@ -307,6 +321,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         if (share >= 1 && tidy.every((t) => t >= 1)) go('done');
       } else if (stage === 'done' && time - dt < 3 && time >= 3) showSummary();
       if (stage === 'transfer' || stage === 'release' || stage === 'last') arrange(dt, side);
+
+      direct(main, side);
 
       // A rede cresce no convés à medida que sai da água.
       const aboard = Math.min(1, share / BAG);

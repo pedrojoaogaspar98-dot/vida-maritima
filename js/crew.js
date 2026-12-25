@@ -1,6 +1,6 @@
 // Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa da arte e dá a direção; o contramestre
 // leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda. Quem trabalha de pé
-// (createWorker) é mexido por quem o usa: ver salabardo.js.
+// (createWorker) é mexido por quem o usa: ver salabardo.js e deckhands.js.
 
 const THIGH = 0.44;
 const SHIN = 0.42;
@@ -218,7 +218,7 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 
 /**
  * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
- * stand(x, y, z) põe-lhe os pés; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
+ * stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
  * a dobrar e a rodar o corpo só o preciso.
  */
 export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
@@ -229,7 +229,7 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
       (x * Math.cos(turn) + z * Math.sin(turn)) * size, (0.085 - HIP) * size, (z * Math.cos(turn) - x * Math.sin(turn)) * size)),
   });
   const { holder } = person;
-  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  let [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   const full = (UPPER_ARM + FOREARM) * 0.98;
   const local = (p) => {
     const [x, y, z] = [p.x - holder.position.x, p.y - holder.position.y, p.z - holder.position.z];
@@ -238,6 +238,10 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
   return {
     meshes: person.meshes,
     holder,
+    face(angle) {
+      holder.rotation.y = angle;
+      [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+    },
     stand(x, y, z) { holder.position.set(x, y + HIP * size, z); },
     reach(left, right, lean = 0) {
       const hands = [local(left), local(right)];

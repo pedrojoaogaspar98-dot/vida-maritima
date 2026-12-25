@@ -1,6 +1,7 @@
 // Modelo 3D da arte: barco aberto da pesca artesanal, todo pintado e dividido em
 // popa (motor, combustível), meio (rede) e proa (guincho, poste, mestre, peixe).
 // Só aparência; a condução está em boat.js.
+import { createDeckhands } from './deckhands.js';
 import { createMaster, createMate } from './crew.js';
 import { createGear } from './gear.js';
 
@@ -1335,17 +1336,20 @@ export function createArte(scene, sun) {
   const smoke = createSmoke(scene, winch);
   const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), floor: bowDeckY(BENCH_Z + 0.42) });
   const mate = createMate(scene, root, outboard.node, FOOTREST);
-  createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes]);
+  const deckhands = createDeckhands(scene, root);
+  createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
   let drumSpeed = 0;
 
   return {
     root,
     gear,
+    deckhands,
     animate(dt, { rudder, power, order, winchOn }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
       master.direct(order); // o mestre manda a direção e o contramestre segue-a com a cana
       mate.follow();
+      deckhands.update(dt);
       outboard.propeller.rotation.z += dt * power * 40;
 
       // Só se vê a hélice através da água quando se olha de trás e não a pique.

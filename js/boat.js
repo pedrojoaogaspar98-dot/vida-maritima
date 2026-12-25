@@ -34,12 +34,14 @@ export function createBoat(scene, { position, heading }, sun) {
   const boat = {
     root,
     gear: model.gear,
+    deckhands: model.deckhands,
     position: root.position,
     heading,
     speed: 0, // m/s, negativo em marcha atrás
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
+    handsBusy: false, // a alagem é que manda nos camaradas
     winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
@@ -50,6 +52,8 @@ export function createBoat(scene, { position, heading }, sun) {
       collide(colliders);
       float(dt, ocean);
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
+      // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
+      if (!boat.handsBusy) boat.deckhands.work(boat.gear.busy ?? (boat.winchOn ? 'purse' : 'rest'));
       model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn });
     },
   };

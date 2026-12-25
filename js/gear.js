@@ -485,6 +485,8 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Tudo desarrumado, como no princípio da preparação. */
     scatter: () => jump(0),
     prepare(id) { state[id].target = 1; },
+    /** Material que está a ser preparado agora. */
+    get busy() { return Object.keys(parts).find((id) => state[id].time < state[id].target); },
     isReady: (id) => state[id].time >= 1,
     /** Quantas argolas já estão no varão. */
     get ringsOnRod() { return Math.floor(clamp01((state.rings.time * (knots.length + 2) - 2) / knots.length) * knots.length); },
