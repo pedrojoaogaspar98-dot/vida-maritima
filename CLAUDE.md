@@ -42,7 +42,7 @@
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede; a maior, zona principal de trabalho) e **proa** (reduzida, mais alta do que as outras). A borda é mais alta do que os bidões.
 - **Proa:** é um estrado elevado, visivelmente mais alto do que o meio, onde o mestre se senta. O piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
-- **Combustível:** 6 bidões de 60 litros (360 L, o máximo do contador) atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles e liga direto ao motor: é daí que ele puxa o combustível.
+- **Combustível:** 6 bidões de 60 litros (360 L, o máximo do contador) atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles, a bombordo para não passar nas pernas de quem leva o motor, e liga direto ao motor: é daí que ele puxa o combustível.
 - **Sacos de areia (igual nos dois barcos):** só dois, sempre dentro da popa, um de cada lado. Nunca no meio nem na proa.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente prende numa argola no meio da proa, logo atrás da ponta. Os outros dois prendem no piso da proa, um de cada lado, perto do poste. Segura-se só por estes cabos: não há poste branco de apoio na popa.
@@ -85,8 +85,8 @@
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
-- **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, com as pernas dobradas ao meio, entre os bidões, e os pés no ar, sem chegar ao fundo. Nunca com os pés em cima dos bidões.
-- **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai com a mão na cana. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
+- **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
+- **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
 - **No jogo, agora:** 1 mestre e 1 contramestre na arte, 1 lancheiro no dourado. Só aparência: a condução do jogador não muda.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.

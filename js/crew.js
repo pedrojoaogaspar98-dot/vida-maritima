@@ -212,20 +212,18 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, si
 const onKnee = (knee) => knee.add(v3(0, 0.085, -0.05));
 
 /**
- * Quem leva o motor: sentado na ponta do piso da popa, à esquerda da cana, com a mão direita nela.
- * As pernas dobram e ficam penduradas ao meio, entre os bidões, sem chegar ao fundo.
+ * Quem leva o motor: sentado na ponta do piso da popa, sempre a estibordo da cana, com a mão esquerda nela
+ * e a direita no joelho. Os pés firmam-se na tábua de apoio (footrest), na abertura entre os bidões.
  */
-function createHelmsman(scene, parent, outboard, outfit, size) {
+function createHelmsman(scene, parent, outboard, outfit, size, footrest) {
+  const ankle = footrest.y + 0.088 * size;
   const person = createPerson(scene, parent, outfit, {
-    seat: v3(-0.55, 0.905 + 0.1 * size, -3.92),
-    turn: 0.6,
-    hanging: [
-      { thigh: v3(0.37, -0.05, 0.25), shin: v3(0.06, -0.41, 0.05) },
-      { thigh: v3(0.35, -0.05, 0.27), shin: v3(0.06, -0.41, 0.05) },
-    ],
+    seat: v3(0.55, 0.905 + 0.1 * size, -4.05),
+    turn: -0.45,
+    feet: [v3(0.03, ankle, footrest.z - 0.04), v3(0.2, ankle, footrest.z)],
     size,
   });
-  const rest = person.local(v3(-0.83, 0.93, -3.95)); // mão esquerda apoiada no piso, fora do caminho da cana
+  const rest = onKnee(person.knees[1]);
   const reach = (UPPER_ARM + FOREARM) * 0.98;
   let drawn = null;
   const follow = () => {
@@ -237,17 +235,17 @@ function createHelmsman(scene, parent, outboard, outfit, size) {
       x * Math.cos(turn) + z * Math.sin(turn), y + 0.03, z * Math.cos(turn) - x * Math.sin(turn))));
     // Inclina-se só o preciso para a mão nunca largar a cana.
     let lean = 0;
-    const pose = () => [0.12, -0.4, -lean]; // tronco virado para a frente
-    while (lean < MAX_LEAN && BABYLON.Vector3.Distance(person.shoulderAt(1, pose()), grip) > reach) lean += 0.01;
-    person.pose(pose(), [rest, grip]);
+    const pose = () => [0.12, 0.45, lean]; // tronco virado para a frente
+    while (lean < MAX_LEAN && BABYLON.Vector3.Distance(person.shoulderAt(0, pose()), grip) > reach) lean += 0.01;
+    person.pose(pose(), [grip, rest]);
   };
   follow();
   return { meshes: person.meshes, follow };
 }
 
 /** Contramestre da arte: segue com a cana a direção que o mestre manda. */
-export function createMate(scene, parent, outboard) {
-  return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1);
+export function createMate(scene, parent, outboard, footrest) {
+  return createHelmsman(scene, parent, outboard, OUTFITS.mate, 1, footrest);
 }
 
 /**

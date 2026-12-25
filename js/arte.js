@@ -1026,9 +1026,11 @@ function createSmoke(scene, parent) {
   return smoke;
 }
 
-/** Seis bidões, três de cada lado, encostados ao motor. O do meio, à direita, é o que está em uso. */
+/** Seis bidões, três de cada lado, encostados ao motor. O do meio, a bombordo, é o que está em uso: longe das pernas de quem leva o motor. */
 // O de trás fica mais ao centro, porque ali o fundo do casco aperta.
 const FUEL = { xs: [0.39, 0.48, 0.5], zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
+
+const FOOTREST = { y: 0.52, z: -3.55 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
 export function buildStern(shop, mats) {
@@ -1039,7 +1041,7 @@ export function buildStern(shop, mats) {
       shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
-      if (side > 0 && i === FUEL.inUse) {
+      if (side < 0 && i === FUEL.inUse) {
         // Em uso: sem tampa, com a boca aberta por onde entra a mangueira.
         shop.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
         shop.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
@@ -1047,6 +1049,12 @@ export function buildStern(shop, mats) {
         shop.cylinder(mats.white, [0.09, 0.09, 0.06], [mouth, FUEL.top + 0.02, z]);
       }
     });
+  }
+
+  // Apoio dos pés de quem leva o motor: uma tábua a meia altura, na abertura entre os bidões.
+  shop.box(mats.trim, [0.56, 0.04, 0.3], [0, FOOTREST.y - 0.02, FOOTREST.z]);
+  for (const side of [-1, 1]) {
+    shop.box(mats.trim, [0.045, FOOTREST.y - 0.04 - HOLD_Y, 0.24], [side * 0.24, (FOOTREST.y - 0.04 + HOLD_Y) / 2, FOOTREST.z]);
   }
 
   // Piso: ladeia a caixa do motor e avança só duas tábuas, para os bidões ficarem à vista.
@@ -1156,22 +1164,22 @@ function buildGear(shop, mats) {
   shop.ring(mats.orange, 0.58, 0.13, [s.beam + 0.07, s.rail - 0.36, -0.6], [0, 0, Math.PI / 2]);
 }
 
-const FUEL_INLET = v3(0.15, 0.7, 0.1); // no motor, à frente da tampa
+const FUEL_INLET = v3(-0.15, 0.7, 0.1); // no motor, à frente da tampa
 
 /** Eixo de viragem do motor, encostado ao painel de popa: assim vira todo sem bater no corte. */
 export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] - 0.02);
 
 /** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
 export function createFuelHose(scene, mats, root, { node, lift, raised }) {
-  const [x, z] = [FUEL.xs[FUEL.inUse] - FUEL.mouth, FUEL.zs[FUEL.inUse]];
+  const [x, z] = [FUEL.mouth - FUEL.xs[FUEL.inUse], FUEL.zs[FUEL.inUse]];
   const floor = DECK_Y + 0.042;
   const path = () => {
     const matrix = lift.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
     const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(FUEL_INLET.add(v3(0, 0, dz)), matrix);
     return BABYLON.Curve3.CreateCatmullRomSpline([
-      v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x - 0.02, floor + 0.06, z - 0.1),
-      v3(0.27, floor, -3.72), v3(0.24, floor, -3.98),
-      ...(raised ? [v3(0.2, floor - 0.03, -4.18)] : [onMotor(0.17)]), onMotor(0),
+      v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x + 0.02, floor + 0.06, z - 0.1),
+      v3(-0.27, floor, -3.72), v3(-0.24, floor, -3.98),
+      ...(raised ? [v3(-0.2, floor - 0.03, -4.18)] : [onMotor(0.17)]), onMotor(0),
     ], 7).getPoints();
   };
   const tube = { radius: 0.017, tessellation: 7 };
@@ -1378,7 +1386,7 @@ export function createArte(scene, sun) {
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
   const smoke = createSmoke(scene, winch);
   const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), floor: bowDeckY(BENCH_Z + 0.42) });
-  const mate = createMate(scene, root, outboard.node);
+  const mate = createMate(scene, root, outboard.node, FOOTREST);
   createShadows(sun, [...meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes]);
   let drumSpeed = 0;
 
