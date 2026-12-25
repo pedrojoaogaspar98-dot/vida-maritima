@@ -46,12 +46,15 @@ export function createShoal(from) {
     get fleeing() { return refuge !== null; },
 
     /** Vai para outro sítio, longe do anterior. */
-    move() {
-      home = pickSpot([home]);
+    move(...others) {
+      home = pickSpot([home, ...others]);
       refuge = null;
       shoal.surface = 1;
       shoal.update(0);
     },
+
+    /** Vai com a corrente. */
+    drift(dx, dz) { home = { x: home.x + dx, z: home.z + dz }; },
 
     /** Assustou-se: afunda e foge para longe do barco. Devolve o sítio para onde vai. */
     flee({ x, z }) {

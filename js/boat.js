@@ -29,6 +29,7 @@ export function createBoat(scene, { position, heading }, sun) {
   let roll = 0;
   let power = 0;
   let pointing = 0;
+  let turning = 0; // rad/s, a seguir uma curva
 
   const boat = {
     root,
@@ -52,11 +53,12 @@ export function createBoat(scene, { position, heading }, sun) {
     },
   };
 
-  function drive(dt, { throttle, steer }) {
+  /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. */
+  function drive(dt, { throttle, steer, curve = null, limit = 1 }) {
     const engine = boat.fuel > 0 ? 1 : RESERVE_POWER;
-    const targetPower = throttle * engine * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
+    const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
     power = smooth(power, targetPower, 3, dt);
-    rudder = smooth(rudder, steer, 4, dt);
+    rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4, dt);
 
     const braking = throttle * boat.speed < 0;
     const drag = DRAG + (braking ? BRAKE_DRAG : 0);
@@ -66,7 +68,8 @@ export function createBoat(scene, { position, heading }, sun) {
     // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.
     const flow = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
     const highSpeed = 1 - 0.35 * Math.min(1, Math.abs(boat.speed) / MAX_SPEED);
-    boat.heading += rudder * flow * highSpeed * TURN_RATE * dt;
+    turning = smooth(turning, curve === null ? 0 : curve * boat.speed, 2.5, dt);
+    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE : turning) * dt;
 
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;

@@ -37,7 +37,7 @@ function resample(path, count) {
 /* ---------- Cabos que mudam de forma ---------- */
 
 /** Vários cabos numa só malha. set(i, caminho) muda um deles; flush() mostra as mudanças. */
-function createStrands(scene, root, material, radius, paths, sides = 6) {
+export function createStrands(scene, root, material, radius, paths, sides = 6) {
   const starts = [];
   let total = 0;
   for (const path of paths) {
@@ -239,8 +239,24 @@ function createRings(scene, root, mats, knots, net) {
   const paths = rings.map((ring) => ring.pile);
   const strops = createStrands(scene, root, mats.hawser, 0.009, paths, 5);
 
+  let gone = 0;
   return {
     meshes: [...rings.map((ring) => ring.mesh), strops.mesh],
+    /** Argolas que já foram à água, com os seus cabos; saem primeiro as de cima. left: monte que ainda há a bordo. */
+    leave(count, left) {
+      if (count === gone) return;
+      gone = count;
+      rings.forEach((ring, i) => {
+        const away = i >= rings.length - count;
+        ring.mesh.setEnabled(!away);
+        strops.set(i, ring.rod.map((p) => {
+          if (away) return ring.eyeOf(rings[0].stacked);
+          const low = clamp01((0.1 - p.z) / 0.3);
+          return low ? v3(p.x, mix(p.y, FLOOR_Y + (p.y - FLOOR_Y) * left, low), p.z) : p;
+        }));
+      });
+      strops.flush();
+    },
     /** t: argolas no varão, uma a uma; netTime: quanto da rede já está arrumado. */
     set(t, netTime) {
       rings.forEach((ring, i) => {
@@ -307,6 +323,7 @@ function createLine(scene, root, mats, box) {
   buildShackle(shop, mats, v3(0, 0, 0));
   const shackle = shop.finish(end);
   return {
+    shackle,
     meshes: [strands.mesh, ...shackle],
     set(t) {
       morph(t);
@@ -461,6 +478,20 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Quantas argolas já estão no varão. */
     get ringsOnRod() { return Math.floor(clamp01((state.rings.time * (knots.length + 2) - 2) / knots.length) * knots.length); },
     ringCount: knots.length,
+    /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem do varão e o cabo sai da caixa. */
+    pay(share, ringsOut = 0) {
+      const left = Math.max(0.04, 1 - share);
+      for (const mesh of netMeshes) {
+        mesh.scaling.y = left;
+        mesh.position.y = FLOOR_Y * (1 - left);
+        mesh.setEnabled(share < 0.98 && !(share > 0 && mesh.material === mats.rope));
+      }
+      rings.leave(ringsOut, left);
+      for (const mesh of parts.line.shackle) mesh.setEnabled(share === 0);
+      const [coil] = parts.coil.meshes;
+      coil.scaling.y = 1 - 0.8 * share;
+      coil.position.y = box.floor * 0.8 * share;
+    },
     update(dt) {
       const moving = Object.keys(parts).filter((id) => state[id].time < state[id].target);
       for (const id of moving) state[id].time = Math.min(1, state[id].time + dt / DURATION[id]);

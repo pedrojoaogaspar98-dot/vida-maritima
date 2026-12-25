@@ -14,7 +14,7 @@ const WAVES = [
   { dir: [-0.60, 0.80], length: 14, amp: 0.05 },
 ].map(({ dir, length, amp }) => {
   const k = (2 * Math.PI) / length;
-  return { kx: dir[0] * k, kz: dir[1] * k, amp, omega: Math.sqrt(GRAVITY * k), phase: 0 };
+  return { kx: dir[0] * k, kz: dir[1] * k, amp, calm: amp, omega: Math.sqrt(GRAVITY * k), phase: 0 };
 });
 
 const VERTEX = `
@@ -239,6 +239,8 @@ export function createOcean(scene, environment) {
   const ripple = new BABYLON.Vector4(0, 0, 0, 0);
   const shoalData = new BABYLON.Vector4(0, 0, 0, 0);
   let shoalTime = 0;
+  let current = { x: 0, z: 0 };
+  let [sea, seaTarget] = [0, 0];
   const boatData = new BABYLON.Vector4(0, 0, 0, 1);
   const center = new BABYLON.Vector2(0, 0);
 
@@ -252,23 +254,30 @@ export function createOcean(scene, environment) {
 
     animate(dt) {
       // As fases dão a volta para não perderem precisão em sessões longas.
+      sea += (seaTarget - sea) * (1 - Math.exp(-0.4 * dt));
       WAVES.forEach((w, i) => {
+        w.amp = w.calm * (1 + 0.4 * sea);
         w.phase = (w.phase + w.omega * dt) % (2 * Math.PI);
         waveData[i * 4] = w.kx;
         waveData[i * 4 + 1] = w.kz;
         waveData[i * 4 + 2] = w.amp;
         waveData[i * 4 + 3] = w.phase;
       });
-      ripple.x = (ripple.x + dt * 0.022) % 1;
-      ripple.y = (ripple.y + dt * 0.015) % 1;
-      ripple.z = (ripple.z - dt * 0.041) % 1;
-      ripple.w = (ripple.w + dt * 0.033) % 1;
+      ripple.x = (ripple.x + dt * (0.022 - current.x * 0.045)) % 1;
+      ripple.y = (ripple.y + dt * (0.015 - current.z * 0.045)) % 1;
+      ripple.z = (ripple.z - dt * (0.041 + current.z * 0.131)) % 1;
+      ripple.w = (ripple.w + dt * (0.033 - current.x * 0.131)) % 1;
       shoalTime += dt;
       material.setFloat('shoalTime', shoalTime);
       material.setVector4('shoal', shoalData);
       material.setArray4('waves', waveData);
       material.setVector4('ripple', ripple);
     },
+
+    /** Corrente em m/s: a ondulação fina corre com ela. */
+    setCurrent({ x, z }) { current = { x, z }; },
+    /** Mar mexido, de 0 (manso) a 1. */
+    setSea(value) { seaTarget = value; },
 
     /** Sinais do cardume na água: boil, a ferver à superfície; stain, a mancha escura e os brilhos. */
     showShoal({ x, z }, boil, stain) { shoalData.set(x, z, boil, stain); },

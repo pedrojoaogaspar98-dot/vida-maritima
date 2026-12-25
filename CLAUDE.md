@@ -17,7 +17,7 @@
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
-- **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e o resto da tripulação.
+- **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento e cerco. Por fazer, só com pedido: alagem, mercado e o resto da tripulação.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa:
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
@@ -25,7 +25,15 @@
   - **Mestre e sonda:** o mestre comenta o que se vê e só manda virar ao pé do cardume. A sonda (maquete 10) só apanha o que está quase por baixo.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Fim:** arte quase parada ao lado do cardume, com ele a bombordo, pronta a largar a rede.
-- **Fase seguinte (só com pedido):** lançamento da rede. O botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
+- **Lançamento e cerco (feito):** ARREIA! larga a boia de ponta laranja, a rede sai por bombordo e a arte dá a volta ao cardume.
+  - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
+  - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
+  - **Rede:** 200 m. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
+  - **Fecho duplo:** primeiro o perímetro, junto à boia; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
+  - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. Guincho avariado: 5.000 Kz. No fim, o resumo diz o que correu mal e porquê.
+  - **Fim:** fundo fechado e peixe a saltar dentro. O peixe não entra no porão antes da alagem.
+- **Fase seguinte (só com pedido):** alagem. Já fica registado o empacho dela: excesso de peixe ou lama, ou pano dobrado sobre si. Sinal: a rede deixa de recolher em camadas e o monte cresce torto. Safar: parar de alar, aliviar o peso e arrumar outra vez em camadas, boias de um lado e chumbo do outro.
+- **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
@@ -116,6 +124,12 @@
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
 - `js/sonar.js`: ecrã da sonda
+- `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
+- `js/seine.js`: rede na água: cortina, boias, argolas, boia de ponta e cabos (criada logo a seguir ao mar)
+- `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam
+- `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
+- `js/leaps.js`: peixe a saltar dentro do cerco
+- `js/order.js`: frase curta da tripulação no ecrã
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)

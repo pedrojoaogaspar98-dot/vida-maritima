@@ -26,14 +26,16 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-export function createSearch(scene, boat, mooring, ocean) {
+export function createSearch(scene, boat, mooring, ocean, order) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
   const boil = createBoil(scene, ocean);
   const sonar = createSonar();
-  const [panel, order, arrow, text, done] = ['sonar', 'order', 'order-arrow', 'order-text', 'found'].map($);
+  const panel = $('sonar');
+  const { say } = order;
   let running = false;
+  let paused = false;  // durante o lanço
   let ready = false;   // em posição para largar a rede
   let held = 0;        // s em posição
   let scared = 0;      // s a avisar que o cardume fugiu
@@ -44,7 +46,7 @@ export function createSearch(scene, boat, mooring, ocean) {
   function begin() {
     ready = false;
     held = scared = think = 0;
-    shoal.move();
+    shoal.move({ x: boat.position.x, z: boat.position.z });
     fishing.place(shoal);
     const taken = [{ x: shoal.x, z: shoal.z }];
     for (const decoy of decoys) {
@@ -52,13 +54,6 @@ export function createSearch(scene, boat, mooring, ocean) {
       taken.push(spot);
       decoy.place(spot);
     }
-  }
-
-  function say(words, sign, tone = '') {
-    if (text.textContent !== words) text.textContent = words;
-    if (arrow.textContent !== sign) arrow.textContent = sign;
-    order.classList.toggle('ok', tone === 'ok');
-    order.classList.toggle('bad', tone === 'bad');
   }
 
   /** Quanto falta virar para o cardume ficar de través, a bombordo; positivo: virar para estibordo. */
@@ -80,7 +75,7 @@ export function createSearch(scene, boat, mooring, ocean) {
         const turn = offPort();
         if (speed > SCARE_SPEED) return say('Mais devagar, não o assustes', '▼', 'bad');
         if (beside(distance)) {
-          if (ready) return say('Pronto a largar a rede', '✓', 'ok');
+          if (ready) return say('Pronto: toca em ARREIA!', '✓', 'ok');
           return speed > STILL_SPEED ? say('Cardume a bombordo: pára', '■', 'ok') : say('Aguenta aqui…', '✓', 'ok');
         }
         if (distance >= BESIDE[1]) return say('Chega-te mais, devagar', '🐟', 'ok');
@@ -99,10 +94,33 @@ export function createSearch(scene, boat, mooring, ocean) {
     return say('Procura aves a mergulhar', '👁');
   }
 
+  /** Assustou-se: foge, e as aves vão atrás. */
+  function scare() {
+    fishing.head(shoal.flee(boat.position));
+    scared = 5;
+    ready = false;
+    think = 0;
+  }
+
   return {
+    shoal,
+    scare,
+    /** Arte em posição para largar. */
+    get ready() { return running && !paused && ready && beside(distanceTo(boat, shoal)) && Math.abs(boat.speed) < STILL_SPEED * 1.6; },
+
+    /** Pára a procura durante o lanço; ao voltar, o cardume está noutro sítio. */
+    pause(on) {
+      paused = on;
+      panel.hidden = on;
+      if (!on) begin();
+    },
+
+    /** Fim do cerco: com o peixe preso, a água continua a ferver; sem peixe, acalma. */
+    keep(fish) { if (!fish) shoal.surface = 0; },
+
     /** Quanto a câmara se vira, para se ver o cardume ao lado da arte. */
     get lookAside() {
-      if (!running || mooring.tied || shoal.surface < 0.5) return 0;
+      if (!running || paused || mooring.tied || shoal.surface < 0.5) return 0;
       const near = (LOOK[0] - distanceTo(boat, shoal)) / (LOOK[0] - LOOK[1]);
       return 0.72 * Math.max(-2, Math.min(2, bearing(boat, shoal))) * Math.max(0, Math.min(1, near));
     },
@@ -110,7 +128,8 @@ export function createSearch(scene, boat, mooring, ocean) {
     start() {
       running = true;
       document.body.classList.add('searching');
-      panel.hidden = order.hidden = false;
+      panel.hidden = false;
+      order.show();
       wasTied = mooring.tied;
       begin();
     },
@@ -122,24 +141,24 @@ export function createSearch(scene, boat, mooring, ocean) {
       shoal.update(dt);
       const distance = distanceTo(boat, shoal);
 
-      if (!shoal.fleeing && shoal.surface > 0.3 && distance < OVER && Math.abs(boat.speed) > SCARE_SPEED) {
-        fishing.head(shoal.flee(boat.position));
-        scared = 5;
-        ready = false;
-        think = 0;
+      if (!paused && !shoal.fleeing && shoal.surface > 0.3 && distance < OVER && Math.abs(boat.speed) > SCARE_SPEED) {
+        scare();
       }
       scared = Math.max(0, scared - dt);
 
       fishing.update(dt, shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow) : 0, eye, ocean);
       for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
-      boil.update(dt, shoal, eye);
+      boil.update(dt, shoal, eye, boat.position);
+      if (paused) {
+        if (!shoal.fleeing) fishing.head(shoal);
+        return;
+      }
       sonar.update(dt, boat.position, shoal, shoal.surface > 0.3 ? distance : Infinity);
 
       held = beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;
       if (!ready && held > HOLD) {
         ready = true;
         think = 0;
-        done.showModal();
       }
       think -= dt;
       if (think <= 0) {

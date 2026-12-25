@@ -1,0 +1,19 @@
+// Frase curta da tripulação, por cima da sonda.
+import { settings } from './settings.js';
+
+export function createOrder() {
+  const [box, arrow, text] = ['order', 'order-arrow', 'order-text'].map((id) => document.getElementById(id));
+  return {
+    show() { box.hidden = false; },
+    /** tone: '' (normal), 'ok' (verde) ou 'bad' (vermelho, com um toque de vibração). */
+    say(words, sign, tone = '') {
+      if (text.textContent !== words) {
+        text.textContent = words;
+        if (tone === 'bad' && settings.vibration) navigator.vibrate?.(120);
+      }
+      if (arrow.textContent !== sign) arrow.textContent = sign;
+      box.classList.toggle('ok', tone === 'ok');
+      box.classList.toggle('bad', tone === 'bad');
+    },
+  };
+}

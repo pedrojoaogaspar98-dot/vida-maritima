@@ -1,0 +1,109 @@
+// Falhas do lanço: quando podem acontecer, que aviso dão, como se safam e o que custam. Nunca sem aviso.
+
+const REPAIR = 5000; // Kz, guincho avariado
+const SAFE_SPEED = 1.3;  // m/s: devagar que chegue para safar
+const CLEARING = 1.6;    // s a safar
+
+/**
+ * stage: 'set' (largada) ou 'purse' (fecho). at: altura do lanço em que pode acontecer (0 a 1).
+ * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; cost: Kz.
+ */
+const KINDS = [
+  {
+    id: 'amurada', stage: 'set', at: 0.2,
+    warn: 'Safa... safa... Boias encravadas!', fix: 'Abranda e toca em SAFAR',
+    good: 'Boias encravadas na amurada: abrandaste e safaste a dobra.',
+    fail: (speed) => (speed > 3.5
+      ? { lost: true, text: 'Forçaste com as boias encravadas: o pano foi à hélice e o motor teve de parar.' }
+      : { loss: 0.35, text: 'Forçaste com as boias encravadas: rasgou pano e saiu peixe pelo rombo.' }),
+  },
+  {
+    id: 'coca', stage: 'set', at: 0.45,
+    warn: 'Coca no cabo de fechar!', fix: 'Alivia: abranda e toca em SAFAR',
+    good: 'Coca no cabo de fechar: aliviaste e o cabo voltou a correr.',
+    fail: () => ({ loss: 0.3, text: 'Seguiste com uma coca no cabo: uma patilha partiu e abriu fuga por baixo.' }),
+  },
+  {
+    id: 'ponta', stage: 'set', at: 0.7,
+    warn: 'Safa... safa... Ponta de caça presa!', fix: 'Abranda e toca em SAFAR',
+    good: 'Ponta de caça presa numa dobra: abrandaste e safaste a tempo.',
+    fail: (speed) => (speed > 3.5
+      ? { lost: true, text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
+      : { loss: 0.5, text: 'A ponta de caça saiu antes da hora: abriu fuga por baixo e o peixe escapou.' }),
+  },
+  {
+    id: 'argolas', stage: 'purse', at: 0.3,
+    warn: 'Volta cruzada nas argolas!', fix: 'Pára de puxar e toca em SAFAR',
+    good: 'Volta cruzada nas argolas: aliviaste a tensão e desfizeste a coca.',
+    fail: () => ({ loss: 0.6, text: 'Puxaste à força com volta cruzada: partiu a patilha e o fundo ficou aberto.' }),
+  },
+  {
+    id: 'guincho', stage: 'purse', at: 0.62,
+    warn: 'Cabo encavalitado no guincho!', fix: 'Pára o guincho e toca em SAFAR',
+    good: 'Cabo encavalitado no cabrestante: paraste e enrolaste direito.',
+    fail: () => ({ loss: 0.2, cost: REPAIR, winch: true, text: 'Insististe com o cabo encavalitado: o guincho avariou. Reparação: 5.000 Kz.' }),
+  },
+];
+
+/** level: lanços já feitos; sea e current: 0 a 1. */
+export function createMishaps() {
+  let conditions = { level: 0, sea: 0, current: 0 };
+  let pending = [];
+  let allowed = 0;
+  let active = null;
+
+  return {
+    get active() { return active; },
+
+    begin(given) {
+      conditions = given;
+      pending = [...KINDS];
+      active = null;
+      allowed = given.level < 2 ? 1 : given.level < 5 ? 2 : 4;
+    },
+
+    /** Vê se está na altura de alguma falha. hurry: pressa com que se largou, 0 a 1. */
+    check(stage, progress, hurry) {
+      if (active) return;
+      const due = pending.filter((kind) => kind.stage === stage && progress >= kind.at);
+      for (const kind of due) {
+        pending.splice(pending.indexOf(kind), 1);
+        const { level, sea, current } = conditions;
+        const risk = 0.05 + 0.035 * Math.min(8, level) + 0.4 * hurry + 0.12 * sea + 0.15 * current;
+        if (allowed <= 0 || Math.random() >= Math.min(0.8, risk)) continue;
+        allowed--;
+        const time = level < 3 ? 9 : 6.5;
+        active = { ...kind, time, left: time, clearing: 0 };
+        return;
+      }
+    },
+
+    /** Já se pode safar? Na largada é preciso ir devagar; no fecho, não puxar. */
+    canClear: (speed, pulling) => (active?.stage === 'set' ? speed < SAFE_SPEED : !pulling),
+
+    clear() { if (active && !active.clearing) active.clearing = 0.001; },
+
+    /** Devolve { fixed: texto } ou { failed: {...} } quando a falha se resolve. */
+    update(dt, speed, pulling) {
+      if (!active) return null;
+      const calm = this.canClear(speed, pulling);
+      if (active.clearing > 0) {
+        if (!calm) active.clearing = 0;
+        else {
+          active.clearing += dt / CLEARING;
+          if (active.clearing >= 1) {
+            const { good } = active;
+            active = null;
+            return { fixed: good };
+          }
+        }
+      }
+      // O tempo só corre enquanto se força.
+      if (!calm) active.left -= dt;
+      if (active.left > 0) return null;
+      const failed = active.fail(speed);
+      active = null;
+      return { failed };
+    },
+  };
+}
