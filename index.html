@@ -30,6 +30,7 @@
   <div id="notice" hidden></div>
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
+  <button id="btn-sale" type="button" hidden>💰 VENDER</button>
   <button id="btn-fish" type="button" hidden>🕸️ PESCAR</button>
   <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
 
@@ -87,7 +88,7 @@
     </form>
   </dialog>
 
-  <dialog id="hiring" aria-labelledby="hire-title">
+  <dialog id="hiring" class="cream" aria-labelledby="hire-title">
     <h2 id="hire-title" tabindex="-1" autofocus>TRIPULAÇÃO</h2>
     <ul id="hire-list"></ul>
     <div class="hire-end">
@@ -97,6 +98,19 @@
         <span>Custo<b id="hire-share">40%</b><small id="hire-each"></small></span>
       </p>
       <button id="hire-confirm" type="button">CONFIRMAR</button>
+    </div>
+  </dialog>
+
+  <dialog id="sale" class="cream" aria-labelledby="sale-title">
+    <h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2>
+    <p id="sale-manager" role="status"></p>
+    <h3>No dourado: <span id="sale-left"></span></h3>
+    <ul id="sale-fish"></ul>
+    <h3>Compradores</h3>
+    <ul id="sale-buyers"></ul>
+    <div class="sale-foot">
+      <p>Vendido<b id="sale-sum">0 Kz</b></p>
+      <button id="sale-end" type="button">VOLTAR</button>
     </div>
   </dialog>
 
@@ -130,6 +144,8 @@
         <li><b>Fechar o fundo:</b> mantém premidas as duas pontas do cabo, juntas ou à vez.</li>
         <li><b>Alar:</b> mantém premido ALAR. Se o monte crescer torto, larga e toca em SAFAR.</li>
         <li><b>Dourado:</b> quando encostar, passa a espia. Tira o peixe com o SALABARDO e vai arrumando a rede ao mesmo tempo. Leva até 135 caixas (cx) de 20 kg.</li>
+        <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER. O gerente chama os compradores: cada um paga o seu preço e leva até um limite. Podes juntar vários lanços antes de vender.</li>
+        <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>

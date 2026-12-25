@@ -342,6 +342,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   return {
     root,
     get called() { return mode === 'coming' || mode === 'beside'; },
+    get moored() { return mode === 'moored'; },
     get beside() { return mode === 'beside'; },
     /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele. */
     call(arte) {

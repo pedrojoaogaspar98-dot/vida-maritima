@@ -1,0 +1,145 @@
+// A venda na praia, com o dourado na beira. Quem vende é o gerente: chama os compradores e recolhe os valores.
+import { BOX_KG, SPECIES, sayBoxes } from './fish.js';
+import { formatNumber } from './hud.js';
+import { openMarket } from './market.js';
+
+const DEMAND = [['▼ procura fraca', 'low'], ['● procura normal', ''], ['▲ procura boa', 'high']];
+
+const $ = (id) => document.getElementById(id);
+const element = (tag, className, ...content) => {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...content);
+  return node;
+};
+const kwanzas = (n) => `${formatNumber(n)} Kz`;
+
+/** canSell: a arte está livre? onSold({ total, boxes }): fecharam-se as contas. */
+export function createSale({ hold, dourado, canSell, onSold }) {
+  const dialog = $('sale');
+  const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
+  let market = null; // muda a cada chegada do dourado
+  let landed = true;
+  let total = 0;
+  let boxes = 0;
+
+  function say(words) { manager.textContent = words; }
+
+  function sell(id, n) {
+    hold.remove(id, n);
+    boxes += n;
+  }
+
+  function sellTo(buyer) {
+    const deal = market.offer(buyer, hold.boxes);
+    for (const { id, n } of deal.lines) sell(id, n);
+    buyer.left -= deal.count;
+    buyer.bought = (buyer.bought ?? 0) + deal.count;
+    total += deal.total;
+    say(`Gerente: recebi ${kwanzas(deal.total)} por ${sayBoxes(deal.count)}.`);
+    refresh();
+  }
+
+  function sellByKilo(id, name) {
+    const n = hold.boxes[id];
+    const paid = market.haggleTotal(id, n);
+    sell(id, n);
+    total += paid;
+    say(`Gerente: ${name.toLowerCase()} vendido por ${kwanzas(paid)}.`);
+    refresh();
+  }
+
+  function actionButton(className, label, onClick, ...content) {
+    const node = element('button', className, ...content);
+    node.type = 'button';
+    if (label) node.setAttribute('aria-label', label);
+    node.addEventListener('click', onClick);
+    return node;
+  }
+
+  function fishCard({ id, name }) {
+    const [words, tone] = DEMAND[market.demandOf(id)];
+    return element('li', 'sale-kind', element('b', '', `${hold.boxes[id]} `, element('i', '', name)), element('small', tone, words));
+  }
+
+  function buyerCard(buyer) {
+    const deal = market.offer(buyer, hold.boxes);
+    const about = element('span', 'sale-about', element('b', '', buyer.name), element('small', '', buyer.says));
+    const names = deal.lines.map(({ id, n, price }) => `${n} ${SPECIES.find((s) => s.id === id).name.toLowerCase()} a ${formatNumber(price)}`);
+    about.append(element('small', 'sale-lines', deal.count ? names.join(' · ') : buyer.bought ? `Já levou ${sayBoxes(buyer.bought)}` : 'Não quer este peixe'));
+    const card = element('li', 'sale-buyer', element('span', 'sale-icon', buyer.icon), about);
+    if (deal.count) {
+      card.append(actionButton('sale-yes', `Vender a: ${buyer.name}`, () => sellTo(buyer), `${deal.count} cx`, element('b', '', formatNumber(deal.total)), 'VENDER'));
+    } else card.classList.add('done');
+    return card;
+  }
+
+  function haggleCard({ id, name }) {
+    const haggle = market.haggles[id];
+    const kilos = hold.boxes[id] * BOX_KG;
+    const about = element('span', 'sale-about', element('b', '', `${name}: ${kilos} kg`), element('small', '', haggle.says));
+    if (haggle.buyer) about.append(element('small', 'sale-lines', `Oferece ${formatNumber(haggle.offer)} Kz/kg · costuma ir a ${formatNumber(market.usual(id))}`));
+    const card = element('li', 'sale-buyer', element('span', 'sale-icon', '🤝'), about);
+    if (!haggle.buyer) {
+      card.classList.add('done');
+      return card;
+    }
+    const ask = actionButton('sale-ask', `Pedir mais pelo ${name}`, () => {
+      haggle.ask();
+      refresh();
+    }, 'PEDIR MAIS');
+    const yes = actionButton('sale-yes', `Aceitar a oferta pelo ${name}`, () => sellByKilo(id, name), element('b', '', formatNumber(market.haggleTotal(id, hold.boxes[id]))), 'ACEITAR');
+    card.append(element('span', 'sale-two', ask, yes));
+    return card;
+  }
+
+  function refresh() {
+    const here = SPECIES.filter(({ id }) => hold.boxes[id] > 0);
+    fishList.replaceChildren(...here.map(fishCard));
+    buyerList.replaceChildren(...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
+    $('sale-left').textContent = sayBoxes(hold.fish);
+    sum.textContent = kwanzas(total);
+    end.textContent = total ? 'FECHAR CONTAS' : 'VOLTAR';
+    end.classList.toggle('plain', !total);
+    if (!here.length) say('Gerente: está tudo vendido!');
+  }
+
+  function close() {
+    dialog.close();
+    if (!total) return;
+    dourado.setLoad(hold.fish);
+    onSold({ total, boxes });
+    total = boxes = 0;
+  }
+
+  button.addEventListener('click', () => {
+    if (button.hidden) return;
+    const best = SPECIES.filter(({ id }) => hold.boxes[id] > 0).sort((a, b) => market.demandOf(b.id) - market.demandOf(a.id))[0];
+    say(market.demandOf(best.id) === 2 ? `Gerente: hoje há boa procura de ${best.name.toLowerCase()}.` : 'Gerente: hoje há pouca procura, mas vende-se.');
+    refresh();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  end.addEventListener('click', close);
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+
+  return {
+    get open() { return dialog.open; },
+    update() {
+      const arrived = dourado.moored;
+      if (arrived && !landed) market = null;
+      landed = arrived;
+      const ready = arrived && hold.fish > 0 && canSell();
+      if (ready) market ??= openMarket();
+      const show = ready && market.wanted(hold.boxes);
+      if (button.hidden === show) button.hidden = !show;
+      if (show && button.dataset.boxes !== String(hold.fish)) {
+        button.dataset.boxes = hold.fish;
+        button.textContent = `💰 VENDER ${hold.fish} cx`;
+      }
+    },
+  };
+}

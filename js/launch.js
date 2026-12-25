@@ -328,6 +328,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
 
   return {
     reset,
+    /** Rede arrumada e nada em curso. */
+    get idle() { return stage === 'off'; },
     drive(given) {
       input = given;
       return drive(given);

@@ -17,7 +17,7 @@
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
-- **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: venda, mercado e o resto da tripulação.
+- **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não contam.
   - **Ecrã:** mostra o total, o tempo de alagem e o custo antes de confirmar.
   - **Custo:** os marinheiros levam 40% das contas da faina com 11, e mais 2 pontos por cada marinheiro extra, até 50% com 16. Só se desconta quando houver venda.
@@ -44,6 +44,10 @@
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
 - **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço dá 10 a 45, menos as perdas. Cheio, o resto solta-se vivo. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços antes de vender; o peixe não perde valor.
+  - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
+  - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
+  - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
 - **Fase seguinte (só com pedido):** descarga e venda.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
@@ -155,6 +159,8 @@
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/fish.js`: espécies, preços, o que vem em cada lanço e as caixas que estão no dourado
+- `js/market.js`: procura do dia, compradores, preços e regateio
+- `js/sale.js`: ecrã da venda, com o gerente
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas

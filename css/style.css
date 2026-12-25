@@ -526,7 +526,7 @@ button {
 }
 
 /* Contratação da tripulação: painel creme com faixa verde, como nas Peixeiras. */
-#hiring {
+.cream {
   box-sizing: border-box;
   width: min(440px, calc(100vw - 16px));
   max-width: none;
@@ -539,8 +539,8 @@ button {
   background: #f7efdf;
   color: #12305c;
 }
-#hiring::backdrop { background: rgba(6, 34, 58, .55); }
-#hiring h2 {
+.cream::backdrop { background: rgba(6, 34, 58, .55); }
+.cream h2 {
   margin: 0 auto 8px;
   padding: 5px 20px;
   width: fit-content;
@@ -614,4 +614,85 @@ button {
 @media (max-height: 600px) and (orientation: portrait) {
   #hiring { padding: 6px 8px; }
   .hire-post { min-height: 45px; }
+}
+
+/* Venda na praia, no mesmo painel creme */
+#btn-sale {
+  position: absolute;
+  top: calc(148px + var(--safe-t));
+  left: calc(10px + var(--safe-l));
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: #3d9a22;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#sale { padding-bottom: 0; touch-action: pan-y; }
+#sale h3 { margin: 8px 4px 4px; font-size: 14px; }
+#sale ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+#sale-manager { margin: 0; padding: 6px 10px; border-radius: 10px; background: #dcebfd; font-size: 14px; }
+#sale #sale-fish { grid-template-columns: 1fr 1fr; }
+.sale-kind { padding: 4px 8px; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; line-height: 1.2; }
+.sale-kind b { font-size: 16px; }
+.sale-kind i { font-size: 13px; font-style: normal; }
+.sale-kind small { display: block; color: #45597a; font-size: 12px; }
+.sale-kind .high { color: #1f7a2c; font-weight: 700; }
+.sale-kind .low { color: #b3361c; }
+.sale-buyer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 4px 6px;
+  border: 2px solid #a9c8ee;
+  border-radius: 12px;
+  background: #fff;
+}
+.sale-buyer.done { opacity: .65; }
+.sale-icon { font-size: 21px; }
+.sale-about { flex: 1; min-width: 0; line-height: 1.2; }
+.sale-about b, .sale-about small { display: block; }
+.sale-about b { font-size: 15px; }
+.sale-about small { color: #45597a; font-size: 12px; }
+.sale-about .sale-lines { color: #12305c; }
+.sale-yes, .sale-ask {
+  min-width: 92px;
+  min-height: 48px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #2c861a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sale-yes b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.sale-ask { min-height: 44px; background: #1767cf; }
+.sale-two { display: grid; gap: 4px; }
+.sale-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  background: #f7efdf;
+}
+.sale-foot p { margin: 0; padding: 4px; border-radius: 12px; background: linear-gradient(#1c6fd6, #0f4da3); color: #fff; font-size: 12px; text-align: center; }
+.sale-foot b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+#sale-end { height: 50px; border: 3px solid #fff; border-radius: 14px; background: linear-gradient(#4db32a, #2c861a); font-size: 17px; font-weight: 900; }
+#sale-end.plain { background: #1767cf; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #btn-sale { top: calc(120px + var(--safe-t)); }
+  #sale { width: min(720px, calc(100vw - 16px)); padding: 6px 10px 0; }
+  #sale h2 { margin-bottom: 5px; padding: 1px 16px; font-size: 17px; }
+  #sale #sale-fish { grid-template-columns: repeat(4, 1fr); }
+  #sale #sale-buyers { grid-template-columns: 1fr 1fr; }
+  .sale-foot { padding: 5px 0; }
+  #sale-end { height: 44px; }
 }

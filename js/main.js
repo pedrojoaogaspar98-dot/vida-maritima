@@ -8,7 +8,7 @@ import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
 import { createHaul } from './haul.js';
 import { createHiring } from './hiring.js';
-import { createHud } from './hud.js';
+import { createHud, formatNumber } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
@@ -17,6 +17,7 @@ import { createOrder } from './order.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createCargo } from './fish.js';
+import { createSale } from './sale.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
@@ -276,20 +277,38 @@ function start() {
   if (PREPARED) search?.start();
   else if (preparation) whenMenuCloses(createHiring(roster, crewUp).open); // a tripulação escolhida é que prepara a arte
 
+  const launchButton = document.getElementById('btn-launch');
+  const sale = SAILING ? null : createSale({
+    hold,
+    dourado,
+    canSell: () => !preparation && launch.idle && !haul.active && launchButton.hidden,
+    onSold({ total }) {
+      const owner = Math.round(total * (1 - roster.share / 100));
+      player.money += owner;
+      hud.showMessage(`Vendeste ${formatNumber(total)} Kz. Tripulação: ${roster.share}%. Ficas com ${formatNumber(owner)} Kz`, true);
+    },
+  });
+
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
+    const selling = Boolean(sale?.open); // enquanto se vende, a arte e o cardume esperam
     const given = preparation ? STILL : controls.read();
     const input = launch ? launch.drive(given) : given;
-    boat.update(dt, input, ocean, colliders);
-    mooring.update(dt, input, ocean);
+    if (!selling) {
+      boat.update(dt, input, ocean, colliders);
+      mooring.update(dt, input, ocean);
+    }
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
-    search?.update(dt, chase.camera.position);
-    launch?.update(dt);
-    haul?.update(dt);
+    if (!selling) {
+      search?.update(dt, chase.camera.position);
+      launch?.update(dt);
+      haul?.update(dt);
+    }
+    sale?.update();
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);
