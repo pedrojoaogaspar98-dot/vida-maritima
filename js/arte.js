@@ -63,7 +63,7 @@ function hullPoint(section, t, side, inset = 0) {
 }
 
 /** Meia-largura interior do casco à altura y. */
-function widthAt(section, y) {
+export function widthAt(section, y) {
   const t = Math.max(0, Math.min(1, (y - section.keel) / (section.rail - section.keel))) ** (1 / 1.15);
   return Math.max(0, section.beam * (1 - (1 - t) ** 2.2) - 0.07);
 }
@@ -80,7 +80,7 @@ export function closestSection(z) {
 }
 
 /** Altura do piso da ponta da proa: raso junto ao poste, a subir para o pico. */
-function bowDeckY(z) {
+export function bowDeckY(z) {
   const k = Math.max(0, Math.min(1, (z - 3.6) / 1.4));
   return Math.max(BEARING_Y, closestSection(z).rail - 0.42 + 0.28 * k * k * (3 - 2 * k));
 }
@@ -430,7 +430,7 @@ function buildWall(shop, mats, z) {
 }
 
 /** Tábua atravessada de borda a borda, com os pregos à vista. */
-function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
+export function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045) {
   // Mede no topo mais estreito, para as pontas não saírem pelo casco.
   const half = Math.min(...[-0.5, 0.5].map((k) => widthAt(closestSection(z + k * depth), y))) + 0.04;
   shop.box(material, [half * 2, thickness, depth], [0, y, z]);
@@ -734,19 +734,23 @@ function buildCableBox(shop, mats) {
   }
 }
 
-/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
-function buildBow(shop, mats) {
-  const mastZ = 3.35;
-
-  // Piso, do pico até logo atrás do poste.
+/** Piso da proa, de z até ao pico, com a travessa que o remata. */
+export function buildBowFloor(shop, mats, from) {
   const rows = Array.from({ length: 16 }, (_, i) => {
-    const z = BOW_DECK_Z + ((5.32 - BOW_DECK_Z) * i) / 15;
+    const z = from + ((5.32 - from) * i) / 15;
     const y = bowDeckY(z);
     const half = widthAt(closestSection(z), y) + 0.04;
     return [-1, -0.5, 0, 0.5, 1].map((n) => v3(n * half, y, z));
   });
   shop.surface(mats.deck, rows, 1.2, 1.7);
-  crossPlank(shop, mats.trim, mats, BOW_DECK_Z, bowDeckY(BOW_DECK_Z) - 0.045, 0.07, 0.11);
+  crossPlank(shop, mats.trim, mats, from, bowDeckY(from) - 0.045, 0.07, 0.11);
+}
+
+/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
+function buildBow(shop, mats) {
+  const mastZ = 3.35;
+
+  buildBowFloor(shop, mats, BOW_DECK_Z); // do pico até logo atrás do poste
 
   // Poste, pregado em cima do piso por uma base; não o atravessa.
   const deck = bowDeckY(mastZ);

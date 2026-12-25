@@ -56,6 +56,9 @@
 ## O dourado (barco de transporte do peixe)
 - Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, poste, banco do mestre, rede nem caixa dos cabos.
 - Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
+- **Proa:** um piso em cima, na ponta, mais curto do que o da arte.
+- **Meio:** um banco de madeira atravessado, de borda a borda.
+- **Lado direito:** madeiras compridas encostadas à borda, iguais às do guincho da arte, pousadas no banco do meio e no piso da proa.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - Encalha de proa na beira e fica amarrado com uma corda, enquanto o peixe é descarregado em caixas para as peixeiras que o compram na praia.

@@ -2,14 +2,16 @@
 // equipamento: só motor, combustível e areia. O interior fica livre para o peixe.
 // Está encalhado na beira, amarrado a uma estaca. Só aparência, por enquanto.
 import {
-  HOLD_Y, MOTOR_MOUNT, boatMaterials, buildBallast, buildHull, buildOutboard, buildStern,
-  closestSection, createFuelHose, createWorkshop, paintHull,
+  HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 
 const SCALE = 0.9;       // tamanho face à arte
 const KEEL_Z = 3.6;      // ponto da quilha que assenta na areia
 const KEEL_Y = -0.36;
 const BOW_UP = 0.075;    // rad, proa levantada pela areia
+const BOW_FLOOR_Z = 3.7; // o piso da proa vai daqui até ao pico: mais curto do que o da arte
+const BENCH_Z = 0.1;     // banco atravessado, a meio do barco
 const STAKE = 7;         // m, da ponta que assenta até à estaca
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -20,6 +22,34 @@ function createHullMaterials(scene) {
   const hull = mats.hullRight.clone('dourado-hull');
   hull.diffuseTexture = paintHull(scene, 'dourado', 1024, { name: false });
   return { ...mats, hullRight: hull, hullLeft: hull };
+}
+
+/** Piso da proa, banco ao meio e, à direita, madeiras compridas como as do guincho da arte. */
+function buildWoodwork(shop, mats) {
+  buildBowFloor(shop, mats, BOW_FLOOR_Z);
+
+  const bench = closestSection(BENCH_Z).rail - 0.05;
+  crossPlank(shop, mats.trim, mats, BENCH_Z, bench, 0.36, 0.06);
+
+  // Quatro tábuas lado a lado, encostadas à borda: pousam no banco e no piso da proa.
+  const [width, gap, thick] = [0.11, 0.12, 0.038];
+  const edge = (z, y) => widthAt(closestSection(z), y) - 0.07;
+  const ends = [
+    [BENCH_Z - 0.12, bench + 0.03],
+    [BOW_FLOOR_Z + 0.3, bowDeckY(BOW_FLOOR_Z + 0.3)],
+  ].map(([z, y]) => v3(edge(z, y) - width / 2, y + thick / 2 + 0.004, z));
+  const along = ends[1].subtract(ends[0]);
+  const turn = Math.atan2(along.x, along.z);
+  const tilt = -Math.asin(along.y / along.length());
+  for (let i = 0; i < 4; i++) {
+    const shift = v3(-Math.cos(turn), 0, Math.sin(turn)).scale(i * gap);
+    const at = (k) => BABYLON.Vector3.Lerp(ends[0], ends[1], k).add(shift);
+    shop.box(mats.deck, [width, thick, along.length()], at(0.5).asArray(), [tilt, turn, 0]);
+    for (const k of [0.03, 0.97]) {
+      const bolt = at(k);
+      shop.cylinder(mats.metal, [0.024, 0.024, 0.012], [bolt.x, bolt.y + thick / 2 + 0.004, bolt.z], [0, 0, 0], 6);
+    }
+  }
 }
 
 /** Estaca na areia e corda, da roda de proa até ela, descaída com o próprio peso. */
@@ -61,6 +91,7 @@ export function createDourado(scene, { x, z }, groundAt, ocean) {
   const shop = createWorkshop(scene);
   buildHull(shop, mats, { bowWall: false });
   buildStern(shop, mats);
+  buildWoodwork(shop, mats);
   buildBallast(shop, mats, [
     [0, HOLD_Y, -2.86, -0.1],     // popa, ao meio
     [0.5, HOLD_Y, 0.3, 0.05],     // meio, à direita
