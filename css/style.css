@@ -190,6 +190,9 @@ button {
 @media (max-width: 340px) {
   #hud { gap: 4px; }
   .stat { padding: 6px; }
+  .stat-fish { padding: 4px 5px; }
+  .value { font-size: 11px; }
+  .value b { font-size: 13px; }
   .label { font-size: 10px; }
 }
 
@@ -710,4 +713,18 @@ button {
   #accounts[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; align-items: start; }
   #accounts h2, #accounts-end { grid-column: 1 / -1; }
   #accounts-split li { padding: 5px 10px; }
+}
+
+/* A ver a beira: só fica a descarga, com um botão para a passar à frente */
+.ashore :is(#hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+#game.cut { animation: cut .5s ease-out; }
+@keyframes cut { from { filter: brightness(0); } }
+#btn-skip {
+  position: absolute;
+  bottom: calc(18px + var(--safe-b));
+  right: calc(14px + var(--safe-r));
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 25px;
+  font-weight: 800;
 }

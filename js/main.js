@@ -18,6 +18,7 @@ import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createCargo } from './fish.js';
 import { createAccounts } from './accounts.js';
+import { createYard } from './yard.js';
 import { createSale } from './sale.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
@@ -160,6 +161,12 @@ function createChaseCamera(scene, engine, boat, canvas) {
 
   return {
     camera,
+    /** Fica parada a ver outro sítio: { eye, aim }. */
+    stand(view) {
+      camera.fov = engine.getAspectRatio(camera) < 1 ? 1.05 : 0.75;
+      camera.position.set(...view.eye);
+      camera.setTarget(target.set(...view.aim));
+    },
     /** Vem devagar de onde a câmara está agora. */
     glide() {
       glide = { eye: camera.position.clone(), aim: camera.position.add(camera.getForwardRay().direction.scale(12)), fov: camera.fov, share: 0 };
@@ -280,18 +287,29 @@ function start() {
 
   const launchButton = document.getElementById('btn-launch');
   const accounts = createAccounts(roster, player);
+  let yard = null; // a gente da beira só se faz quando é precisa
   const sale = SAILING ? null : createSale({
     hold,
     dourado,
+    yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
     canSell: () => !preparation && launch.idle && !haul.active && launchButton.hidden,
     onSold: (sales) => accounts.settle(sales),
   });
+
+  let ashore = false;
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
     const selling = Boolean(sale?.open || accounts.open); // enquanto se vende, a arte e o cardume esperam
+    if (selling !== ashore) {
+      ashore = selling;
+      if (!ashore) yard.hide();
+      canvas.classList.remove('cut');
+      void canvas.offsetWidth; // recomeça a passagem do escuro
+      canvas.classList.add('cut');
+    }
     const given = preparation ? STILL : controls.read();
     const input = launch ? launch.drive(given) : given;
     if (!selling) {
@@ -300,16 +318,18 @@ function start() {
     }
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
+    else if (ashore) chase.stand(yard.view(engine.getAspectRatio(chase.camera) < 1));
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
     if (!selling) {
       search?.update(dt, chase.camera.position);
       launch?.update(dt);
       haul?.update(dt);
     }
-    sale?.update();
+    sale?.update(dt);
+    yard?.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
-    ocean.follow(boat, chase.camera.position);
+    ocean.follow(boat, chase.camera.position, ashore ? dourado.root.position : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx' });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat);

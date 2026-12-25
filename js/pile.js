@@ -9,6 +9,7 @@ const TOP = 1.0;              // m, para onde a altura tende
 const HEAVY = 47;             // caixas: quanto maior, mais devagar o monte sobe
 const [ALONG, ACROSS] = [29, 13]; // pontos do pano que dá corpo ao monte
 export const DUMP = { x: 0.56, z: 0.33 }; // onde o salabardo despeja
+const REDRAW = 0.12;          // s: refazer o monte em todos os fotogramas pesa num telemóvel
 const GOLDEN = 0.6180339887;
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -50,6 +51,7 @@ export function createPile(swarm, count, parent) {
   body.alwaysSelectAsActiveMesh = true;
   body.setEnabled(false);
 
+  let wait = 0;   // s desde o último desenho
   let drawn = 0;  // cocuruto já desenhado
   let load = 0;   // caixas a bordo
   let bump = 0;   // m do cocuruto que o último despejo deixou, até a pá o espalhar
@@ -121,8 +123,11 @@ export function createPile(swarm, count, parent) {
     },
     update(dt) {
       if (Math.abs(load - shown) < 0.02 && Math.abs(bump - drawn) < 0.002) return;
+      wait += dt;
+      if (wait < REDRAW) return;
       drawn = bump;
-      shown += (load - shown) * (1 - Math.exp(-2.5 * dt));
+      shown += (load - shown) * (1 - Math.exp(-2.5 * wait));
+      wait = 0;
       draw();
     },
   };

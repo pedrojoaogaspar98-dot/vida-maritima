@@ -48,8 +48,9 @@
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
   - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
+  - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
 - **Contas (feitas):** depois da venda, um ecrã mostra o que cada comprador pagou, a parte da tripulação, quanto toca a cada um e a parte do dono, que é a que entra no dinheiro do jogador.
-- **Fase seguinte (só com pedido):** descarga e venda.
+- **Fase seguinte (só com pedido):** calendário e lobá.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -114,7 +115,7 @@
 - **Cabo da popa:** grosso e comprido. Na popa há dois cabeços de madeira bem curtos, um de cada lado, onde ele é amarrado às voltas. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
 - **Fim das vendas (por fazer, só com pedido):** o cabo é puxado, enrolado e arrumado no lado direito da popa, que fica livre para isso.
 - Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, na beira e seguro pelo cabo, e a viagem até à arte para receber o peixe (sozinho, com o lancheiro). Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
+- Feito: o modelo, na beira e seguro pelo cabo, e a viagem até à arte para receber o peixe (sozinho, com o lancheiro). A descarga e a venda também estão feitas. Por fazer, só com pedido: conduzi-lo.
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
@@ -162,6 +163,7 @@
 - `js/fish.js`: espécies, preços, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente
+- `js/yard.js`: a beira durante a venda: gente, carro do fresco, caixas e descarga em cadeia
 - `js/accounts.js`: ecrã das contas da faina
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá

@@ -171,7 +171,7 @@ function buildProps(scene, mats) {
     add(mats.wood, make.CreateBox('table', { width: 2.6, height: 0.12, depth: 1.2 }, scene), x, 2.45, z);
   }
   // Caixas, redes a secar e boias.
-  for (const [x, y, z, turn] of [[59, 1.4, -214, 0.2], [60, 1.45, -212.6, -0.3], [59.4, 2.1, -213.4, 0.5], [62, 1.55, -231, 0.1]]) {
+  for (const [x, y, z, turn] of [[59, 1.4, -246, 0.2], [60, 1.45, -244.6, -0.3], [59.4, 2.1, -245.4, 0.5], [62, 1.55, -231, 0.1]]) {
     add(mats.blue, make.CreateBox('crate', { width: 1.2, height: 0.7, depth: 0.8 }, scene), x, y, z, [0, turn, 0]);
   }
   for (const [x, z] of [[60, -224], [63, -196]]) {

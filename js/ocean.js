@@ -294,13 +294,13 @@ export function createOcean(scene, environment) {
       material.setVector4('mooredFit', new BABYLON.Vector4(scale, level, pitch, roll));
     },
 
-    /** Centra a malha no barco e atualiza espuma e reflexos. */
-    follow(boat, eye) {
-      const { x, z } = boat.position;
+    /** Centra a malha no barco, ou em focus, e atualiza espuma e reflexos. */
+    follow(boat, eye, focus = boat.position) {
+      const { x, z } = focus;
       mesh.position.x = Math.round(x / CELL) * CELL;
       mesh.position.z = Math.round(z / CELL) * CELL;
       center.set(x, z);
-      boatData.set(x, z, Math.sin(boat.heading), Math.cos(boat.heading));
+      boatData.set(boat.position.x, boat.position.z, Math.sin(boat.heading), Math.cos(boat.heading));
       material.setVector2('center', center);
       material.setVector4('boat', boatData);
       const { x: pitch, z: roll } = boat.root.rotation;

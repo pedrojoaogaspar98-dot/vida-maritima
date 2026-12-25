@@ -14,12 +14,18 @@ const element = (tag, className, ...content) => {
 };
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-/** canSell: a arte está livre? onSold([{ name, boxes, paid }]): vão fechar-se as contas. */
-export function createSale({ hold, dourado, canSell, onSold }) {
+const ARRIVE = 1.6; // s a ver a beira antes de o gerente abrir as contas
+
+/** yard: a gente e as caixas na areia. canSell: a arte está livre? onSold([{ name, boxes, paid }]): vão fechar-se as contas. */
+export function createSale({ hold, dourado, yard, canSell, onSold }) {
   const dialog = $('sale');
+  const skip = $('btn-skip');
   const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
   let market = null; // muda a cada chegada do dourado
   let landed = true;
+  let stage = 'closed'; // closed, arriving, dealing, unloading
+  let time = 0;
+  let before = 0;       // caixas a bordo ao abrir a venda
   let sales = [];
 
   function say(words) { manager.textContent = words; }
@@ -108,22 +114,47 @@ export function createSale({ hold, dourado, canSell, onSold }) {
     if (!here.length) say('Gerente: está tudo vendido!');
   }
 
+  /** ashore: a ver a beira, sem comandos no ecrã. */
+  function go(next) {
+    stage = next;
+    time = 0;
+    skip.hidden = next !== 'unloading';
+    document.body.classList.toggle('ashore', next !== 'closed');
+  }
+
   function close() {
     dialog.close();
-    if (!sales.length) return;
-    dourado.setLoad(hold.fish);
-    onSold(sales);
-    sales = [];
+    if (!sales.length) {
+      yard().hide();
+      go('closed');
+      return;
+    }
+    const left = hold.fish;
+    go('unloading');
+    yard().unload(before - left, (k) => dourado.setLoad(before + (left - before) * k), () => {
+      go('closed');
+      onSold(sales);
+      sales = [];
+    });
   }
 
   button.addEventListener('click', () => {
-    if (button.hidden) return;
+    if (button.hidden || stage !== 'closed') return;
+    button.hidden = true;
+    before = hold.fish;
+    yard().show(market.buyers.map(({ id }) => id));
+    go('arriving');
+  });
+
+  function start() {
+    go('dealing');
     const best = SPECIES.filter(({ id }) => hold.boxes[id] > 0).sort((a, b) => market.demandOf(b.id) - market.demandOf(a.id))[0];
     say(market.demandOf(best.id) === 2 ? `Gerente: hoje há boa procura de ${best.name.toLowerCase()}.` : 'Gerente: hoje há pouca procura, mas vende-se.');
     refresh();
     dialog.showModal();
     dialog.scrollTop = 0;
-  });
+  }
+  skip.addEventListener('click', () => yard().skip());
   end.addEventListener('click', close);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -131,12 +162,14 @@ export function createSale({ hold, dourado, canSell, onSold }) {
   });
 
   return {
-    get open() { return dialog.open; },
-    update() {
+    get open() { return stage !== 'closed'; },
+    update(dt) {
+      time += dt;
+      if (stage === 'arriving' && time > ARRIVE) start();
       const arrived = dourado.moored;
       if (arrived && !landed) market = null;
       landed = arrived;
-      const ready = arrived && hold.fish > 0 && canSell();
+      const ready = stage === 'closed' && arrived && hold.fish > 0 && canSell();
       if (ready) market ??= openMarket();
       const show = ready && market.wanted(hold.boxes);
       if (button.hidden === show) button.hidden = !show;
