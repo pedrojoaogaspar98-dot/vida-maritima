@@ -207,6 +207,7 @@ function createStock(scene, mats, parent) {
     for (let i = 0; i < 6; i++) vest(shop, [0.02 * Math.sin(i * 2), 0.98 + i * 0.085, 0.42], true);
   })), 'arms');
 
+  // Gerador da cuba, com as luzes e o cabo delas.
   const generator = () => assemble(scene, parent, (shop) => {
     shop.rounded(boat.red, [0.42, 0.24, 0.5], [0, 0.56, 0], 0.35);
     shop.cylinder(boat.metal, [0.07, 0.07, 0.04], [0, 0.69, 0.08], [0, 0, 0], 10);
@@ -217,6 +218,13 @@ function createStock(scene, mats, parent) {
       shop.tube(boat.rubber, [v3(side * 0.25, 0.05, 0.42), v3(side * 0.25, 0.66, 0.42), v3(side * 0.25, 0.66, -0.42), v3(side * 0.25, 0.05, -0.42), v3(side * 0.25, 0.05, 0.42)], 0.02, 6);
       for (const [y, z] of [[0.05, 0.42], [0.05, -0.42], [0.66, 0.42], [0.66, -0.42]]) shop.cylinder(boat.rubber, [0.035, 0.035, 0.5], [0, y, z], [0, 0, PI / 2], 6);
     }
+    for (const z of [-0.33, 0.33]) {
+      shop.cylinder(boat.white, [0.08, 0.34, 0.14], [0, 0.93, z], [0, 0, 0], 16);
+      shop.cylinder(boat.rubber, [0.07, 0.07, 0.1], [0, 1.03, z], [0, 0, 0], 10);
+      shop.sphere(boat.yellow, 0.17, [0, 0.84, z], 8);
+      shop.cylinder(boat.metal, [0.025, 0.025, 0.2], [0, 0.74, z], [0, 0, 0], 6);
+    }
+    for (let i = 0; i < 4; i++) shop.ring(boat.rubber, 0.3 - i * 0.02, 0.022, [0.29 + i * 0.012, 0.42, 0.05], [0, 0, PI / 2], 16);
   });
   const parked = generator();
   parked.position.copyFrom(spot(9.6, 0.03, 7.3));

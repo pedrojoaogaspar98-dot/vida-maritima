@@ -707,12 +707,8 @@ button {
 #accounts li + li { border-top: 1px solid #d8e6f7; }
 #accounts b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #accounts-split li { font-size: 17px; }
-#accounts-split .minor { padding-left: 24px; color: #45597a; font-size: 14px; }
 #accounts-split .owner { border-radius: 0 0 10px 10px; background: #2c861a; color: #fff; font-size: 19px; }
 @media (orientation: landscape) and (max-height: 520px) {
-  #accounts { width: min(720px, calc(100vw - 16px)); }
-  #accounts[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; align-items: start; }
-  #accounts h2, #accounts .two { grid-column: 1 / -1; }
   #accounts-split li { padding: 5px 10px; }
 }
 

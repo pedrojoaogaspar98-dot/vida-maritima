@@ -1,5 +1,4 @@
-// Contas da faina: quanto se vendeu, quanto toca a cada tripulante e o que fica para o dono.
-import { sayBoxes } from './fish.js';
+// Contas da faina: só o que entra e o que sai da conta do jogador.
 import { formatNumber } from './hud.js';
 import { CREW_SHARE } from './roster.js';
 
@@ -27,17 +26,16 @@ export function createAccounts(roster, player, onClose) {
   }
   return {
     get open() { return dialog.open; },
-    /** sales: [{ name, boxes, paid }], pela ordem em que se vendeu. */
+    /** sales: [{ paid }]: o que se vendeu. */
     settle(sales) {
       const total = sales.reduce((sum, { paid }) => sum + paid, 0);
-      const { crew, each, owner } = roster.split(total);
-      player.money += owner;
-      $('accounts-sales').replaceChildren(...sales.map(({ name, boxes, paid }) => line(`${name} · ${sayBoxes(boxes)}`, formatNumber(paid))));
+      const { crew, master, income } = roster.split(total);
+      player.money += income;
       $('accounts-split').replaceChildren(
-        line('Total vendido', kwanzas(total)),
-        line(`Tripulação (${CREW_SHARE}%)`, kwanzas(crew)),
-        line(`Cada um dos ${roster.people}${roster.grounded.length ? `, sem ${roster.grounded.length} de castigo` : ''}`, kwanzas(each), 'minor'),
-        line(`Dono (${100 - CREW_SHARE}%)`, kwanzas(owner), 'owner'),
+        line('Venda do peixe', `+${kwanzas(total)}`),
+        line(`Marinheiros (${CREW_SHARE}%)`, `−${kwanzas(crew)}`),
+        line('A tua parte de mestre', `+${kwanzas(master)}`),
+        line('Entra na tua conta', kwanzas(income), 'owner'),
       );
       dialog.showModal();
       dialog.scrollTop = 0;

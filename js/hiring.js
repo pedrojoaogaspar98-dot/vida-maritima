@@ -51,7 +51,6 @@ export function createHiring(roster, onConfirm) {
     $('hire-haul').textContent = `${haulTime} s`;
     $('hire-tidy').textContent = `arrumar: ${tidyTime} s`;
     $('hire-share').textContent = `${CREW_SHARE}%`;
-    $('hire-each').textContent = `${(CREW_SHARE / roster.people).toFixed(1).replace('.', ',')}% a cada um`;
   }
 
   dialog.addEventListener('cancel', (event) => event.preventDefault()); // só se sai a confirmar

@@ -1,6 +1,5 @@
 // Tripulação contratada da arte: quantos vão em cada posto, o que isso muda na faina e a parte que levam nas contas.
-// O mínimo de cada posto é obrigatório. Os 4 do dourado não se contratam,
-// mas entram na divisão das contas.
+// O mínimo de cada posto é obrigatório.
 
 export const POSTS = [
   { id: 'master', icon: '🧭', name: 'Mestre', min: 1, max: 1, says: ['Dá o rumo'] },
@@ -12,8 +11,9 @@ export const POSTS = [
 ];
 
 const KEY = 'vida-maritima-tripulacao';
-export const CREW_SHARE = 40; // % da venda para a tripulação dos dois barcos, com qualquer número de pessoas
-const DOURADO_CREW = 4;       // entram nas contas, mas não se contratam
+export const CREW_SHARE = 40; // % da venda para os marinheiros: arte, dourado e cubas, sejam quantos forem
+const OFFICERS = 20;          // % da parte dos marinheiros: mestre, contramestre e arguleiros
+const MASTER = 35;            // % da parte dos oficiais: o mestre, que é o jogador
 
 function load() {
   let saved = null;
@@ -33,12 +33,14 @@ export function createRoster() {
   return {
     counts,
     get total() { return Object.values(counts).reduce((sum, n) => sum + n, 0); },
-    /** Quem recebe: a arte e o dourado. */
-    get people() { return this.total + DOURADO_CREW; },
-    /** Reparte uma venda, em Kz: a parte da tripulação, quanto toca a cada um e a parte do dono. */
+    /**
+     * Reparte uma venda, em Kz: o que sai para os marinheiros, a parte do mestre dentro dela e o que entra na conta do
+     * jogador. O resto dividem-no eles entre si, sem se mostrar.
+     */
     split(sale) {
       const crew = Math.round((sale * CREW_SHARE) / 100);
-      return { crew, each: Math.floor(crew / this.people), owner: sale - crew };
+      const master = Math.round((crew * OFFICERS * MASTER) / 10000);
+      return { crew, master, income: sale - crew + master };
     },
     /** Muda um posto em um, sem sair do intervalo. */
     change(id, by) {
