@@ -16,3 +16,9 @@ for (const input of document.querySelectorAll('[data-setting]')) {
 
 /** Enquanto o menu está aberto, o jogo fica parado. */
 export const isMenuOpen = () => !menu.hidden;
+
+/** Chama action quando se toca em Jogar, ou já, se o menu estiver fechado. */
+export function whenMenuCloses(action) {
+  if (isMenuOpen()) $('menu-play').addEventListener('click', action, { once: true });
+  else action();
+}

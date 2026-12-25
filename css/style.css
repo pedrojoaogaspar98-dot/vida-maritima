@@ -524,3 +524,94 @@ button {
   background: #3d9a22;
   font-weight: 700;
 }
+
+/* Contratação da tripulação: painel creme com faixa verde, como nas Peixeiras. */
+#hiring {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  margin: auto;
+  padding: 10px;
+  overflow: auto;
+  border: 3px solid #1f6fd0;
+  border-radius: 20px;
+  background: #f7efdf;
+  color: #12305c;
+}
+#hiring::backdrop { background: rgba(6, 34, 58, .55); }
+#hiring h2 {
+  margin: 0 auto 8px;
+  padding: 5px 20px;
+  width: fit-content;
+  border: 2px solid #e9f7d8;
+  border-radius: 12px;
+  outline: none;
+  background: linear-gradient(#58b52c, #2f8f1f);
+  color: #fff;
+  font-size: 21px;
+  letter-spacing: .5px;
+}
+#hire-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.hire-post {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 6px;
+  border: 2px solid #a9c8ee;
+  border-radius: 12px;
+  background: #fff;
+}
+.hire-icon { font-size: 21px; }
+.hire-about { flex: 1; min-width: 0; line-height: 1.15; }
+.hire-about b, .hire-about small { display: block; }
+.hire-about b { font-size: 16px; }
+.hire-about small { color: #45597a; font-size: 12px; }
+.hire-count { min-width: 22px; font-size: 21px; font-weight: 900; text-align: center; }
+.hire-fixed { color: #45597a; font-size: 12px; }
+.hire-post:has(.hire-fixed) .hire-count { margin-right: 50px; }
+.hire-change {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #1767cf;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+.hire-change:disabled { background: #d5dde8; color: #8090a6; }
+#hire-sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
+#hire-sums span {
+  padding: 4px 2px;
+  border-radius: 12px;
+  background: linear-gradient(#1c6fd6, #0f4da3);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+#hire-sums b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#hire-sums small { font-size: 11px; }
+#hire-confirm {
+  width: 100%;
+  height: 52px;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: linear-gradient(#4db32a, #2c861a);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 900;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #hiring { width: min(720px, calc(100vw - 16px)); padding: 6px 10px; }
+  #hiring h2 { margin-bottom: 5px; padding: 1px 16px; font-size: 17px; }
+  #hire-list { grid-template-columns: 1fr 1fr; }
+  .hire-end { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; align-items: center; }
+  #hire-sums { margin: 6px 0; }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  #hiring { padding: 6px 8px; }
+  .hire-post { min-height: 45px; }
+}

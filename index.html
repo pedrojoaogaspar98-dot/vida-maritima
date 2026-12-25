@@ -87,6 +87,19 @@
     </form>
   </dialog>
 
+  <dialog id="hiring" aria-labelledby="hire-title">
+    <h2 id="hire-title" tabindex="-1" autofocus>TRIPULAÇÃO</h2>
+    <ul id="hire-list"></ul>
+    <div class="hire-end">
+      <p id="hire-sums" role="status">
+        <span>A bordo<b id="hire-total">11</b><small>de 11 a 16</small></span>
+        <span>Alagem<b id="hire-haul">26 s</b><small id="hire-tidy"></small></span>
+        <span>Custo<b id="hire-share">40%</b><small id="hire-each"></small></span>
+      </p>
+      <button id="hire-confirm" type="button">CONFIRMAR</button>
+    </div>
+  </dialog>
+
   <div id="loading">A carregar…</div>
 
   <div id="menu">
@@ -102,6 +115,7 @@
     <form method="dialog">
       <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
       <ul>
+        <li><b>Tripulação:</b> escolhe quantos levas em cada posto. Mais gente trabalha melhor, mas leva mais das contas da faina.</li>
         <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>
         <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo.</li>
         <li><b>Verificar:</b> toca na borracha e no poste.</li>

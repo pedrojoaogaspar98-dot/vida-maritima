@@ -7,6 +7,7 @@ import { createBeach } from './beach.js';
 import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
 import { createHaul } from './haul.js';
+import { createHiring } from './hiring.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
@@ -18,7 +19,8 @@ import { createSeine } from './seine.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
-import { isMenuOpen } from './menu.js';
+import { createRoster } from './roster.js';
+import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
 const HOLD_CAPACITY = 200; // kg de peixe
@@ -249,6 +251,7 @@ function start() {
   }, zones ? zones.list : []);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
+  const roster = createRoster();
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
@@ -265,6 +268,7 @@ function start() {
     search.start();
   });
   if (PREPARED) search?.start();
+  else if (preparation) whenMenuCloses(createHiring(roster).open); // a tripulação escolhida é que prepara a arte
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
