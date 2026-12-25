@@ -21,6 +21,8 @@ const HOLD_CAPACITY = 200; // kg de peixe
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 const STILL = { throttle: 0, steer: 0 };
+// ?sair começa já com a arte preparada, amarrada à boia, pronta a sair.
+const PREPARED = new URLSearchParams(window.location.search).has('sair');
 // ?navegar salta a preparação e abre a condução livre com as zonas de pesca antigas, para experiências.
 const SAILING = new URLSearchParams(window.location.search).has('navegar');
 
@@ -104,17 +106,44 @@ function createSky(scene, environment) {
   dome.applyFog = false;
 }
 
+/** Arrastar o dedo no mar roda a vista à volta da arte, para procurar. Volta sozinha para a proa a navegar. */
+function createLook(canvas) {
+  let angle = 0;
+  let finger = null;
+  let idle = 0;
+  canvas.addEventListener('pointerdown', (e) => { finger ??= { id: e.pointerId, x: e.clientX }; });
+  window.addEventListener('pointermove', (e) => {
+    if (finger?.id !== e.pointerId) return;
+    angle += (e.clientX - finger.x) * 0.007;
+    angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+    finger.x = e.clientX;
+  });
+  const release = (e) => { if (finger?.id === e.pointerId) finger = null; };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  return {
+    reset() { angle = 0; },
+    update(dt, speed) {
+      idle = finger ? 0 : idle + dt;
+      if (idle > 2.5 && Math.abs(speed) > 2) angle *= Math.exp(-1.2 * dt);
+      return angle;
+    },
+  };
+}
+
 /**
  * Câmara atrás do barco. A distância ao barco é fixa e só o ângulo e a altura
  * são suavizados: assim não treme quando os fotogramas variam.
  */
-function createChaseCamera(scene, engine, boat) {
+function createChaseCamera(scene, engine, boat, canvas) {
   const camera = new BABYLON.FreeCamera('chase', BABYLON.Vector3.Zero(), scene);
   camera.minZ = 0.5;
   camera.maxZ = 3200;
   const target = new BABYLON.Vector3();
-  let yaw = boat.heading;
+  let follow = boat.heading;
+  let turned = 0;
   let baseY = boat.position.y;
+  const look = createLook(canvas);
   let glide = null; // passagem de outra câmara para esta: { eye, aim, fov, share }
 
   return {
@@ -122,20 +151,23 @@ function createChaseCamera(scene, engine, boat) {
     /** Vem devagar de onde a câmara está agora. */
     glide() {
       glide = { eye: camera.position.clone(), aim: camera.position.add(camera.getForwardRay().direction.scale(12)), fov: camera.fov, share: 0 };
-      yaw = boat.heading;
+      follow = boat.heading;
+      look.reset();
     },
-    /** raised: a arte fica mais acima no ecrã, para a sonda não a tapar. */
-    update(dt, ocean, raised) {
+    /** raised: a arte fica mais acima no ecrã, para a sonda não a tapar. aside: rad que a vista se vira. */
+    update(dt, ocean, raised, aside = 0) {
       const portrait = engine.getAspectRatio(camera) < 1;
-      camera.fov = portrait ? 1.15 : 0.85;
+      camera.fov = portrait ? 1.15 : (raised ? 0.98 : 0.85);
       const distance = (portrait ? 15 : 13) + (raised ? (portrait ? 3 : 8) : 0);
-      yaw += (boat.heading - yaw) * (1 - Math.exp(-2.2 * dt));
+      turned += (aside - turned) * (1 - Math.exp(-1.3 * dt));
+      follow += (boat.heading - follow) * (1 - Math.exp(-2.2 * dt));
+      const yaw = follow + turned + look.update(dt, boat.speed);
       baseY += (boat.position.y - baseY) * (1 - Math.exp(-1.5 * dt));
 
       const x = boat.position.x - Math.sin(yaw) * distance;
       const z = boat.position.z - Math.cos(yaw) * distance;
       camera.position.set(x, Math.max(baseY + (raised ? 7.2 : 5.6), ocean.heightAt(x, z) + 1.5), z);
-      target.set(boat.position.x + Math.sin(yaw) * 5, baseY + (raised ? (portrait ? -2 : -2.8) : 2), boat.position.z + Math.cos(yaw) * 5);
+      target.set(boat.position.x + Math.sin(yaw) * 5, baseY + (raised ? (portrait ? -2 : -0.9) : 2), boat.position.z + Math.cos(yaw) * 5);
       if (glide) {
         glide.share = Math.min(1, glide.share + dt / 2);
         const k = glide.share * glide.share * (3 - 2 * glide.share);
@@ -184,26 +216,26 @@ function start() {
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
   const colliders = [...port.colliders, beach.collider, dourado.collider];
   const zones = SAILING ? createZones(scene) : null;
-  const chase = createChaseCamera(scene, engine, boat);
+  const chase = createChaseCamera(scene, engine, boat, canvas);
   const controls = createControls();
   const hud = createHud();
   const mooring = createMooring(scene, boat, hud);
-  const mapZones = zones ? zones.list : [];
   const minimap = createMinimap({
     areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
-  }, mapZones);
+  }, zones ? zones.list : []);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, mapZones);
-  let preparation = SAILING ? null : createPreparation(scene, boat, hud, () => {
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean);
+  let preparation = SAILING || PREPARED ? null : createPreparation(scene, boat, hud, () => {
     preparation = null;
     chase.glide();
     mooring.release();
     search.start();
   });
+  if (PREPARED) search?.start();
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
@@ -214,7 +246,7 @@ function start() {
     mooring.update(dt, input, ocean);
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
-    else chase.update(dt, ocean, Boolean(search));
+    else chase.update(dt, ocean, Boolean(search), search?.lookAside);
     search?.update(dt, chase.camera.position);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);

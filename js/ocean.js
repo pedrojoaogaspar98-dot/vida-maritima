@@ -54,6 +54,8 @@ uniform vec4 boatFit;     // escala, nível, inclinação e adorno
 uniform float boatSpeed;
 uniform vec4 moored;      // dourado, na beira: x, z, sin(rumo), cos(rumo)
 uniform vec4 mooredFit;
+uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escura (0 a 1)
+uniform float shoalTime;
 uniform sampler2D ripples;
 
 // Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
@@ -101,6 +103,19 @@ void main() {
   vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   vec3 color = mix(water, sky, fresnel);
   color += vec3(1.0, 0.92, 0.75) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+
+  // Cardume: mancha escura com brilhos de peixe e água a ferver à superfície.
+  float fromShoal = distance(vPos.xz, shoal.xy);
+  if (shoal.z + shoal.w > 0.0 && fromShoal < 18.0) {
+    vec3 e = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.013, 0.0)).xyz - 0.5;
+    float inside = smoothstep(11.0, 5.5, fromShoal + e.z * 9.0);
+    color = mix(color, vec3(0.03, 0.10, 0.14), inside * shoal.w * 0.62);
+    vec3 g = texture2D(ripples, vPos.zx * 0.37 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
+    vec3 q = texture2D(ripples, vPos.xz * 0.29 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
+    color += vec3(0.75, 0.88, 0.95) * smoothstep(0.66, 0.74, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
+    float bubbles = smoothstep(0.53, 0.68, g.z * 0.55 + q.z * 0.45);
+    color = mix(color, vec3(0.92, 0.96, 0.97), bubbles * inside * shoal.z * 0.85);
+  }
 
   // Espuma à volta do casco e esteira atrás da popa.
   vec2 d = vPos.xz - boat.xy;
@@ -208,7 +223,8 @@ export function createOcean(scene, environment) {
   }, {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
-      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit'],
+      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
+      'shoal', 'shoalTime'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -221,6 +237,8 @@ export function createOcean(scene, environment) {
 
   const waveData = new Array(WAVES.length * 4).fill(0);
   const ripple = new BABYLON.Vector4(0, 0, 0, 0);
+  const shoalData = new BABYLON.Vector4(0, 0, 0, 0);
+  let shoalTime = 0;
   const boatData = new BABYLON.Vector4(0, 0, 0, 1);
   const center = new BABYLON.Vector2(0, 0);
 
@@ -245,9 +263,15 @@ export function createOcean(scene, environment) {
       ripple.y = (ripple.y + dt * 0.015) % 1;
       ripple.z = (ripple.z - dt * 0.041) % 1;
       ripple.w = (ripple.w + dt * 0.033) % 1;
+      shoalTime += dt;
+      material.setFloat('shoalTime', shoalTime);
+      material.setVector4('shoal', shoalData);
       material.setArray4('waves', waveData);
       material.setVector4('ripple', ripple);
     },
+
+    /** Sinais do cardume na água: boil, a ferver à superfície; stain, a mancha escura e os brilhos. */
+    showShoal({ x, z }, boil, stain) { shoalData.set(x, z, boil, stain); },
 
     /** Tira a água de dentro de um barco aberto que está parado na beira. */
     moor({ x, z, heading, scale, level, pitch, roll }) {

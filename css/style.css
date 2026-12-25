@@ -373,6 +373,7 @@ button {
   pointer-events: none;
 }
 #order.ok { border-color: #9be08a; background: #1f7a2c; }
+#order.bad { border-color: #ffb09a; background: #a8301c; }
 @media (orientation: landscape) {
   .searching { --arrow: min(76px, 22vh); }
   .searching .pad-right { left: auto; width: 150px; }

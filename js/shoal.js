@@ -1,11 +1,14 @@
-// Cardume escondido: onde está, a que fundura anda e como é o fundo do mar. Muda de sítio em cada saída.
+// Cardume escondido: onde está, a que fundura anda, quando foge e como é o fundo do mar. Muda de sítio em cada saída.
 
-const RANGE = [210, 340];  // m, da boia de amarração
-const SPREAD = 1.3;        // rad para cada lado do largo (oeste)
-const APART = 120;         // m, no mínimo, do sítio da saída anterior
-const RADIUS = 14;         // m: até aqui, a arte está em cima do peixe
-const WANDER = 7;          // m que o cardume se mexe à volta do seu sítio
-const DEPTH = [3.5, 12];   // m, do mais perto da superfície ao mais fundo
+const RANGE = [220, 340];   // m, do sítio de partida
+const SPREAD = 1.3;         // rad para cada lado do largo (oeste)
+const APART = 120;          // m, no mínimo, entre dois sítios
+const FLIGHT = [100, 160];  // m que foge quando se assusta
+const SEA = { maxX: -110, minZ: -600, maxZ: 150 }; // para não fugir para a praia nem para o porto
+const WANDER = 4;           // m que o cardume se mexe à volta do seu sítio
+const DEPTH = [2, 7];       // m, do mais perto da superfície ao mais fundo
+const SINK = 1.2;           // s a desaparecer
+const RISE = 5;             // s a voltar à superfície
 const SHORE_X = 46;
 
 /** Fundura do mar em metros: cresce para o largo, com pedras e covas. */
@@ -17,36 +20,66 @@ export function seabedAt(x, z) {
 
 /** from: de onde a arte sai. */
 export function createShoal(from) {
-  const home = { x: Infinity, z: Infinity };
+  let home = { x: Infinity, z: Infinity };
+  let refuge = null; // para onde vai, enquanto foge
   let time = 0;
+
+  /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
+  function pickSpot(others) {
+    let spot;
+    do {
+      const angle = (Math.random() * 2 - 1) * SPREAD;
+      const distance = RANGE[0] + Math.random() * (RANGE[1] - RANGE[0]);
+      spot = { x: from.x - Math.cos(angle) * distance, z: from.z + Math.sin(angle) * distance };
+    } while (others.some((o) => Math.hypot(spot.x - o.x, spot.z - o.z) < APART));
+    return spot;
+  }
 
   const shoal = {
     x: 0,
     z: 0,
-    radius: RADIUS,
-    cooldown: 0,  // para o mini-mapa, que o desenha como uma zona depois de encontrado
+    radius: 9,      // m
     depth: DEPTH[1],
-    /** 0: peixe fundo; 1: à superfície. */
-    shallow: 0,
+    shallow: 0,     // 0: peixe mais fundo; 1: à superfície
+    surface: 1,     // quanto se nota à superfície; 0 enquanto foge
+    pickSpot,
+    get fleeing() { return refuge !== null; },
 
     /** Vai para outro sítio, longe do anterior. */
     move() {
-      let x, z;
-      do {
-        const angle = (Math.random() * 2 - 1) * SPREAD;
-        const distance = RANGE[0] + Math.random() * (RANGE[1] - RANGE[0]);
-        x = from.x - Math.cos(angle) * distance;
-        z = from.z + Math.sin(angle) * distance;
-      } while (Math.hypot(x - home.x, z - home.z) < APART);
-      Object.assign(home, { x, z });
+      home = pickSpot([home]);
+      refuge = null;
+      shoal.surface = 1;
       shoal.update(0);
+    },
+
+    /** Assustou-se: afunda e foge para longe do barco. Devolve o sítio para onde vai. */
+    flee({ x, z }) {
+      const away = Math.atan2(shoal.x - x, shoal.z - z);
+      let spot;
+      let width = 0.8;
+      do {
+        const angle = away + (Math.random() * 2 - 1) * width;
+        const distance = FLIGHT[0] + Math.random() * (FLIGHT[1] - FLIGHT[0]);
+        spot = { x: shoal.x + Math.sin(angle) * distance, z: shoal.z + Math.cos(angle) * distance };
+        width = Math.min(Math.PI, width + 0.1);
+      } while (spot.x > SEA.maxX || spot.z < SEA.minZ || spot.z > SEA.maxZ);
+      refuge = spot;
+      return spot;
     },
 
     update(dt) {
       time += dt;
+      if (refuge) {
+        shoal.surface = Math.max(0, shoal.surface - dt / SINK);
+        if (shoal.surface === 0) {
+          home = refuge;
+          refuge = null;
+        }
+      } else shoal.surface = Math.min(1, shoal.surface + dt / RISE);
       shoal.x = home.x + WANDER * Math.sin(time * 0.05);
       shoal.z = home.z + WANDER * Math.sin(time * 0.037 + 1);
-      shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.16);
+      shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
       shoal.depth = DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow;
     },
   };

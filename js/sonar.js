@@ -4,14 +4,14 @@ import { seabedAt } from './shoal.js';
 const SPAN = 13;        // s que cabem no ecrã da sonda
 const REFRESH = 0.07;   // s entre desenhos
 const MAX_DEPTH = 30;   // m, no fundo do ecrã
-const REACH = 115;      // m: a partir daqui já apanha o cardume
+const REACH = 34;       // m: só apanha o que está quase por baixo da arte
 const MARGIN = 24;      // px para a escala
 
 const $ = (id) => document.getElementById(id);
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
 /** Força do eco: 0 longe do cardume, 1 em cima dele. */
-export const echoAt = (distance) => Math.max(0, Math.min(1, 1 - (distance - 8) / (REACH - 8)));
+const echoAt = (distance) => Math.max(0, Math.min(1, 1 - (distance - 8) / (REACH - 8)));
 
 export function createSonar() {
   const canvas = $('sonar-screen');

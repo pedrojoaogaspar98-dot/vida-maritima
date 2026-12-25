@@ -1,10 +1,9 @@
-// Gaivotas às voltas por cima do cardume. Mostram a zona geral, não o ponto exato: andam um pouco ao lado.
+// Bandos de aves. Por cima do peixe voam baixo e mergulham; sem peixe, andam altas às voltas e não mergulham.
 
-const COUNT = 14;
-const ASIDE = 26;        // m entre o meio do bando e o cardume
 const SPEED = 7;         // m/s
-const HIGH = [7, 14];   // m, com o peixe fundo
-const LOW = [3, 7];     // m, com o peixe à superfície
+const HIGH = [10, 18];  // m, sem peixe por baixo
+const LOW = [2.5, 7];    // m, por cima do cardume
+const TRAVEL = 15;       // m/s do bando a mudar de sítio
 const DIVE = 2.4;        // s de um mergulho
 const FULL_SIZE = 45;    // m: mais longe crescem, para se verem
 const MAX_SIZE = 6;
@@ -26,16 +25,21 @@ function buildWing(scene, material) {
   return wing;
 }
 
-export function createGulls(scene) {
+/** Um bando para cada número de aves em counts. */
+export function createGulls(scene, counts) {
   const material = new BABYLON.StandardMaterial('gull', scene);
   material.specularColor = BABYLON.Color3.Black();
   material.backFaceCulling = false;
   const wingModel = buildWing(scene, material);
   const bodyModel = BABYLON.MeshBuilder.CreateSphere('gull-body', { diameterX: 0.17, diameterY: 0.16, diameterZ: 0.62, segments: 6 }, scene);
   bodyModel.material = material;
-  const meshes = [wingModel, bodyModel];
+  const flocks = counts.map((count) => createFlock(scene, bodyModel, wingModel, count));
+  for (const mesh of [wingModel, bodyModel]) mesh.isVisible = false; // só servem de molde
+  return flocks;
+}
 
-  const gulls = Array.from({ length: COUNT }, (_, i) => {
+function createFlock(scene, bodyModel, wingModel, count) {
+  const gulls = Array.from({ length: count }, (_, i) => {
     const node = new BABYLON.TransformNode('gull', scene);
     const [body, right, left] = [bodyModel, wingModel, wingModel].map((model) => model.createInstance('gull-part'));
     for (const part of [body, right, left]) {
@@ -46,51 +50,55 @@ export function createGulls(scene) {
     node.setEnabled(false);
     return {
       node, right, left,
-      radius: 7 + 15 * ((i * 0.618) % 1),
+      radius: 6 + 12 * ((i * 0.618) % 1),
       level: (i * 0.377) % 1,
       way: i % 4 ? 1 : -1,
       angle: i * 2.4,
       beat: i * 1.3,
-      rest: 4 + (i * 1.7) % 9, // s até poder mergulhar
+      rest: 1 + (i * 1.7) % 7, // s até poder mergulhar
       dive: 0,
     };
   });
-  for (const mesh of meshes) mesh.isVisible = false; // só servem de molde
-  const center = { x: 0, z: 0 };
-  let low = 0;
+  let target = { x: 0, z: 0 };
 
-  return {
-    center,
+  const flock = {
+    x: 0,
+    z: 0,
 
-    /** Novo sítio: o bando fica ao lado do cardume, para um lado ao acaso. */
-    gather(shoal) {
-      const angle = Math.random() * 2 * Math.PI;
-      center.offset = { x: Math.cos(angle) * ASIDE, z: Math.sin(angle) * ASIDE };
-      center.x = shoal.x + center.offset.x;
-      center.z = shoal.z + center.offset.z;
+    /** Aparece já neste sítio. */
+    place({ x, z }) {
+      target = { x, z };
+      Object.assign(flock, target);
       for (const gull of gulls) gull.node.setEnabled(true);
     },
 
-    update(dt, shoal, eye, ocean) {
-      center.x = shoal.x + center.offset.x;
-      center.z = shoal.z + center.offset.z;
-      low += (shoal.shallow - low) * (1 - Math.exp(-0.6 * dt));
-      const size = Math.max(1, Math.min(MAX_SIZE, Math.hypot(center.x - eye.x, center.z - eye.z) / FULL_SIZE));
+    /** Voa até este sítio. */
+    head({ x, z }) { target = { x, z }; },
+
+    /** fish: 0 sem peixe por baixo; 1 com o peixe à superfície. */
+    update(dt, fish, eye, ocean) {
+      const [dx, dz] = [target.x - flock.x, target.z - flock.z];
+      const step = Math.min(1, (TRAVEL * dt) / Math.max(0.01, Math.hypot(dx, dz)));
+      flock.x += dx * step;
+      flock.z += dz * step;
+      const low = fish > 0 ? 0.6 + 0.4 * fish : 0;
+      const size = Math.max(1, Math.min(MAX_SIZE, Math.hypot(flock.x - eye.x, flock.z - eye.z) / FULL_SIZE));
 
       for (const gull of gulls) {
         const radius = gull.radius * (1 + 0.15 * Math.sin(gull.beat * 0.3)) * Math.sqrt(size);
         gull.angle += (gull.way * SPEED * dt) / gull.radius;
         gull.beat += dt;
         gull.rest -= dt;
-        if (gull.rest < 0 && low > 0.6) {
+        gull.low = (gull.low ?? low) + (low - (gull.low ?? low)) * (1 - Math.exp(-0.8 * dt));
+        if (gull.rest < 0 && gull.low > 0.55) {
           gull.dive = DIVE;
-          gull.rest = 6 + (gull.beat * 7.3) % 8;
+          gull.rest = 3 + (gull.beat * 7.3) % 6;
         }
         gull.dive = Math.max(0, gull.dive - dt);
 
-        const x = center.x + Math.cos(gull.angle) * radius;
-        const z = center.z + Math.sin(gull.angle) * radius;
-        const cruise = mix(mix(...HIGH, gull.level), mix(...LOW, gull.level), low) + 0.6 * Math.sin(gull.beat * 0.8);
+        const x = flock.x + Math.cos(gull.angle) * radius;
+        const z = flock.z + Math.sin(gull.angle) * radius;
+        const cruise = mix(mix(...HIGH, gull.level), mix(...LOW, gull.level), gull.low) + 0.6 * Math.sin(gull.beat * 0.8);
         const down = gull.dive > 0 ? Math.sin((Math.PI * gull.dive) / DIVE) : 0;
         const falling = gull.dive > DIVE / 2;
         const water = ocean.heightAt(x, z) + 0.15 * size;
@@ -106,4 +114,5 @@ export function createGulls(scene) {
       }
     },
   };
+  return flock;
 }
