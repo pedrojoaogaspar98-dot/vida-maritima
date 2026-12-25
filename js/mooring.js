@@ -6,7 +6,7 @@ import { createRope, hang } from './ropes.js';
 const SPOT = { x: -70, z: -220 };  // ao largo da praia, longe da beira
 const WIND = -Math.PI / 2;         // rumo da arte amarrada: a proa contra a vaga
 const YAW = 0.3;                   // rad: fica um pouco atravessada, com a boia à vista ao lado da proa
-const BOW = { y: 1.97, z: 5.66 };  // onde o cabo prende, na proa da arte
+const BOW = { y: 2.45, z: 5.67 };  // onde o cabo prende, na proa da arte
 const ROPE = 5.6;                  // m
 const REST = BOW.z + 5;            // m, do centro da arte à boia
 const TIE_RANGE = 15;              // m, do centro da arte à boia

@@ -3,7 +3,7 @@
 // Está na beira para a venda: a popa quase na areia, para descarregar sem ir à água funda, e a proa a
 // flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Só aparência, por enquanto.
 import {
-  HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  BALLAST, HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman } from './crew.js';
@@ -200,11 +200,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildBattens(shop, mats);
   buildWoodwork(shop, mats);
   buildAnchor(shop, mats);
-  // Sacos de areia só na popa, um de cada lado, entalados entre os bidões e o casco.
-  buildBallast(shop, mats, [-1, 1].map((side) => [side * 0.82, 0.4, -3.38, side * 0.06, side * 1.25]));
+  buildBallast(shop, mats, BALLAST);
   // Roda de proa a fechar o casco, de cima até à quilha.
   const forefoot = [3.8, 4.2, 4.6, 5, 5.25, 5.42].map((d) => v3(0, closestSection(d).keel, d));
-  shop.tube(mats.trim, [...forefoot, v3(0, 0.75, 5.5), v3(0, 1.4, 5.5), v3(0, 2.05, 5.5)], 0.05);
+  shop.tube(mats.trim, [...forefoot, v3(0, 0.75, 5.5), v3(0, 1.4, 5.5), v3(0, 2.5, 5.5)], 0.05);
   buildBitts(shop, mats);
   shop.finish(root);
 

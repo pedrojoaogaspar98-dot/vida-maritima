@@ -9,25 +9,28 @@ export const HOLD_Y = 0.08;       // espaços fundos da proa (peixe) e da popa (
 const DECK_Y = 0.86;       // piso da popa, onde se senta quem leva o motor
 const STRUCTURE_Y = 1.14;  // topo das divisões; por cima assentam as madeiras do guincho
 const ROWS = 9;      // pontos da quilha à borda
-const COLUMNS = 28;  // secções da popa à proa
+const COLUMNS = 36;  // secções da popa à proa
 const PLANKS = 8;
 // Divisões que separam popa | meio | proa.
-const STERN_WALL_Z = -2.5;
-const BOW_WALL_Z = 1.65;
+const STERN_WALL_Z = -2.95;
+const BOW_WALL_Z = 2.05;
 // Fim do piso da ponta da proa; daqui à divisão fica o espaço aberto do peixe.
-const BOW_DECK_Z = 2.8;
+const BOW_DECK_Z = 2.85;
 // Topo da divisão e do piso da proa: a madeira do guincho assenta direta nos dois.
 const BEARING_Y = STRUCTURE_Y + 0.065;
 
 // Secções de controlo: z, meia-largura, altura da borda e altura da quilha.
+// A borda é baixa e quase direita na popa e no meio; só a partir de RISE_Z sobe, até ao pico da proa.
+const RISE_Z = 2.3;
 const SECTIONS = [
   [-4.5, 1.05, 1.15, -0.35],
-  [-2.5, 1.30, 1.18, -0.50],
-  [0.0, 1.40, 1.22, -0.55],
-  [2.3, 1.22, 1.38, -0.50],
-  [4.0, 0.74, 1.68, -0.28],
-  [5.0, 0.28, 1.95, 0.10],
-  [5.5, 0.05, 2.12, 0.60],
+  [-2.5, 1.30, 1.16, -0.50],
+  [0.0, 1.40, 1.17, -0.55],
+  [RISE_Z, 1.24, 1.22, -0.50],
+  [3.1, 1.05, 1.42, -0.42],
+  [4.0, 0.77, 1.86, -0.28],
+  [5.0, 0.30, 2.34, 0.10],
+  [5.5, 0.05, 2.56, 0.60],
 ];
 
 // Corte quadrado no painel de popa, onde o motor encaixa (NOTCH.half: meia-largura).
@@ -83,7 +86,7 @@ export function closestSection(z) {
 /** Altura do piso da ponta da proa: raso junto ao poste, a subir para o pico. */
 export function bowDeckY(z) {
   const k = Math.max(0, Math.min(1, (z - 3.6) / 1.4));
-  return Math.max(BEARING_Y, closestSection(z).rail - 0.42 + 0.28 * k * k * (3 - 2 * k));
+  return Math.max(BEARING_Y, closestSection(z).rail - 0.55 + 0.2 * k * k * (3 - 2 * k));
 }
 
 /* ---------- Texturas ---------- */
@@ -360,7 +363,7 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
   buildTransom(shop, mats, sections[0]);
 
   // Roda de proa saliente, como nas maquetes.
-  shop.box(mats.trim, [0.16, 1.5, 0.2], [0, 1.62, 5.47], [0.42, 0, 0]);
+  shop.box(mats.trim, [0.16, 2.2, 0.22], [0, 1.68, 5.51], [0.07, 0, 0]);
 
   // Fundos: mais baixos na popa e na proa, que são espaços de carga.
   const bottom = (from, to, y) => {
@@ -450,7 +453,7 @@ export function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045)
 // Rede: panagem dobrada em ziguezague, com as boias a bombordo e o chumbo a estibordo.
 // Rede de cerco real: 200 m de comprimento e 24 argolas, uma a cada 8,7 m. No barco vai toda dobrada.
 const SEINE = { rings: 24, strop: 2 * 1.83 }; // strop: cabo de cada argola, duas braças
-const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 32, bag: 26, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
+const NET = { from: STERN_WALL_Z + 0.06, to: BOW_WALL_Z - 0.06, folds: 38, bag: 31, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Borda do lado do chumbo: a rede faz um degrau.
 const EDGE = { x: 0.76, drop: 0.2 };
@@ -458,7 +461,7 @@ const EDGE = { x: 0.76, drop: 0.2 };
 const NET_BLACK = ['#3b4048', '#15171b'];
 const NET_RED = ['#a03350', '#4a1424'];
 const NET_GREEN = ['#3fc08d', '#145542'];
-const NET_RED_FOLDS = [9, 15]; // pano bordô, a meio da rede
+const NET_RED_FOLDS = [11, 18]; // pano bordô, a meio da rede
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
@@ -603,7 +606,8 @@ function buildNet(shop, mats) {
       float.rotation.set(-Math.asin(along.y), Math.atan2(along.x, along.z), 0);
     },
   });
-  const [leadFrom, leadTo] = [-1.65, 0.95];
+  const [leadFrom, leadTo] = [NET.from + 0.79, NET.to - 0.64];
+  const middle = (leadFrom + leadTo) / 2;
   const leads = buildNetEdge(shop, {
     material: mats.lead, radius: 0.012, zFrom: leadFrom, zTo: leadTo,
     near: 0.74, far: 0.56, lift: 0.055, step: 0.09,
@@ -614,7 +618,7 @@ function buildNet(shop, mats) {
   // está presa ao chumbo por um cabo de duas braças, com a folga largada ao acaso.
   leads.near.forEach((knot, i) => {
     const wobble = (n) => Math.sin(i * n + n);
-    const z = -0.33 + (knot.z + 0.35) * 0.92 + 0.03 * wobble(2.3);
+    const z = middle + (knot.z - middle) * 0.92 + 0.03 * wobble(2.3);
     const x = 0.02 + 0.13 * ((i % 3) - 1) + 0.05 * wobble(1.9);
     const at = v3(x, netTop(x, z) + 0.035, z);
     const [tilt, yaw] = [0.3 * wobble(4.7), 0.7 * wobble(3.1)];
@@ -693,11 +697,11 @@ function buildNetLines(shop, mats, ends, winch) {
     shop.tube(mats.rope, curve([buildShackle(shop, mats, joint), ...path]), 0.02);
   };
   // A da frente fica segura pelo guincho, por corrente; a de trás, numa argola da divisão da popa.
-  const hold = v3(0.44, 1.27, 1.46);
-  secure(ends.fore, over(0.12, 1.2, 0.09), [v3(0.37, 1.2, 1.34), hold]);
+  const hold = v3(0.44, 1.27, BOW_WALL_Z - 0.19);
+  secure(ends.fore, over(0.12, BOW_WALL_Z - 0.45, 0.09), [v3(0.37, 1.2, BOW_WALL_Z - 0.31), hold]);
   buildChain(shop, mats, hold, onWinch(-0.2, 0.08, -1.1));
   const cleat = v3(0.34, STRUCTURE_Y + 0.085, STERN_WALL_Z + 0.06);
-  secure(ends.aft, over(0.05, -2.0, 0.09), [v3(0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), cleat]);
+  secure(ends.aft, over(0.05, STERN_WALL_Z + 0.5, 0.09), [v3(0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), cleat]);
   shop.ring(mats.metal, 0.08, 0.02, cleat.asArray(), [0, 0, 0], 12);
 }
 
@@ -706,8 +710,8 @@ function buildNetLines(shop, mats, ends, winch) {
  * barco parado, o cabo está solto da rede e do guincho.
  */
 function buildCableBox(shop, mats) {
-  const height = 0.32;
-  const [aft, fore, inner] = [BOW_DECK_Z + 0.05, 3.57, -0.31];
+  const height = 0.3;
+  const [aft, fore, inner] = [3.04, 3.74, -0.31];
   const y = Math.max(bowDeckY(aft), bowDeckY(fore));
   // O lado de fora acompanha a curva do casco.
   const outer = (z) => 0.07 - widthAt(closestSection(z), y);
@@ -775,7 +779,7 @@ export function buildBowFloor(shop, mats, from) {
   crossPlank(shop, mats.trim, mats, from, bowDeckY(from) - 0.045, 0.07, 0.11);
 }
 
-const BENCH_Z = 3.81; // banco do mestre
+const BENCH_Z = 4.03; // banco do mestre
 const benchY = () => closestSection(BENCH_Z).rail - 0.05;
 
 /** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
@@ -791,9 +795,9 @@ function buildBow(shop, mats) {
   shop.cylinder(mats.trim, [0.09, 0.14, mastTop - deck - 0.05], [0, (mastTop + deck + 0.05) / 2, mastZ], [0, 0, 0], 12);
   // Fios: um da frente, atado ao pico, e um de cada lado, presos ao piso junto ao poste.
   const top = v3(0, mastTop - 0.1, mastZ);
-  shop.tube(mats.rope, [top, v3(0, 2.24, 5.68)], 0.014);
-  shop.box(mats.rope, [0.18, 0.05, 0.22], [0, 2.2, 5.735], [0.42, 0, 0]);
-  for (const x of [-0.255, 0.5]) { // o da esquerda passa entre o poste e a caixa dos cabos
+  shop.tube(mats.rope, [top, v3(0, 2.72, 5.6)], 0.014);
+  shop.box(mats.rope, [0.18, 0.05, 0.24], [0, 2.7, 5.582], [0.07, 0, 0]);
+  for (const x of [-0.255, 0.28]) { // entre o poste e a caixa dos cabos, e entre o poste e o guincho
     const z = mastZ + 0.18;
     const foot = bowDeckY(z);
     shop.tube(mats.rope, [top, v3(x, foot + 0.06, z)], 0.014);
@@ -808,7 +812,7 @@ function buildBow(shop, mats) {
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
 // desenhadas à volta da origem e colocadas aqui.
-const WINCH = { x: 0.71, y: BEARING_Y + 0.038, z: 2.56, turn: -0.18, scale: 0.75, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
+const WINCH = { x: 0.71, y: BEARING_Y + 0.038, z: 2.9, turn: -0.18, scale: 0.7, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
 
 /** Madeiras do guincho: assentam diretas na divisão da proa e no piso da ponta, sem pernas. */
 function buildWinchFrame(shop, mats) {
@@ -965,6 +969,9 @@ export function buildStern(shop, mats) {
   crossPlank(shop, mats.trim, mats, deckEnd + 0.02, DECK_Y - 0.03, 0.06, 0.11);
 }
 
+// Só na popa, um de cada lado, entalados entre os bidões e o casco.
+export const BALLAST = [-1, 1].map((side) => [side * 0.82, 0.4, -3.38, side * 0.06, side * 1.25]);
+
 /** Sacos de areia, para equilibrar o peso: x, altura do piso, z, rotação e quanto tombam de lado. */
 export function buildBallast(shop, mats, spots) {
   for (const [x, floor, z, turn, lean] of spots) buildSandbag(shop, mats, [x, floor + 0.12, z], turn, lean);
@@ -992,9 +999,9 @@ function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
   shop.sphere(mats.sandbag, 0.1, [x + Math.sin(turn) * tip, y, z + Math.cos(turn) * tip], 6);
 }
 
-// Borda de trabalho: bombordo, do centro para a proa, antes da base do poste principal.
-// Da popa para a proa: pistola e depois o varão, ao lado da caixa dos cabos.
-const WORK_RAIL = { from: 0.15, to: 3.05, gunZ: 2.3, rodZ: 2.72 };
+// Borda de trabalho: bombordo. A mangueira vai da popa até onde a proa começa a subir. Do centro para
+// a proa: pistola, um troço livre, varão, outro troço livre e só depois a caixa dos cabos.
+const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 1.0, rodZ: 1.8 };
 const HOSE = { half: 0.135, height: 0.075, lip: 0.05 }; // a mangueira abraça a borda, que tem 0,23 de largo
 
 /** Meio da borda de bombordo, em cima da madeira. */
@@ -1006,8 +1013,8 @@ function portRail(z) {
 /** Mangueira grossa, cortada ao comprido e pregada na borda: a rede desliza por cima sem prender. */
 function buildRailHose(shop, mats) {
   const { from, to } = WORK_RAIL;
-  const rows = Array.from({ length: 31 }, (_, i) => {
-    const base = portRail(from + ((to - from) * i) / 30);
+  const rows = Array.from({ length: 49 }, (_, i) => {
+    const base = portRail(from + ((to - from) * i) / 48);
     const arch = Array.from({ length: 15 }, (_, c) => {
       const angle = Math.PI * (1 - c / 14);
       return base.add(v3(Math.cos(angle) * HOSE.half, Math.sin(angle) * HOSE.height, 0));
@@ -1266,7 +1273,7 @@ export function createArte(scene, sun) {
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);
-  buildBallast(shop, mats, [-0.56, 0.56].map((x) => [x, HOLD_Y, -2.76, Math.PI / 2])); // na popa, um de cada lado
+  buildBallast(shop, mats, BALLAST);
   buildRailHose(shop, mats);
   buildGun(shop, mats);
   buildRingRod(shop, mats);
