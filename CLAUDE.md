@@ -30,7 +30,7 @@
 - **Cor:** turquesa por fora e por dentro, com borda, bancos e faixas num turquesa mais escuro, fundo vermelho e o nome em branco.
 - **Borda:** larga e plana, para a tripulação ficar de pé.
 - **Cores da rede:** preta e bordô, com uma faixa verde junto às boias. Boias amarelas, grandes e ovais. O monte é mole e irregular.
-- **Amarração (por fazer, só com pedido):** a arte tem uma boia fixa no seu lugar. Ao sair larga-a, ela fica lá, e no fim volta sempre a esse lugar. A arte não tem âncora grande.
+- **Amarração (feita):** a arte tem uma boia só sua, presa ao fundo, sempre no mesmo lugar, ao largo e longe da beira. Amarra-se a ela pela proa em vez de deitar âncora: não tem âncora grande. Ao sair larga-a, a boia fica lá com o cabo, e ao voltar amarra outra vez. A arte nunca encalha nem vem à beira vender: isso é só do dourado.
 - **Varão com cordas perto da proa (por analisar com o utilizador):** por lá passam as argolas e o cabo da artinida. Não pôr até ele explicar.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
@@ -70,8 +70,10 @@
 - Ripas ao comprido por dentro do casco. Sem peixe, por enquanto.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
-- Encalha de proa na beira e fica amarrado com uma corda, enquanto o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, encalhado e amarrado. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
+- **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa para a areia e a proa para o mar**, sem chegar à areia: está sempre a flutuar na água rasa, a subir, descer e balançar com as ondas.
+- **Cabo da popa:** grosso e comprido, amarrado nas duas pontas de trás, uma de cada lado. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
+- Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
+- Feito: o modelo, a flutuar na beira e seguro pelo cabo. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
@@ -91,9 +93,11 @@
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
-- `js/dourado.js`: modelo 3D do dourado, encalhado e amarrado na praia (usa peças de `arte.js`)
+- `js/dourado.js`: modelo 3D do dourado, a flutuar na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
+- `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
+- `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: tripulação sentada nos seus postos (mestre, contramestre e lancheiro)
-- `js/beach.js`: praia, falésia, base e destino do jogador
+- `js/beach.js`: praia, falésia e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado

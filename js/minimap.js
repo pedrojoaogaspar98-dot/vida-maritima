@@ -2,9 +2,9 @@
 
 const RANGE = 260; // metros do centro à margem
 const REFRESH = 0.05; // s entre desenhos
-const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', boat: '#ffffff' };
+const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', buoy: '#ef6a1f', boat: '#ffffff' };
 
-export function createMinimap({ areas, destination }, zones) {
+export function createMinimap({ areas, destination, buoy }, zones) {
   const canvas = document.getElementById('minimap');
   const ctx = canvas.getContext('2d');
   let elapsed = REFRESH;
@@ -32,6 +32,17 @@ export function createMinimap({ areas, destination }, zones) {
     ctx.strokeText(name, x, y + 15);
     ctx.fillStyle = '#fff';
     ctx.fillText(name, x, y + 15);
+  }
+
+  /** Boia de amarração da arte. */
+  function drawBuoy(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = COLORS.buoy;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
   }
 
   /** Círculo da zona e 🐟; apagado enquanto a zona descansa. */
@@ -97,6 +108,7 @@ export function createMinimap({ areas, destination }, zones) {
         const y = toY(zone.z);
         drawZone(zone, x, y, clamp(x), clamp(y), zone.radius * scale);
       }
+      drawBuoy(clamp(toX(buoy.x)), clamp(toY(buoy.z)));
       drawBoat(center, boat.heading);
 
       ctx.fillStyle = '#fff';

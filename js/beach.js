@@ -3,6 +3,7 @@
 const MIN_Z = -700;
 const MAX_Z = -88;
 const LANDING_Z = -220;  // sítio de desembarque
+const DOURADO_Z = LANDING_Z + 10;
 const SHORE_X = 46;      // até aqui o barco flutua; depois encalha na areia
 
 // Perfil da areia, do fundo para terra: x e altura.
@@ -201,9 +202,10 @@ export function createBeach(scene) {
     mapArea: { ...area, type: 'beach' },
     mapMarker: { x: SHORE_X + 8, z: LANDING_Z, icon: '🏖️', name: 'Praia' },
     groundAt,
-    /** Onde o dourado encalha para descarregar, ao lado da arte. */
-    douradoSpot: { x: shoreAt(LANDING_Z + 10, 0.3), z: LANDING_Z + 10 },
-    /** Barco à beira da areia, com a proa virada ao mar. */
-    berth: { position: new BABYLON.Vector3(36, 0, LANDING_Z), heading: -Math.PI / 2 },
+    /** Onde o dourado para, para a venda: a popa na água rasa e o poste do cabo na beira. */
+    douradoSpot: {
+      stern: { x: shoreAt(DOURADO_Z, -1), z: DOURADO_Z },
+      stake: { x: shoreAt(DOURADO_Z + 0.8, 0.75), z: DOURADO_Z + 0.8 },
+    },
   };
 }

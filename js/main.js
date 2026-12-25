@@ -4,6 +4,7 @@ import { createBoat } from './boat.js';
 import { createDourado } from './dourado.js';
 import { createPort } from './port.js';
 import { createBeach } from './beach.js';
+import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
@@ -159,15 +160,16 @@ function start() {
   const ocean = createOcean(scene, environment);
   const port = createPort(scene);
   const beach = createBeach(scene);
-  const boat = createBoat(scene, beach.berth, environment.sun);
+  const boat = createBoat(scene, BERTH, environment.sun);
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
   const colliders = [...port.colliders, beach.collider, dourado.collider];
   const zones = createZones(scene);
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
   const hud = createHud();
+  const mooring = createMooring(scene, boat, hud);
   const minimap = createMinimap({
-    areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker,
+    areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
   }, zones.list);
   const impact = createImpactFeedback();
   const player = { money: START_MONEY };
@@ -179,8 +181,10 @@ function start() {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
-    boat.update(dt, controls.read(), ocean, colliders);
-    dourado.update();
+    const input = controls.read();
+    boat.update(dt, input, ocean, colliders);
+    mooring.update(dt, input, ocean);
+    dourado.update(dt);
     chase.update(dt, ocean);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);

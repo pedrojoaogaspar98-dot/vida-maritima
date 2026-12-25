@@ -1,22 +1,34 @@
 // Dourado: barco de transporte do peixe. Tem o casco da arte, um pouco menor e sem
 // equipamento: só motor, combustível e areia. O interior fica livre para o peixe.
-// Está encalhado na beira, amarrado a uma estaca. Só aparência, por enquanto.
+// Está na beira para a venda, a flutuar na água rasa: popa para a areia, proa para o mar, seguro
+// por um cabo da popa a um poste. Só aparência, por enquanto.
 import {
   HOLD_Y, MOTOR_MOUNT, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman } from './crew.js';
+import { restOnWaves } from './ocean.js';
+import { createRope, sagOf } from './ropes.js';
 
 const SCALE = 0.9;       // tamanho face à arte
-const KEEL_Z = 3.6;      // ponto da quilha que assenta na areia
-const KEEL_Y = -0.36;
-const BOW_UP = 0.075;    // rad, proa levantada pela areia
+const HALF_LENGTH = 3.2; // m, pontos de apoio na água
+const HALF_BEAM = 1.15;
 const BOW_FLOOR_Z = 3.7; // o piso da proa vai daqui até ao pico: mais curto do que o da arte
 const BENCH_Z = 0.1;     // banco atravessado, a meio do barco
 const FORE_BENCH_Z = 2.2; // segundo banco, mais à proa
 const ANCHOR = [-0.08, 4.38]; // x e z da âncora, em cima do piso da proa
 const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
-const STAKE = 7;         // m, da ponta que assenta até à estaca
+const CLEAT = [0.9, 1.25, -4.38]; // onde o cabo prende na popa, um de cada lado
+const JOINT = 0.24;      // parte do caminho até ao poste onde os dois cabos se juntam num só
+const ROPE_RANGE = 220;  // m: de mais longe não se vê o cabo mexer
+// O que mexe o barco: a encosta da onda empurra-o, a ressaca puxa-o para o mar e o cabo segura-o.
+const GRAVITY = 9.81;
+const BACKWASH = 0.22;   // m/s²
+const STRETCH = 7;       // 1/s², força do cabo quando estica
+const DAMPING = 1.6;     // 1/s, o que o cabo esticado trava
+const DRAG = 0.45;       // 1/s, ao comprido
+const SIDE_DRAG = 1.3;   // 1/s, de lado a água resiste mais
+const SIDE_HOLD = 0.35;  // 1/s², o lancheiro mantém-no a direito
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
@@ -115,41 +127,54 @@ function buildAnchor(shop, mats) {
   for (const dz of [0, 0.03, 0.06]) shop.ring(mats.rope, 0.055, 0.026, [knot.x, knot.y, knot.z - dz + 0.02], [Math.PI / 2, 0, 0], 10);
 }
 
-/** Estaca na areia e corda, da roda de proa até ela, descaída com o próprio peso. */
-function buildMooring(scene, mats, from, stake, groundAt) {
+/** Poste fincado na beira, com as voltas do cabo e a ponta que sobra na areia. Devolve o nó. */
+function buildStake(scene, mats, { x, z }, groundAt) {
   const shop = createWorkshop(scene);
-  const ground = groundAt(stake.x, stake.z);
-  shop.cylinder(mats.rust, [0.13, 0.16, 1.5], [stake.x, ground + 0.3, stake.z], [0, 0, 0.12], 10);
-  const knot = v3(stake.x, ground + 0.62, stake.z);
-  const rope = Array.from({ length: 25 }, (_, i) => {
-    const k = i / 24;
-    const at = BABYLON.Vector3.Lerp(from, knot, k);
-    at.y = Math.max(at.y - 1.1 * Math.sin(Math.PI * k), groundAt(at.x, at.z) + 0.05);
-    return at;
-  });
-  shop.tube(mats.rope, rope, 0.028);
-  for (const y of [-0.05, 0, 0.05]) shop.ring(mats.rope, 0.18, 0.05, [knot.x, knot.y + y, knot.z], [0, 0, 0.12], 12);
-  // Ponta que sobra, caída na areia.
-  const tail = [[0, 0], [0.25, 0.3], [0.7, 0.35], [0.9, -0.1], [0.6, -0.4]].map(([dx, dz], i) => {
-    const [x, z] = [knot.x + dx, knot.z + dz];
-    return v3(x, i ? groundAt(x, z) + 0.04 : knot.y, z);
-  });
-  shop.tube(mats.rope, BABYLON.Curve3.CreateCatmullRomSpline(tail, 6).getPoints(), 0.028);
+  const ground = groundAt(x, z);
+  shop.cylinder(mats.rust, [0.17, 0.21, 1.9], [x, ground + 0.35, z], [0, 0, -0.1], 12);
+  const knot = v3(x, ground + 0.7, z);
+  for (const y of [-0.09, 0, 0.09]) shop.ring(mats.rope, 0.25, 0.085, [x, knot.y + y, z], [0, 0, -0.1], 14);
+  const tail = [[0, 0], [0.25, 0.3], [0.7, 0.35], [0.9, -0.1], [0.6, -0.4]].map(([dx, dz], i) => (
+    v3(x + dx, i ? groundAt(x + dx, z + dz) + 0.05 : knot.y, z + dz)));
+  shop.tube(mats.rope, BABYLON.Curve3.CreateCatmullRomSpline(tail, 6).getPoints(), 0.045);
   for (const mesh of shop.finish(null)) mesh.freezeWorldMatrix();
+  return knot;
 }
 
-/** x e z: onde a proa toca na areia. O barco fica com a proa para terra (+x). */
-export function createDourado(scene, { x, z }, groundAt, ocean) {
-  const mats = createHullMaterials(scene);
+/**
+ * Cabo grosso da popa: sai das duas pontas de trás do barco, junta-se num só e vai até ao poste.
+ * Descai com a folga e pousa na água e na areia.
+ */
+function createSternCable(scene, mats, root, knot, length, surfaceAt) {
+  const legs = [-1, 1].map((side) => ({ side, rope: createRope(scene, mats.rope, 0.036) }));
+  const main = createRope(scene, mats.rope, 0.05);
+  const splice = BABYLON.MeshBuilder.CreateSphere('cable-splice', { diameterX: 0.2, diameterY: 0.17, diameterZ: 0.2, segments: 6 }, scene);
+  splice.material = mats.rope;
+  splice.isPickable = false;
+  const [x, y, z] = CLEAT;
+  return () => {
+    const matrix = root.computeWorldMatrix(true);
+    const cleats = legs.map(({ side }) => BABYLON.Vector3.TransformCoordinates(v3(side * x, y, z), matrix));
+    const middle = BABYLON.Vector3.Center(...cleats);
+    const sag = sagOf(BABYLON.Vector3.Distance(middle, knot), length);
+    const at = (k, from) => {
+      const point = BABYLON.Vector3.Lerp(middle, knot, k);
+      if (from) point.addInPlace(from.subtract(middle).scale(1 - k / JOINT));
+      point.y -= 4 * sag * k * (1 - k);
+      if (k > 0.02 && k < 0.99) point.y = Math.max(point.y, surfaceAt(point.x, point.z) + 0.04);
+      return point;
+    };
+    legs.forEach(({ rope }, n) => rope.draw(Array.from({ length: 13 }, (_, i) => at((JOINT * i) / 12, cleats[n]))));
+    main.draw(Array.from({ length: 25 }, (_, i) => at(JOINT + ((1 - JOINT) * i) / 24)));
+    splice.position.copyFrom(at(JOINT));
+  };
+}
 
-  // O nó está na ponta que assenta: é à volta dela que o barco baloiça.
+/** stern: onde fica a popa, na água rasa. stake: o poste, na beira. A proa fica virada para o mar. */
+export function createDourado(scene, { stern, stake }, groundAt, ocean) {
+  const mats = createHullMaterials(scene);
   const root = new BABYLON.TransformNode('dourado', scene);
-  root.position.set(x, groundAt(x, z) - 0.06, z); // um pouco enterrado
-  root.rotation.set(-BOW_UP, Math.PI / 2, 0);
   root.scaling.setAll(SCALE);
-  const body = new BABYLON.TransformNode('dourado-body', scene);
-  body.parent = root;
-  body.position.set(0, -KEEL_Y, -KEEL_Z);
 
   const shop = createWorkshop(scene);
   buildHull(shop, mats, { sternWall: STERN_WALL, bowWall: false });
@@ -165,35 +190,67 @@ export function createDourado(scene, { x, z }, groundAt, ocean) {
   // Roda de proa a fechar o casco, de cima até à quilha.
   const forefoot = [3.8, 4.2, 4.6, 5, 5.25, 5.42].map((d) => v3(0, closestSection(d).keel, d));
   shop.tube(mats.trim, [...forefoot, v3(0, 0.75, 5.5), v3(0, 1.4, 5.5), v3(0, 2.05, 5.5)], 0.05);
-  // Corda dada à volta da roda de proa.
-  for (const y of [0, 0.05]) shop.ring(mats.rope, 0.27, 0.05, [0, 1.95 + y, 5.6], [0.42, 0, 0], 14);
-  shop.finish(body);
+  // Voltas do cabo nas duas pontas de trás, à volta da borda.
+  for (const side of [-1, 1]) {
+    for (const dz of [-0.05, 0.02, 0.09]) shop.ring(mats.rope, 0.2, 0.07, [side * CLEAT[0], CLEAT[1] - 0.06, CLEAT[2] + dz], [Math.PI / 2, 0, 0], 12);
+  }
+  shop.finish(root);
 
   const outboard = buildOutboard(scene, mats);
-  outboard.node.parent = body;
+  outboard.node.parent = root;
   outboard.node.position.copyFrom(MOTOR_MOUNT);
   for (const mesh of outboard.submerged) mesh.setEnabled(false);
-  createFuelHose(scene, mats, body, outboard.node);
-  createBoatman(scene, body, outboard.node, SCALE);
+  createFuelHose(scene, mats, root, outboard.node);
+  createBoatman(scene, root, outboard.node, SCALE);
 
-  const bow = BABYLON.Vector3.TransformCoordinates(v3(0, 1.97, 5.66), body.computeWorldMatrix(true));
-  buildMooring(scene, mats, bow, { x: x + STAKE, z: z + 1.6 }, groundAt);
+  // Parado, o cabo está quase esticado e a popa aponta para o poste.
+  const aft = -CLEAT[2] * SCALE;
+  const seaward = Math.atan2(stern.x - stake.x, stern.z - stake.z);
+  const home = v3(stern.x + Math.sin(seaward) * aft, 0, stern.z + Math.cos(seaward) * aft);
+  const reach = Math.hypot(stern.x - stake.x, stern.z - stake.z);
+  const knot = buildStake(scene, mats, stake, groundAt);
+  const length = Math.hypot(reach, knot.y - CLEAT[1] * SCALE);
+  const surfaceAt = (x, z) => Math.max(ocean.heightAt(x, z), groundAt(x, z));
+  const drawCable = createSternCable(scene, mats, root, knot, length, surfaceAt);
 
-  const middle = x - KEEL_Z * SCALE;
+  const position = root.position.copyFrom(home);
+  const speed = { x: 0, z: 0 };
+  let heading = seaward;
+  let [pitch, roll] = [0, 0];
+
+  /** A vaga leva-o e trá-lo; o cabo só puxa quando estica. */
+  function drift(dt) {
+    const slope = (dx, dz) => (ocean.heightAt(position.x + dx, position.z + dz) - ocean.heightAt(position.x - dx, position.z - dz)) / 6;
+    const [sx, sz] = [position.x - Math.sin(heading) * aft - stake.x, position.z - Math.cos(heading) * aft - stake.z];
+    const distance = Math.hypot(sx, sz);
+    const away = { x: sx / distance, z: sz / distance };
+    const leaving = speed.x * away.x + speed.z * away.z;
+    let pull = 0;
+    if (distance > reach) pull = (distance - reach) * STRETCH + Math.max(0, leaving) * DAMPING;
+    else if (distance < reach - 1.2) pull = (distance - reach + 1.2) * 2; // a areia não o deixa subir
+    speed.x += (away.x * (BACKWASH - pull) - GRAVITY * slope(3, 0) - speed.x * DRAG) * dt;
+    speed.z += (away.z * (BACKWASH - pull) - GRAVITY * slope(0, 3) - speed.z * SIDE_DRAG - (position.z - home.z) * SIDE_HOLD) * dt;
+    position.x += speed.x * dt;
+    position.z += speed.z * dt;
+    const outward = Math.atan2(position.x - stake.x, position.z - stake.z);
+    heading += (outward - heading) * (1 - Math.exp(-0.8 * dt));
+  }
 
   return {
-    /** Retângulo sólido, para os outros barcos não o atravessarem. */
-    collider: { minX: middle - 4.6 * SCALE, maxX: x + 2, minZ: z - 1.3 * SCALE, maxZ: z + 1.3 * SCALE },
-    /** A popa está na água e mexe um pouco com as ondas; a proa fica presa na areia. */
-    update() {
-      const wave = ocean.heightAt(x - 7, z);
-      root.rotation.x = -BOW_UP + wave * 0.035;
-      root.rotation.z = (ocean.heightAt(x - 5, z + 1) - ocean.heightAt(x - 5, z - 1)) * 0.04;
-      const pitch = root.rotation.x;
-      ocean.moor({
-        x: middle, z, heading: Math.PI / 2, scale: SCALE,
-        level: root.position.y / SCALE - KEEL_Y + pitch * KEEL_Z, pitch,
-      });
+    /** Retângulo sólido, com o cabo, para os outros barcos não o atravessarem. */
+    collider: { minX: home.x - 5.9 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
+
+    /** A flutuar: sobe, desce, balança e anda preso ao cabo. */
+    update(dt) {
+      drift(dt);
+      const rest = restOnWaves(ocean, position, heading, HALF_LENGTH, HALF_BEAM);
+      const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
+      position.y = follow(position.y, rest.level, 8);
+      pitch = follow(pitch, rest.pitch, 5);
+      roll = follow(roll, rest.roll, 4);
+      root.rotation.set(pitch, heading, roll);
+      ocean.moor({ x: position.x, z: position.z, heading, scale: SCALE, level: position.y / SCALE, pitch, roll });
+      if (BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) drawCable();
     },
   };
 }

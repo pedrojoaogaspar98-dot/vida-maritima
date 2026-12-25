@@ -51,23 +51,24 @@ uniform vec3 zenithColor;
 uniform float fogDensity;
 uniform vec4 boat;        // x, z, sin(rumo), cos(rumo)
 uniform float boatSpeed;
-uniform vec4 moored;      // barco encalhado: x, z, sin(rumo), cos(rumo)
-uniform vec3 mooredFit;    // escala, nível e inclinação
+uniform vec4 moored;      // dourado, na beira: x, z, sin(rumo), cos(rumo)
+uniform vec4 mooredFit;    // escala, nível, inclinação e adorno
 uniform sampler2D ripples;
 
-// Dentro do casco encalhado, à altura desta água? Segue as medidas de SECTIONS, em arte.js.
+// Dentro do casco do dourado, à altura desta água? Segue as medidas de SECTIONS, em arte.js.
 bool insideMoored() {
   vec2 d = (vPos.xz - moored.xy) / mooredFit.x;
   float a = d.x * moored.z + d.y * moored.w;
   if (a < -4.45 || a > 5.4) return false;
+  float side = d.x * moored.w - d.y * moored.z;
   float fore = max(a, 0.0) / 5.5;
   float aft = min(a, 0.0) / 4.5;
   float beam = 1.4 * (1.0 - pow(fore, 2.6)) - 0.35 * aft * aft;
   float keel = -0.55 + 1.1 * pow(fore, 4.0) + 0.2 * aft * aft;
   float rail = 1.2 + 0.92 * fore * fore;
-  float y = vPos.y / mooredFit.x - mooredFit.y + mooredFit.z * a;
+  float y = vPos.y / mooredFit.x - mooredFit.y + mooredFit.z * a - mooredFit.w * side;
   float t = pow(clamp((y - keel) / (rail - keel), 0.0, 1.0), 0.87);
-  return abs(d.x * moored.w - d.y * moored.z) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.03;
+  return abs(side) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.03;
 }
 
 void main() {
@@ -179,6 +180,20 @@ function createRippleTexture(scene) {
   return texture;
 }
 
+/** Como um casco assenta nas ondas: altura, inclinação (proa) e adorno (lado). */
+export function restOnWaves(ocean, { x, z }, heading, halfLength, halfBeam) {
+  const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+  const bow = ocean.heightAt(x + sin * halfLength, z + cos * halfLength);
+  const aft = ocean.heightAt(x - sin * halfLength, z - cos * halfLength);
+  const right = ocean.heightAt(x + cos * halfBeam, z - sin * halfBeam);
+  const left = ocean.heightAt(x - cos * halfBeam, z + sin * halfBeam);
+  return {
+    level: (bow + aft + right + left) / 4,
+    pitch: -Math.atan2(bow - aft, 2 * halfLength),
+    roll: Math.atan2(right - left, 2 * halfBeam) * 1.3,
+  };
+}
+
 export function createOcean(scene, environment) {
   const mesh = createGridMesh(scene);
   const material = new BABYLON.ShaderMaterial('ocean', scene, {
@@ -227,12 +242,13 @@ export function createOcean(scene, environment) {
       material.setVector4('ripple', ripple);
     },
 
-    /** Centra a malha no barco e atualiza espuma e reflexos. */
     /** Tira a água de dentro de um barco aberto que está parado na beira. */
-    moor({ x, z, heading, scale, level, pitch }) {
+    moor({ x, z, heading, scale, level, pitch, roll }) {
       material.setVector4('moored', new BABYLON.Vector4(x, z, Math.sin(heading), Math.cos(heading)));
-      material.setVector3('mooredFit', new BABYLON.Vector3(scale, level, pitch));
+      material.setVector4('mooredFit', new BABYLON.Vector4(scale, level, pitch, roll));
     },
+
+    /** Centra a malha no barco e atualiza espuma e reflexos. */
     follow(boat, eye) {
       const { x, z } = boat.position;
       mesh.position.x = Math.round(x / CELL) * CELL;
