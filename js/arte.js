@@ -385,11 +385,39 @@ export function createWorkshop(scene) {
   };
 }
 
-/** Pé e topo da roda de proa; o topo passa um pouco acima da borda. */
-function stemEnds() {
-  const tip = sectionAt(1);
-  const [foot, rail] = [0, 1].map((t) => v3(0, hullPoint(tip, t, 1).y, hullPoint(tip, t, 1).z));
-  return [foot, rail.add(rail.subtract(foot).normalize().scale(0.16))];
+// Salto da proa: onde a borracha acaba, a borda sobe o dobro da grossura dela, numa rampa curta, e segue assim até à ponta.
+const BULWARK = { height: 0.27, ramp: 0.21 };
+// Roda de proa vista de lado, em z e y: ponta, trás do topo, trás do pé e pé.
+const STEM = { tip: [4.64, 2.07], top: [4.42, 2.07], heel: [3.09, 0.38], foot: [3.15, 0.26] };
+
+/** Borda alta da proa, dos dois lados: tábua da cor do casco com uma madeira escura por cima. */
+function buildBulwark(shop, mats) {
+  const steps = [0, 0.5, 1, 1.02, ...Array.from({ length: 14 }, (_, i) => 1.02 + ((i + 1) / 14) * ((TIP_Z - RISE_Z) / BULWARK.ramp - 1.02))];
+  const ribs = steps.map((k) => closestSection(RISE_Z + k * BULWARK.ramp));
+  // Quanto mais perto da ponta, mais a tábua se inclina para a frente, com a roda de proa.
+  const at = (s, side, inward, up) => {
+    const lift = BULWARK.height * Math.min(1, (s.z - RISE_Z) / BULWARK.ramp) * up;
+    const lean = Math.max(0, (s.z - RISE_Z) / (TIP_Z - RISE_Z)) ** 1.5 * 1.05;
+    return v3(side * Math.max(0, s.beam + inward), s.rail + 0.08 + lift, s.z + lift * lean);
+  };
+  for (const side of [-1, 1]) {
+    const line = (inward, up, drop = 0) => ribs.map((s) => at(s, side, inward, up).add(v3(0, -drop, 0)));
+    shop.surface(side > 0 ? mats.hullRight : mats.hullLeft, [line(0.035, 0), line(0.035, 1)], 1, 1, [0.91, 0.99]);
+    shop.surface(mats.inside, [line(-0.11, 0), line(-0.11, 1)], 2, 0.2);
+    const [inTop, outTop, outLow, inLow] = [line(-0.14, 1, -0.005), line(0.06, 1, -0.005), line(0.06, 1, 0.07), line(-0.14, 1, 0.07)];
+    for (const face of [[inTop, outTop], [outTop, outLow], [outLow, inLow], [inLow, inTop]]) shop.surface(mats.trim, face);
+  }
+}
+
+/** Roda de proa inclinada, de topo direito, no seguimento da quilha. */
+function buildStem(shop, mats, sections) {
+  const corner = (side, [z, y]) => v3(side * 0.075, y, z);
+  const { tip, top, heel, foot } = STEM;
+  for (const side of [-1, 1]) shop.surface(mats.trim, [[corner(side, tip), corner(side, foot)], [corner(side, top), corner(side, heel)]]);
+  for (const [from, to] of [[tip, foot], [tip, top], [top, heel], [heel, foot]]) {
+    shop.surface(mats.trim, [[corner(-1, from), corner(1, from)], [corner(-1, to), corner(1, to)]]);
+  }
+  shop.tube(mats.trim, sections.filter((s) => s.z > RISE_Z).map((s) => hullPoint(s, 0, 1)).map((p) => v3(0, p.y, p.z)), 0.05);
 }
 
 /** Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. */
@@ -414,11 +442,8 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
 
   buildTransom(shop, mats, sections[0]);
 
-  // Roda de proa inclinada, no seguimento da quilha, que sobe em curva.
-  const [foot, head] = stemEnds();
-  const stem = head.subtract(foot);
-  shop.box(mats.trim, [0.15, stem.length(), 0.18], BABYLON.Vector3.Center(foot, head).asArray(), [Math.atan2(stem.z, stem.y), 0, 0]);
-  shop.tube(mats.trim, sections.filter((s) => s.z > RISE_Z).map((s) => hullPoint(s, 0, 1)).map((p) => v3(0, p.y, p.z)), 0.05);
+  buildStem(shop, mats, sections);
+  buildBulwark(shop, mats);
 
   // Fundos: mais baixos na popa e na proa, que são espaços de carga.
   const bottom = (from, to, y) => {
@@ -698,6 +723,16 @@ function buildShackle(shop, mats, at, along = 0) {
   return step(0.19);
 }
 
+// Reforço de madeira por cima da borda de estibordo.
+const COAMING = 0.085;
+function buildCoaming(shop, mats) {
+  const ribs = Array.from({ length: 31 }, (_, i) => closestSection(-4.1 + (i / 30) * (RISE_Z + 4.1)));
+  const line = (inward, up) => ribs.map((s) => v3(s.beam + inward, s.rail + 0.075 + up, s.z));
+  const corners = [line(-0.12, 0), line(-0.12, COAMING), line(0.05, COAMING), line(0.05, 0)];
+  for (let i = 0; i < 3; i++) shop.surface(mats.trim, [corners[i], corners[i + 1]]);
+  for (const k of [0, ribs.length - 1]) shop.surface(mats.trim, [[corners[0][k], corners[1][k]], [corners[3][k], corners[2][k]]]);
+}
+
 /**
  * Passa-cabos de rolos em cima da borda, à altura e no enfiamento do cabeço do guincho.
  */
@@ -705,7 +740,7 @@ function buildFairlead(shop, mats, head) {
   const out = v3(Math.cos(WINCH.turn), 0, -Math.sin(WINCH.turn));   // do cabeço para a borda
   const fore = v3(Math.sin(WINCH.turn), 0, Math.cos(WINCH.turn));   // ao longo do eixo do cabeço
   const rail = closestSection(head.z + 0.07);
-  const top = rail.rail + 0.08;
+  const top = rail.rail + 0.08 + COAMING;
   const center = head.add(out.scale((rail.beam - 0.03 - head.x) / out.x));
   const at = (u, y, w) => {
     const p = center.add(out.scale(u)).add(fore.scale(w));
@@ -720,8 +755,8 @@ function buildFairlead(shop, mats, head) {
   shop.cylinder(mats.motorTrim, [0.055, 0.055, 0.2], at(0, 0.047, 0), [Math.PI / 2, WINCH.turn, 0], 16);
   for (const w of [-0.075, 0.075]) {
     shop.box(mats.metal, [0.08, 0.06, 0.022], at(0, 0.04, w * 1.42), turn);
-    shop.cylinder(mats.motorTrim, [0.05, 0.05, 0.15], at(0, 0.14, w), [0, 0, 0], 16);
-    shop.cylinder(mats.metal, [0.075, 0.075, 0.018], at(0, 0.222, w), [0, 0, 0], 16);
+    shop.cylinder(mats.motorTrim, [0.05, 0.05, 0.08], at(0, 0.1, w), [0, 0, 0], 16);
+    shop.cylinder(mats.metal, [0.075, 0.075, 0.018], at(0, 0.148, w), [0, 0, 0], 16);
   }
 }
 
@@ -767,8 +802,8 @@ function buildNetLines(shop, mats, ends, winch) {
  * barco parado, o cabo está solto da rede e do guincho.
  */
 function buildCableBox(shop, mats) {
-  const height = 0.46; // passa a borda, para se ver de lado
-  const [aft, fore, inner] = [1.74, 2.44, -0.31];
+  const height = 0.42;
+  const [aft, fore, inner] = [1.79, 2.34, -0.31];
   const y = Math.max(bowDeckY(aft), bowDeckY(fore));
   // O lado de fora acompanha a curva do casco.
   const outer = (z) => 0.07 - widthAt(closestSection(z), y);
@@ -792,7 +827,7 @@ function buildCableBox(shop, mats) {
     return [inner - half + u * (half - 0.04), (aft + fore) / 2 + v * ((fore - aft) / 2 - 0.04)];
   };
   const [rounds, steps, end] = [6.5, 48, (-3 * Math.PI) / 4];
-  const top = y + height - 0.03;
+  const top = y + height + 0.01; // cheia: as voltas passam o rebordo, e o cabo vê-se de lado
   const layer = (level) => Array.from({ length: rounds * steps + 1 }, (_, i) => {
     const k = i / (rounds * steps);
     const angle = end + (1 - k) * rounds * 2 * Math.PI;
@@ -800,7 +835,7 @@ function buildCableBox(shop, mats) {
     const [x, z] = inside(squash(Math.cos(angle)) * size, squash(Math.sin(angle)) * size);
     return v3(x, level, z);
   });
-  shop.tube(mats.hawser, layer(top - 0.045), 0.026);
+  for (const under of [0.045, 0.09]) shop.tube(mats.hawser, layer(top - under), 0.026);
 
   // A ponta, com a manilha, fica pousada em cima das voltas.
   const spiral = layer(top);
@@ -852,10 +887,8 @@ function buildBow(shop, mats) {
   shop.cylinder(mats.trim, [0.09, 0.14, mastTop - deck - 0.05], [0, (mastTop + deck + 0.05) / 2, mastZ], [0, 0, 0], 12);
   // Fios: um da frente, atado ao pico, e um de cada lado, presos ao piso junto ao poste.
   const top = v3(0, mastTop - 0.1, mastZ);
-  const [foot, head] = stemEnds();
-  const lashing = BABYLON.Vector3.Lerp(foot, head, 0.95);
-  shop.tube(mats.rope, [top, lashing.add(v3(0, 0.02, -0.08))], 0.014);
-  shop.box(mats.rope, [0.17, 0.05, 0.2], lashing.asArray(), [Math.atan2(head.z - foot.z, head.y - foot.y), 0, 0]);
+  shop.tube(mats.rope, [top, v3(0, 1.76, 4.11)], 0.014);
+  shop.ring(mats.metal, 0.07, 0.018, [0, 1.74, 4.13], [0, 0, Math.PI / 2], 12);
   for (const x of [-0.255, 0.28]) { // entre o poste e a caixa dos cabos, e entre o poste e o guincho
     const z = mastZ + 0.18;
     const deckY = bowDeckY(z);
@@ -1061,7 +1094,7 @@ function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
 // Borda de trabalho: bombordo. A mangueira vai da popa até onde a proa começa a subir. Do centro para
 // a proa: pistola, um troço livre, varão, outro troço livre e só depois a caixa dos cabos.
 const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 0, rodZ: 0.78 };
-const HOSE = { half: 0.165, height: 0.12, lip: 0.12 }; // a mangueira abraça a borda, que tem 0,23 de largo
+const HOSE = { half: 0.135, height: 0.03, lip: 0.105 }; // a mangueira abraça a borda, que tem 0,23 de largo
 
 /** Meio da borda de bombordo, em cima da madeira. */
 function portRail(z) {
@@ -1084,36 +1117,29 @@ function buildRailHose(shop, mats) {
   shop.surface(mats.hose, rows);
   // Topos: a espessura da borracha.
   for (const row of [rows[0], rows[rows.length - 1]]) {
-    shop.surface(mats.hose, [row, row.map((p) => v3(p.x, Math.min(p.y, portRail(p.z).y - 0.01), p.z))]);
+    shop.surface(mats.hose, [row, row.map((p) => v3(p.x, Math.min(p.y, portRail(p.z).y - 0.06), p.z))]);
   }
+  // Pregos só do lado de dentro.
   for (let z = from + 0.12; z < to; z += 0.34) {
-    for (const side of [-1, 1]) {
-      const nail = portRail(z).add(v3(side * (HOSE.half + 0.002), -0.022, 0));
-      shop.cylinder(mats.metal, [0.026, 0.026, 0.01], nail.asArray(), [0, 0, Math.PI / 2], 8);
-    }
+    shop.cylinder(mats.metal, [0.026, 0.026, 0.01], portRail(z).add(v3(HOSE.half + 0.002, -0.04, 0)).asArray(), [0, 0, Math.PI / 2], 8);
   }
 }
 
 /** Pistola: U invertido, baixo e estreito, na borda. É por dentro dela que há de passar a artinida. */
 function buildGun(shop, mats) {
   const base = portRail(WORK_RAIL.gunZ).add(v3(0, HOSE.height, 0));
-  const [half, height] = [0.085, 0.23];
-  shop.box(mats.metal, [0.07, 0.03, 0.28], base.add(v3(0, -0.006, 0)).asArray());
+  const [half, height] = [0.083, 0.31];
   const bend = Array.from({ length: 13 }, (_, i) => {
     const angle = Math.PI * (1 - i / 12);
     return base.add(v3(0, height - half + Math.sin(angle) * half, Math.cos(angle) * half));
   });
   shop.tube(mats.motorTrim, [base.add(v3(0, 0, -half)), ...bend, base.add(v3(0, 0, half))], 0.02, 10);
-  for (const side of [-1, 1]) {
-    shop.cylinder(mats.motorTrim, [0.024, 0.024, 0.014], base.add(v3(0, 0.014, side * 0.12)).asArray(), [0, 0, 0], 6);
-  }
 }
 
 /** Varão: pau curto e fino, em pé na borda, onde se hão de enfiar as argolas. */
 function buildRingRod(shop, mats) {
   const base = portRail(WORK_RAIL.rodZ).add(v3(0, HOSE.height - 0.01, 0));
-  const height = 0.62;
-  shop.cylinder(mats.white, [0.075, 0.1, 0.03], base.add(v3(0, 0.012, 0)).asArray(), [0, 0, 0], 14);
+  const height = 0.72;
   shop.cylinder(mats.white, [0.036, 0.046, height], base.add(v3(0, height / 2, 0)).asArray(), [0, 0, 0], 12);
   shop.sphere(mats.white, 0.036, base.add(v3(0, height, 0)).asArray(), 6);
 }
@@ -1258,11 +1284,14 @@ export function buildOutboard(scene, mats, { raised = false } = {}) {
   shop.cylinder(mats.metal, [0.05, 0.05, 0.12], [FUEL_INLET.x, FUEL_INLET.y, FUEL_INLET.z - 0.03], [Math.PI / 2, 0, 0], 12);
   // Cana do leme, comprida, com punho de borracha.
   const tiller = createWorkshop(scene);
-  tiller.tube(mats.motor, [v3(-0.04, 0.68, -0.1), v3(-0.03, 0.72, 0.12), v3(0, 0.8, 0.62)], 0.045, 10);
-  tiller.tube(mats.rubber, [v3(0, 0.79, 0.6), v3(0, 0.885, 1.18)], 0.034, 12);
+  tiller.tube(mats.motor, BABYLON.Curve3.CreateCatmullRomSpline([
+    v3(-0.03, 0.72, -0.04), v3(-0.02, 1.0, -0.03), v3(0, 1.06, 0.02), v3(0, 1.105, 0.24), v3(0, 1.085, 0.5), v3(0, 0.98, 0.68),
+  ], 5).getPoints(), 0.03, 10);
+  tiller.cylinder(mats.motor, [0.03, 0.03, 0.2], [0, 1.0, 0.2], [0, 0, 0], 8); // apoio da cana
+  tiller.tube(mats.rubber, [v3(0, 0.99, 0.64), v3(0, 0.93, 1.18)], 0.034, 12);
   for (let i = 0; i < 5; i++) {
     const k = 0.35 + i * 0.13;
-    tiller.ring(mats.rubber, 0.07, 0.012, [0, 0.79 + 0.095 * k, 0.6 + 0.58 * k], [Math.PI / 2 - 0.17, 0, 0], 12);
+    tiller.ring(mats.rubber, 0.07, 0.012, [0, 0.99 - 0.06 * k, 0.64 + 0.54 * k], [Math.PI / 2 + 0.11, 0, 0], 12);
   }
 
   const hinge = new BABYLON.TransformNode('tiller-hinge', scene);
@@ -1327,6 +1356,7 @@ export function createArte(scene, sun) {
   shop.place(winchShop, winch);
   buildNetLines(shop, mats, netEnds, winch);
   winch.computeWorldMatrix(true);
+  buildCoaming(shop, mats);
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);

@@ -6,14 +6,14 @@ const SHIN = 0.42;
 const UPPER_ARM = 0.3;
 const FOREARM = 0.29;
 const SHOULDER = { x: 0.19, y: 0.45 };
-const GRIP = [0, 0.812, 0.74];  // onde a mão agarra a cana, nas medidas do motor
+const GRIP = [0, 0.975, 0.76];  // onde a mão agarra a cana, nas medidas do motor
 const MAX_LEAN = 0.5;           // rad, até onde o corpo se inclina para chegar à cana
 
 const OUTFITS = {
   // Fato impermeável laranja completo.
   master: { skin: '#5a3a28', jacket: '#e4571f', trousers: '#e4571f', hat: '#1d2b45', bib: false },
-  // Casaco caqui e calças impermeáveis azuis.
-  mate: { skin: '#4a2f21', jacket: '#8d8468', trousers: '#24477f', hat: '#22242a', bib: false },
+  // Camisola verde-clara de manga curta e calças impermeáveis azuis.
+  mate: { skin: '#4a2f21', jacket: '#8f9676', shortSleeves: true, trousers: '#24477f', hat: '#22242a', bib: false },
   // Camisola escura e jardineiras laranja.
   boatman: { skin: '#573726', jacket: '#2b3145', trousers: '#e8641f', hat: '#b3261e', bib: true },
 };
@@ -103,8 +103,12 @@ function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib }) {
 }
 
 /** Troço de um membro, direito ao longo de +y e com pontas redondas. */
-function buildSegment(scene, parent, hex, length, [from, to], hand = null) {
+function buildSegment(scene, parent, hex, length, [from, to], hand = null, sleeve = null) {
   const parts = createParts(scene);
+  if (sleeve) {
+    parts.tube(sleeve, [[0, 0, 0], [0, length * 0.3, 0], [0, length * 0.55, 0]], [from + 0.008, from + 0.008, from + 0.006]);
+    parts.ball(sleeve, [from * 2 + 0.016, from * 2 + 0.016, from * 2 + 0.016], [0, 0, 0]);
+  }
   parts.tube(hex, [[0, 0, 0], [0, length * 0.45, 0], [0, length, 0]], [from, (from + to) / 2 + 0.004, to]);
   parts.ball(hex, [from * 2, from * 2, from * 2], [0, 0, 0]);
   if (hand) parts.ball(hand, [0.075, 0.1, 0.055], [0, length + 0.02, 0]);
@@ -178,8 +182,10 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, si
   legs.isPickable = false;
 
   const arms = sides.map(() => [
-    buildSegment(scene, holder, outfit.jacket, UPPER_ARM, [0.066, 0.052]),
-    buildSegment(scene, holder, outfit.jacket, FOREARM, [0.05, 0.036], outfit.skin),
+    outfit.shortSleeves
+      ? buildSegment(scene, holder, outfit.skin, UPPER_ARM, [0.06, 0.046], null, outfit.jacket)
+      : buildSegment(scene, holder, outfit.jacket, UPPER_ARM, [0.066, 0.052]),
+    buildSegment(scene, holder, outfit.shortSleeves ? outfit.skin : outfit.jacket, FOREARM, [0.05, 0.036], outfit.skin),
   ]);
 
   const shoulderAt = (i, [pitch, turn, roll]) => BABYLON.Vector3.TransformCoordinates(
