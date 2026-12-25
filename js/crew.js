@@ -1,5 +1,6 @@
 // Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa da arte e dá a direção; o contramestre
-// leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda.
+// leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda. Quem trabalha de pé
+// (createWorker) é mexido por quem o usa: ver salabardo.js.
 
 const THIGH = 0.44;
 const SHIN = 0.42;
@@ -16,6 +17,11 @@ const OUTFITS = {
   mate: { skin: '#4a2f21', jacket: '#8f9676', shortSleeves: true, trousers: '#24477f', hat: '#22242a', bib: false },
   // Camisola escura e jardineiras laranja.
   boatman: { skin: '#573726', jacket: '#2b3145', trousers: '#e8641f', hat: '#b3261e', bib: true },
+  // Quem trabalha de pé: impermeáveis laranja e azuis, com cores diferentes para se distinguirem.
+  orange: { skin: '#4d3222', jacket: '#e4571f', trousers: '#e4571f', hat: '#22242a', bib: false },
+  blue: { skin: '#5a3a28', jacket: '#24539a', trousers: '#24539a', hat: '#d9a322', bib: false },
+  bibBlue: { skin: '#432a1d', jacket: '#7d8a90', trousers: '#24477f', hat: '#b3261e', bib: true },
+  bibOrange: { skin: '#573726', jacket: '#39424c', trousers: '#e8641f', hat: '#e9e3d2', bib: true },
 };
 const BOOTS = '#17181a';
 
@@ -139,7 +145,7 @@ function aim(mesh, a, b, length) {
  * Pessoa sentada, nas medidas do barco. seat: ancas; turn: para onde estão viradas.
  * Pernas, esquerda e direita: ou feet (tornozelos pousados), ou hanging (direções da coxa e da canela, com os pés no ar).
  */
-function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, size = 1 }) {
+function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, standing = false, size = 1 }) {
   const holder = new BABYLON.TransformNode('crew', scene);
   holder.parent = parent;
   holder.position.copyFrom(seat);
@@ -160,7 +166,7 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, si
       ankle = knee.add(direction(hanging[i].shin).normalize().scale(SHIN));
     } else {
       ankle = local(feet[i]);
-      knee = bend(hip, ankle, THIGH, SHIN, v3(side * 0.12, 1, 0.25));
+      knee = bend(hip, ankle, THIGH, SHIN, standing ? v3(side * 0.15, 0, 1) : v3(side * 0.12, 1, 0.25));
     }
     aim(buildSegment(scene, holder, outfit.trousers, THIGH, [0.09, 0.068]), hip, knee, THIGH);
     aim(buildSegment(scene, holder, outfit.trousers, SHIN, [0.066, 0.062]), knee, ankle, SHIN);
@@ -192,6 +198,7 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, si
     v3(sides[i] * SHOULDER.x, SHOULDER.y, 0), BABYLON.Matrix.RotationYawPitchRoll(turn, pitch, roll));
 
   return {
+    holder,
     knees,
     local,
     shoulderAt,
@@ -205,6 +212,47 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, si
         aim(arms[i][0], shoulder, elbow, UPPER_ARM);
         aim(arms[i][1], elbow, hand, FOREARM);
       });
+    },
+  };
+}
+
+/**
+ * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
+ * stand(x, y, z) põe-lhe os pés; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
+ * a dobrar e a rodar o corpo só o preciso.
+ */
+export function createWorker(scene, parent, outfit, { turn = 0, size = 1 }) {
+  const HIP = 0.9; // das solas às ancas, com os joelhos um pouco dobrados
+  const person = createPerson(scene, parent, OUTFITS[outfit], {
+    seat: v3(0, 0, 0), turn, size, standing: true,
+    feet: [[-0.17, 0.1], [0.17, -0.06]].map(([x, z]) => v3(
+      (x * Math.cos(turn) + z * Math.sin(turn)) * size, (0.085 - HIP) * size, (z * Math.cos(turn) - x * Math.sin(turn)) * size)),
+  });
+  const { holder } = person;
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const full = (UPPER_ARM + FOREARM) * 0.98;
+  const local = (p) => {
+    const [x, y, z] = [p.x - holder.position.x, p.y - holder.position.y, p.z - holder.position.z];
+    return v3((x * cos - z * sin) / size, y / size, (x * sin + z * cos) / size);
+  };
+  return {
+    meshes: person.meshes,
+    holder,
+    stand(x, y, z) { holder.position.set(x, y + HIP * size, z); },
+    reach(left, right, lean = 0) {
+      const hands = [local(left), local(right)];
+      const yaw = Math.max(-1.1, Math.min(1.1, 0.75 * Math.atan2(hands[0].x + hands[1].x, Math.max(0.15, hands[0].z + hands[1].z))));
+      const far = (pitch) => Math.max(...hands.map((hand, i) => BABYLON.Vector3.Distance(person.shoulderAt(i, [pitch, yaw, 0]), hand)));
+      // Dobra-se para a frente só enquanto isso o aproxima.
+      let pitch = lean;
+      while (pitch < 0.9 && far(pitch) > full && far(pitch + 0.02) < far(pitch)) pitch += 0.02;
+      // O que ainda ficar longe agarra-se mais perto, para o braço não esticar.
+      hands.forEach((hand, i) => {
+        const shoulder = person.shoulderAt(i, [pitch, yaw, 0]);
+        const line = hand.subtract(shoulder);
+        if (line.length() > full) hand.copyFrom(shoulder.add(line.normalize().scale(full)));
+      });
+      person.pose([pitch, yaw, 0], hands);
     },
   };
 }

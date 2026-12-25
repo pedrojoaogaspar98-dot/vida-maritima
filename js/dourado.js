@@ -8,8 +8,11 @@ import {
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
+import { createSwarm } from './catch.js';
 import { restOnWaves } from './ocean.js';
+import { createPile } from './pile.js';
 import { createRope, sagOf } from './ropes.js';
+import { createUnloaders } from './salabardo.js';
 
 const SCALE = 0.9;       // tamanho face à arte
 const HALF_LENGTH = 3.2; // m, pontos de apoio na água
@@ -42,6 +45,8 @@ const TURN = 0.32;       // rad/s
 const GONE = 170;        // m da arte: já se perdeu de vista
 const SETTLE = 0.13;     // m que afunda carregado
 const FULL_LOAD = 400;   // kg
+const FISH = 520;        // peixes à vista por cima do monte
+const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
@@ -244,6 +249,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     };
   });
   sailing.show(false);
+  const pile = createPile(createSwarm(scene, 'hold-fish', FISH), FISH, root);
+  const men = createUnloaders(scene, root, 1 / SCALE, pile);
+  let scooping = { k: 0, from: null };
 
   // Parado, o cabo está quase esticado e a popa aponta para o poste.
   const aft = -BITT.z * SCALE;
@@ -346,7 +354,12 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       trip = pace = 0;
       mode = 'leaving';
     },
-    setLoad(kg) { load = Math.min(1, kg / FULL_LOAD); },
+    setLoad(kg) {
+      load = Math.min(1, kg / FULL_LOAD);
+      pile.setLoad(kg);
+    },
+    /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
+    scoop(k, from) { scooping = { k, from }; },
 
     /** Retângulo sólido, com o cabo, para os outros barcos não o atravessarem. */
     collider: { minX: home.x - 4.6 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
@@ -363,6 +376,13 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
+      pile.update(dt);
+      const near = BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
+      men.show(near);
+      if (near) {
+        const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;
+        men.update(dt, scooping.k, cova, mode === 'beside');
+      }
       ocean.moor({ x: position.x, z: position.z, heading, scale: SCALE, level: position.y / SCALE, pitch, roll });
       if (mode === 'moored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw();
     },

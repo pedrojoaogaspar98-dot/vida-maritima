@@ -111,7 +111,11 @@
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
-- **No jogo, agora:** 1 mestre e 1 contramestre na arte, 1 lancheiro no dourado. Só aparência: a condução do jogador não muda.
+- **Dourado, 4 pessoas:** o lancheiro, 2 no salabardo e 1 com a pá. Os três trabalham de pé, no meio do peixe.
+  - **A levantar da cova:** puxam os dois juntos no cabo do salabardo, porque o arco pesa.
+  - **No despejo:** só um vira o aro no monte; o outro segura o cabo.
+  - **Pá:** entre despejos, espalha o cocuruto que o salabardo deixou.
+- **No jogo, agora:** 1 mestre e 1 contramestre na arte, 4 pessoas no dourado. Só aparência: a condução do jogador não muda.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
@@ -137,7 +141,8 @@
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
-- `js/catch.js`: peixe na cova, no salabardo e no dourado
+- `js/catch.js`: peixe na cova e molde do peixe
+- `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com os quilos
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã

@@ -2,6 +2,7 @@
 // e o convés fica arrumado para o próximo lanço. Acaba com a arte pronta a voltar à procura.
 import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
+import { DUMP_AT } from './salabardo.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
 
@@ -10,7 +11,7 @@ const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
 const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
 const PASS_TIME = 1.6;    // s a passar ou a soltar a espia
 const SCOOP = 12;         // kg por salabardo
-const SCOOP_TIME = 2.1;   // s
+const SCOOP_TIME = 3;     // s
 const LAST_TIME = 3;      // s a meter o saco vazio dentro
 const HEEL = 0.09;        // rad que o peixe faz adernar a arte antes de o dourado segurar o saco
 const TIES = [[1.5, 1.6], [-2.7, -2.5], [0.4, 0.4], [-0.8, -0.8], [-1.9, -1.9]]; // z na arte e no dourado; as três últimas seguram o saco
@@ -33,7 +34,7 @@ const setText = (element, text) => { if (element.textContent !== text) element.t
 export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
-  const fish = createCatch(scene, ocean, dourado.root);
+  const fish = createCatch(scene, ocean);
   const work = createHoldButtons(['work-first', 'work-second']);
   const [buttons, first, second, clearButton, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
   const [netText, bagText, loadText, netBar, loadBar, list] = ['deck-net', 'deck-bag', 'deck-load', 'deck-net-bar', 'deck-load-bar', 'deck-list'].map($);
@@ -130,17 +131,16 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }
   }
 
-  /** O salabardo só pára depois de despejar. */
+  /** Os homens do dourado metem o salabardo na cova e despejam no monte; só param depois de despejar. */
   function transfer(dt, taking) {
     if (taking || scoop > 0) {
       const before = scoop;
       scoop += dt / SCOOP_TIME;
-      if (before < 0.66 && scoop >= 0.66) {
+      if (before < DUMP_AT && scoop >= DUMP_AT) {
         const kg = Math.min(bag, SCOOP);
         bag -= kg;
         moved += kg;
         hold.fish += kg;
-        fish.pile.setLoad(hold.fish);
         dourado.setLoad(hold.fish);
       }
       if (scoop >= 1) scoop = bag > 0 && taking ? 0.001 : 0;
@@ -326,10 +326,9 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 90));
       else fish.hideCova();
       const from = v3(loop.x, ocean.heightAt(loop.x, loop.z), loop.z);
-      fish.drawScoop(scoop, from, on(dourado.root, 0, 0.95, 0.4), boat.heading);
+      dourado.scoop(scoop, from);
       boat.heel = HEEL * packed * Math.min(1, bag / 120) * (1 - smooth(tied));
       drawTies();
-      fish.pile.update(dt);
 
       const { active } = given.mishaps;
       clearButton.hidden = !(stage === 'haul' && active);

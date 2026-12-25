@@ -1,13 +1,9 @@
-// Peixe apanhado: a mexer na cova de espera, no salabardo e no interior do dourado.
-import { createPile } from './pile.js';
+// Peixe apanhado: o molde que todos usam e o que mexe na cova de espera.
 
 const IN_COVA = 110;    // peixes à vista com a cova cheia
-const IN_HOLD = 520;    // peixes à vista por cima do monte do dourado
-const IN_SCOOP = 12;
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
-const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 /** Número entre 0 e 1, sempre o mesmo para a mesma semente. */
 const pick = (seed) => {
@@ -40,7 +36,7 @@ function createFishModel(scene, name) {
 }
 
 /** Muitos peixes de um só molde; put muda um, show diz quantos se veem. */
-function createSwarm(scene, name, count) {
+export function createSwarm(scene, name, count) {
   const mesh = createFishModel(scene, name);
   const buffer = new Float32Array(count * 16);
   mesh.thinInstanceSetBuffer('matrix', buffer, 16, false);
@@ -60,50 +56,12 @@ function createSwarm(scene, name, count) {
   };
 }
 
-/** Salabardo: aro, saco de malha e cabo comprido de madeira. */
-function createScoop(scene) {
-  const node = new BABYLON.TransformNode('scoop', scene);
-  const plain = (name, hex) => {
-    const m = new BABYLON.StandardMaterial(`scoop-${name}`, scene);
-    m.diffuseColor = BABYLON.Color3.FromHexString(hex);
-    m.specularColor = BABYLON.Color3.Black();
-    return m;
-  };
-  const hoop = BABYLON.MeshBuilder.CreateTorus('scoop-hoop', { diameter: 0.78, thickness: 0.045, tessellation: 20 }, scene);
-  hoop.material = plain('iron', '#7d868c');
-  const bag = BABYLON.MeshBuilder.CreateSphere('scoop-bag', { diameter: 0.76, segments: 7, slice: 0.5 }, scene);
-  bag.rotation.x = Math.PI;
-  bag.scaling.y = 1.25;
-  bag.material = plain('net', '#1d2226');
-  bag.material.wireframe = true;
-  const pole = BABYLON.MeshBuilder.CreateCylinder('scoop-pole', { height: 2.6, diameter: 0.055, tessellation: 8 }, scene);
-  pole.rotation.z = 1.15;
-  pole.position.set(-1.55, 0.53, 0);
-  pole.material = plain('wood', '#a5814f');
-  const fish = createSwarm(scene, 'scoop-fish', IN_SCOOP);
-  for (let i = 0; i < IN_SCOOP; i++) {
-    const [angle, away] = [i * 2.4, 0.22 * Math.sqrt(pick(i))];
-    fish.put(i, Math.cos(angle) * away, -0.24 + 0.026 * i, Math.sin(angle) * away, i * 1.9, 0.5 * (pick(i + 9) - 0.5), pick(i + 4) * 2);
-  }
-  fish.flush();
-  for (const mesh of [hoop, bag, pole, fish.mesh]) {
-    mesh.parent = node;
-    mesh.isPickable = false;
-  }
-  node.setEnabled(false);
-  return { node, fish };
-}
-
-/** hold: nó do dourado, onde o peixe fica pousado. */
-export function createCatch(scene, ocean, hold) {
+export function createCatch(scene, ocean) {
   const cova = createSwarm(scene, 'cova-fish', IN_COVA);
   cova.show(0);
-  const pile = createPile(createSwarm(scene, 'hold-fish', IN_HOLD), IN_HOLD, hold);
-  const scoop = createScoop(scene);
   let time = 0;
 
   return {
-    pile,
 
     /** center, a, b e heading: a cova. share: quanto peixe lá está, de 0 a 1. */
     drawCova(dt, { x, z, a, b }, heading, share) {
@@ -125,20 +83,5 @@ export function createCatch(scene, ocean, hold) {
       if (count) cova.flush();
     },
     hideCova() { cova.show(0); },
-
-    /** Uma volta do salabardo, k de 0 a 1: mergulha em from, enche, passa por cima da borda e despeja em to. */
-    drawScoop(k, from, to, heading) {
-      scoop.node.setEnabled(k > 0);
-      if (k <= 0) return;
-      const across = smooth(clamp01((k - 0.3) / 0.3)) * (1 - smooth(clamp01((k - 0.78) / 0.22)));
-      const dip = Math.max(1 - clamp01(k / 0.14), 0);
-      const low = 1 - smooth(clamp01((k - 0.16) / 0.16)); // dentro da água
-      const back = smooth(clamp01((k - 0.9) / 0.1));
-      const y = mix(from.y + 1.25, from.y - 0.12, Math.max(low * (1 - dip), 0)) + 0.35 * Math.sin(Math.PI * across) + back * 0;
-      scoop.node.position.set(mix(from.x, to.x, across), across > 0.5 ? Math.max(y, to.y + 0.75) : y, mix(from.z, to.z, across));
-      const tip = smooth(clamp01((k - 0.62) / 0.08)) * (1 - smooth(clamp01((k - 0.78) / 0.1)));
-      scoop.node.rotation.set(0, heading, tip * 1.9);
-      scoop.fish.show(k > 0.12 && k < 0.68 ? IN_SCOOP : 0);
-    },
   };
 }

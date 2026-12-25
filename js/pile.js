@@ -7,6 +7,7 @@ const FULL = 400;             // kg
 const TOP = 1.0;              // m, para onde a altura tende
 const HEAVY = 140;            // kg: quanto maior, mais devagar o monte sobe
 const [ALONG, ACROSS] = [29, 13]; // pontos do pano que dá corpo ao monte
+export const DUMP = { x: 0.56, z: 0.33 }; // onde o salabardo despeja
 const GOLDEN = 0.6180339887;
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -48,7 +49,9 @@ export function createPile(swarm, count, parent) {
   body.alwaysSelectAsActiveMesh = true;
   body.setEnabled(false);
 
+  let drawn = 0;  // cocuruto já desenhado
   let load = 0;   // kg a bordo
+  let bump = 0;   // m do cocuruto que o último despejo deixou, até a pá o espalhar
   let shown = 0;  // kg que o monte mostra: vai atrás, a assentar
 
   /** Altura e comprimentos do monte com estes quilos. */
@@ -63,6 +66,8 @@ export function createPile(swarm, count, parent) {
     const rise = height * Math.max(0, 1 - far * far) ** 0.95;
     return { rise, half: Math.max(0.05, widthAt(closestSection(z), HOLD_Y + 0.12 + rise * 0.5) - 0.07) };
   }
+  /** Cocuruto onde o salabardo despeja. */
+  const bumpAt = (x, z) => bump * Math.exp(-((x - DUMP.x) ** 2 + (z - DUMP.z) ** 2) / 0.09);
   const drop = (u) => 1 - 0.5 * u * u; // mais baixo junto às bordas
 
   function draw() {
@@ -77,7 +82,7 @@ export function createPile(swarm, count, parent) {
       const { rise, half } = sliceAt(shape, z);
       for (let c = 0; c < ACROSS; c++) {
         const u = (c / (ACROSS - 1)) * 2 - 1;
-        positions.set([u * half, HOLD_Y + 0.01 + rise * drop(u) * 0.96, z], (i * ACROSS + c) * 3);
+        positions.set([u * half, HOLD_Y + 0.01 + rise * drop(u) * 0.96 + bumpAt(u * half, z), z], (i * ACROSS + c) * 3);
       }
     }
     BABYLON.VertexData.ComputeNormals(positions, indices, normals);
@@ -92,21 +97,30 @@ export function createPile(swarm, count, parent) {
       const room = Math.max(0.05, widthAt(closestSection(z), HOLD_Y + rise * drop(u)) - 0.2);
       u = Math.max(-1, Math.min(1, (u * Math.min(half, room)) / half));
       const near = sliceAt(shape, z + 0.1).rise;
-      swarm.put(i, u * half, HOLD_Y + 0.05 + rise * drop(u) + 0.035 * chance(i + 700), z,
+      swarm.put(i, u * half, HOLD_Y + 0.05 + rise * drop(u) + bumpAt(u * half, z) + 0.035 * chance(i + 700), z,
         chance(i + 90) * 6.3, 0.35 * (chance(i + 7) - 0.5) - 0.3 * Math.max(-1, Math.min(1, (near - rise) * 10)), 1.25 + 0.5 * chance(i + 33));
     }
     swarm.flush();
   }
 
   return {
-    setLoad(kg) { load = kg; },
+    setLoad(kg) {
+      if (kg > load) bump = Math.min(0.3, bump + 0.17);
+      load = kg;
+    },
+    get bump() { return bump; },
+    /** Ponta do monte para o lado da popa, onde trabalha a pá. */
+    get aft() { return MIDDLE - shapeOf(shown).aft; },
+    /** A pá espalha o que está amontoado. */
+    spread(dt) { bump *= Math.exp(-1.5 * dt); },
     /** Altura do monte por cima do fundo, neste ponto do barco. */
     topAt(x, z) {
       const { rise, half } = sliceAt(shapeOf(shown), z);
       return shown > 0.5 ? HOLD_Y + rise * drop(Math.max(-1, Math.min(1, x / half))) : HOLD_Y;
     },
     update(dt) {
-      if (Math.abs(load - shown) < 0.05) return;
+      if (Math.abs(load - shown) < 0.05 && Math.abs(bump - drawn) < 0.002) return;
+      drawn = bump;
       shown += (load - shown) * (1 - Math.exp(-2.5 * dt));
       draw();
     },
