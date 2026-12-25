@@ -18,9 +18,9 @@
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
-- **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não contam.
-  - **Ecrã:** mostra o total, o tempo de alagem e o custo antes de confirmar.
-  - **Custo:** os marinheiros levam 40% das contas da faina com 11, e mais 2 pontos por cada marinheiro extra, até 50% com 16. Só se desconta quando houver venda.
+- **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam, mas entram na divisão das contas.
+  - **Ecrã:** mostra o total, o tempo de alagem e quanto toca a cada um antes de confirmar.
+  - **Contas:** 40% fixos da venda para a tripulação, seja qual for o número. Repartem-se em partes iguais pelos 11 a 16 da arte e pelos 4 do dourado (15 a 20 pessoas). O resto, 60%, é do dono.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa:
@@ -48,6 +48,7 @@
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
   - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
+- **Contas (feitas):** depois da venda, um ecrã mostra o que cada comprador pagou, a parte da tripulação, quanto toca a cada um e a parte do dono, que é a que entra no dinheiro do jogador.
 - **Fase seguinte (só com pedido):** descarga e venda.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
@@ -143,7 +144,7 @@
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
-- `js/roster.js`: tripulação contratada: postos, intervalos, efeitos na faina e percentagem das contas
+- `js/roster.js`: tripulação contratada: postos, intervalos, efeitos na faina e divisão das contas
 - `js/hiring.js`: ecrã de contratação
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
@@ -161,6 +162,7 @@
 - `js/fish.js`: espécies, preços, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente
+- `js/accounts.js`: ecrã das contas da faina
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas

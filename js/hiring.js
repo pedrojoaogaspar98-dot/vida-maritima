@@ -1,5 +1,5 @@
 // Ecrã de contratação: antes de preparar a arte, escolhe-se quantos vão em cada posto.
-import { POSTS } from './roster.js';
+import { CREW_SHARE, POSTS } from './roster.js';
 
 const $ = (id) => document.getElementById(id);
 const element = (tag, className, text = '') => {
@@ -48,8 +48,8 @@ export function createHiring(roster, onConfirm) {
     $('hire-total').textContent = roster.total;
     $('hire-haul').textContent = `${haulTime} s`;
     $('hire-tidy').textContent = `arrumar: ${tidyTime} s`;
-    $('hire-share').textContent = `${roster.share}%`;
-    $('hire-each').textContent = `${(roster.share / roster.total).toFixed(1).replace('.', ',')}% a cada um`;
+    $('hire-share').textContent = `${CREW_SHARE}%`;
+    $('hire-each').textContent = `${(CREW_SHARE / roster.people).toFixed(1).replace('.', ',')}% a cada um`;
   }
 
   dialog.addEventListener('cancel', (event) => event.preventDefault()); // só se sai a confirmar

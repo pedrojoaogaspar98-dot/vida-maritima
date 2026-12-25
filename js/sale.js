@@ -14,28 +14,32 @@ const element = (tag, className, ...content) => {
 };
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-/** canSell: a arte está livre? onSold({ total, boxes }): fecharam-se as contas. */
+/** canSell: a arte está livre? onSold([{ name, boxes, paid }]): vão fechar-se as contas. */
 export function createSale({ hold, dourado, canSell, onSold }) {
   const dialog = $('sale');
   const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
   let market = null; // muda a cada chegada do dourado
   let landed = true;
-  let total = 0;
-  let boxes = 0;
+  let sales = [];
 
   function say(words) { manager.textContent = words; }
 
-  function sell(id, n) {
-    hold.remove(id, n);
-    boxes += n;
+  /** O mesmo comprador pode levar mais de uma vez. */
+  function record(name, boxes, paid) {
+    const before = sales.find((sale) => sale.name === name);
+    if (!before) sales.push({ name, boxes, paid });
+    else {
+      before.boxes += boxes;
+      before.paid += paid;
+    }
   }
 
   function sellTo(buyer) {
     const deal = market.offer(buyer, hold.boxes);
-    for (const { id, n } of deal.lines) sell(id, n);
+    for (const { id, n } of deal.lines) hold.remove(id, n);
     buyer.left -= deal.count;
     buyer.bought = (buyer.bought ?? 0) + deal.count;
-    total += deal.total;
+    record(buyer.name, deal.count, deal.total);
     say(`Gerente: recebi ${kwanzas(deal.total)} por ${sayBoxes(deal.count)}.`);
     refresh();
   }
@@ -43,8 +47,8 @@ export function createSale({ hold, dourado, canSell, onSold }) {
   function sellByKilo(id, name) {
     const n = hold.boxes[id];
     const paid = market.haggleTotal(id, n);
-    sell(id, n);
-    total += paid;
+    hold.remove(id, n);
+    record(name, n, paid);
     say(`Gerente: ${name.toLowerCase()} vendido por ${kwanzas(paid)}.`);
     refresh();
   }
@@ -98,18 +102,18 @@ export function createSale({ hold, dourado, canSell, onSold }) {
     fishList.replaceChildren(...here.map(fishCard));
     buyerList.replaceChildren(...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
     $('sale-left').textContent = sayBoxes(hold.fish);
-    sum.textContent = kwanzas(total);
-    end.textContent = total ? 'FECHAR CONTAS' : 'VOLTAR';
-    end.classList.toggle('plain', !total);
+    sum.textContent = kwanzas(sales.reduce((all, { paid }) => all + paid, 0));
+    end.textContent = sales.length ? 'FECHAR CONTAS' : 'VOLTAR';
+    end.classList.toggle('plain', !sales.length);
     if (!here.length) say('Gerente: está tudo vendido!');
   }
 
   function close() {
     dialog.close();
-    if (!total) return;
+    if (!sales.length) return;
     dourado.setLoad(hold.fish);
-    onSold({ total, boxes });
-    total = boxes = 0;
+    onSold(sales);
+    sales = [];
   }
 
   button.addEventListener('click', () => {
