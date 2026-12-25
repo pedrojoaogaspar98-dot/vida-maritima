@@ -12,12 +12,16 @@ import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
+import { createPreparation } from './prep.js';
 import { isMenuOpen } from './menu.js';
 
 const START_MONEY = 15000; // Kz
 const HOLD_CAPACITY = 200; // kg de peixe
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
+const STILL = { throttle: 0, steer: 0 };
+// A saída e a procura do peixe são a fase seguinte. Até lá, ?navegar abre o que já havia, com a arte pronta.
+const SAILING = new URLSearchParams(window.location.search).has('navegar');
 
 function createEnvironment(scene) {
   const environment = {
@@ -176,16 +180,18 @@ function start() {
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
   const hold = { fish: 0, capacity: HOLD_CAPACITY };
   const fishing = createFishing(zones, boat, hold, hud);
+  const preparation = SAILING ? null : createPreparation(scene, boat, hud);
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
-    const input = controls.read();
+    const input = preparation ? STILL : controls.read();
     boat.update(dt, input, ocean, colliders);
     mooring.update(dt, input, ocean);
     dourado.update(dt);
-    chase.update(dt, ocean);
+    if (preparation) preparation.update(dt, chase.camera);
+    else chase.update(dt, ocean);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);

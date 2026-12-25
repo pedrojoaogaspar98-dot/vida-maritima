@@ -18,6 +18,8 @@
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: zonas de pesca, captura e porão. Por fazer, só com pedido: rede em 3D, mercado e o resto da tripulação.
+- **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
+- **Fase seguinte (só com pedido):** saída e procura do peixe, depois o lançamento. Até lá, conduzir, pescar e abastecer só se abrem com `?navegar` no endereço, com a arte já preparada.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
@@ -38,7 +40,7 @@
   - **Vistos de lado:** pistola, varão e caixa dos cabos têm de se distinguir acima da borda, com distância entre eles.
   - **Pistola:** peça de metal pequena, estreita e baixa, em U invertido, encaixada na borda. **Função:** guia da artinida, que passa por dentro dela para não saltar da borda, entrar sempre na direção certa para o guincho ou a caixa e não cortar a madeira.
   - **Varão:** pauzinho vertical, curto e fino, espetado na borda, à frente da pistola. **Função:** na preparação, as argolas ficam enfiadas e empilhadas nele, por ordem. No lançamento saem uma a uma, e na recolha voltam a enfiar-se ali.
-  - **Com a embarcação parada (o modelo atual):** a pistola está sem cabo e o varão vazio.
+  - **Por preparar:** a pistola está sem cabo e o varão vazio. **Preparada:** a artinida passa pela pistola e as argolas estão empilhadas no varão.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede; a maior, zona principal de trabalho) e **proa** (reduzida, mais alta do que as outras). A borda é mais alta do que os bidões.
 - **Proa:** é um estrado elevado, visivelmente mais alto do que o meio, onde o mestre se senta. O piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
@@ -46,12 +48,12 @@
 - **Sacos de areia (igual nos dois barcos):** só dois, sempre dentro da popa, um de cada lado. Nunca no meio nem na proa.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente prende numa argola no meio da proa, logo atrás da ponta. Os outros dois prendem no piso da proa, um de cada lado, perto do poste. Segura-se só por estes cabos: não há poste branco de apoio na popa.
-- **Rede no meio:** é uma **rede de cerco**. Fica do lado da popa, dobrada em camadas em ziguezague. Não ocupa o meio todo: o monte fica abaixo da borda e, até à divisão da proa, há cerca de 1 m de zona de trabalho livre. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, as boias ficam de um lado e o chumbo do outro. O que entra primeiro na água fica por cima.
+- **Rede no meio:** é uma **rede de cerco**. Fica do lado da popa, dobrada em camadas em ziguezague. Não ocupa o meio todo: o monte fica abaixo da borda e, até à divisão da proa, há cerca de 1 m de zona de trabalho livre. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, o chumbo e as argolas ficam virados para **bombordo** e as boias para estibordo. O que entra primeiro na água fica por cima.
 - **Escala da rede:** cerca de **200 metros** de comprimento e **24 argolas** (vinte e tal), espaçadas de 8 a 10 metros. É rede grande, não de mão: precisa do guincho a motor para fechar o fundo e para alar. No barco vai toda dobrada, por isso só se vê o monte, com as boias, o chumbo e as argolas pousadas em cima. No lançamento, usar estas medidas.
-- **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (cerca de 3,7 m), mais fino do que a artinida. **Com a embarcação parada, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, longe do chumbo, mas nunca desligadas da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
+- **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (cerca de 3,7 m), mais fino do que a artinida. **Por preparar, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, mas nunca desligadas da rede. Preparadas, vão todas para o varão e nenhuma fica em cima da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
 - **Retenida (o utilizador também lhe chama artinida):** é um cabo verde só, separado da rede.
-  - **Embarcação parada (o modelo atual):** está tudo desconectado. Fica toda arrumada na sua caixa, com a manilha na ponta. Não está enfiada em nenhuma argola, nem ligada à rede ou ao guincho.
-  - **Preparação do lançamento (só quando for pedido):** é então que se passa por dentro de todas as argolas e se liga ao guincho. Caminho: caixa → argolas → manilha e destorcedor → espia → passa-cabos → cabrestante. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.
+  - **Arte preparada:** o cabo fica enrolado na caixa e a ponta, com a manilha, corre por dentro da borda e passa pela pistola. Ainda não está enfiada nas argolas, nem ligada à rede ou ao guincho.
+  - **Lançamento (só quando for pedido):** é então que se passa por dentro de todas as argolas e se liga ao guincho. Caminho: caixa → argolas → manilha e destorcedor → espia → passa-cabos → cabrestante. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.
   - Nunca com molhos deste cabo em cima da rede.
 - **Saco:** malha mais apertada e forte, na ponta da rede do lado da proa, junto à zona de trabalho.
 - **Pontas da rede:** juntam-se em cabrestos e ligam, por manilhas e destorcedores, a cabos curtos cor de corda, para não se confundirem com a retenida, a espia e os cabos das argolas, que são verdes. A da frente fica segura pelo guincho e a de trás na divisão da popa.
@@ -101,6 +103,8 @@
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
+- `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
+- `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)

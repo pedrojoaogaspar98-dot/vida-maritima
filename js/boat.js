@@ -31,6 +31,7 @@ export function createBoat(scene, { position, heading }, sun) {
 
   const boat = {
     root,
+    gear: model.gear,
     position: root.position,
     heading,
     speed: 0, // m/s, negativo em marcha atrás

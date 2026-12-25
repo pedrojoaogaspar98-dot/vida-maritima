@@ -42,6 +42,23 @@
     <button type="button" data-action="reverse" class="brake">TRAVAR<small>ré</small></button>
   </div>
 
+  <div id="prep-markers"></div>
+  <section id="prep" aria-label="Preparação da arte" hidden>
+    <h1>Preparação da arte <b id="prep-count">0/6</b></h1>
+    <div id="prep-list"></div>
+    <p id="prep-hint" role="status"></p>
+  </section>
+  <button id="prep-next" type="button">AVANÇAR</button>
+
+  <dialog id="prep-done" class="panel" aria-labelledby="prep-done-title">
+    <form method="dialog">
+      <h2 id="prep-done-title">✓ Arte preparada</h2>
+      <p>Está tudo no seu sítio e a arte está em posição de preparação.</p>
+      <p>A saída e a procura do peixe são a fase seguinte.</p>
+      <button>VER A ARTE</button>
+    </form>
+  </dialog>
+
   <div id="loading">A carregar…</div>
 
   <div id="menu">
@@ -57,11 +74,11 @@
     <form method="dialog">
       <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
       <ul>
-        <li><b>Conduzir:</b> ACELERAR e TRAVAR/ré à direita, ◀&#xFE0E; ▶&#xFE0E; à esquerda.</li>
-        <li><b>Boia:</b> a arte começa amarrada. Acelera para a largar; para voltar, segue o ponto laranja no mini-mapa e para ao pé dela.</li>
-        <li><b>Pescar:</b> segue os 🐟 no mini-mapa, para dentro das boias e toca em 🕸️ PESCAR.</li>
-        <li><b>Porão:</b> leva até 200 kg de peixe.</li>
-        <li><b>Abastecer:</b> encosta à Praia (🏖️ no mini-mapa), para e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
+        <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>
+        <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo.</li>
+        <li><b>Verificar:</b> toca na borracha e no poste.</li>
+        <li><b>Ver melhor:</b> arrasta o dedo para rodar à volta da arte.</li>
+        <li><b>Avançar:</b> só quando as seis estações tiverem o sinal verde ✓.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
       </ul>
       <button>FECHAR</button>

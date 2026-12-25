@@ -193,6 +193,127 @@ button {
   .label { font-size: 10px; }
 }
 
+/* Preparação da arte: cartões brancos de rebordo azul, como nas maquetes */
+#prep-markers, #prep-next { display: none; }
+.preparing #prep-markers, .preparing #prep-next { display: block; }
+.preparing :is(#hud, #minimap, .pad) { display: none; }
+#prep {
+  position: absolute;
+  top: calc(10px + var(--safe-t));
+  left: calc(10px + var(--safe-l));
+  right: calc(64px + var(--safe-r));
+  max-width: 520px;
+  pointer-events: none;
+}
+#prep h1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 46px;
+  margin: 0 0 6px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #0e4f7d;
+  font-size: 16px;
+}
+#prep h1 b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#prep-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-right: -54px;
+}
+.prep-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 7px;
+  border: 2px solid #1b4f86;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .94);
+  color: #12305c;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.prep-icon { font-size: 14px; }
+.prep-name { flex: 1; overflow: hidden; text-align: left; text-overflow: ellipsis; }
+.prep-state { color: #7b8794; font-size: 16px; }
+.prep-item.selected { background: #ffe9b0; }
+.prep-item.ready { border-color: #2f8f1f; background: #dff5d6; color: #17560f; }
+.prep-item.ready .prep-state { color: #23860f; font-weight: 900; }
+.prep-item.alert { animation: prep-alert .45s 3; }
+@keyframes prep-alert { 50% { border-color: #c8321a; background: #ffd2c7; } }
+#prep-hint {
+  width: fit-content;
+  margin: 6px 0 0;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.preparing #notice {
+  top: auto;
+  bottom: calc(84px + var(--safe-b));
+  left: 12px;
+  right: 12px;
+}
+.prep-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #e08a12;
+  box-shadow: 0 2px 8px rgba(0, 20, 35, .5);
+  font-size: 20px;
+  line-height: 1;
+}
+.prep-marker.ready { background: #2f9a1c; font-weight: 900; }
+.prep-place {
+  width: 84px;
+  height: 42px;
+  border-radius: 21px;
+  background: #1b6fb5;
+  font-size: 14px;
+  font-weight: 700;
+}
+#prep-next {
+  position: absolute;
+  bottom: calc(16px + var(--safe-b));
+  left: 50%;
+  width: min(300px, 80%);
+  height: 56px;
+  transform: translateX(-50%);
+  border: 3px solid #fff;
+  border-radius: 18px;
+  background: #66737c;
+  font-size: 20px;
+  font-weight: 800;
+}
+#prep-next.ready { background: #3d9a22; }
+.panel p { line-height: 1.4; text-align: center; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #prep { display: grid; max-width: 230px; right: auto; width: 230px; }
+  #prep h1 { height: 36px; font-size: 14px; }
+  #prep-list { grid-template-columns: repeat(2, 1fr); margin-right: 0; }
+  .prep-item { height: 36px; font-size: 12px; }
+  #prep-next { left: auto; right: calc(14px + var(--safe-r)); width: 170px; transform: none; }
+  .preparing #notice { left: calc(10px + var(--safe-l)); right: auto; width: 230px; bottom: calc(12px + var(--safe-b)); }
+}
+
+@media (max-width: 359px) {
+  .prep-icon { display: none; }
+  .prep-marker { width: 38px; height: 38px; font-size: 17px; }
+  .prep-place { width: 84px; font-size: 13px; }
+  #prep-hint { font-size: 13px; white-space: nowrap; }
+}
+
 /* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */
 #menu {
   position: absolute;

@@ -54,6 +54,8 @@ export function createHud() {
   }
 
   return {
+    clearMessage() { message = null; },
+
     showMessage(text, ok) {
       message = { text, ok, until: performance.now() + MESSAGE_TIME };
     },
