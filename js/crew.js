@@ -260,6 +260,12 @@ export function createBoatman(scene, parent, bench, scale) {
     seat: bench.add(v3(0, 0.1 * size, 0)), turn: Math.PI, hanging: [leg, leg], size,
   });
   person.pose([0.14, 0, 0], person.knees.map(onKnee));
+  return { meshes: person.meshes };
+}
+
+/** O mesmo lancheiro a conduzir o dourado: a estibordo, com a mão na cana. */
+export function createBoatmanAtHelm(scene, parent, outboard, scale, footrest) {
+  return createHelmsman(scene, parent, outboard, OUTFITS.boatman, 1 / scale, footrest);
 }
 
 /** Mestre da arte: sentado no seu banco, à proa, virado para a frente. */

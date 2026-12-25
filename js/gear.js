@@ -240,15 +240,26 @@ function createRings(scene, root, mats, knots, net) {
   const strops = createStrands(scene, root, mats.hawser, 0.009, paths, 5);
 
   let gone = 0;
+  let height = 1;
   return {
     meshes: [...rings.map((ring) => ring.mesh), strops.mesh],
     /** Argolas que já foram à água, com os seus cabos; saem primeiro as de cima. left: monte que ainda há a bordo. */
-    leave(count, left) {
-      if (count === gone) return;
+    leave(count, left, loose) {
+      if (count === gone && (!loose || Math.abs(left - height) < 0.02)) return;
       gone = count;
+      height = left;
       rings.forEach((ring, i) => {
         const away = i >= rings.length - count;
         ring.mesh.setEnabled(!away);
+        if (loose) {
+          // Alada: cai solta em cima do monte, que ainda está a crescer.
+          const low = (p) => v3(p.x, FLOOR_Y + (p.y - FLOOR_Y) * left, p.z);
+          const at = low(mess(ring.loose));
+          ring.mesh.position.copyFrom(at);
+          ring.mesh.rotation.set(...ring.turn, 0);
+          strops.set(i, onPile(ring.pile, 0).map((p) => (away ? at : low(p))));
+          return;
+        }
         strops.set(i, ring.rod.map((p) => {
           if (away) return ring.eyeOf(rings[0].stacked);
           const low = clamp01((0.1 - p.z) / 0.3);
@@ -478,6 +489,16 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Quantas argolas já estão no varão. */
     get ringsOnRod() { return Math.floor(clamp01((state.rings.time * (knots.length + 2) - 2) / knots.length) * knots.length); },
     ringCount: knots.length,
+    /** Alagem: tudo o que vem da água cai desarrumado no convés. */
+    unpack() { for (const id of ['net', 'rings', 'line', 'coil', 'rail']) this.set(id, 0); },
+    /** Põe um material neste ponto da arrumação, de 0 (desarrumado) a 1. */
+    set(id, time) {
+      state[id].time = state[id].target = time;
+      draw(id);
+      if (id === 'net') draw('rings');
+    },
+    /** Monte torto, em rad. */
+    skew(angle) { for (const mesh of netMeshes) mesh.rotation.z = angle; },
     /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem do varão e o cabo sai da caixa. */
     pay(share, ringsOut = 0) {
       const left = Math.max(0.04, 1 - share);
@@ -486,7 +507,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
         mesh.position.y = FLOOR_Y * (1 - left);
         mesh.setEnabled(share < 0.98 && !(share > 0 && mesh.material === mats.rope));
       }
-      rings.leave(ringsOut, left);
+      rings.leave(ringsOut, left, state.rings.time < 1);
       for (const mesh of parts.line.shackle) mesh.setEnabled(share === 0);
       const [coil] = parts.coil.meshes;
       coil.scaling.y = 1 - 0.8 * share;

@@ -68,12 +68,22 @@
     <button id="pull-second" type="button">PUXAR<small>2.ª ponta</small></button>
   </div>
 
+  <section id="deck" aria-label="Alagem e convés" hidden>
+    <p><span>Alada <b id="deck-net">0 m</b></span><span>Saco <b id="deck-bag">0 kg</b></span><span>Dourado <b id="deck-load">0 kg</b></span></p>
+    <div class="deck-bars"><span class="bar"><i id="deck-net-bar"></i></span><span class="bar"><i id="deck-load-bar"></i></span></div>
+    <div id="deck-list"></div>
+  </section>
+  <div id="work" hidden>
+    <button id="work-first" type="button"><span>ALAR</span><small>a rede</small></button>
+    <button id="work-second" type="button"><span>ARRUMAR</span><small>a rede</small></button>
+  </div>
+
   <dialog id="lance" class="panel" aria-labelledby="lance-title">
     <form method="dialog">
       <h2 id="lance-title">Cerco fechado</h2>
       <p id="lance-fish"></p>
       <ul id="lance-log"></ul>
-      <button>VER O CERCO</button>
+      <button id="lance-close">VER O CERCO</button>
     </form>
   </dialog>
 
@@ -104,6 +114,8 @@
         <li><b>Largar a rede:</b> toca em ARREIA! e acelera entre 4 e 7 nós. A arte vira sozinha para bombordo: ◀ aperta a curva, ▶ abre.</li>
         <li><b>Empacho:</b> ao ouvir "safa... safa...", abranda e toca em SAFAR. No fecho, larga o cabo e toca em SAFAR.</li>
         <li><b>Fechar o fundo:</b> mantém premidas as duas pontas do cabo, juntas ou à vez.</li>
+        <li><b>Alar:</b> mantém premido ALAR. Se o monte crescer torto, larga e toca em SAFAR.</li>
+        <li><b>Dourado:</b> quando encostar, passa a espia. Tira o peixe com o SALABARDO e vai arrumando a rede ao mesmo tempo.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>

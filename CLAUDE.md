@@ -17,7 +17,7 @@
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
-- **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento e cerco. Por fazer, só com pedido: alagem, mercado e o resto da tripulação.
+- **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: venda, mercado e o resto da tripulação.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa:
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
@@ -31,8 +31,15 @@
   - **Rede:** 200 m. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
   - **Fecho duplo:** primeiro o perímetro, junto à boia; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. Guincho avariado: 5.000 Kz. No fim, o resumo diz o que correu mal e porquê.
-  - **Fim:** fundo fechado e peixe a saltar dentro. O peixe não entra no porão antes da alagem.
-- **Fase seguinte (só com pedido):** alagem. Já fica registado o empacho dela: excesso de peixe ou lama, ou pano dobrado sobre si. Sinal: a rede deixa de recolher em camadas e o monte cresce torto. Safar: parar de alar, aliviar o peso e arrumar outra vez em camadas, boias de um lado e chumbo do outro.
+  - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
+- **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
+  - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
+  - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Safar: parar de alar e rearrumar em camadas.
+  - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
+  - **Transbordo:** com o salabardo, 12 kg de cada vez, da cova para o dourado. Sem peixe, o dourado não encosta.
+  - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
+  - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado.
+- **Fase seguinte (só com pedido):** descarga e venda.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -97,7 +104,7 @@
 - **Cabo da popa:** grosso e comprido. Na popa há dois cabeços de madeira bem curtos, um de cada lado, onde ele é amarrado às voltas. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
 - **Fim das vendas (por fazer, só com pedido):** o cabo é puxado, enrolado e arrumado no lado direito da popa, que fica livre para isso.
 - Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, na beira e seguro pelo cabo. Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
+- Feito: o modelo, na beira e seguro pelo cabo, e a viagem até à arte para receber o peixe (sozinho, com o lancheiro). Por fazer, só com pedido: conduzi-lo, o resto das pessoas, descarga e venda.
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
@@ -129,8 +136,11 @@
 - `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar dentro do cerco
+- `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
+- `js/catch.js`: peixe na cova, no salabardo e no dourado
+- `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã
-- `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa (usa peças de `arte.js`)
+- `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: tripulação sentada nos seus postos (mestre, contramestre e lancheiro)

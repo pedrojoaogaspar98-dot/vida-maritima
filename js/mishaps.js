@@ -5,7 +5,7 @@ const SAFE_SPEED = 1.3;  // m/s: devagar que chegue para safar
 const CLEARING = 1.6;    // s a safar
 
 /**
- * stage: 'set' (largada) ou 'purse' (fecho). at: altura do lanço em que pode acontecer (0 a 1).
+ * stage: 'set' (largada), 'purse' (fecho) ou 'haul' (alagem). at: altura do lanço em que pode acontecer (0 a 1).
  * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; cost: Kz.
  */
 const KINDS = [
@@ -42,6 +42,12 @@ const KINDS = [
     warn: 'Cabo encavalitado no guincho!', fix: 'Pára o guincho e toca em SAFAR',
     good: 'Cabo encavalitado no cabrestante: paraste e enrolaste direito.',
     fail: () => ({ loss: 0.2, cost: REPAIR, winch: true, text: 'Insististe com o cabo encavalitado: o guincho avariou. Reparação: 5.000 Kz.' }),
+  },
+  {
+    id: 'alagem', stage: 'haul', at: 0.4,
+    warn: 'O monte cresce torto!', fix: 'Pára de alar e toca em SAFAR',
+    good: 'Pano dobrado na alagem: paraste, aliviaste o peso e rearrumaste em camadas.',
+    fail: () => ({ loss: 0.25, text: 'Alaste à força com o pano dobrado: rasgou o saco e saiu peixe.' }),
   },
 ];
 

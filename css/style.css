@@ -335,7 +335,7 @@ button {
 .searching .pad .brake { background: #c62a20; }
 .searching .pad small { display: inline; font-size: 14px; font-weight: 800; }
 .searching .pad small::before { content: '/'; }
-#sonar, #plan {
+#sonar, #plan, #deck {
   position: absolute;
   bottom: var(--pads);
   left: calc(10px + var(--safe-l));
@@ -348,7 +348,7 @@ button {
   pointer-events: none;
 }
 #sonar-screen, #plan-screen { display: block; width: 100%; height: 100%; }
-#sonar p, #plan p {
+#sonar p, #plan p, #deck p {
   position: absolute;
   top: 5px;
   left: 28px;
@@ -357,7 +357,7 @@ button {
   margin: 0;
   font-size: 12px;
 }
-#sonar p span, #plan p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
+#sonar p span, #plan p span, #deck p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
 #order {
   position: absolute;
   bottom: calc(var(--pads) + clamp(104px, 17vh, 150px) - 6px);
@@ -378,13 +378,13 @@ button {
   .searching { --arrow: min(76px, 22vh); }
   .searching .pad-right { left: auto; width: 150px; }
   .searching #btn-refuel { bottom: calc(118px + var(--safe-b)); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
-  #sonar, #plan { bottom: calc(14px + var(--safe-b)); left: calc(2 * var(--arrow) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
+  #sonar, #plan, #deck { bottom: calc(14px + var(--safe-b)); left: calc(2 * var(--arrow) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
   #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + var(--arrow) - 71px); }
 }
 
 /* Lançamento e cerco */
-#plan p { left: 8px; font-size: 11px; }
-#plan p span { padding: 2px 6px; }
+#plan p, #deck p { left: 8px; font-size: 11px; }
+#plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
 #btn-launch, #btn-clear {
   position: absolute;
@@ -415,7 +415,7 @@ button {
   font-size: 22px;
 }
 .pursing .pad { display: none; }
-#purse {
+#purse, #work {
   position: absolute;
   bottom: calc(14px + var(--safe-b));
   left: calc(10px + var(--safe-l));
@@ -423,7 +423,7 @@ button {
   display: flex;
   gap: 10px;
 }
-#purse button {
+#purse button, #work button {
   flex: 1;
   height: 118px;
   border: 3px solid #dfe9f2;
@@ -432,22 +432,28 @@ button {
   font-size: 20px;
   font-weight: 800;
 }
-#purse button.pressed { filter: brightness(1.4); transform: scale(.97); }
-#purse small { display: block; font-size: 14px; font-weight: 600; }
+#purse button.pressed, #work button.pressed { filter: brightness(1.4); transform: scale(.97); }
+#purse small, #work small { display: block; font-size: 14px; font-weight: 600; }
+.deck-bars { position: absolute; top: 34px; left: 10px; right: 10px; display: flex; gap: 10px; }
+.deck-bars .bar { flex: 1; margin: 0; height: 8px; }
+#deck-list { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; gap: 5px; }
+#deck-list span { flex: auto; padding: 4px 3px; border-radius: 8px; background: rgba(255, 255, 255, .1); font-size: 11px; text-align: center; white-space: nowrap; }
+#deck-list .now { background: #b86f10; }
+#deck-list .ready { background: #1f7a2c; }
 #lance ul { max-height: 34vh; overflow: auto; }
 #lance .good::marker { content: '✓  '; color: #9be08a; }
 #lance .bad::marker { content: '✕  '; color: #ff9a80; }
 @media (max-width: 359px) {
   .launching #order { font-size: 13px; }
-  #plan p { font-size: 10px; gap: 3px; }
-  #plan p span { padding: 2px 4px; }
+  #plan p, #deck p { font-size: 10px; gap: 3px; }
+  #plan p span, #deck p span { padding: 2px 4px; }
   #btn-launch, #btn-clear { min-width: 150px; left: calc(50% - 26px); }
 }
 @media (orientation: landscape) {
   #btn-launch, #btn-clear { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   #btn-view { top: calc(62px + var(--safe-t)); }
-  #purse { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
-  #purse button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
+  #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
+  #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
 }
 
 /* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */

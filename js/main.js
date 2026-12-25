@@ -6,6 +6,7 @@ import { createPort } from './port.js';
 import { createBeach } from './beach.js';
 import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
+import { createHaul } from './haul.js';
 import { createHud } from './hud.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
@@ -253,7 +254,10 @@ function start() {
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order);
-  const launch = SAILING ? null : createLaunch({ scene, boat, ocean, search, seine, order, player });
+  const launch = SAILING ? null : createLaunch({
+    scene, boat, ocean, search, seine, order, player, onHaul: (lance) => haul.begin(lance),
+  });
+  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, onEnd: () => launch.reset() });
   let preparation = SAILING || PREPARED ? null : createPreparation(scene, boat, hud, () => {
     preparation = null;
     chase.glide();
@@ -272,9 +276,10 @@ function start() {
     mooring.update(dt, input, ocean);
     dourado.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
-    else chase.update(dt, ocean, Boolean(search), search?.lookAside, launch?.view(engine.getAspectRatio(chase.camera) < 1));
+    else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
     search?.update(dt, chase.camera.position);
     launch?.update(dt);
+    haul?.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);

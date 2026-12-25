@@ -39,6 +39,7 @@ export function createBoat(scene, { position, heading }, sun) {
     speed: 0, // m/s, negativo em marcha atrás
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
+    heel: 0, // rad que o peso a bombordo a faz adernar
     winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
@@ -110,7 +111,7 @@ export function createBoat(scene, { position, heading }, sun) {
     const planing = Math.max(0, boat.speed) / MAX_SPEED;
     const bowRise = 0.05 * planing + 0.05 * Math.max(0, power - planing);
     const targetPitch = rest.pitch - bowRise;
-    const targetRoll = rest.roll - rudder * planing * 0.16;
+    const targetRoll = rest.roll - rudder * planing * 0.16 + boat.heel;
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);

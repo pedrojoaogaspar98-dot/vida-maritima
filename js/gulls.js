@@ -5,6 +5,7 @@ const HIGH = [10, 18];  // m, sem peixe por baixo
 const LOW = [2.5, 7];    // m, por cima do cardume
 const TRAVEL = 15;       // m/s do bando a mudar de sítio
 const DIVE = 2.4;        // s de um mergulho
+const TOO_CLOSE = 9;     // m da câmara: tapariam a vista
 const FULL_SIZE = 45;    // m: mais longe crescem, para se verem
 const MAX_SIZE = 6;
 
@@ -105,6 +106,7 @@ function createFlock(scene, bodyModel, wingModel, count) {
         gull.node.position.set(x, mix(Math.max(cruise, 2 * size), water, down * down), z);
         gull.node.rotation.set(down > 0 ? (falling ? 0.8 : -0.6) * Math.sin(Math.PI * down) : 0, -gull.angle + (gull.way > 0 ? 0 : Math.PI), gull.way * 0.35);
         gull.node.scaling.setAll(size);
+        gull.node.setEnabled(Math.hypot(x - eye.x, gull.node.position.y - eye.y, z - eye.z) > TOO_CLOSE);
 
         // Plana quase sempre e bate as asas de vez em quando ou a sair da água.
         const beating = down > 0 ? 1 : Math.max(0, Math.min(1, 2 * Math.sin(gull.beat * 0.9) - 0.4));

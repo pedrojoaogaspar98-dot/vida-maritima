@@ -7,6 +7,7 @@ const FLIGHT = [100, 160];  // m que foge quando se assusta
 const SEA = { maxX: -110, minZ: -600, maxZ: 150 }; // para não fugir para a praia nem para o porto
 const WANDER = 4;           // m que o cardume se mexe à volta do seu sítio
 const DEPTH = [2, 7];       // m, do mais perto da superfície ao mais fundo
+const RADIUS = 9;           // m do cardume à solta
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const SHORE_X = 46;
@@ -23,6 +24,7 @@ export function createShoal(from) {
   let home = { x: Infinity, z: Infinity };
   let refuge = null; // para onde vai, enquanto foge
   let time = 0;
+  let calm = false;
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
   function pickSpot(others) {
@@ -38,7 +40,7 @@ export function createShoal(from) {
   const shoal = {
     x: 0,
     z: 0,
-    radius: 9,      // m
+    radius: RADIUS, // m
     depth: DEPTH[1],
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
@@ -49,9 +51,20 @@ export function createShoal(from) {
     move(...others) {
       home = pickSpot([home, ...others]);
       refuge = null;
+      calm = false;
+      shoal.radius = RADIUS;
       shoal.surface = 1;
       shoal.update(0);
     },
+
+    /** Preso na rede: fica neste sítio, neste raio. */
+    keepIn({ x, z }, radius) {
+      home = { x, z };
+      shoal.radius = radius;
+    },
+
+    /** Já não há peixe: a água acalma até o cardume mudar de sítio. */
+    calm() { calm = true; },
 
     /** Vai com a corrente. */
     drift(dx, dz) { home = { x: home.x + dx, z: home.z + dz }; },
@@ -79,9 +92,11 @@ export function createShoal(from) {
           home = refuge;
           refuge = null;
         }
-      } else shoal.surface = Math.min(1, shoal.surface + dt / RISE);
-      shoal.x = home.x + WANDER * Math.sin(time * 0.05);
-      shoal.z = home.z + WANDER * Math.sin(time * 0.037 + 1);
+      } else if (calm) shoal.surface = Math.max(0, shoal.surface - dt / SINK);
+      else shoal.surface = Math.min(1, shoal.surface + dt / RISE);
+      const wander = shoal.radius < RADIUS ? 0 : WANDER;
+      shoal.x = home.x + wander * Math.sin(time * 0.05);
+      shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
       shoal.depth = DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow;
     },

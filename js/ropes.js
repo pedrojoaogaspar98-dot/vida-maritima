@@ -19,6 +19,7 @@ export function hang(from, to, length, surfaceAt, steps = 20) {
 export function createRope(scene, material, radius) {
   let mesh = null;
   return {
+    show(on) { mesh?.setEnabled(on); },
     draw(path) {
       const shape = { path, radius, tessellation: 7 };
       if (mesh) {

@@ -12,6 +12,7 @@ const SINK = 16;                 // s até o chumbo chegar ao fundo da rede
 const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é uma parede
 const CORK_GAP = 1.25;           // m entre boias
 const RING_FALL = 0.9;           // s do varão à água
+const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
 const THROW = 1.4;               // s da boia de ponta, da mão à água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
 const EXIT_Z = -0.75;
@@ -46,8 +47,9 @@ varying vec2 vUV;
 varying float vY;
 uniform float wet;      // 1: vista através da água
 uniform float paid;     // m de rede já largada
+uniform float hauled;   // m de rede já alada
 void main() {
-  if (wet > 0.5 && vUV.x > paid) discard;
+  if (wet > 0.5 && (vUV.x > paid || vUV.x < hauled)) discard;
   // Asas e corpo de malha aberta; saco, na ponta de fecho, de malha apertada e reforçada.
   float bag = step(158.0, vUV.x);
   float size = mix(vUV.x < 50.0 ? 0.95 : 0.75, 0.42, bag);
@@ -71,11 +73,12 @@ void main() {
 
 function createSheet(scene, name, across, rows, wet) {
   const material = new BABYLON.ShaderMaterial(name, scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
-    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid'],
+    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid', 'hauled'],
   });
   material.backFaceCulling = false;
   material.setFloat('wet', wet ? 1 : 0);
   material.setFloat('paid', 0);
+  material.setFloat('hauled', 0);
   if (wet) {
     // A água desenha-se primeiro e é opaca: a cortina só aparece onde fica por baixo dela.
     material.depthFunction = BABYLON.Constants.GREATER;
@@ -168,6 +171,10 @@ export function createSeine(scene, ocean) {
     nodes,
     paid: 0,           // m largados
     pulls: [0, 0],     // quanto do cabo de fechar já entrou, por cada ponta
+    haul: 0,           // parte da rede já alada
+    cova: 0,           // 1: saco aberto entre os dois cascos
+    /** O que resta do cerco: meio, meia-largura, meio comprimento e distância do meio da arte ao lado de fora. */
+    loop: { x: 0, z: 0, a: 0, b: 0, outer: 0 },
     closed: false,     // as duas extremidades estão juntas
     tow: false,        // a rede acabou e a ponta vai a reboque
     get buoy() { return nodes[0]; },
@@ -192,6 +199,7 @@ export function createSeine(scene, ocean) {
       seine.paid = 0;
       seine.pulls = [0, 0];
       seine.closed = seine.tow = false;
+      seine.haul = seine.cova = 0;
       falls.fill(-1);
       const at = local(-4.2, 0, EXIT_Z - 0.4);
       for (const node of nodes) Object.assign(node, { x: at.x, z: at.z, age: -1 });
@@ -247,7 +255,7 @@ export function createSeine(scene, ocean) {
 
     clear() {
       thrown = -1;
-      seine.paid = 0;
+      seine.paid = seine.haul = seine.cova = 0;
       seine.closed = seine.tow = false;
       seine.pulls = [0, 0];
       falls.fill(-1);
@@ -287,6 +295,8 @@ export function createSeine(scene, ocean) {
         drawn[i].x = mix(node.x, at.x, 0.22 * smooth(pull));
         drawn[i].z = mix(node.z, at.z, 0.22 * smooth(pull));
       });
+      if (seine.haul > 0) shrink();
+      if (seine.haul > 0.03) buoy.setEnabled(false);
       drawCurtain(at, current);
       drawCorks();
       drawRings(dt, at);
@@ -294,6 +304,26 @@ export function createSeine(scene, ocean) {
       drawLines();
     },
   };
+
+  /** Alada, a rede encolhe para um saco redondo encostado a bombordo; na cova fica estreito e comprido. */
+  function shrink() {
+    const { haul, cova, loop } = seine;
+    const left = LENGTH * (1 - haul);
+    const round = haul > 0.9 ? 2.7 * mix(1, 0.15, (haul - 0.9) / 0.1) : Math.max(2.7, (0.85 * left) / (2 * Math.PI));
+    loop.a = mix(round, Math.min(round, 1.35), cova);
+    loop.b = mix(round, Math.min(round, 2.5), cova);
+    loop.outer = 1.6 + 2 * loop.a + 0.25;
+    const center = local(-1.6 - loop.a, 0, EXIT_Z);
+    loop.x = center.x;
+    loop.z = center.z;
+    const w = smooth(clamp01(haul / 0.2));
+    drawn.forEach((d, i) => {
+      const angle = 2 * Math.PI * clamp01((i * STEP - LENGTH * haul) / Math.max(0.1, left));
+      const p = local(-1.6 - loop.a + loop.a * Math.cos(angle), 0, EXIT_Z + loop.b * Math.sin(angle));
+      d.x = mix(d.x, p.x, w);
+      d.z = mix(d.z, p.z, w);
+    });
+  }
 
   const pullAt = (k) => smooth(clamp01(mix(seine.pulls[0], seine.pulls[1], k)));
 
@@ -309,6 +339,9 @@ export function createSeine(scene, ocean) {
 
   function drawCurtain(at, current) {
     const { positions, uvs } = curtain;
+    const bagged = smooth(clamp01(seine.haul / 0.2));
+    const deep = mix(DEEP, BAG_DEEP, smooth(clamp01(seine.haul / 0.85)));
+    const under = { x: mix(at.x, seine.loop.x, bagged), z: mix(at.z, seine.loop.z, bagged) }; // onde o fundo se junta
     for (let i = 0; i < COUNT; i++) {
       const [a, b] = [drawn[Math.max(0, i - 1)], drawn[Math.min(COUNT - 1, i + 1)]];
       const run = Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -317,21 +350,22 @@ export function createSeine(scene, ocean) {
       const f = pullAt(i / (COUNT - 1));
       const { x, z } = drawn[i];
       const surface = ocean.heightAt(x, z) - 0.12;
-      const room = clamp01((Math.hypot(x - at.x, z - at.z) - 1) / 9); // encostada à arte não faz barriga, para não passar por baixo do casco
+      const room = clamp01((Math.hypot(x - at.x, z - at.z) - 1) / 9) * (1 - bagged); // encostada à arte não faz barriga, para não passar por baixo do casco
       for (let r = 0; r < ROWS; r++) {
         const v = r / (ROWS - 1);
         const belly = BELLY * sunk * room * Math.sin(Math.PI * Math.min(1, v * 0.85)) * (1 + 0.25 * Math.sin(i * 0.7));
         const gather = f * v ** 1.5; // o fundo corre para junto da arte
         const o = (i * ROWS + r) * 3;
-        positions[o] = mix(x + nx * belly + current.x * 4 * v * sunk * room, at.x, gather);
-        positions[o + 1] = mix(surface - v * DEEP * sunk, -0.5 - v, gather);
-        positions[o + 2] = mix(z + nz * belly + current.z * 4 * v * sunk * room, at.z, gather);
+        positions[o] = mix(x + nx * belly + current.x * 4 * v * sunk * room, under.x, gather);
+        positions[o + 1] = mix(surface - v * deep * sunk, mix(-0.5 - v, -deep * v, bagged), gather);
+        positions[o + 2] = mix(z + nz * belly + current.z * 4 * v * sunk * room, under.z, gather);
         const u = (i * ROWS + r) * 2;
         uvs[u] = i * STEP;
         uvs[u + 1] = v;
       }
     }
     curtain.material.setFloat('paid', seine.paid);
+    curtain.material.setFloat('hauled', seine.haul * LENGTH);
     curtain.flush();
   }
 
@@ -339,7 +373,7 @@ export function createSeine(scene, ocean) {
     const total = Math.floor(LENGTH / CORK_GAP);
     for (let c = 0; c < total; c++) {
       const s = (c + 0.5) * CORK_GAP;
-      if (s > seine.paid) {
+      if (s > seine.paid || s < seine.haul * LENGTH) {
         corks.put(c, 0, -50, 0, 0);
         continue;
       }
@@ -358,7 +392,8 @@ export function createSeine(scene, ocean) {
     const show = seine.pulls[0] + seine.pulls[1] > 0.02;
     straps.mesh.setEnabled(show);
     for (let r = 0; r < RINGS; r++) {
-      if (falls[r] < 0) {
+      // As aladas já estão no convés; no saco não há argolas.
+      if (falls[r] < 0 || (seine.haul > 0 && (r + 0.5) / RINGS < seine.haul / 0.9)) {
         rings.put(r, 0, -50, 0, 0);
         if (show) straps.set(r, Array.from({ length: 6 }, () => v3(at.x, -6, at.z)));
         continue;
@@ -392,7 +427,9 @@ export function createSeine(scene, ocean) {
 
   /** Pano a correr do monte para a água, por cima da borracha: boias para a popa, chumbo para a proa. */
   function drawStream(at) {
-    const running = !seine.closed && !seine.tow && seine.paid < LENGTH;
+    const hauling = seine.haul > 0 && seine.haul < 1;
+    const running = hauling || (!seine.closed && !seine.tow && seine.paid < LENGTH);
+    const metre = hauling ? LENGTH * seine.haul : seine.paid;
     stream.mesh.setEnabled(running);
     if (!running) return;
     const { positions, uvs } = stream;
@@ -401,11 +438,11 @@ export function createSeine(scene, ocean) {
       for (let r = 0; r < 8; r++) {
         const v = r / 7;
         const spread = mix(1.5, 0.95, i / 8);
-        const slide = seine.paid * 1.3 + i * 1.7 + r;
+        const slide = metre * 1.3 + i * 1.7 + r;
         const p = local(x + 0.03 * Math.sin(slide * 2), y + 0.05 * Math.abs(Math.sin(slide + r * 2.3)) + 0.02, EXIT_Z - spread / 2 + v * spread);
         if (i === 8) p.y = Math.min(p.y, ocean.heightAt(at.x, at.z) - 0.15);
         positions.set([p.x, p.y, p.z], (i * 8 + r) * 3);
-        uvs.set([seine.paid + 1.4 - i * 0.35, v * 0.35 + (v > 0.95 ? 0.65 : 0)], (i * 8 + r) * 2);
+        uvs.set([metre + 1.4 - i * 0.35, v * 0.35 + (v > 0.95 ? 0.65 : 0)], (i * 8 + r) * 2);
       }
     });
     stream.flush();
@@ -418,6 +455,8 @@ export function createSeine(scene, ocean) {
 
   /** Cabo de fechar, da pistola à água e depois ao guincho; ponta de caça, segura a bordo. */
   function drawLines() {
+    if (seine.haul > 0) lines.mesh.setEnabled(false);
+    lines.hold.mesh.setEnabled(seine.haul < 1);
     const gun = portRail(0);
     const hauling = seine.closed;
     const through = [gun.x, gun.y + 0.07, 0];

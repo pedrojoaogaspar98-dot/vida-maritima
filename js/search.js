@@ -116,7 +116,7 @@ export function createSearch(scene, boat, mooring, ocean, order) {
     },
 
     /** Fim do cerco: com o peixe preso, a água continua a ferver; sem peixe, acalma. */
-    keep(fish) { if (!fish) shoal.surface = 0; },
+    keep(fish) { if (!fish) shoal.calm(); },
 
     /** Quanto a câmara se vira, para se ver o cardume ao lado da arte. */
     get lookAside() {

@@ -1,12 +1,13 @@
 // Dourado: barco de transporte do peixe. Tem o casco da arte, um pouco menor e sem
 // equipamento: só motor, combustível e areia. O interior fica livre para o peixe.
 // Está na beira para a venda: a popa quase na areia, para descarregar sem ir à água funda, e a proa a
-// flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Só aparência, por enquanto.
+// flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Na alagem é chamado, encosta à arte por
+// bombordo, recebe o peixe e volta para a beira.
 import {
-  BALLAST, FLOAT_Y, HOLD_Y, MOTOR_MOUNT, STERN_BEARING_Y, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  BALLAST, FLOAT_Y, FOOTREST, HOLD_Y, MOTOR_MOUNT, STERN_BEARING_Y, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
-import { createBoatman } from './crew.js';
+import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { restOnWaves } from './ocean.js';
 import { createRope, sagOf } from './ropes.js';
 
@@ -31,6 +32,16 @@ const DAMPING = 1.6;     // 1/s, o que o cabo esticado trava
 const DRAG = 0.45;       // 1/s, ao comprido
 const SIDE_DRAG = 1.3;   // 1/s, de lado a água resiste mais
 const SIDE_HOLD = 0.35;  // 1/s², o lancheiro mantém-no a direito
+
+// Viagem até à arte.
+const HALF_WIDTH = 1.3 * SCALE;
+const ARRIVAL = 13;      // s
+const START = [-26, -85]; // m, de onde aparece, à popa da arte
+const CRUISE = 7;        // m/s de volta à beira
+const TURN = 0.32;       // rad/s
+const GONE = 170;        // m da arte: já se perdeu de vista
+const SETTLE = 0.07;     // m que afunda carregado
+const FULL_LOAD = 500;   // kg
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
@@ -170,7 +181,7 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
   splice.isPickable = false;
   const { x, z } = BITT;
   const y = BITT.foot + 0.13;
-  return () => {
+  const draw = () => {
     const matrix = root.computeWorldMatrix(true);
     const cleats = legs.map(({ side }) => BABYLON.Vector3.TransformCoordinates(v3(side * x, y, z), matrix));
     const middle = BABYLON.Vector3.Center(...cleats);
@@ -185,6 +196,13 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
     legs.forEach(({ rope }, n) => rope.draw(Array.from({ length: 13 }, (_, i) => at((JOINT * i) / 12, cleats[n]))));
     main.draw(Array.from({ length: 25 }, (_, i) => at(JOINT + ((1 - JOINT) * i) / 24)));
     splice.position.copyFrom(at(JOINT));
+  };
+  return {
+    draw,
+    show(on) {
+      for (const rope of [main, ...legs.map((leg) => leg.rope)]) rope.show(on);
+      splice.setEnabled(on);
+    },
   };
 }
 
@@ -204,12 +222,28 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildBitts(shop, mats);
   shop.finish(root);
 
-  const outboard = buildOutboard(scene, mats, { raised: true });
-  outboard.node.parent = root;
-  outboard.node.position.copyFrom(MOTOR_MOUNT);
-  for (const mesh of outboard.submerged) mesh.setEnabled(false);
-  createFuelHose(scene, mats, root, outboard);
-  createBoatman(scene, root, v3(-0.1, STERN_BEARING_Y, STERN_WALL), SCALE);
+  // Na beira tem o motor levantado e o lancheiro virado para terra; em viagem, o motor na água e a mão na cana.
+  const [landed, sailing] = [true, false].map((raised) => {
+    const outboard = buildOutboard(scene, mats, { raised });
+    outboard.node.parent = root;
+    outboard.node.position.copyFrom(MOTOR_MOUNT);
+    for (const mesh of outboard.submerged) mesh.setEnabled(false);
+    const hose = createFuelHose(scene, mats, root, outboard);
+    const man = raised ? createBoatman(scene, root, v3(-0.1, STERN_BEARING_Y, STERN_WALL), SCALE)
+      : createBoatmanAtHelm(scene, root, outboard.node, SCALE, FOOTREST);
+    return {
+      steer(rudder) {
+        outboard.node.rotation.y = -rudder * 0.5;
+        hose.follow();
+        man.follow();
+      },
+      show(on) {
+        outboard.node.setEnabled(on);
+        for (const mesh of [hose.mesh, ...man.meshes]) mesh.setEnabled(on);
+      },
+    };
+  });
+  sailing.show(false);
 
   // Parado, o cabo está quase esticado e a popa aponta para o poste.
   const aft = -BITT.z * SCALE;
@@ -220,12 +254,64 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const length = Math.hypot(reach, knot.y - (BITT.foot + 0.13) * SCALE);
   const surfaceAt = (x, z) => Math.max(ocean.heightAt(x, z), groundAt(x, z));
   const support = { heightAt: (x, z) => Math.max(ocean.heightAt(x, z), groundAt(x, z) + DRAUGHT) }; // água ou areia
-  const drawCable = createSternCable(scene, mats, root, knot, length, surfaceAt);
+  const cable = createSternCable(scene, mats, root, knot, length, surfaceAt);
 
   const position = root.position.copyFrom(home);
   const speed = { x: 0, z: 0 };
   let heading = seaward;
   let [pitch, roll] = [0, 0];
+  let mode = 'moored';  // moored, coming, beside, leaving
+  let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
+  let trip = 0;         // parte da viagem já feita
+  let pace = 0;         // m/s
+  let settled = 0;
+  let load = 0;
+
+  function sail(next) {
+    mode = next;
+    const away = next !== 'moored';
+    landed.show(!away);
+    sailing.show(away);
+    cable.show(!away);
+  }
+
+  /** Vem pela popa da arte e acaba paralelo a ela, a bombordo. */
+  function approach(dt) {
+    const arte = host();
+    trip = Math.min(1, trip + dt / ARRIVAL);
+    const t = 1 - (1 - trip) ** 2;
+    const x = -(arte.side + HALF_WIDTH);
+    const along = (k) => {
+      const u = 1 - k;
+      return [u * u * (x + START[0]) + 2 * u * k * x + k * k * x, u * u * START[1] + 2 * u * k * -36 + k * k * -0.3];
+    };
+    const [here, next] = [along(t), along(Math.min(1, t + 0.01))];
+    const [sin, cos] = [Math.sin(arte.heading), Math.cos(arte.heading)];
+    position.x = arte.position.x + here[0] * cos + here[1] * sin;
+    position.z = arte.position.z - here[0] * sin + here[1] * cos;
+    const bend = t < 0.99 ? Math.atan2(next[0] - here[0], next[1] - here[1]) : 0;
+    heading = arte.heading + bend;
+    sailing.steer(Math.max(-1, Math.min(1, -bend * 2)));
+    if (trip === 1) mode = 'beside';
+  }
+
+  /** Afasta-se a direito e depois dá a volta para a beira. */
+  function depart(dt) {
+    trip += dt;
+    pace += (CRUISE - pace) * (1 - Math.exp(-0.5 * dt));
+    const want = Math.atan2(home.x - position.x, home.z - position.z) - heading;
+    const turn = trip < 4 ? 0 : Math.max(-1, Math.min(1, Math.atan2(Math.sin(want), Math.cos(want)) * 2));
+    heading += turn * TURN * dt;
+    sailing.steer(turn);
+    position.x += Math.sin(heading) * pace * dt;
+    position.z += Math.cos(heading) * pace * dt;
+    const arte = host();
+    if (Math.hypot(position.x - arte.position.x, position.z - arte.position.z) < GONE && position.x < home.x - 12) return;
+    position.copyFrom(home);
+    speed.x = speed.z = 0;
+    heading = seaward;
+    sail('moored');
+  }
 
   /** A vaga leva-o e trá-lo, menos junto à areia; o cabo só puxa quando estica. */
   function drift(dt) {
@@ -246,20 +332,39 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   }
 
   return {
+    root,
+    get called() { return mode === 'coming' || mode === 'beside'; },
+    get beside() { return mode === 'beside'; },
+    /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele. */
+    call(arte) {
+      host = arte;
+      trip = 0;
+      sail('coming');
+    },
+    leave() {
+      if (mode !== 'coming' && mode !== 'beside') return;
+      trip = pace = 0;
+      mode = 'leaving';
+    },
+    setLoad(kg) { load = Math.min(1, kg / FULL_LOAD); },
+
     /** Retângulo sólido, com o cabo, para os outros barcos não o atravessarem. */
     collider: { minX: home.x - 4.6 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
 
     /** A flutuar: sobe, desce, balança e anda preso ao cabo. */
     update(dt) {
-      drift(dt);
+      if (mode === 'moored') drift(dt);
+      else if (mode === 'leaving') depart(dt);
+      else approach(dt);
+      settled += (load * SETTLE - settled) * (1 - Math.exp(-dt));
       const rest = restOnWaves(support, position, heading, HALF_LENGTH, HALF_BEAM);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      position.y = follow(position.y, rest.level + FLOAT_Y * SCALE, 8);
+      position.y = follow(position.y, rest.level + FLOAT_Y * SCALE - settled, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
       ocean.moor({ x: position.x, z: position.z, heading, scale: SCALE, level: position.y / SCALE, pitch, roll });
-      if (BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) drawCable();
+      if (mode === 'moored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw();
     },
   };
 }

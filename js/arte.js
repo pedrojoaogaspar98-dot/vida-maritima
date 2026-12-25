@@ -970,7 +970,7 @@ function createSmoke(scene, parent) {
 // O de trás fica mais ao centro, porque ali o fundo do casco aperta.
 const FUEL = { xs: [0.39, 0.48, 0.5], zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
 
-const FOOTREST = { y: 0.52, z: -3.55 };
+export const FOOTREST = { y: 0.52, z: -3.55 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
 export function buildStern(shop, mats) {

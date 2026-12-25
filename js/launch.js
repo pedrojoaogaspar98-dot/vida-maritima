@@ -1,5 +1,6 @@
 // Fase do lançamento e do cerco: "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
-// Acaba com o cerco fechado e o peixe dentro. A alagem é outra fase.
+// Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
+import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
 import { createPlan } from './plan.js';
@@ -32,35 +33,15 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-/** Dois botões que se mantêm premidos, um por cada ponta do cabo de fechar. */
-function createPullButtons() {
-  const held = [new Set(), new Set()];
-  ['pull-first', 'pull-second'].map($).forEach((button, i) => {
-    const release = (e) => {
-      held[i].delete(e.pointerId);
-      button.classList.toggle('pressed', held[i].size > 0);
-    };
-    button.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      button.setPointerCapture(e.pointerId);
-      held[i].add(e.pointerId);
-      button.classList.add('pressed');
-    });
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, release);
-  });
-  window.addEventListener('blur', () => held.forEach((set) => set.clear()));
-  return { read: () => held.map((set) => set.size > 0) };
-}
-
-export function createLaunch({ scene, boat, ocean, search, seine, order, player }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, player, onHaul }) {
   seine.attach(boat);
   const plan = createPlan();
   const mishaps = createMishaps();
   const leaps = createLeaps(scene, ocean);
-  const pulls = createPullButtons();
+  const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
   const [action, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
-  let stage = 'off';    // off, call, set, purse, done, lost
+  let stage = 'off';    // off, call, set, purse, done, lost, handed (já na alagem)
   let count = loadCount();
   let time = 0;         // s nesta etapa
   let start = null;
@@ -80,8 +61,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
   let notice = null;    // { words, sign, tone, left }
   let input = { throttle: 0, steer: 0 };
 
-  action.addEventListener('click', () => (stage === 'off' ? begin() : reset()));
+  action.addEventListener('click', () => {
+    if (stage === 'off') begin();
+    else if (stage === 'done') handOver();
+    else reset();
+  });
   clearButton.addEventListener('click', () => {
+    if (stage !== 'set' && stage !== 'purse') return;
     if (mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean))) mishaps.clear();
     else tell(mishaps.active?.stage === 'set' ? 'Abranda primeiro!' : 'Larga o cabo primeiro!', '!', 'bad', 1.5);
   });
@@ -114,6 +100,14 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
     start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: RADIUS };
     count += 1;
     saveCount(count);
+  }
+
+  /** O cerco está fechado: segue-se a alagem. */
+  function handOver() {
+    stage = 'handed';
+    action.hidden = scope.hidden = true;
+    leaps.update(0, 0, shoal);
+    onHaul({ caught, current, mishaps, hurry, log });
   }
 
   /** Tudo outra vez a bordo e o cardume noutro sítio. */
@@ -291,7 +285,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
     const lost = stage === 'lost';
     $('lance-title').textContent = lost ? '✕ Lanço perdido' : caught > 0 ? '✓ Cerco fechado' : 'Cerco vazio';
     $('lance-fish').textContent = lost ? 'O peixe foi-se e a rede tem de voltar para bordo.'
-      : caught > 0 ? `Cerca de ${caught} kg de peixe dentro do cerco. A alagem é a fase seguinte.` : 'O fundo fechou, mas não há peixe dentro.';
+      : caught > 0 ? `Cerca de ${caught} kg de peixe dentro do cerco. Agora é alar a rede.` : 'O fundo fechou, mas não há peixe dentro.';
     const list = $('lance-log');
     list.textContent = '';
     for (const { text, good } of log.length ? log : [{ text: 'Lanço limpo: rede bem largada e fundo fechado sem empacho.', good: true }]) {
@@ -300,6 +294,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
       item.textContent = text;
       list.append(item);
     }
+    $('lance-close').textContent = 'VER O CERCO';
     dialog.showModal();
   }
 
@@ -333,7 +328,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
   }
 
   return {
-    get active() { return stage !== 'off'; },
+    reset,
     drive(given) {
       input = given;
       return drive(given);
@@ -341,7 +336,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
 
     /** Donde a câmara vê o lanço; null: câmara normal. */
     view(portrait) {
-      if (stage === 'off') return null;
+      if (stage === 'off' || stage === 'handed') return null;
       const { position } = boat;
       const at = (angle, back, up, ahead, drop) => ({
         eye: [position.x - Math.sin(angle) * back, up, position.z - Math.cos(angle) * back],
@@ -361,9 +356,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player 
     },
 
     update(dt) {
+      if (stage === 'handed') return;
       const offer = (stage === 'off' && search.ready) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;
-      const label = stage === 'off' ? 'ARREIA!' : 'NOVO LANÇO';
+      const label = { off: 'ARREIA!', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;
 

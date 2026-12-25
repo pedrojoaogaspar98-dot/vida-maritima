@@ -1,0 +1,343 @@
+// Fase da alagem: a rede volta para bordo até o peixe ficar no saco, o dourado encosta e recebe-o,
+// e o convés fica arrumado para o próximo lanço. Acaba com a arte pronta a voltar à procura.
+import { createCatch } from './catch.js';
+import { boatMaterials } from './arte.js';
+import { createStrands } from './gear.js';
+import { createHoldButtons } from './hold.js';
+
+const HAUL_TIME = 26;     // s a alar até o peixe ficar no saco
+const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
+const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
+const PASS_TIME = 1.6;    // s a passar ou a soltar a espia
+const SCOOP = 12;         // kg por salabardo
+const SCOOP_TIME = 2.1;   // s
+const LAST_TIME = 3;      // s a meter o saco vazio dentro
+const HEEL = 0.09;        // rad que o peixe faz adernar a arte antes de o dourado segurar o saco
+const TIES = [[1.5, 1.6], [-2.7, -2.5], [0.4, 0.4], [-0.8, -0.8], [-1.9, -1.9]]; // z na arte e no dourado; as três últimas seguram o saco
+
+/** Arrumação do convés, por ordem; seconds com o botão premido. */
+const TIDY = [
+  { ids: ['net'], seconds: 5, name: 'Boias e pano', say: 'Boias de um lado, pano em camadas' },
+  { ids: ['rings'], seconds: 6, name: 'Argolas', say: 'Chumbo e argolas a bombordo' },
+  { ids: ['line', 'coil'], seconds: 3.5, name: 'Cabos', say: 'Cabo na caixa, artinida na pistola' },
+  { ids: ['rail'], seconds: 2.5, name: 'Atritos', say: 'Safa os pontos de atrito' },
+];
+
+const $ = (id) => document.getElementById(id);
+const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
+const smooth = (t) => t * t * (3 - 2 * t);
+const mix = (a, b, k) => a + (b - a) * k;
+const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, onEnd }) {
+  const { shoal } = search;
+  const { gear } = boat;
+  const fish = createCatch(scene, ocean, dourado.root);
+  const work = createHoldButtons(['work-first', 'work-second']);
+  const [buttons, first, second, clearButton, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
+  const [netText, bagText, loadText, netBar, loadBar, list] = ['deck-net', 'deck-bag', 'deck-load', 'deck-net-bar', 'deck-load-bar', 'deck-list'].map($);
+  const chips = TIDY.map(({ name }) => {
+    const chip = document.createElement('span');
+    chip.textContent = name;
+    list.append(chip);
+    return chip;
+  });
+  const empty = Array.from({ length: 12 }, () => v3(0, -6, 0));
+  const ties = createStrands(scene, null, boatMaterials(scene).rope, 0.028, TIES.map(() => empty), 6);
+  ties.mesh.setEnabled(false);
+
+  let stage = 'off';   // off, haul, couple, transfer, release, last, done
+  let time = 0;
+  let given = null;    // { caught, current, mishaps, hurry, log }
+  let home = null;     // onde estava o cardume quando se começou a alar
+  let share = 0;       // rede a bordo
+  let whole = 0;       // kg no cerco quando se começou
+  let bag = 0;         // kg ainda no saco
+  let moved = 0;       // kg já passados neste lanço
+  let tied = 0;        // espia passada
+  let scoop = 0;       // volta do salabardo
+  let crooked = 0;     // monte torto
+  let tidy = [];       // cada passo da arrumação, de 0 a 1
+  let deck = false;    // vista do convés
+  let notice = null;
+
+  clearButton.addEventListener('click', () => {
+    if (stage !== 'haul') return;
+    if (given.mishaps.canClear(0, work.read()[0])) given.mishaps.clear();
+    else tell('Pára de alar primeiro!', '!', 'bad', 1.5);
+  });
+  viewButton.addEventListener('click', () => { deck = !deck; });
+  dialog.addEventListener('close', () => { if (stage === 'done') finish(); });
+
+  function tell(words, sign, tone = '', left = 2.5) { notice = { words, sign, tone, left }; }
+  function go(next) {
+    stage = next;
+    time = 0;
+    work.drop();
+  }
+
+  /** from: { caught, current, mishaps, hurry, log } do cerco. */
+  function begin(from) {
+    given = from;
+    go('haul');
+    share = tied = scoop = crooked = moved = 0;
+    whole = bag = from.caught;
+    tidy = TIDY.map(() => 0);
+    deck = false;
+    notice = null;
+    home = { x: shoal.x, z: shoal.z };
+    gear.unpack();
+    document.body.classList.add('launching', 'pursing');
+    for (const part of [panel, buttons, viewButton]) part.hidden = false;
+  }
+
+  function finish() {
+    stage = 'off';
+    for (const part of [panel, buttons, clearButton]) part.hidden = true;
+    fish.hideCova();
+    boat.heel = 0;
+    onEnd();
+  }
+
+  /** Ponto da arte ou do dourado no mundo. */
+  const on = (root, x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), root.computeWorldMatrix(true));
+
+  function haulNet(dt, pulling) {
+    const { mishaps } = given;
+    boat.winchOn = pulling;
+    const { active } = mishaps;
+    if (pulling && !active) share = Math.min(BAG, share + (dt / HAUL_TIME) * BAG);
+    mishaps.check('haul', share / BAG, given.hurry);
+    // Pano dobrado: o monte cresce torto até se safar.
+    crooked += ((mishaps.active ? 1 : 0) - crooked) * (1 - Math.exp(-(mishaps.active ? 1.2 : 2.5) * dt));
+    const result = mishaps.update(dt, 0, pulling);
+    if (result?.fixed) {
+      given.log.push({ text: result.fixed, good: true });
+      tell('Safo! Continua a alar', '✓', 'ok');
+    } else if (result) {
+      given.log.push({ text: result.failed.text, good: false });
+      bag *= 1 - result.failed.loss;
+      tell('Rasgou pano! Está a fugir peixe', '!', 'bad', 3);
+    }
+    if (whole > 0 && share > CALL && !dourado.called) dourado.call(() => ({
+      position: boat.position, heading: boat.heading, side: seine.loop.outer,
+    }));
+    if (share >= BAG && !mishaps.active) {
+      bag = Math.round(bag);
+      go(whole > 0 && bag > 0 ? 'couple' : 'last');
+      if (stage === 'last') dourado.leave();
+    }
+  }
+
+  /** O salabardo só pára depois de despejar. */
+  function transfer(dt, taking) {
+    if (taking || scoop > 0) {
+      const before = scoop;
+      scoop += dt / SCOOP_TIME;
+      if (before < 0.66 && scoop >= 0.66) {
+        const kg = Math.min(bag, SCOOP);
+        bag -= kg;
+        moved += kg;
+        hold.fish += kg;
+        fish.setLoad(hold.fish);
+        dourado.setLoad(hold.fish);
+      }
+      if (scoop >= 1) scoop = bag > 0 && taking ? 0.001 : 0;
+    }
+    if (bag <= 0 && scoop === 0) {
+      go('release');
+      tell('Peixe todo no dourado!', '✓', 'ok');
+    }
+  }
+
+  function arrange(dt, working) {
+    const step = tidy.findIndex((t) => t < 1);
+    if (!working || step < 0) return;
+    tidy[step] = Math.min(1, tidy[step] + dt / TIDY[step].seconds);
+    for (const id of TIDY[step].ids) gear.set(id, tidy[step]);
+  }
+
+  function showSummary() {
+    setText($('lance-title'), '✓ Rede arrumada');
+    setText($('lance-fish'), moved > 0
+      ? `${moved} kg de peixe no dourado, a caminho de terra. A arte está leve e pronta para outro lanço.`
+      : 'Não veio peixe no saco, mas a arte está arrumada e pronta para outro lanço.');
+    const log = $('lance-log');
+    log.textContent = '';
+    for (const { text, good } of [...given.log, { text: 'Convés validado: boias de um lado, pano em camadas, chumbo e argolas a bombordo.', good: true }]) {
+      const item = document.createElement('li');
+      item.className = good ? 'good' : 'bad';
+      item.textContent = text;
+      log.append(item);
+    }
+    setText($('lance-close'), 'VOLTAR À PROCURA');
+    dialog.showModal();
+  }
+
+  function speak() {
+    const { active } = given.mishaps;
+    if (stage === 'haul' && active) {
+      if (active.clearing > 0) return order.say('A rearrumar em camadas...', '✓', 'ok');
+      if (!work.read()[0]) return order.say('Agora: toca em SAFAR', '!', 'bad');
+      return order.say(time % 3 < 1.6 ? active.warn : active.fix, '!', 'bad');
+    }
+    if (notice) return order.say(notice.words, notice.sign, notice.tone);
+    const step = TIDY[tidy.findIndex((t) => t < 1)];
+    if (stage === 'haul') return order.say(dourado.called ? 'O dourado vem aí. Ala!' : 'Ala a rede, em camadas', '⇊', 'ok');
+    if (stage === 'couple') return dourado.beside ? order.say('Dourado encostado: passa a espia', '⚓', 'ok') : order.say('Aguenta: o dourado vai encostar', '⚓');
+    if (stage === 'transfer') return order.say(scoop > 0 ? 'Aos poucos, sem esmagar o peixe' : 'Tira o peixe e arruma a rede', '🐟', 'ok');
+    if (stage === 'release') return order.say('Cova vazia: solta a espia', '⚓');
+    if (stage === 'last') return order.say(share < 1 ? 'Mete o saco dentro' : step?.say ?? 'Rede arrumada', step ? '⇊' : '✓', 'ok');
+    return order.say('Convés arrumado e safo', '✓', 'ok');
+  }
+
+  /** Botões de cada etapa: [título, legenda] ou nada. */
+  function labels() {
+    const tidying = tidy.some((t) => t < 1) ? ['ARRUMAR', 'a rede'] : null;
+    if (stage === 'haul') return [['ALAR', 'a rede'], null];
+    if (stage === 'couple') return [dourado.beside ? ['PASSAR', 'a espia'] : null, null];
+    if (stage === 'transfer') return [['SALABARDO', 'tirar peixe'], tidying];
+    if (stage === 'release') return [['SOLTAR', 'a espia'], tidying];
+    if (stage === 'last') return [share < 1 ? ['ALAR', 'o saco'] : null, tidying];
+    return [null, null];
+  }
+
+  function drawPanel() {
+    labels().forEach((label, i) => {
+      const button = [first, second][i];
+      if (button.hidden !== !label) button.hidden = !label;
+      if (label) {
+        setText(button.firstElementChild, label[0]);
+        setText(button.lastElementChild, label[1]);
+      }
+    });
+    setText(netText, `${Math.round(share * 200)} m`);
+    setText(bagText, `${Math.round(bag)} kg`);
+    setText(loadText, `${Math.round(moved)} kg`);
+    netBar.style.width = `${(share * 100).toFixed(1)}%`;
+    loadBar.style.width = `${(whole ? (moved / Math.max(1, moved + bag)) * 100 : 0).toFixed(1)}%`;
+    chips.forEach((chip, i) => {
+      chip.classList.toggle('ready', tidy[i] >= 1);
+      chip.classList.toggle('now', tidy[i] < 1 && tidy.findIndex((t) => t < 1) === i && share >= BAG);
+      setText(chip, `${tidy[i] >= 1 ? '✓ ' : ''}${TIDY[i].name}`);
+    });
+  }
+
+  /** Duas espias entre os cascos e três cabos curtos que seguram a borda do saco ao dourado. */
+  function drawTies() {
+    const shown = tied > 0 && dourado.beside;
+    ties.mesh.setEnabled(shown);
+    if (!shown) return;
+    TIES.forEach(([near, far], i) => {
+      const goal = on(dourado.root, 1.22, 1.3, far);
+      let from;
+      if (i < 2) from = on(boat.root, near > 0 ? -1.3 : -1.32, 1.36, near);
+      else {
+        const { x, z, a, b } = seine.loop;
+        const [dx, dz] = [-a * 0.98, (i - 3) * -b * 0.55];
+        const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+        from = v3(x + dx * cos + dz * sin, 0, z - dx * sin + dz * cos);
+        from.y = ocean.heightAt(from.x, from.z) + 0.08;
+      }
+      const reach = clamp01(tied * 1.5 - i * 0.12);
+      ties.set(i, Array.from({ length: 12 }, (_, n) => {
+        const k = n / 11;
+        const p = BABYLON.Vector3.Lerp(from, goal, k * reach);
+        p.y += (i < 2 ? -0.22 : -0.05) * 4 * k * (1 - k) + (1 - reach) * Math.sin(k * 3) * 0.5;
+        return p;
+      }));
+    });
+    ties.flush();
+  }
+
+  return {
+    begin,
+    get active() { return stage !== 'off'; },
+
+    /** Donde a câmara vê a alagem. */
+    view(portrait) {
+      if (stage === 'off') return null;
+      const { position, heading } = boat;
+      const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+      const look = (eye, aim) => {
+        const at = ([x, y, z]) => [position.x + x * cos + z * sin, y, position.z - x * sin + z * cos];
+        return { eye: at(eye), aim: at(aim) };
+      };
+      const onDeck = stage === 'last' || stage === 'done';
+      if (onDeck !== deck) return portrait ? look([-0.3, 12.2, -6.4], [0, -2.2, -2.1]) : look([-1.2, 9.6, -5.2], [0, -0.6, -0.9]);
+      if (stage === 'haul') {
+        const near = smooth(clamp01(share / BAG));
+        return portrait ? look([mix(9, 1.5, near), mix(21, 12.5, near), mix(-17, -11, near)], [mix(-9, -2.6, near), mix(-6, -2.5, near), mix(2, -1.6, near)])
+          : look([mix(11, 2, near), mix(17, 9, near), mix(-15, -10, near)], [mix(-9, -2.6, near), -1, mix(2, -0.8, near)]);
+      }
+      return portrait ? look([-1.6, 13.5, -12.5], [-2.9, -3.2, -1.6]) : look([-0.6, 9.2, -10.5], [-2.9, -0.6, -0.9]);
+    },
+
+    update(dt) {
+      if (stage === 'off') return;
+      time += dt;
+      if (notice && (notice.left -= dt) <= 0) notice = null;
+      const { current } = given;
+      boat.position.x += current.x * dt;
+      boat.position.z += current.z * dt;
+      home.x += current.x * dt;
+      home.z += current.z * dt;
+      boat.order = 0;
+      const [main, side] = work.read();
+
+      if (stage === 'haul') haulNet(dt, main);
+      else boat.winchOn = false;
+      if (stage === 'couple' && dourado.beside && main) {
+        tied = Math.min(1, tied + dt / PASS_TIME);
+        if (tied === 1) {
+          go('transfer');
+          tell('Saco seguro entre os cascos', '✓', 'ok');
+        }
+      } else if (stage === 'transfer') transfer(dt, main);
+      else if (stage === 'release' && main) {
+        tied = Math.max(0, tied - dt / PASS_TIME);
+        if (tied === 0) {
+          dourado.leave();
+          go('last');
+          tell('Espia solta: boa viagem!', '✓', 'ok');
+        }
+      } else if (stage === 'last') {
+        if (main) share = Math.min(1, share + (dt / LAST_TIME) * (1 - BAG));
+        if (share >= 1 && tidy.every((t) => t >= 1)) go('done');
+      } else if (stage === 'done' && time - dt < 3 && time >= 3) showSummary();
+      if (stage === 'transfer' || stage === 'release' || stage === 'last') arrange(dt, side);
+
+      // A rede cresce no convés à medida que sai da água.
+      const aboard = Math.min(1, share / BAG);
+      gear.pay(1 - aboard, gear.ringCount - Math.round(aboard * gear.ringCount));
+      gear.skew(0.16 * crooked);
+      seine.haul = share;
+      seine.cova = smooth(tied);
+      seine.update(dt, current);
+
+      // O peixe vai ficando no saco.
+      const { loop } = seine;
+      const k = smooth(clamp01(share / 0.35));
+      const left = whole ? bag / whole : 0;
+      if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(9, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
+      else search.keep(false);
+      const packed = smooth(clamp01((share - 0.5) / 0.35));
+      if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 90));
+      else fish.hideCova();
+      const from = v3(loop.x, ocean.heightAt(loop.x, loop.z), loop.z);
+      fish.drawScoop(scoop, from, on(dourado.root, 0, 0.95, 0.4), boat.heading);
+      boat.heel = HEEL * packed * Math.min(1, bag / 120) * (1 - smooth(tied));
+      drawTies();
+
+      const { active } = given.mishaps;
+      clearButton.hidden = !(stage === 'haul' && active);
+      if (active) {
+        clearButton.classList.toggle('calm', !main);
+        clearBar.style.transform = `scaleX(${(active.clearing > 0 ? active.clearing : active.left / active.time).toFixed(3)})`;
+      }
+      speak();
+      drawPanel();
+    },
+  };
+}

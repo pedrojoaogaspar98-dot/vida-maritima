@@ -25,7 +25,7 @@ export function createBoil(scene, ocean) {
   return {
     update(dt, shoal, eye, from) {
       const distance = Math.hypot(shoal.x - eye.x, shoal.z - eye.z);
-      const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE));
+      const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE)) * Math.max(0.35, shoal.radius / 9); // apertado no saco, salpica menos
       const strength = shoal.surface * (0.55 + 0.45 * shoal.shallow);
       const near = Math.hypot(shoal.x - from.x, shoal.z - from.z); // da arte, não da câmara
       ocean.showShoal(shoal, strength, shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])));
