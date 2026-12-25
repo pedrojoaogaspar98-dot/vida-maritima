@@ -134,6 +134,14 @@ export function createSearch(scene, boat, mooring, ocean, order) {
       begin();
     },
 
+    /** Arte por preparar: ainda não se procura nada. */
+    rest() {
+      running = false;
+      document.body.classList.remove('searching');
+      panel.hidden = true;
+      order.hide();
+    },
+
     update(dt, eye) {
       if (!running) return;
       if (wasTied && !mooring.tied) begin();

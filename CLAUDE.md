@@ -50,6 +50,8 @@
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
   - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
 - **Contas (feitas):** depois da venda, um ecrã mostra o que cada comprador pagou, a parte da tripulação, quanto toca a cada um e a parte do dono, que é a que entra no dinheiro do jogador.
+- **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
+  - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
 - **Fase seguinte (só com pedido):** calendário e lobá.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
@@ -165,6 +167,8 @@
 - `js/sale.js`: ecrã da venda, com o gerente
 - `js/yard.js`: a beira durante a venda: gente, carro do fresco, caixas e descarga em cadeia
 - `js/accounts.js`: ecrã das contas da faina
+- `js/calendar.js`: dias, semanas e renda da lobá
+- `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas

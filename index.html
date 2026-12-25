@@ -24,6 +24,7 @@
     </div>
     <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
     <div class="stat stat-fish"><span class="value">🐟 <b id="hud-fish">0</b> <span id="hud-unit">cx</span></span></div>
+    <div class="stat stat-fish"><span class="value">📅 <b id="hud-day">Seg</b></span></div>
   </div>
   <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
@@ -31,6 +32,7 @@
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
   <button id="btn-sale" type="button" hidden>💰 VENDER</button>
+  <button id="btn-end-day" type="button" hidden>🌙 TERMINAR O DIA</button>
   <button id="btn-skip" type="button" hidden>PASSAR ▸</button>
   <button id="btn-fish" type="button" hidden>🕸️ PESCAR</button>
   <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
@@ -89,6 +91,14 @@
     </form>
   </dialog>
 
+  <dialog id="day" class="cream" aria-labelledby="day-title">
+    <h2 id="day-title" tabindex="-1" autofocus>SEGUNDA-FEIRA</h2>
+    <p id="day-number">Semana 1</p>
+    <div id="day-week"></div>
+    <ul id="day-news"></ul>
+    <button id="day-start" class="go" type="button">COMEÇAR O DIA</button>
+  </dialog>
+
   <dialog id="hiring" class="cream" aria-labelledby="hire-title">
     <h2 id="hire-title" tabindex="-1" autofocus>TRIPULAÇÃO</h2>
     <ul id="hire-list"></ul>
@@ -119,7 +129,7 @@
     <h2 id="accounts-title" tabindex="-1" autofocus>CONTAS DA FAINA</h2>
     <ul id="accounts-sales"></ul>
     <ul id="accounts-split"></ul>
-    <button id="accounts-end" type="button">VOLTAR AO MAR</button>
+    <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
   </dialog>
 
   <div id="loading">A carregar…</div>
@@ -155,6 +165,8 @@
         <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER. O gerente chama os compradores: cada um paga o seu preço e leva até um limite. Podes juntar vários lanços antes de vender.</li>
         <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
         <li><b>Contas:</b> 40% da venda é para a tripulação dos dois barcos, em partes iguais. O resto é do dono e entra no teu dinheiro.</li>
+        <li><b>Semana:</b> trabalha-se de segunda a sábado e o domingo é folga. Acaba o dia nas contas ou, amarrado à boia, em 🌙 TERMINAR O DIA.</li>
+        <li><b>Renda:</b> a lobá, onde se guarda o material, custa 15.000 Kz por mês.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>

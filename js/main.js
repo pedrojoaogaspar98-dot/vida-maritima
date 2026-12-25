@@ -17,6 +17,8 @@ import { createOrder } from './order.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createCargo } from './fish.js';
+import { createCalendar } from './calendar.js';
+import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createYard } from './yard.js';
 import { createSale } from './sale.js';
@@ -276,25 +278,44 @@ function start() {
     scene, boat, ocean, search, seine, order, player, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, roster, onEnd: () => launch.reset() });
-  let preparation = SAILING || PREPARED ? null : createPreparation(scene, boat, hud, () => {
-    preparation = null;
-    chase.glide();
-    mooring.release();
-    search.start();
-  });
-  if (PREPARED) search?.start();
-  else if (preparation) whenMenuCloses(createHiring(roster, crewUp).open); // a tripulação escolhida é que prepara a arte
+  let preparation = null;
+  const prepare = () => {
+    search.rest();
+    preparation = createPreparation(scene, boat, hud, () => {
+      preparation = null;
+      chase.glide();
+      mooring.release();
+      search.start();
+    });
+  };
 
   const launchButton = document.getElementById('btn-launch');
-  const accounts = createAccounts(roster, player);
+  const calendar = createCalendar();
+  const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
+  let sailed = false; // já se saiu da boia hoje
+  const week = SAILING ? null : createWeek({
+    calendar,
+    player,
+    hiring: createHiring(roster, crewUp),
+    canEnd: () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open,
+    onMoor() {
+      mooring.moor();
+      sailed = false;
+    },
+    onSail: (unprepared) => { if (unprepared) prepare(); },
+  });
+  const accounts = createAccounts(roster, player, () => week.endDay());
   let yard = null; // a gente da beira só se faz quando é precisa
   const sale = SAILING ? null : createSale({
     hold,
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
-    canSell: () => !preparation && launch.idle && !haul.active && launchButton.hidden,
+    canSell: () => free() && !week.open && launchButton.hidden,
     onSold: (sales) => accounts.settle(sales),
   });
+
+  if (PREPARED) search?.start();
+  else if (week) whenMenuCloses(week.morning);
 
   let ashore = false;
 
@@ -310,7 +331,8 @@ function start() {
       void canvas.offsetWidth; // recomeça a passagem do escuro
       canvas.classList.add('cut');
     }
-    const given = preparation ? STILL : controls.read();
+    const waiting = selling || Boolean(week?.open);
+    const given = preparation || waiting ? STILL : controls.read();
     const input = launch ? launch.drive(given) : given;
     if (!selling) {
       boat.update(dt, input, ocean, colliders);
@@ -320,20 +342,22 @@ function start() {
     if (preparation) preparation.update(dt, chase.camera);
     else if (ashore) chase.stand(yard.view(engine.getAspectRatio(chase.camera) < 1));
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
-    if (!selling) {
+    if (!waiting) {
       search?.update(dt, chase.camera.position);
       launch?.update(dt);
       haul?.update(dt);
     }
+    sailed ||= !mooring.tied;
     sale?.update(dt);
+    week?.update();
     yard?.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position, ashore ? dourado.root.position : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx' });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: calendar.short });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat);
-    if (!preparation) refuel.update();
+    if (!preparation && !week?.open) refuel.update();
     if (fishing) {
       fishing.update(dt);
       boat.winchOn = fishing.isHauling();

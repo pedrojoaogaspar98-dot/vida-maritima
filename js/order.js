@@ -5,6 +5,7 @@ export function createOrder() {
   const [box, arrow, text] = ['order', 'order-arrow', 'order-text'].map((id) => document.getElementById(id));
   return {
     show() { box.hidden = false; },
+    hide() { box.hidden = true; },
     /** tone: '' (normal), 'ok' (verde) ou 'bad' (vermelho, com um toque de vibração). */
     say(words, sign, tone = '') {
       if (text.textContent !== words) {

@@ -1,4 +1,4 @@
-// Ecrã de contratação: antes de preparar a arte, escolhe-se quantos vão em cada posto.
+// Ecrã de contratação: todas as manhãs escolhe-se quantos vão em cada posto.
 import { CREW_SHARE, POSTS } from './roster.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,8 +9,9 @@ const element = (tag, className, text = '') => {
   return node;
 };
 
-/** onConfirm: chamado com a tripulação escolhida e guardada. */
+/** onConfirm: chamado com a tripulação escolhida e guardada; open(then) diz o que vem a seguir. */
 export function createHiring(roster, onConfirm) {
+  let next = null;
   const dialog = $('hiring');
   const rows = POSTS.map((post) => {
     const row = element('li', 'hire-post');
@@ -57,7 +58,14 @@ export function createHiring(roster, onConfirm) {
     roster.save();
     dialog.close();
     onConfirm?.();
+    next?.();
   });
   refresh();
-  return { open() { if (!dialog.open) dialog.showModal(); } };
+  return {
+    open(then) {
+      next = then;
+      refresh();
+      if (!dialog.open) dialog.showModal();
+    },
+  };
 }

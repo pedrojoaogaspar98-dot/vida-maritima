@@ -120,6 +120,17 @@ export function createMooring(scene, boat, hud) {
     mapMarker: SPOT,
     get tied() { return tied; },
 
+    /** De um dia para o outro: a arte está outra vez amarrada à boia. */
+    moor() {
+      boat.position.copyFrom(BERTH.position);
+      boat.heading = BERTH.heading;
+      boat.speed = 0;
+      tied = true;
+      held = 1;
+      waiting = aside = drift.range = drift.angle = 0;
+      leaving = false;
+    },
+
     /** Larga a boia sem ser preciso acelerar. */
     release() {
       if (!tied) return;

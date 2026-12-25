@@ -597,7 +597,7 @@ button {
 }
 #hire-sums b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.1; }
 #hire-sums small { font-size: 11px; }
-#hire-confirm, #accounts-end {
+#hire-confirm, #accounts-end, #accounts-day, .go {
   width: 100%;
   height: 52px;
   border: 3px solid #fff;
@@ -711,12 +711,12 @@ button {
 @media (orientation: landscape) and (max-height: 520px) {
   #accounts { width: min(720px, calc(100vw - 16px)); }
   #accounts[open] { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; align-items: start; }
-  #accounts h2, #accounts-end { grid-column: 1 / -1; }
+  #accounts h2, #accounts .two { grid-column: 1 / -1; }
   #accounts-split li { padding: 5px 10px; }
 }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-.ashore :is(#hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.ashore :is(#btn-end-day, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -727,4 +727,33 @@ button {
   padding: 0 20px;
   border-radius: 25px;
   font-weight: 800;
+}
+
+/* Dia de trabalho */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#accounts .two button { font-size: 15px; }
+#accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
+#day { width: min(380px, calc(100vw - 16px)); }
+#day-number { margin: 0; font-weight: 700; text-align: center; }
+#day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
+#day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }
+#day-week .past { background: #dff5d6; border-color: #2f8f1f; }
+#day-week .today { border-color: #fff; background: #1767cf; color: #fff; }
+#day-week .off { background: #e6e1d5; color: #6b6458; }
+#day-news { margin: 0 0 10px; padding: 8px 12px 8px 26px; border: 2px solid #a9c8ee; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; }
+#btn-end-day {
+  position: absolute;
+  top: calc(198px + var(--safe-t));
+  left: calc(10px + var(--safe-l));
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: #1b4f8f;
+  font-size: 15px;
+  font-weight: 800;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #btn-end-day { top: calc(68px + var(--safe-t)); }
+  body:has(#btn-end-day:not([hidden])) #notice { left: calc(206px + var(--safe-l)); }
 }

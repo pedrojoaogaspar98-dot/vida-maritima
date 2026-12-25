@@ -37,7 +37,7 @@ function element(tag, className, text = '') {
 }
 
 /** Câmara que roda à volta da arte com o dedo e se chega à estação em que se trabalha. */
-function createOrbit(scene, canvas, onTap) {
+function createOrbit(scene, canvas, onTap, options) {
   let { yaw, pitch } = HOME;
   let finger = null;
   const eye = v3(0, 0, 0);
@@ -48,7 +48,7 @@ function createOrbit(scene, canvas, onTap) {
     if (finger) return;
     finger = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
     canvas.setPointerCapture(e.pointerId);
-  });
+  }, options);
   canvas.addEventListener('pointermove', (e) => {
     if (finger?.id !== e.pointerId) return;
     const [dx, dy] = [e.clientX - finger.x, e.clientY - finger.y];
@@ -56,14 +56,14 @@ function createOrbit(scene, canvas, onTap) {
     Object.assign(finger, { dragging: true, x: e.clientX, y: e.clientY });
     yaw += dx * 0.006;
     pitch = Math.max(0.3, Math.min(1.35, pitch + dy * 0.005));
-  });
+  }, options);
   const release = (e) => {
     if (finger?.id !== e.pointerId) return;
     if (e.type === 'pointerup' && !finger.dragging) onTap(e.clientX, e.clientY);
     finger = null;
   };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerup', release, options);
+  canvas.addEventListener('pointercancel', release, options);
 
   return {
     home() { ({ yaw, pitch } = HOME); },
@@ -109,6 +109,9 @@ export function createPreparation(scene, boat, hud, onReady) {
   const station = (id) => STATIONS.find((s) => s.id === id);
   const missing = () => STATIONS.filter((s) => !gear.isReady(s.id));
 
+  const listeners = new AbortController(); // a fase repete-se todas as segundas
+  list.replaceChildren();
+  markers.replaceChildren();
   document.body.classList.add('preparing');
   panel.hidden = false;
   gear.scatter();
@@ -172,6 +175,7 @@ export function createPreparation(scene, boat, hud, onReady) {
     const left = missing();
     if (!left.length) {
       finished = true;
+      listeners.abort();
       panel.hidden = true;
       document.body.classList.remove('preparing');
       onReady();
@@ -186,7 +190,7 @@ export function createPreparation(scene, boat, hud, onReady) {
       items.get(id).classList.add('alert');
     }
   }
-  next.addEventListener('click', advance);
+  next.addEventListener('click', advance, listeners);
 
   function hintText() {
     if (working === 'rings') return `A enfiar as argolas no varão: ${gear.ringsOnRod} de ${gear.ringCount}`;
@@ -224,7 +228,7 @@ export function createPreparation(scene, boat, hud, onReady) {
       selected = null;
       refresh();
     }
-  });
+  }, listeners);
 
   /** Parte do ecrã que os painéis deixam livre: por baixo da lista ou, com o telemóvel deitado, ao lado dela. */
   function freeArea() {

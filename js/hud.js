@@ -40,6 +40,7 @@ export function createHud() {
   const fuelBar = $('hud-fuel-bar');
   const money = $('hud-money');
   const fish = $('hud-fish');
+  const day = $('hud-day');
   const unit = $('hud-unit');
   const notice = $('notice');
   setupFullscreen($('btn-fullscreen'));
@@ -69,6 +70,7 @@ export function createHud() {
       setText(money, formatNumber(state.money));
       setText(fish, String(state.fish));
       setText(unit, state.unit);
+      setText(day, state.day);
       fuelBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
       fuelBar.classList.toggle('low', ratio < LOW_FUEL);
 

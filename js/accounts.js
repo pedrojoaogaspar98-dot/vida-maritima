@@ -6,7 +6,8 @@ import { CREW_SHARE } from './roster.js';
 const $ = (id) => document.getElementById(id);
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-export function createAccounts(roster, player) {
+/** onEndDay: depois das contas, o jogador acaba o dia em vez de voltar ao mar. */
+export function createAccounts(roster, player, onEndDay) {
   const dialog = $('accounts');
 
   function line(words, amount, className = '') {
@@ -19,6 +20,10 @@ export function createAccounts(roster, player) {
   }
 
   $('accounts-end').addEventListener('click', () => dialog.close());
+  $('accounts-day').addEventListener('click', () => {
+    dialog.close();
+    onEndDay();
+  });
   return {
     get open() { return dialog.open; },
     /** sales: [{ name, boxes, paid }], pela ordem em que se vendeu. */
