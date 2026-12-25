@@ -14,8 +14,7 @@ const BOW_FLOOR_Z = 3.7; // o piso da proa vai daqui até ao pico: mais curto do
 const BENCH_Z = 0.1;     // banco atravessado, a meio do barco
 const FORE_BENCH_Z = 2.2; // segundo banco, mais à proa
 const ANCHOR = [-0.08, 4.38]; // x e z da âncora, em cima do piso da proa
-// Popa mais curta do que a da arte: a divisão recua e os bidões ficam juntos ao motor.
-const STERN = { wall: -2.98, drums: [-3.93, -3.555, -3.18], inUse: 1, deckEnd: -3.815 };
+const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
 const STAKE = 7;         // m, da ponta que assenta até à estaca
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -152,8 +151,8 @@ export function createDourado(scene, { x, z }, groundAt, ocean) {
   body.position.set(0, -KEEL_Y, -KEEL_Z);
 
   const shop = createWorkshop(scene);
-  buildHull(shop, mats, { sternWall: STERN.wall, bowWall: false });
-  buildStern(shop, mats, STERN);
+  buildHull(shop, mats, { sternWall: STERN_WALL, bowWall: false });
+  buildStern(shop, mats);
   buildBattens(shop, mats);
   buildWoodwork(shop, mats);
   buildAnchor(shop, mats);
@@ -173,7 +172,7 @@ export function createDourado(scene, { x, z }, groundAt, ocean) {
   outboard.node.parent = body;
   outboard.node.position.copyFrom(MOTOR_MOUNT);
   for (const mesh of outboard.submerged) mesh.setEnabled(false);
-  createFuelHose(scene, mats, body, outboard.node, STERN.drums[STERN.inUse]);
+  createFuelHose(scene, mats, body, outboard.node);
 
   const bow = BABYLON.Vector3.TransformCoordinates(v3(0, 1.97, 5.66), body.computeWorldMatrix(true));
   buildMooring(scene, mats, bow, { x: x + STAKE, z: z + 1.6 }, groundAt);

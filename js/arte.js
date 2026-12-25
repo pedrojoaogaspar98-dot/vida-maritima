@@ -230,8 +230,8 @@ function createMaterials(scene) {
     metal: plain('metal', '#7d858a', 0.35),
     rust: plain('rust', '#6b4a38', 0.1),
     rubber: plain('rubber', '#1b1b1c', 0.05),
-    motor: plain('motor', '#2b3440', 0.5),
-    power: plain('power', '#ffffff', 0.1, lettering('40', '#fff', 128, 96)),
+    motor: plain('motor', '#223f68', 0.45),
+    power: plain('power', '#ffffff', 0.1, lettering('40', '#fff', 128, 118)),
     propeller: plain('propeller', '#f4f4f0', 0.3),
     propellerSubmerged: underWater('propeller-submerged', '#ffffff', '#73999e', 0.5),
     legSubmerged: underWater('leg-submerged', '#1c2a33', '#0c2a33', 0.45),
@@ -926,19 +926,19 @@ function createSmoke(scene, parent) {
   return smoke;
 }
 
-/** Seis bidões, três de cada lado, logo à frente do motor. O primeiro da direita é o que está em uso. */
-const FUEL = { x: 0.5, zs: [-3.42, -3.045, -2.67], top: HOLD_Y + 0.6, mouth: 0.08 };
+/** Seis bidões, três de cada lado, encostados ao motor. O do meio, à direita, é o que está em uso. */
+const FUEL = { x: 0.5, zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
-export function buildStern(shop, mats, { drums = FUEL.zs, inUse = 0, deckEnd = -3.65 } = {}) {
+export function buildStern(shop, mats) {
   for (const side of [-1, 1]) {
-    drums.forEach((z, i) => {
+    FUEL.zs.forEach((z, i) => {
       const x = side * FUEL.x;
       const mouth = x - side * FUEL.mouth;
       shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
       shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
-      if (side > 0 && i === inUse) {
+      if (side > 0 && i === FUEL.inUse) {
         // Em uso: sem tampa, com a boca aberta por onde entra a mangueira.
         shop.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
         shop.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
@@ -948,7 +948,8 @@ export function buildStern(shop, mats, { drums = FUEL.zs, inUse = 0, deckEnd = -
     });
   }
 
-  // Piso: ladeia a caixa do motor e avança só mais um pouco para a frente.
+  // Piso: ladeia a caixa do motor e avança só duas tábuas, para os bidões ficarem à vista.
+  const deckEnd = -3.815;
   const stern = SECTIONS[0][0];
   const beside = NOTCH.front - stern - 0.1;
   for (const side of [-1, 1]) {
@@ -1000,14 +1001,14 @@ function buildGear(shop, mats) {
   shop.ring(mats.orange, 0.58, 0.13, [s.beam + 0.07, s.rail - 0.36, -0.6], [0, 0, Math.PI / 2]);
 }
 
-const FUEL_INLET = v3(0.12, 0.72, 0.05); // no motor, à frente da tampa
+const FUEL_INLET = v3(0.15, 0.7, 0.1); // no motor, à frente da tampa
 
-/** Onde o motor aperta, no corte do painel de popa. */
-export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] + 0.14);
+/** Eixo de viragem do motor, encostado ao painel de popa: assim vira todo sem bater no corte. */
+export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] - 0.02);
 
-/** Mangueira do combustível: de dentro do bidão em uso, em z, até ao motor. */
-export function createFuelHose(scene, mats, root, outboard, z = FUEL.zs[0]) {
-  const x = FUEL.x - FUEL.mouth;
+/** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
+export function createFuelHose(scene, mats, root, outboard) {
+  const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[FUEL.inUse]];
   const floor = DECK_Y + 0.042;
   const path = () => {
     const matrix = outboard.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
@@ -1033,70 +1034,118 @@ export function createFuelHose(scene, mats, root, outboard, z = FUEL.zs[0]) {
   };
 }
 
-/** Motor fora de borda de 40 cavalos. O nó roda com o leme; a hélice gira. */
+// Tampa e base do motor, de baixo para cima: altura, meia-largura, meio comprimento e centro em z.
+// O topo fica à altura da borda do barco.
+const COWL_BASE = [[0.2, 0.08, 0.17, -0.42], [0.25, 0.15, 0.27, -0.42], [0.31, 0.235, 0.37, -0.4], [0.37, 0.285, 0.44, -0.39]];
+const COWL = [
+  [0.385, 0.29, 0.45, -0.39], [0.46, 0.3, 0.465, -0.395], [0.58, 0.298, 0.465, -0.4], [0.7, 0.285, 0.45, -0.405],
+  [0.8, 0.26, 0.42, -0.41], [0.87, 0.22, 0.365, -0.415], [0.91, 0.16, 0.28, -0.42], [0.93, 0.07, 0.14, -0.42], [0.932, 0, 0, -0.42],
+];
+const LEG = [[-1.0, 0.045, 0.15, -0.4], [-0.6, 0.05, 0.13, -0.39], [-0.2, 0.065, 0.14, -0.39], [0.1, 0.085, 0.17, -0.4], [0.24, 0.11, 0.21, -0.42]];
+
+/** Ponto na superfície de um perfil: ângulo 0 = direita, 90° = frente, que é mais estreita. */
+function profilePoint(profile, y, angle, swell = 0) {
+  let i = 0;
+  while (i < profile.length - 2 && y > profile[i + 1][0]) i++;
+  const k = clamp01((y - profile[i][0]) / (profile[i + 1][0] - profile[i][0]));
+  const [w, l, z] = [1, 2, 3].map((n) => profile[i][n] + (profile[i + 1][n] - profile[i][n]) * k);
+  const round = (n) => Math.sign(n) * Math.abs(n) ** 0.68;
+  const narrow = 1 - 0.25 * Math.max(0, Math.sin(angle));
+  return v3(round(Math.cos(angle)) * (w + swell) * narrow, y, z + round(Math.sin(angle)) * (l + swell));
+}
+
+function buildProfile(shop, material, profile) {
+  shop.surface(material, profile.map(([y]) => Array.from({ length: 41 }, (_, c) => profilePoint(profile, y, (c / 40) * 2 * Math.PI))));
+}
+
+/** Pintura colada à tampa, entre duas alturas e dois ângulos (em graus). */
+function buildDecal(shop, material, [low, high], [from, to], swell = 0.004) {
+  shop.surface(material, Array.from({ length: 7 }, (_, r) => Array.from({ length: 21 }, (_, c) => (
+    profilePoint(COWL, low + ((high - low) * r) / 6, ((from + ((to - from) * c) / 20) * Math.PI) / 180, swell)))));
+}
+
+/** Pá larga e curva: nasce no cubo e vai torcendo até à ponta. */
+function buildBlade(shop, material, turn) {
+  const rows = Array.from({ length: 9 }, (_, i) => {
+    const k = i / 8;
+    const radius = 0.045 + 0.155 * k;
+    const chord = 0.085 * Math.sqrt(Math.max(0.02, 1 - (1.25 * k - 0.35) ** 4)) * (k > 0.9 ? 0.6 : 1);
+    const pitch = Math.atan(0.075 / radius);
+    return Array.from({ length: 7 }, (_, c) => {
+      const along = ((c / 6) * 2 - 1) * chord;
+      const angle = turn + (along * Math.cos(pitch)) / radius + 0.35 * k;
+      return v3(-Math.sin(angle) * radius, Math.cos(angle) * radius, along * Math.sin(pitch) - 0.03 * k);
+    });
+  });
+  shop.surface(material, rows);
+}
+
+/** Motor fora de borda de 40 cavalos, azul-escuro, sem marca. Roda inteiro com a cana do leme. */
 export function buildOutboard(scene, mats) {
   const node = new BABYLON.TransformNode('outboard', scene);
   const shop = createWorkshop(scene);
 
-  // Tampa arredondada.
-  const cowl = BABYLON.MeshBuilder.CreateSphere('part', { diameter: 2, segments: 14 }, scene);
-  const positions = cowl.getVerticesData('position');
-  const squash = (n, power) => Math.sign(n) * Math.abs(n) ** power;
-  for (let i = 0; i < positions.length; i += 3) {
-    const y = squash(positions[i + 1], 0.6);
-    const taper = 1 - 0.14 * Math.max(0, y);
-    positions[i] = squash(positions[i], 0.62) * 0.25 * taper;
-    positions[i + 1] = y * 0.31;
-    positions[i + 2] = squash(positions[i + 2], 0.62) * 0.36 * taper;
+  buildProfile(shop, mats.motor, COWL_BASE);
+  buildProfile(shop, mats.motor, COWL);
+  // Junta de borracha entre a base e a tampa.
+  shop.tube(mats.rubber, Array.from({ length: 41 }, (_, c) => profilePoint(COWL, 0.385, (c / 40) * 2 * Math.PI)), 0.014, 6);
+  // Dos dois lados: faixa vermelha com filetes dourados e o 40, lido sempre de fora.
+  for (const [aft, fore, numberFrom, numberTo] of [[-52, 52, -66, -22], [232, 128, 202, 246]]) {
+    buildDecal(shop, mats.red, [0.45, 0.565], [aft, fore]);
+    buildDecal(shop, mats.yellow, [0.565, 0.577], [aft, fore]);
+    buildDecal(shop, mats.yellow, [0.438, 0.45], [aft, fore]);
+    buildDecal(shop, mats.power, [0.6, 0.78], [numberFrom, numberTo], 0.006);
   }
-  const normals = [];
-  BABYLON.VertexData.ComputeNormals(positions, cowl.getIndices(), normals);
-  cowl.setVerticesData('position', positions);
-  cowl.setVerticesData('normal', normals);
-  cowl.position.set(0, 0.62, -0.32);
-  shop.add(cowl, mats.motor);
-  shop.box(mats.motorTrim, [0.512, 0.05, 0.6], [0, 0.6, -0.32]);
-  shop.box(mats.red, [0.516, 0.022, 0.6], [0, 0.545, -0.32]);
-  shop.box(mats.motorTrim, [0.44, 0.08, 0.62], [0, 0.3, -0.32]);
+  // Entrada de ar, atrás.
+  buildDecal(shop, mats.rubber, [0.68, 0.79], [-104, -76], 0.005);
 
-  // Potência escrita atrás e dos lados.
-  for (const [x, z, turn] of [[0, -0.69, 0], [0.262, -0.3, -Math.PI / 2], [-0.262, -0.3, Math.PI / 2]]) {
-    const label = BABYLON.MeshBuilder.CreatePlane('part', { size: 0.24 }, scene);
-    label.position.set(x, 0.75, z);
-    label.rotation.y = turn;
-    shop.add(label, mats.power);
-  }
+  // Veio estreito, placa por cima do hélice, torpedo e a ponta afiada por baixo.
+  buildProfile(shop, mats.motor, LEG);
+  const plate = (y, half, front, back) => shop.surface(mats.motor, [0.012, -0.012].map((dy) => (
+    Array.from({ length: 25 }, (_, c) => {
+      const angle = (c / 24) * 2 * Math.PI;
+      const z = Math.sin(angle);
+      return v3(Math.cos(angle) * half, y + dy, (front + back) / 2 + (z * (front - back)) / 2);
+    }))).flatMap((row, n) => {
+    const centre = row.map(() => v3(0, y + (n ? -0.012 : 0.012), (front + back) / 2));
+    return n ? [row, centre] : [centre, row];
+  }));
+  plate(-0.62, 0.13, -0.16, -0.56);
+  plate(-0.83, 0.17, -0.16, -0.8);
+  shop.rounded(mats.motor, [0.15, 0.15, 0.56], [0, -1.07, -0.37], 0.8);
+  const skeg = (half) => [[-1.08, -0.16, -0.58], [-1.24, -0.3, -0.58], [-1.4, -0.52, -0.6]].map(([y, front, back], i) => (
+    [v3(0, y, front), v3(half * (1 - i / 2), y, (front + back) / 2), v3(0, y, back)]));
+  for (const half of [0.022, -0.022]) shop.surface(mats.motor, skeg(half));
 
-  // Coluna, cavitação, torpedo, quilha e suporte ao painel de popa.
-  shop.box(mats.motor, [0.2, 0.75, 0.34], [0, -0.1, -0.34]);
-  shop.box(mats.motor, [0.13, 0.75, 0.26], [0, -0.72, -0.36]);
-  shop.box(mats.motor, [0.3, 0.03, 0.55], [0, -0.83, -0.42]);
-  shop.cylinder(mats.motor, [0.09, 0.16, 0.5], [0, -1.07, -0.36], [Math.PI / 2, 0, 0]);
-  shop.box(mats.motor, [0.03, 0.22, 0.24], [0, -1.2, -0.3]);
-  shop.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]);
+  shop.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]); // aperto ao painel de popa
+  for (const y of [-0.1, 0.13]) shop.box(mats.motor, [0.16, 0.1, 0.24], [0, y, -0.2]); // braços do aperto ao veio
   // Entrada do combustível, onde encaixa a mangueira.
-  shop.cylinder(mats.metal, [0.05, 0.05, 0.1], FUEL_INLET.asArray(), [Math.PI / 2, 0, 0], 12);
-  // Cana do motor (punho de direção).
-  shop.tube(mats.rubber, [v3(0, 0.62, 0), v3(0, 0.74, 0.16), v3(0, 0.78, 0.8)], 0.032);
+  shop.cylinder(mats.metal, [0.05, 0.05, 0.12], [FUEL_INLET.x, FUEL_INLET.y, FUEL_INLET.z - 0.03], [Math.PI / 2, 0, 0], 12);
+  // Cana do leme, comprida, com punho de borracha.
+  shop.tube(mats.motor, [v3(-0.04, 0.68, -0.1), v3(-0.03, 0.72, 0.12), v3(0, 0.8, 0.62)], 0.045, 10);
+  shop.tube(mats.rubber, [v3(0, 0.79, 0.6), v3(0, 0.885, 1.18)], 0.034, 12);
+  for (let i = 0; i < 5; i++) {
+    const k = 0.35 + i * 0.13;
+    shop.ring(mats.rubber, 0.07, 0.012, [0, 0.79 + 0.095 * k, 0.6 + 0.58 * k], [Math.PI / 2 - 0.17, 0, 0], 12);
+  }
 
   const propeller = new BABYLON.TransformNode('propeller', scene);
   const blades = createWorkshop(scene);
-  blades.cylinder(mats.propeller, [0.11, 0.05, 0.16], [0, 0, 0], [Math.PI / 2, 0, 0]);
-  for (let i = 0; i < 3; i++) {
-    const angle = (i / 3) * 2 * Math.PI;
-    blades.box(mats.propeller, [0.13, 0.15, 0.018], [-Math.sin(angle) * 0.1, Math.cos(angle) * 0.1, 0], [0, 0.55, angle]);
-  }
+  blades.cylinder(mats.propeller, [0.1, 0.085, 0.17], [0, 0, 0], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 3; i++) buildBlade(blades, mats.propeller, (i / 3) * 2 * Math.PI);
   const bladeMeshes = blades.finish(propeller);
   propeller.parent = node;
-  propeller.position.set(0, -1.07, -0.69);
+  propeller.position.set(0, -1.07, -0.73);
 
   // A água é opaca: estas cópias ténues deixam adivinhar a hélice e a coluna debaixo dela.
   const blurred = bladeMeshes[0].clone('propeller-submerged');
   blurred.material = mats.propellerSubmerged;
-  const leg = BABYLON.MeshBuilder.CreateBox('leg-submerged', { width: 0.12, height: 0.7, depth: 0.28 }, scene);
-  leg.parent = node;
-  leg.position.set(0, -0.78, -0.37);
-  leg.material = mats.legSubmerged;
+  const ghost = createWorkshop(scene);
+  ghost.box(mats.legSubmerged, [0.1, 0.55, 0.27], [0, -0.54, -0.39]);
+  ghost.rounded(mats.legSubmerged, [0.32, 0.03, 0.62], [0, -0.83, -0.48], 1);
+  ghost.box(mats.legSubmerged, [0.09, 0.3, 0.27], [0, -1.0, -0.39]);
+  const [leg] = ghost.finish(node);
+  leg.name = 'leg-submerged';
   const submerged = [leg, blurred];
   return { node, propeller, submerged, meshes: [...shop.finish(node), ...bladeMeshes] };
 }

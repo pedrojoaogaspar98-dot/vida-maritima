@@ -35,7 +35,7 @@
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede) e **proa**. A borda é mais alta do que os bidões.
 - **Proa:** o piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
-- **Combustível:** 6 bidões atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles e liga direto ao motor: é daí que ele puxa o combustível.
+- **Combustível:** 6 bidões de 60 litros (360 L, o máximo do contador) atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles e liga direto ao motor: é daí que ele puxa o combustível.
 - **Sacos de areia:** 2 ou 3 e não mais, distribuídos pelo barco para equilibrar o peso. Nunca amontoados num canto.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente parte do pico da proa. Os outros dois prendem no piso da proa, um de cada lado, perto do poste.
@@ -55,7 +55,8 @@
 - O depósito do gasóleo é vermelho, em caixa arredondada como o de um gerador, mais pequeno. O tambor é de metal.
 - **Caixa dos cabos:** no piso da proa, do lado esquerdo. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada e organizada. Tem no rebordo uma guia de metal, por onde o cabo corre no lançamento. Serve só para arrumar o cabo enquanto as argolas não estão na água: cheia com a embarcação parada, vazia ou quase com a rede largada, e volta a encher quando um tripulante arruma o cabo.
 - **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabrestante, para a espia não roçar no casco. Com a embarcação parada, ele e o cabrestante estão sem cabo.
-- Motor fora de borda com hélice branca, que gira em andamento.
+- **Motor (igual nos dois barcos):** fora de borda de 40 cavalos, ao centro da popa. Tampa grande, arredondada e azul-escura, com faixa vermelha e o 40 branco dos dois lados, entrada de ar atrás, veio estreito, placa por cima do hélice, hélice branco de 3 pás e ponta afiada por baixo. **Sem marca** (nomes registados).
+- **Governo:** é com a cana do leme, comprida e virada para a frente, que se governa. O motor vira inteiro com ela.
 - Sem cabine.
 
 ## O dourado (barco de transporte do peixe)
