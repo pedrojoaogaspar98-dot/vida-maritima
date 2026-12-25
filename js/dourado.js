@@ -40,8 +40,8 @@ const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
 const GONE = 170;        // m da arte: já se perdeu de vista
-const SETTLE = 0.07;     // m que afunda carregado
-const FULL_LOAD = 500;   // kg
+const SETTLE = 0.13;     // m que afunda carregado
+const FULL_LOAD = 400;   // kg
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 

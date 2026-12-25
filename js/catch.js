@@ -1,9 +1,8 @@
 // Peixe apanhado: a mexer na cova de espera, no salabardo e no interior do dourado.
-import { HOLD_Y } from './arte.js';
+import { createPile } from './pile.js';
 
 const IN_COVA = 110;    // peixes à vista com a cova cheia
-const IN_HOLD = 420;    // peixes no dourado com a carga toda
-const FULL_HOLD = 400;  // kg
+const IN_HOLD = 520;    // peixes à vista por cima do monte do dourado
 const IN_SCOOP = 12;
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -99,24 +98,12 @@ function createScoop(scene) {
 export function createCatch(scene, ocean, hold) {
   const cova = createSwarm(scene, 'cova-fish', IN_COVA);
   cova.show(0);
-  const load = createSwarm(scene, 'hold-fish', IN_HOLD);
-  load.mesh.parent = hold;
-  // Espalhado no fundo, entre a popa e a proa, e a subir em monte.
-  for (let i = 0; i < IN_HOLD; i++) {
-    const layer = i / IN_HOLD;
-    const wide = 0.72 - 0.25 * layer;
-    const x = (pick(i) * 2 - 1) * wide;
-    const z = 0.3 + (pick(i + 500) * 2 - 1) * (1.75 - 0.5 * layer);
-    load.put(i, x, HOLD_Y + 0.1 + 0.42 * layer * (1 - 0.5 * (x / 0.8) ** 2) + 0.12 * (x / 0.8) ** 2, z, pick(i + 90) * 6.3, 0.5 * (pick(i + 7) - 0.5), 1.2 + pick(i + 33));
-  }
-  load.flush();
-  load.show(0);
+  const pile = createPile(createSwarm(scene, 'hold-fish', IN_HOLD), IN_HOLD, hold);
   const scoop = createScoop(scene);
   let time = 0;
 
   return {
-    /** Peixe já no dourado, em kg. */
-    setLoad(kg) { load.show(Math.round(IN_HOLD * clamp01(kg / FULL_HOLD))); },
+    pile,
 
     /** center, a, b e heading: a cova. share: quanto peixe lá está, de 0 a 1. */
     drawCova(dt, { x, z, a, b }, heading, share) {

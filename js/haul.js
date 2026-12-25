@@ -140,7 +140,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         bag -= kg;
         moved += kg;
         hold.fish += kg;
-        fish.setLoad(hold.fish);
+        fish.pile.setLoad(hold.fish);
         dourado.setLoad(hold.fish);
       }
       if (scoop >= 1) scoop = bag > 0 && taking ? 0.001 : 0;
@@ -329,6 +329,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       fish.drawScoop(scoop, from, on(dourado.root, 0, 0.95, 0.4), boat.heading);
       boat.heel = HEEL * packed * Math.min(1, bag / 120) * (1 - smooth(tied));
       drawTies();
+      fish.pile.update(dt);
 
       const { active } = given.mishaps;
       clearButton.hidden = !(stage === 'haul' && active);

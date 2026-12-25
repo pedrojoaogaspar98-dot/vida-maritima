@@ -97,7 +97,7 @@
 - **Meio:** um banco atravessado, de borda a borda, com um pé ao centro, e um segundo banco mais à proa.
 - **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
 - **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor.
-- Ripas ao comprido por dentro do casco. Sem peixe, por enquanto.
+- Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com os quilos em altura e para os lados, a popa e a proa. 50 kg cobrem o fundo ao meio, 133 kg chegam perto do banco, 400 kg enchem o interior, sempre abaixo da borda.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa quase na areia e a proa a flutuar, virada para o mar**, tão perto que dá para tirar o peixe sem as pessoas se molharem demais. Mexe-se com as ondas. O motor fica levantado, com a cana dobrada para cima, para a hélice não bater no fundo.
@@ -138,6 +138,7 @@
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/catch.js`: peixe na cova, no salabardo e no dourado
+- `js/pile.js`: monte de peixe no interior do dourado, que cresce com os quilos
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
