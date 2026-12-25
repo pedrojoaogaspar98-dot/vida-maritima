@@ -1,11 +1,12 @@
-// Monte de peixe no interior do dourado: cresce com os quilos, em altura e para os lados.
+// Monte de peixe no interior do dourado: cresce com as caixas, em altura e para os lados.
 import { HOLD_Y, closestSection, widthAt } from './arte.js';
+import { FULL_BOXES } from './fish.js';
 
 const MIDDLE = 0.3;           // z do meio do monte, entre os dois bancos
 const [AFT, FORE] = [2.55, 2.0]; // m do meio até à popa e à proa, com o interior cheio
-const FULL = 400;             // kg
+const FULL = FULL_BOXES;      // caixas
 const TOP = 1.0;              // m, para onde a altura tende
-const HEAVY = 140;            // kg: quanto maior, mais devagar o monte sobe
+const HEAVY = 47;             // caixas: quanto maior, mais devagar o monte sobe
 const [ALONG, ACROSS] = [29, 13]; // pontos do pano que dá corpo ao monte
 export const DUMP = { x: 0.56, z: 0.33 }; // onde o salabardo despeja
 const GOLDEN = 0.6180339887;
@@ -50,14 +51,14 @@ export function createPile(swarm, count, parent) {
   body.setEnabled(false);
 
   let drawn = 0;  // cocuruto já desenhado
-  let load = 0;   // kg a bordo
+  let load = 0;   // caixas a bordo
   let bump = 0;   // m do cocuruto que o último despejo deixou, até a pá o espalhar
-  let shown = 0;  // kg que o monte mostra: vai atrás, a assentar
+  let shown = 0;  // caixas que o monte mostra: vai atrás, a assentar
 
-  /** Altura e comprimentos do monte com estes quilos. */
-  function shapeOf(kg) {
-    const grown = clamp01(kg / FULL) ** 0.6;
-    return { height: TOP * (1 - Math.exp(-Math.min(kg, FULL) / HEAVY)), aft: mix(0.35, AFT, grown), fore: mix(0.35, FORE, grown) };
+  /** Altura e comprimentos do monte com estas caixas. */
+  function shapeOf(boxes) {
+    const grown = clamp01(boxes / FULL) ** 0.6;
+    return { height: TOP * (1 - Math.exp(-Math.min(boxes, FULL) / HEAVY)), aft: mix(0.35, AFT, grown), fore: mix(0.35, FORE, grown) };
   }
 
   /** Corte do monte em z: altura no meio e meia-largura até ao casco. */
@@ -71,9 +72,9 @@ export function createPile(swarm, count, parent) {
   const drop = (u) => 1 - 0.5 * u * u; // mais baixo junto às bordas
 
   function draw() {
-    const on = shown > 0.5;
+    const on = shown > 0.2;
     body.setEnabled(on);
-    swarm.show(on ? Math.round(count * Math.min(1, 0.12 + shown / 110)) : 0);
+    swarm.show(on ? Math.round(count * Math.min(1, 0.12 + shown / 37)) : 0);
     if (!on) return;
     const shape = shapeOf(shown);
     const zAt = (k) => MIDDLE + (k < 0 ? k * shape.aft : k * shape.fore);
@@ -104,9 +105,9 @@ export function createPile(swarm, count, parent) {
   }
 
   return {
-    setLoad(kg) {
-      if (kg > load) bump = Math.min(0.3, bump + 0.17);
-      load = kg;
+    setLoad(boxes) {
+      if (boxes > load) bump = Math.min(0.3, bump + 0.17);
+      load = boxes;
     },
     get bump() { return bump; },
     /** Ponta do monte para o lado da popa, onde trabalha a pá. */
@@ -116,10 +117,10 @@ export function createPile(swarm, count, parent) {
     /** Altura do monte por cima do fundo, neste ponto do barco. */
     topAt(x, z) {
       const { rise, half } = sliceAt(shapeOf(shown), z);
-      return shown > 0.5 ? HOLD_Y + rise * drop(Math.max(-1, Math.min(1, x / half))) : HOLD_Y;
+      return shown > 0.2 ? HOLD_Y + rise * drop(Math.max(-1, Math.min(1, x / half))) : HOLD_Y;
     },
     update(dt) {
-      if (Math.abs(load - shown) < 0.05 && Math.abs(bump - drawn) < 0.002) return;
+      if (Math.abs(load - shown) < 0.02 && Math.abs(bump - drawn) < 0.002) return;
       drawn = bump;
       shown += (load - shown) * (1 - Math.exp(-2.5 * dt));
       draw();

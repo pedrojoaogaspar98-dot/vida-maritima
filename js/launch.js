@@ -1,5 +1,6 @@
 // Fase do lançamento e do cerco: "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
+import { rollLance, sayBoxes } from './fish.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
@@ -248,8 +249,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
     stage = 'done';
     time = 0;
     boat.winchOn = false;
-    const whole = 90 + Math.random() * 110;
-    caught = Math.round(whole * kept);
+    caught = Math.round(rollLance() * kept);
     search.keep(caught > 0);
   }
 
@@ -284,7 +284,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, player,
     const lost = stage === 'lost';
     $('lance-title').textContent = lost ? '✕ Lanço perdido' : caught > 0 ? '✓ Cerco fechado' : 'Cerco vazio';
     $('lance-fish').textContent = lost ? 'O peixe foi-se e a rede tem de voltar para bordo.'
-      : caught > 0 ? `Cerca de ${caught} kg de peixe dentro do cerco. Agora é alar a rede.` : 'O fundo fechou, mas não há peixe dentro.';
+      : caught > 0 ? `Cerca de ${sayBoxes(caught)} de peixe dentro do cerco. Agora é alar a rede.` : 'O fundo fechou, mas não há peixe dentro.';
     const list = $('lance-log');
     list.textContent = '';
     for (const { text, good } of log.length ? log : [{ text: 'Lanço limpo: rede bem largada e fundo fechado sem empacho.', good: true }]) {

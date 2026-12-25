@@ -16,6 +16,7 @@ import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
+import { createCargo } from './fish.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
@@ -23,7 +24,7 @@ import { createRoster } from './roster.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
-const HOLD_CAPACITY = 200; // kg de peixe
+const OLD_HOLD = 200; // kg de peixe, só na pesca antiga
 const MAX_PIXEL_RATIO = 1.5;
 const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 const STILL = { throttle: 0, steer: 0 };
@@ -258,7 +259,7 @@ function start() {
   };
   crewUp();
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, player, hud);
-  const hold = { fish: 0, capacity: HOLD_CAPACITY };
+  const hold = SAILING ? { fish: 0, capacity: OLD_HOLD } : createCargo();
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order);
@@ -292,7 +293,7 @@ function start() {
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx' });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat);
     if (!preparation) refuel.update();

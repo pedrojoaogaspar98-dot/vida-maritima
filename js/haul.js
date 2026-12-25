@@ -3,13 +3,14 @@
 import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
 import { DUMP_AT } from './salabardo.js';
+import { countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
 
 const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
 const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
 const PASS_TIME = 1.6;    // s a passar ou a soltar a espia
-const SCOOP = 12;         // kg por salabardo
+const SCOOP = 2;          // caixas por salabardo
 const SCOOP_TIME = 3;     // s
 const LAST_TIME = 3;      // s a meter o saco vazio dentro
 const HEEL = 0.09;        // rad que o peixe faz adernar a arte antes de o dourado segurar o saco
@@ -55,9 +56,11 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   let given = null;    // { caught, current, mishaps, hurry, log }
   let home = null;     // onde estava o cardume quando se começou a alar
   let share = 0;       // rede a bordo
-  let whole = 0;       // kg no cerco quando se começou
-  let bag = 0;         // kg ainda no saco
-  let moved = 0;       // kg já passados neste lanço
+  let whole = 0;       // caixas de peixe no cerco quando se começou
+  let bag = 0;         // caixas ainda no saco
+  let moved = 0;       // caixas já passadas neste lanço
+  let kinds = [];      // espécie de cada caixa do saco
+  let landed = {};     // caixas de cada espécie passadas neste lanço
   let tied = 0;        // espia passada
   let scoop = 0;       // volta do salabardo
   let crooked = 0;     // monte torto
@@ -87,6 +90,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     go('haul');
     share = tied = scoop = crooked = moved = 0;
     whole = bag = from.caught;
+    landed = {};
     tidy = TIDY.map(() => 0);
     deck = false;
     notice = null;
@@ -130,6 +134,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }));
     if (share >= BAG && !mishaps.active) {
       bag = Math.round(bag);
+      kinds = sortCatch(bag);
       go(whole > 0 && bag > 0 ? 'couple' : 'last');
       if (stage === 'last') dourado.leave();
     }
@@ -137,21 +142,29 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
   /** Os homens do dourado metem o salabardo na cova e despejam no monte; só param depois de despejar. */
   function transfer(dt, taking) {
-    if (taking || scoop > 0) {
+    if ((taking && hold.room > 0) || scoop > 0) {
       const before = scoop;
       scoop += dt / SCOOP_TIME;
       if (before < DUMP_AT && scoop >= DUMP_AT) {
-        const kg = Math.min(bag, SCOOP);
-        bag -= kg;
-        moved += kg;
-        hold.fish += kg;
+        for (let i = Math.min(bag, SCOOP, hold.room); i > 0; i--) {
+          const id = kinds.pop();
+          hold.add(id);
+          landed[id] = (landed[id] ?? 0) + 1;
+        }
+        bag = kinds.length;
+        moved = countBoxes(landed);
         dourado.setLoad(hold.fish);
       }
-      if (scoop >= 1) scoop = bag > 0 && taking ? 0.001 : 0;
+      if (scoop >= 1) scoop = bag > 0 && hold.room > 0 && taking ? 0.001 : 0;
+    }
+    const full = bag > 0 && hold.room === 0;
+    if (full && scoop === 0) {
+      given.log.push({ text: `Dourado cheio: ${bag === 1 ? 'soltou-se 1 caixa viva' : `soltaram-se ${bag} caixas vivas`}. Vende o peixe para haver lugar.`, good: false });
+      bag = 0;
     }
     if (bag <= 0 && scoop === 0) {
       go('release');
-      tell('Peixe todo no dourado!', '✓', 'ok');
+      tell(full ? 'Dourado cheio! Solta o resto' : 'Peixe todo no dourado!', full ? '!' : '✓', 'ok');
     }
   }
 
@@ -178,7 +191,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   function showSummary() {
     setText($('lance-title'), '✓ Rede arrumada');
     setText($('lance-fish'), moved > 0
-      ? `${moved} kg de peixe no dourado, a caminho de terra. A arte está leve e pronta para outro lanço.`
+      ? `${sayBoxes(moved)} no dourado, a caminho de terra: ${describe(landed)}.`
       : 'Não veio peixe no saco, mas a arte está arrumada e pronta para outro lanço.');
     const log = $('lance-log');
     log.textContent = '';
@@ -230,8 +243,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       }
     });
     setText(netText, `${Math.round(share * 200)} m`);
-    setText(bagText, `${Math.round(bag)} kg`);
-    setText(loadText, `${Math.round(moved)} kg`);
+    setText(bagText, `${Math.round(bag)} cx`);
+    setText(loadText, `${hold.fish} cx`);
     netBar.style.width = `${(share * 100).toFixed(1)}%`;
     loadBar.style.width = `${(whole ? (moved / Math.max(1, moved + bag)) * 100 : 0).toFixed(1)}%`;
     chips.forEach((chip, i) => {
@@ -342,11 +355,11 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(9, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
       else search.keep(false);
       const packed = smooth(clamp01((share - 0.5) / 0.35));
-      if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 90));
+      if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 20));
       else fish.hideCova();
       const from = v3(loop.x, ocean.heightAt(loop.x, loop.z), loop.z);
       dourado.scoop(scoop, from);
-      boat.heel = HEEL * packed * Math.min(1, bag / 120) * (1 - smooth(tied));
+      boat.heel = HEEL * packed * Math.min(1, bag / 27) * (1 - smooth(tied));
       drawTies();
 
       const { active } = given.mishaps;

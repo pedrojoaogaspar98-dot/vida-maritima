@@ -10,6 +10,7 @@ import {
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
 import { restOnWaves } from './ocean.js';
+import { FULL_BOXES } from './fish.js';
 import { createPile } from './pile.js';
 import { createRope, sagOf } from './ropes.js';
 import { createUnloaders } from './salabardo.js';
@@ -44,7 +45,6 @@ const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
 const GONE = 170;        // m da arte: já se perdeu de vista
 const SETTLE = 0.13;     // m que afunda carregado
-const FULL_LOAD = 400;   // kg
 const FISH = 520;        // peixes à vista por cima do monte
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
@@ -354,9 +354,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       trip = pace = 0;
       mode = 'leaving';
     },
-    setLoad(kg) {
-      load = Math.min(1, kg / FULL_LOAD);
-      pile.setLoad(kg);
+    /** boxes: caixas de peixe a bordo. */
+    setLoad(boxes) {
+      load = Math.min(1, boxes / FULL_BOXES);
+      pile.setLoad(boxes);
     },
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
     scoop(k, from) { scooping = { k, from }; },

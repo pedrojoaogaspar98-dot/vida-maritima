@@ -2,7 +2,7 @@
 
 const COUNT = 40;
 const TIME = 0.95;   // s de um salto
-const FULL = 160;    // kg para saltarem todos
+const FULL = 36;     // caixas para saltarem todos
 
 export function createLeaps(scene, ocean) {
   const material = new BABYLON.StandardMaterial('leap', scene);
@@ -18,11 +18,11 @@ export function createLeaps(scene, ocean) {
   });
   model.isVisible = false; // só serve de molde
   return {
-    /** kg: peixe cercado; 0 esconde. area: { x, z, radius }. */
-    update(dt, kg, area) {
-      const jumping = Math.ceil(COUNT * Math.min(1, kg / FULL));
+    /** boxes: caixas de peixe cercado; 0 esconde. area: { x, z, radius }. */
+    update(dt, boxes, area) {
+      const jumping = Math.ceil(COUNT * Math.min(1, boxes / FULL));
       fish.forEach((f, i) => {
-        const on = kg > 0 && i < jumping;
+        const on = boxes > 0 && i < jumping;
         if (!on) return f.mesh.setEnabled(false);
         f.wait -= dt;
         if (f.wait > 0) return f.mesh.setEnabled(false);
