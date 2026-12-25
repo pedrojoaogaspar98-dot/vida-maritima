@@ -4,7 +4,7 @@
 
 const NAME = 'Estrela do Mar';
 const FLOOR_Y = 0.3;       // fundo do meio, onde está a rede
-const HOLD_Y = 0.08;       // espaços fundos da proa (peixe) e da popa (combustível)
+export const HOLD_Y = 0.08;       // espaços fundos da proa (peixe) e da popa (combustível)
 const DECK_Y = 0.86;       // piso da popa, onde se senta quem leva o motor
 const STRUCTURE_Y = 1.14;  // topo das divisões; por cima assentam as madeiras do guincho
 const ROWS = 9;      // pontos da quilha à borda
@@ -69,7 +69,7 @@ function widthAt(section, y) {
 }
 
 /** Secção do casco exatamente em z (z cresce sempre da popa para a proa). */
-function closestSection(z) {
+export function closestSection(z) {
   let [low, high] = [0, 1];
   for (let i = 0; i < 24; i++) {
     const middle = (low + high) / 2;
@@ -161,6 +161,18 @@ function drawNet(ctx, w, h) {
   }
 }
 
+/** Pintura do casco, igual nos dois barcos; o nome só vai na arte. */
+export function paintHull(scene, id, width, options) {
+  return paint(scene, `arte-hull-${id}`, width, 512, (ctx, w, h, random) => drawHullPaint(ctx, w, h, random, options));
+}
+
+/** Materiais dos barcos: criados uma vez e partilhados entre a arte e o dourado. */
+const materials = new WeakMap();
+export function boatMaterials(scene) {
+  if (!materials.has(scene)) materials.set(scene, createMaterials(scene));
+  return materials.get(scene);
+}
+
 function createMaterials(scene) {
   const plain = (name, hex, gloss = 0.05, texture = null) => {
     const m = new BABYLON.StandardMaterial(`arte-${name}`, scene);
@@ -174,8 +186,6 @@ function createMaterials(scene) {
     ctx.fillRect(0, 0, w, h);
     drawPlanks(ctx, w, h, random, 5, 0.12);
   });
-  const hullPaint = (id, width, options) => paint(scene, `arte-hull-${id}`, width, 512,
-    (ctx, w, h, random) => drawHullPaint(ctx, w, h, random, options));
   const netTexture = paint(scene, 'arte-net', 256, 256, drawNet);
   netTexture.hasAlpha = true;
   const net = plain('net', '#4f8f7c', 0.02, netTexture);
@@ -206,9 +216,9 @@ function createMaterials(scene) {
   };
 
   return {
-    hullRight: plain('hull-right', '#ffffff', 0.08, hullPaint('right', 2048)),
-    hullLeft: plain('hull-left', '#ffffff', 0.08, hullPaint('left', 2048, { mirrored: true })),
-    transom: plain('transom', '#ffffff', 0.08, hullPaint('transom', 512, { name: false })),
+    hullRight: plain('hull-right', '#ffffff', 0.08, paintHull(scene, 'right', 2048)),
+    hullLeft: plain('hull-left', '#ffffff', 0.08, paintHull(scene, 'left', 2048, { mirrored: true })),
+    transom: plain('transom', '#ffffff', 0.08, paintHull(scene, 'transom', 512, { name: false })),
     inside: plain('inside', '#86bcc0', 0.08, planks),
     floor: plain('floor', '#8f9ca0', 0.05, planks),
     deck: plain('deck', '#24568c', 0.1, planks), // pisos, no azul do barco
@@ -241,7 +251,7 @@ function createMaterials(scene) {
 /* ---------- Construção ---------- */
 
 /** Peças soltas agrupadas por material e fundidas no fim, para desenhar depressa. */
-function createWorkshop(scene) {
+export function createWorkshop(scene) {
   const groups = new Map();
   const add = (mesh, material) => {
     if (!groups.has(material)) groups.set(material, []);
@@ -328,7 +338,8 @@ function createWorkshop(scene) {
   };
 }
 
-function buildHull(shop, mats) {
+/** Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. */
+export function buildHull(shop, mats, { bowWall = true } = {}) {
   const sections = Array.from({ length: COLUMNS }, (_, i) => sectionAt(i / (COLUMNS - 1)));
   const heights = Array.from({ length: ROWS }, (_, r) => r / (ROWS - 1));
 
@@ -361,11 +372,15 @@ function buildHull(shop, mats) {
     floor.setVerticesData('uv', points.flatMap((_, i) => (i % 3 ? [] : [points[i + 2] / 2.4, points[i] / 1.6])));
   };
   bottom(-4.42, STERN_WALL_Z, HOLD_Y);
-  bottom(STERN_WALL_Z, BOW_WALL_Z, FLOOR_Y);
-  bottom(BOW_WALL_Z, 4.4, HOLD_Y); // espaço do peixe
+  if (bowWall) {
+    bottom(STERN_WALL_Z, BOW_WALL_Z, FLOOR_Y);
+    bottom(BOW_WALL_Z, 4.4, HOLD_Y); // espaço do peixe
+  } else {
+    bottom(STERN_WALL_Z, 4.9, HOLD_Y);
+  }
 
   buildWall(shop, mats, STERN_WALL_Z);
-  buildWall(shop, mats, BOW_WALL_Z);
+  if (bowWall) buildWall(shop, mats, BOW_WALL_Z);
 }
 
 /** Painel de popa com um corte quadrado ao meio e a caixa onde o motor encaixa. */
@@ -884,7 +899,7 @@ function createSmoke(scene, parent) {
 const FUEL = { x: 0.5, zs: [-3.42, -3.045, -2.67], top: HOLD_Y + 0.6, mouth: 0.08 };
 
 /** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
-function buildStern(shop, mats) {
+export function buildStern(shop, mats) {
   for (const side of [-1, 1]) {
     FUEL.zs.forEach((z, i) => {
       const x = side * FUEL.x;
@@ -914,11 +929,9 @@ function buildStern(shop, mats) {
   crossPlank(shop, mats.trim, mats, -3.63, DECK_Y - 0.03, 0.06, 0.11);
 }
 
-/** Três sacos de areia, espalhados pelo barco para equilibrar o peso. */
-function buildBallast(shop, mats) {
-  buildSandbag(shop, mats, [0, HOLD_Y + 0.12, -2.86], 0.12);                 // popa, ao meio
-  buildSandbag(shop, mats, [-0.42, HOLD_Y + 0.12, 2.2], 0.15);              // espaço do peixe, à esquerda
-  buildSandbag(shop, mats, [0.05, bowDeckY(4.4) + 0.12, 4.4], -0.1);         // ponta da proa
+/** Sacos de areia espalhados pelo barco, para equilibrar o peso: x, altura do piso, z e rotação. */
+export function buildBallast(shop, mats, spots) {
+  for (const [x, floor, z, turn] of spots) buildSandbag(shop, mats, [x, floor + 0.12, z], turn);
 }
 
 function buildSandbag(shop, mats, [x, y, z], turn) {
@@ -958,8 +971,11 @@ function buildGear(shop, mats) {
 
 const FUEL_INLET = v3(0.12, 0.72, 0.05); // no motor, à frente da tampa
 
+/** Onde o motor aperta, no corte do painel de popa. */
+export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] + 0.14);
+
 /** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
-function createFuelHose(scene, mats, root, outboard) {
+export function createFuelHose(scene, mats, root, outboard) {
   const [x, z] = [FUEL.x - FUEL.mouth, FUEL.zs[0]];
   const floor = DECK_Y + 0.042;
   const path = () => {
@@ -987,7 +1003,7 @@ function createFuelHose(scene, mats, root, outboard) {
 }
 
 /** Motor fora de borda de 40 cavalos. O nó roda com o leme; a hélice gira. */
-function buildOutboard(scene, mats) {
+export function buildOutboard(scene, mats) {
   const node = new BABYLON.TransformNode('outboard', scene);
   const shop = createWorkshop(scene);
 
@@ -1070,7 +1086,7 @@ function createShadows(sun, meshes) {
 
 export function createArte(scene, sun) {
   const root = new BABYLON.TransformNode('boat', scene);
-  const mats = createMaterials(scene);
+  const mats = boatMaterials(scene);
   const shop = createWorkshop(scene);
   buildHull(shop, mats);
   const netEnds = buildNet(shop, mats);
@@ -1087,14 +1103,18 @@ export function createArte(scene, sun) {
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
   buildStern(shop, mats);
-  buildBallast(shop, mats);
+  buildBallast(shop, mats, [
+    [0, HOLD_Y, -2.86, 0.12],              // popa, ao meio
+    [-0.42, HOLD_Y, 2.2, 0.15],            // espaço do peixe, à esquerda
+    [0.05, bowDeckY(4.4), 4.4, -0.1],      // ponta da proa
+  ]);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
 
   const outboard = buildOutboard(scene, mats);
   outboard.node.parent = root;
   // Encaixado no corte: o topo da tampa fica à altura da borda.
-  outboard.node.position.set(0, 0.25, SECTIONS[0][0] + 0.14);
+  outboard.node.position.copyFrom(MOTOR_MOUNT);
   const hose = createFuelHose(scene, mats, root, outboard.node);
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;

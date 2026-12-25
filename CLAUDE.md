@@ -53,12 +53,21 @@
 - Motor fora de borda com hélice branca, que gira em andamento.
 - Sem cabine.
 
+## O dourado (barco de transporte do peixe)
+- Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, poste, banco do mestre, rede nem caixa dos cabos.
+- Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
+- Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e 2 ou 3 sacos de areia espalhados.
+- Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
+- Encalha de proa na beira e fica amarrado com uma corda, enquanto o peixe é descarregado em caixas para as peixeiras que o compram na praia.
+- Feito: o modelo, encalhado e amarrado. Por fazer, só com pedido: conduzi-lo, pessoas, descarga e venda.
+
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
+- `js/dourado.js`: modelo 3D do dourado, encalhado e amarrado na praia (usa peças de `arte.js`)
 - `js/beach.js`: praia, base e destino do jogador
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade

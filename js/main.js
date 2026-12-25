@@ -1,6 +1,7 @@
 // Arranque: motor, céu e luz, câmara e ciclo do jogo.
 import { createOcean } from './ocean.js';
 import { createBoat } from './boat.js';
+import { createDourado } from './dourado.js';
 import { createPort } from './port.js';
 import { createBeach } from './beach.js';
 import { createControls } from './controls.js';
@@ -158,8 +159,9 @@ function start() {
   const ocean = createOcean(scene, environment);
   const port = createPort(scene);
   const beach = createBeach(scene);
-  const colliders = [...port.colliders, beach.collider];
   const boat = createBoat(scene, beach.berth, environment.sun);
+  const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
+  const colliders = [...port.colliders, beach.collider, dourado.collider];
   const zones = createZones(scene);
   const chase = createChaseCamera(scene, engine, boat);
   const controls = createControls();
@@ -178,6 +180,7 @@ function start() {
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
     boat.update(dt, controls.read(), ocean, colliders);
+    dourado.update();
     chase.update(dt, ocean);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);

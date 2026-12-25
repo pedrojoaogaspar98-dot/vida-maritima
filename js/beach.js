@@ -45,12 +45,29 @@ function createMaterials(scene) {
   };
 }
 
+/** Quanto a linha da areia avança ou recua em z. */
+const wanderAt = (z) => Math.sin(z * 0.045) * 1.6 + Math.sin(z * 0.11 + 1) * 0.7;
+
+/** Altura da areia num ponto da praia. */
+function groundAt(x, z) {
+  const rows = PROFILE.map(([px, y], row) => [px + (row < 6 ? wanderAt(z) : 0), y + Math.sin(z * 0.21 + row) * 0.05]);
+  const next = Math.max(1, rows.findIndex(([px]) => px >= x));
+  const [[ax, ay], [bx, by]] = [rows[next - 1], rows[next]];
+  return ay + ((by - ay) * (x - ax)) / (bx - ax);
+}
+
+/** Ponto da beira, em z, onde a areia chega a esta altura. */
+function shoreAt(z, height) {
+  let x = PROFILE[0][0];
+  while (groundAt(x, z) < height) x += 0.1;
+  return x;
+}
+
 function buildSand(scene, material) {
   const rows = PROFILE.map(([x, y], row) => {
     const path = [];
     for (let z = MIN_Z; z <= MAX_Z; z += 9) {
-      const wander = Math.sin(z * 0.045) * 1.6 + Math.sin(z * 0.11 + 1) * 0.7;
-      path.push(new BABYLON.Vector3(x + (row < 6 ? wander : 0), y + Math.sin(z * 0.21 + row) * 0.05, z));
+      path.push(new BABYLON.Vector3(x + (row < 6 ? wanderAt(z) : 0), y + Math.sin(z * 0.21 + row) * 0.05, z));
     }
     return path;
   });
@@ -115,6 +132,9 @@ export function createBeach(scene) {
     refuelArea: { ...area, minZ: LANDING_Z - 50, maxZ: LANDING_Z + 50 },
     mapArea: { ...area, type: 'beach' },
     mapMarker: { x: SHORE_X + 8, z: LANDING_Z, icon: '🏖️', name: 'Praia' },
+    groundAt,
+    /** Onde o dourado encalha para descarregar, ao lado da arte. */
+    douradoSpot: { x: shoreAt(LANDING_Z + 10, 0.3), z: LANDING_Z + 10 },
     /** Barco à beira da areia, com a proa virada ao mar. */
     berth: { position: new BABYLON.Vector3(36, 0, LANDING_Z), heading: -Math.PI / 2 },
   };

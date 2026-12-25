@@ -51,7 +51,24 @@ uniform vec3 zenithColor;
 uniform float fogDensity;
 uniform vec4 boat;        // x, z, sin(rumo), cos(rumo)
 uniform float boatSpeed;
+uniform vec4 moored;      // barco encalhado: x, z, sin(rumo), cos(rumo)
+uniform vec3 mooredFit;    // escala, nível e inclinação
 uniform sampler2D ripples;
+
+// Dentro do casco encalhado, à altura desta água? Segue as medidas de SECTIONS, em arte.js.
+bool insideMoored() {
+  vec2 d = (vPos.xz - moored.xy) / mooredFit.x;
+  float a = d.x * moored.z + d.y * moored.w;
+  if (a < -4.45 || a > 5.4) return false;
+  float fore = max(a, 0.0) / 5.5;
+  float aft = min(a, 0.0) / 4.5;
+  float beam = 1.4 * (1.0 - pow(fore, 2.6)) - 0.35 * aft * aft;
+  float keel = -0.55 + 1.1 * pow(fore, 4.0) + 0.2 * aft * aft;
+  float rail = 1.2 + 0.92 * fore * fore;
+  float y = vPos.y / mooredFit.x - mooredFit.y + mooredFit.z * a;
+  float t = pow(clamp((y - keel) / (rail - keel), 0.0, 1.0), 0.87);
+  return abs(d.x * moored.w - d.y * moored.z) < beam * (1.0 - pow(1.0 - t, 2.2)) - 0.03;
+}
 
 void main() {
   vec3 toEye = eye - vPos;
@@ -83,6 +100,7 @@ void main() {
   // Sem água dentro do barco, que é aberto.
   float along = ahead > 0.0 ? ahead / 4.6 : ahead / 7.0;
   if (ahead > -4.3 && side < 0.82 * (1.0 - along * along)) discard;
+  if (insideMoored()) discard;
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
@@ -168,7 +186,7 @@ export function createOcean(scene, environment) {
   }, {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
-      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatSpeed'],
+      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatSpeed', 'moored', 'mooredFit'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -210,6 +228,11 @@ export function createOcean(scene, environment) {
     },
 
     /** Centra a malha no barco e atualiza espuma e reflexos. */
+    /** Tira a água de dentro de um barco aberto que está parado na beira. */
+    moor({ x, z, heading, scale, level, pitch }) {
+      material.setVector4('moored', new BABYLON.Vector4(x, z, Math.sin(heading), Math.cos(heading)));
+      material.setVector3('mooredFit', new BABYLON.Vector3(scale, level, pitch));
+    },
     follow(boat, eye) {
       const { x, z } = boat.position;
       mesh.position.x = Math.round(x / CELL) * CELL;
