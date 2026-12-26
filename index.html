@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>Vida Marítima</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" as="image" href="assets/menu.webp">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" async src="js/menu.js"></script>
@@ -142,6 +143,14 @@
     <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
   </dialog>
 
+  <dialog id="rotate" aria-labelledby="rotate-title">
+    <span class="phone" aria-hidden="true"></span>
+    <h2 id="rotate-title">Roda o telemóvel</h2>
+    <p>O Vida Marítima joga-se só na horizontal.</p>
+    <button id="rotate-go" type="button">JOGAR NA HORIZONTAL</button>
+    <p id="rotate-help" role="status" hidden>Vira o telemóvel de lado. Se o ecrã não rodar, liga a rotação automática.</p>
+  </dialog>
+
   <div id="loading">A carregar…</div>
 
   <div id="menu">
@@ -185,6 +194,7 @@
         <li><b>Renda:</b> a lobá, onde se guarda o material, custa 15.000 Kz por mês.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
+        <li><b>Posição:</b> joga-se só com o telemóvel na horizontal.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
       </ul>
       <button>FECHAR</button>

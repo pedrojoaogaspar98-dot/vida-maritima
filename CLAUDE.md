@@ -12,6 +12,7 @@
 - Mais tarde será empacotado em APK com Capacitor.
 - Código limpo e modular: cada ficheiro com uma responsabilidade.
 - Sem erros na consola.
+- **Só na horizontal:** em pé, um aviso tapa tudo e o jogo pára. JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar nem testar ecrãs ao alto.
 
 ## Fases
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
@@ -159,6 +160,7 @@
 ## Ficheiros
 - `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
+- `js/landscape.js`: jogo só na horizontal: aviso com o telemóvel em pé e ecrã inteiro deitado
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte

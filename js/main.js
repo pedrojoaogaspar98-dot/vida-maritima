@@ -32,6 +32,7 @@ import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
 import { createRoster } from './roster.js';
+import { isUpright } from './landscape.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
@@ -407,7 +408,7 @@ function start() {
 
   window.addEventListener('resize', () => engine.resize());
   scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
-  engine.runRenderLoop(() => { if (!isMenuOpen()) scene.render(); });
+  engine.runRenderLoop(() => { if (!isMenuOpen() && !isUpright()) scene.render(); });
 }
 
 function fail(message) {

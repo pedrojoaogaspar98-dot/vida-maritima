@@ -1,11 +1,15 @@
 // Menu de abertura: Jogar, Como jogar e Opções.
 // Carrega antes do motor 3D, para os botões responderem logo.
+import { goLandscape } from './landscape.js';
 import { settings, setSetting } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
 
-$('menu-play').addEventListener('click', () => { menu.hidden = true; });
+$('menu-play').addEventListener('click', () => {
+  menu.hidden = true;
+  if (window.matchMedia('(pointer: coarse)').matches) goLandscape(); // no telemóvel, aproveita o ecrã todo
+});
 $('menu-help').addEventListener('click', () => $('panel-help').showModal());
 $('menu-options').addEventListener('click', () => $('panel-options').showModal());
 
