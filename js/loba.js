@@ -2,7 +2,8 @@
 // A casa e os muros estão sempre lá; o material e os homens só se fazem na primeira vez que se lá entra.
 import { boatMaterials, buildOutboard, createWorkshop } from './arte.js';
 import { createWorker } from './crew.js';
-import { buildGenerator, buildLamp } from './cuba.js';
+import { buildGenerator } from './cuba.js';
+import { buildLampFloat } from './lamps.js';
 import { fuseParts } from './puppets.js';
 
 const CORNER = { x: 76, z: -228 }; // canto da entrada; x para terra e z para norte
@@ -208,25 +209,22 @@ function createStock(scene, mats, parent) {
     for (let i = 0; i < 6; i++) vest(shop, [0.02 * Math.sin(i * 2), 0.98 + i * 0.085, 0.42], true);
   })), 'arms');
 
-  // Um gerador para cada cuba, com as luzes e o cabo delas.
+  // Um gerador para cada cuba e, à parte, a jangada das luzes dela.
   const generator = () => assemble(scene, parent, (shop) => {
     buildGenerator(shop, boat);
-    for (const z of [-0.33, 0.33]) {
-      buildLamp(shop, boat, [0, 0.93, z]);
-      shop.cylinder(boat.metal, [0.025, 0.025, 0.2], [0, 0.74, z], [0, 0, 0], 6);
-    }
     for (let i = 0; i < 4; i++) shop.ring(boat.rubber, 0.3 - i * 0.02, 0.022, [0.29 + i * 0.012, 0.42, 0.05], [0, 0, PI / 2], 16);
   });
-  for (const x of [8.3, 9.7]) {
-    const parked = generator();
+  const lights = () => assemble(scene, parent, (shop) => buildLampFloat(shop, boat));
+  for (const [x, make] of [[8.3, generator], [9.05, lights], [9.8, generator], [10.55, lights]]) {
+    const parked = make();
     parked.position.copyFrom(spot(x, 0.03, 7.25));
-    parked.rotation.y = -0.5;
+    parked.rotation.y = make === lights ? PI / 2 : -0.2;
     const lifted = new BABYLON.TransformNode('generator-carried', scene);
     lifted.parent = parent;
-    const inner = generator();
+    const inner = make();
     inner.parent = lifted;
     inner.position.y = 0.2;
-    add('generator', [x - 0.9, 6.1], parked, [lifted], 'between');
+    add('generator', [x - 0.5, 6.1], parked, [lifted], 'between');
   }
 
   // Bancada com a sonda.

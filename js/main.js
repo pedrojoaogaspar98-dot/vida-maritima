@@ -286,6 +286,8 @@ function start() {
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
   const tow = SAILING ? null : createTow(scene, boat, ocean, search.shoal);
+  search?.join(tow);
+  if (tow) colliders.push(...tow.colliders);
   let preparation = null;
   const prepare = () => {
     search.rest();
@@ -370,7 +372,7 @@ function start() {
       launch?.update(dt);
       haul?.update(dt);
     }
-    if (!selling) tow?.update(dt, launch.open ? 'light' : launch.idle && !haul.active ? 'tow' : 'leave');
+    if (!selling) tow?.update(dt, haul.active || !(launch.idle || launch.open) ? 'leave' : search.light ? 'light' : 'tow', search.light, search.blinking, launch.open);
     sailed ||= !mooring.tied;
     sale?.update(dt);
     week?.update();
@@ -384,7 +386,7 @@ function start() {
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: calendar.short });
     zones?.update(dt, boat, ocean);
-    minimap.update(dt, boat);
+    minimap.update(dt, boat, search?.light);
     if (!preparation && !week?.open) refuel.update();
     if (fishing) {
       fishing.update(dt);

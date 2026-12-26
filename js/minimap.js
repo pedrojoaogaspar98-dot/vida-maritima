@@ -2,7 +2,7 @@
 
 const RANGE = 260; // metros do centro à margem
 const REFRESH = 0.05; // s entre desenhos
-const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', buoy: '#ef6a1f', boat: '#ffffff' };
+const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', buoy: '#ef6a1f', light: '#fff1b0', boat: '#ffffff' };
 
 export function createMinimap({ areas, destination, buoy }, zones) {
   const canvas = document.getElementById('minimap');
@@ -45,6 +45,17 @@ export function createMinimap({ areas, destination, buoy }, zones) {
     ctx.stroke();
   }
 
+  /** As cubas com a luz. */
+  function drawLight(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, 2 * Math.PI);
+    ctx.fillStyle = COLORS.light;
+    ctx.fill();
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#000';
+    ctx.fillText('💡', x, y + 1);
+  }
+
   /** Círculo da zona e 🐟; apagado enquanto a zona descansa. */
   function drawZone(zone, x, y, markerX, markerY, radius) {
     ctx.globalAlpha = zone.cooldown > 0 ? 0.45 : 1;
@@ -77,7 +88,8 @@ export function createMinimap({ areas, destination, buoy }, zones) {
   }
 
   return {
-    update(dt, boat) {
+    /** light: onde estão as cubas com a luz, se já lá estão. */
+    update(dt, boat, light) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -109,6 +121,7 @@ export function createMinimap({ areas, destination, buoy }, zones) {
         drawZone(zone, x, y, clamp(x), clamp(y), zone.radius * scale);
       }
       drawBuoy(clamp(toX(buoy.x)), clamp(toY(buoy.z)));
+      if (light) drawLight(clamp(toX(light.x)), clamp(toY(light.z)));
       drawBoat(center, boat.heading);
 
       ctx.fillStyle = '#fff';

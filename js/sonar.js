@@ -24,7 +24,7 @@ export function createSonar() {
   let nextEcho = 0;
   let nextStray = 2;
 
-  function record(dt, position, shoal, distance) {
+  function record(dt, position, shoal, distance, passing) {
     time += dt;
     const depth = seabedAt(position.x, position.z);
     if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9) }); // a sonda já vinha ligada
@@ -48,7 +48,7 @@ export function createSonar() {
     // Peixe solto, que não é cardume.
     nextStray -= dt;
     if (nextStray <= 0) {
-      nextStray = 3 + Math.random() * 5;
+      nextStray = (3 + Math.random() * 5) * (passing ? 0.3 : 1);
       if (depth > 5) echoes.push({ time, depth: 2 + Math.random() * (depth - 4), size: 1.1, color: '#2fa844' });
     }
     while (floor.length > 2 && time - floor[1].time > SPAN) floor.shift();
@@ -123,8 +123,9 @@ export function createSonar() {
   }
 
   return {
-    update(dt, position, shoal, distance) {
-      const depth = record(dt, position, shoal, distance);
+    /** passing: há uma luz a chamar peixe, e passa mais do solto. */
+    update(dt, position, shoal, distance, passing) {
+      const depth = record(dt, position, shoal, distance, passing);
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;

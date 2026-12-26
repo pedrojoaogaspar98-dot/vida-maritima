@@ -50,18 +50,21 @@ const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
-/** Casco com a pintura da arte, ainda sem nome. */
-function createHullMaterials(scene) {
+/** Casco com a pintura da arte, ainda sem nome. As cubas usam a mesma. */
+const painted = new WeakMap();
+export function hullMaterials(scene) {
+  if (painted.has(scene)) return painted.get(scene);
   const mats = boatMaterials(scene);
   const hull = mats.hullRight.clone('dourado-hull');
   hull.diffuseTexture = paintHull(scene, 'dourado', 1024, { name: false });
   const iron = mats.metal.clone('dourado-iron');
   iron.diffuseColor = BABYLON.Color3.FromHexString('#4a5157');
-  return { ...mats, hullRight: hull, hullLeft: hull, iron };
+  painted.set(scene, { ...mats, hullRight: hull, hullLeft: hull, iron });
+  return painted.get(scene);
 }
 
 /** Ripas ao comprido, por dentro do casco, por cima das cavernas. */
-function buildBattens(shop, mats) {
+export function buildBattens(shop, mats) {
   const sections = Array.from({ length: 24 }, (_, i) => closestSection(-4.2 + (7.6 * i) / 23));
   for (const side of [-1, 1]) {
     for (const drop of [0.24, 0.5]) {
@@ -213,7 +216,7 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
 
 /** stern: onde fica a popa, na água rasa. stake: o poste, na beira. A proa fica virada para o mar. */
 export function createDourado(scene, { stern, stake }, groundAt, ocean) {
-  const mats = createHullMaterials(scene);
+  const mats = hullMaterials(scene);
   const root = new BABYLON.TransformNode('dourado', scene);
   root.scaling.setAll(SCALE);
 

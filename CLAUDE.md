@@ -24,12 +24,13 @@
     - Desses 40%, 20% são dos oficiais (mestre, contramestre e arguleiros). Desse valor, 35% é do mestre: **é só isto que entra na conta do jogador** (2,8% da venda). O resto não se mostra.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
-- **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa:
+- **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Mestre e sonda:** o mestre comenta o que se vê e só manda virar ao pé do cardume. A sonda (maquete 10) só apanha o que está quase por baixo.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
-  - **Fim:** arte quase parada ao lado do cardume, com ele a bombordo, pronta a largar a rede.
+  - **Para que servem:** dizem onde vale a pena largar as cubas com a luz (ver Cubas).
+  - **Fim:** depois do aviso da luz, arte quase parada ao lado do cardume, com ele a bombordo, pronta a largar a rede.
 - **Lançamento e cerco (feito):** ARREIA! larga a boia de ponta laranja, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
@@ -54,13 +55,18 @@
   - **Por fazer, só com pedido:** mesa do direito do mestre, 15%. O utilizador ainda vai definir o que sai antes e depois de que despesas.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
-- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, gerador, sonda e mangueiras.
+- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo. Rede rasgada ou guincho avariado consertam-se no quintal da lobá assim que se chega (arte amarrada à boia ou contas fechadas), para se poder voltar ao mar. Até lá não se larga a rede. Mantém-se CONSERTAR premido; o guincho custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
-- **Cubas (feitas):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. São barquinhos sem motor, com um gerador e as luzes dele. Entram nos 40% como os outros, sem conta separada, e não se contratam.
-  - **No mar:** vão a reboque da arte, uma atrás da outra, até ao cardume. Ao ARREIA! soltam-se, vão à ginga e acendem a luz em cima do peixe. Com o cerco fechado apagam, saem por cima das boias e voltam à ginga para a popa da arte, onde se prendem outra vez no fim da alagem.
+- **Cubas (feitas):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
+  - **Modelo:** um dourado mais pequenino (0,55), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. Nunca inventar outro barco. Leva o gerador.
+  - **Luzes:** são postas à parte das cubas: uma jangada pequena com lâmpadas, que vai arrumada na cuba e, no sítio, se põe na água ao lado, ligada ao gerador por um cabo.
+  - **Ordem:** vão a reboque da arte até ao sítio. Ao largo, com a arte parada, 💡 LARGAR CUBAS solta-as: afastam-se à ginga, põem as luzes na água e ficam fixas a juntar o peixe. **A luz acende sempre antes do lanço, nunca no ARREIA!**
+  - **Espera:** a arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
+  - **Aviso:** quando sobe muito peixe, os homens da luz piscam-na (arte a menos de 140 m) ou telefonam. Só depois a arte vem para junto da luz e pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
+  - **Fim:** com o cerco fechado recolhem as luzes, saem por cima das boias e voltam à ginga para a popa da arte, onde se prendem outra vez no fim da alagem.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -159,7 +165,7 @@
 - `js/hiring.js`: ecrã de contratação
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
-- `js/search.js`: fase da saída e da procura: sinais, palavras do mestre, susto do cardume e posição final
+- `js/search.js`: fase da saída e da procura: sinais, espera pela luz das cubas, palavras do mestre, susto do cardume e posição final
 - `js/shoal.js`: cardume escondido e fundura do mar
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
@@ -187,8 +193,10 @@
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã
-- `js/cuba.js`: modelo 3D da cuba: casco, gerador, luzes, ginga e os dois homens
-- `js/tow.js`: o caminho das cubas: reboque, luz no cardume, saída do cerco e volta
+- `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação, gerador, ginga e os dois homens
+- `js/lamps.js`: as luzes à parte: jangada com lâmpadas, pô-la na água e recolhê-la
+- `js/tow.js`: o caminho das cubas: reboque, sítio da luz, saída do cerco e volta
+- `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)

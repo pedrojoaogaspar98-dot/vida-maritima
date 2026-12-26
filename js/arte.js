@@ -40,7 +40,7 @@ const SECTIONS = [
 ];
 // Linha da borda: parte do comprimento, da popa à proa, e altura em % da altura do casco a meio.
 const SHEER = [[0, 102], [0.25, 100], [0.5, 100], [0.7, 104], [0.85, 114], [0.95, 124], [1, 128]];
-const MID_RAIL = 1.16;    // borda a meio do barco
+export const MID_RAIL = 1.16;    // borda a meio do barco
 const MID_HEIGHT = 1.78;  // da quilha à borda, a meio do barco: é o 100
 // Quanto a quilha recua em relação à borda, na ponta da proa e no painel de popa.
 const BOW_RAKE = 1.1;
@@ -63,7 +63,7 @@ function createRandom(seed) {
 }
 
 /** Altura da borda em z: curva contínua que passa exatamente pelos pontos de SHEER, sem altos nem baixos entre eles. */
-const railAt = (() => {
+export const railAt = (() => {
   const zs = SHEER.map(([k]) => STERN_Z + k * (TIP_Z - STERN_Z));
   const ys = SHEER.map(([, height]) => MID_RAIL + (MID_HEIGHT * (height - 100)) / 100);
   const slopes = zs.slice(1).map((z, i) => (ys[i + 1] - ys[i]) / (z - zs[i]));
@@ -412,9 +412,12 @@ function buildBulwark(shop, mats) {
 }
 
 /** Roda de proa inclinada, de topo direito, no seguimento da quilha. */
-function buildStem(shop, mats, sections) {
+function buildStem(shop, mats, sections, drop = 0) {
   const corner = (side, [z, y]) => v3(side * 0.075, y, z);
-  const { tip, top, heel, foot } = STEM;
+  const { heel, foot } = STEM;
+  // Mais baixa, encurta pela própria inclinação, para continuar encostada ao casco.
+  const lean = (STEM.top[0] - heel[0]) / (STEM.top[1] - heel[1]);
+  const [tip, top] = [STEM.tip, STEM.top].map(([z, y]) => [z - drop * lean, y - drop]);
   for (const side of [-1, 1]) shop.surface(mats.trim, [[corner(side, tip), corner(side, foot)], [corner(side, top), corner(side, heel)]]);
   for (const [from, to] of [[tip, foot], [tip, top], [top, heel], [heel, foot]]) {
     shop.surface(mats.trim, [[corner(-1, from), corner(1, from)], [corner(-1, to), corner(1, to)]]);
@@ -422,8 +425,11 @@ function buildStem(shop, mats, sections) {
   shop.tube(mats.trim, sections.filter((s) => s.z > RISE_Z).map((s) => hullPoint(s, 0, 1)).map((p) => v3(0, p.y, p.z)), 0.05);
 }
 
-/** Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. */
-export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true } = {}) {
+/**
+ * Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. Sem o salto, a borda
+ * da proa segue a direito.
+ */
+export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true, bulwark = true } = {}) {
   const sections = Array.from({ length: COLUMNS }, (_, i) => sectionAt(i / (COLUMNS - 1)));
   const heights = Array.from({ length: ROWS }, (_, r) => r / (ROWS - 1));
 
@@ -444,8 +450,8 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
 
   buildTransom(shop, mats, sections[0]);
 
-  buildStem(shop, mats, sections);
-  buildBulwark(shop, mats);
+  buildStem(shop, mats, sections, bulwark ? 0 : BULWARK.height);
+  if (bulwark) buildBulwark(shop, mats);
 
   // Fundos: mais baixos na popa e na proa, que são espaços de carga.
   const bottom = (from, to, y) => {

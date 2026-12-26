@@ -25,6 +25,8 @@ export function createShoal(from) {
   let refuge = null; // para onde vai, enquanto foge
   let time = 0;
   let calm = false;
+  let lured = null;  // de onde vem, enquanto há uma luz a chamá-lo
+  let rising = 1;    // quanto sobe à superfície
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
   function pickSpot(others) {
@@ -50,8 +52,9 @@ export function createShoal(from) {
     /** Vai para outro sítio, longe do anterior. */
     move(...others) {
       home = pickSpot([home, ...others]);
-      refuge = null;
+      refuge = lured = null;
       calm = false;
+      rising = 1;
       shoal.radius = RADIUS;
       shoal.surface = 1;
       shoal.update(0);
@@ -61,6 +64,22 @@ export function createShoal(from) {
     keepIn({ x, z }, radius) {
       home = { x, z };
       shoal.radius = radius;
+    },
+
+    /** A luz chama-o para este sítio. k: 0 ainda onde estava; 1 todo debaixo da luz, à superfície. */
+    lure({ x, z }, k) {
+      lured ??= { x: shoal.x, z: shoal.z };
+      refuge = null;
+      const near = Math.min(1, k / 0.6);
+      const ease = near * near * (3 - 2 * near);
+      home = { x: lured.x + (x - lured.x) * ease, z: lured.z + (z - lured.z) * ease };
+      rising = Math.max(0, (k - 0.6) / 0.4);
+    },
+
+    /** Assustou-se debaixo da luz: afunda, mas não se vai embora. */
+    sink() {
+      lured = { ...home };
+      rising = 0;
     },
 
     /** Já não há peixe: a água acalma até o cardume mudar de sítio. */
@@ -92,9 +111,9 @@ export function createShoal(from) {
           home = refuge;
           refuge = null;
         }
-      } else if (calm) shoal.surface = Math.max(0, shoal.surface - dt / SINK);
-      else shoal.surface = Math.min(1, shoal.surface + dt / RISE);
-      const wander = shoal.radius < RADIUS ? 0 : WANDER;
+      } else if (calm || shoal.surface > rising) shoal.surface = Math.max(calm ? 0 : rising, shoal.surface - dt / SINK);
+      else shoal.surface = Math.min(rising, shoal.surface + dt / RISE);
+      const wander = shoal.radius < RADIUS || lured ? 0 : WANDER;
       shoal.x = home.x + wander * Math.sin(time * 0.05);
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);

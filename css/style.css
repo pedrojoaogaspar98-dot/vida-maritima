@@ -390,7 +390,7 @@ button {
 #plan p, #deck p { left: 8px; font-size: 11px; }
 #plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
-#btn-launch, #btn-clear {
+#btn-launch, #btn-clear, #btn-cubas {
   position: absolute;
   top: calc(190px + var(--safe-t));
   left: 50%;
@@ -405,6 +405,30 @@ button {
   font-weight: 800;
   white-space: nowrap;
 }
+#btn-cubas { background: #b36b00; }
+#phone {
+  position: absolute;
+  z-index: 2;
+  top: calc(190px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(340px, calc(100% - 20px));
+  padding: 10px 12px;
+  border: 3px solid #fff;
+  border-radius: 18px;
+  background: #0f4f7d;
+  color: #fff;
+  font-size: 15px;
+}
+#phone[hidden] { display: none; }
+#phone > span { font-size: 28px; animation: phone-ring .12s 10 alternate; }
+#phone p { flex: 1; margin: 0; }
+#phone b { display: block; font-size: 13px; opacity: .85; }
+#phone button { height: 48px; padding: 0 12px; border: 2px solid #fff; border-radius: 12px; background: #3d9a22; font-weight: 800; }
+@keyframes phone-ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 #btn-clear { background: #c8321a; animation: clear-pulse .5s infinite alternate; }
 #btn-clear.calm { background: #3d9a22; }
 #btn-clear .bar { height: 6px; }
@@ -451,10 +475,11 @@ button {
   .launching #order { font-size: 13px; }
   #plan p, #deck p { font-size: 10px; gap: 3px; }
   #plan p span, #deck p span { padding: 2px 4px; }
-  #btn-launch, #btn-clear { min-width: 150px; left: calc(50% - 26px); }
+  #btn-launch, #btn-clear, #btn-cubas { min-width: 150px; left: calc(50% - 26px); }
 }
 @media (orientation: landscape) {
-  #btn-launch, #btn-clear { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
+  #phone { top: calc(68px + var(--safe-t)); }
+  #btn-launch, #btn-clear, #btn-cubas { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   #btn-view { top: calc(62px + var(--safe-t)); }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
