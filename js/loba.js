@@ -3,7 +3,7 @@
 import { boatMaterials, buildOutboard, createWorkshop } from './arte.js';
 import { createWorker } from './crew.js';
 import { buildGenerator } from './cuba.js';
-import { buildLampFloat } from './lamps.js';
+import { buildLampCrate } from './lamps.js';
 import { fuseParts } from './puppets.js';
 
 const CORNER = { x: 76, z: -228 }; // canto da entrada; x para terra e z para norte
@@ -209,12 +209,12 @@ function createStock(scene, mats, parent) {
     for (let i = 0; i < 6; i++) vest(shop, [0.02 * Math.sin(i * 2), 0.98 + i * 0.085, 0.42], true);
   })), 'arms');
 
-  // Um gerador para cada cuba e, à parte, a jangada das luzes dela.
+  // Um gerador para cada cuba e, a caixa das luzes dela.
   const generator = () => assemble(scene, parent, (shop) => {
     buildGenerator(shop, boat);
     for (let i = 0; i < 4; i++) shop.ring(boat.rubber, 0.3 - i * 0.02, 0.022, [0.29 + i * 0.012, 0.42, 0.05], [0, 0, PI / 2], 16);
   });
-  const lights = () => assemble(scene, parent, (shop) => buildLampFloat(shop, boat));
+  const lights = () => assemble(scene, parent, (shop) => buildLampCrate(shop, boat));
   for (const [x, make] of [[8.3, generator], [9.05, lights], [9.8, generator], [10.55, lights]]) {
     const parked = make();
     parked.position.copyFrom(spot(x, 0.03, 7.25));

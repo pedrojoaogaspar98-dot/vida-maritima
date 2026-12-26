@@ -427,9 +427,9 @@ function buildStem(shop, mats, sections, drop = 0) {
 
 /**
  * Casco com fundos e divisões. Sem a divisão da proa, o interior fica todo aberto até ao pico. Sem o salto, a borda
- * da proa segue a direito.
+ * da proa segue a direito. Com sternWall a null não há divisão nenhuma, só um piso. Sem motor, a popa é inteira.
  */
-export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true, bulwark = true } = {}) {
+export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true, bulwark = true, motor = true } = {}) {
   const sections = Array.from({ length: COLUMNS }, (_, i) => sectionAt(i / (COLUMNS - 1)));
   const heights = Array.from({ length: ROWS }, (_, r) => r / (ROWS - 1));
 
@@ -448,7 +448,8 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
     }
   }
 
-  buildTransom(shop, mats, sections[0]);
+  if (motor) buildTransom(shop, mats, sections[0]);
+  else buildPlainTransom(shop, mats, sections[0]);
 
   buildStem(shop, mats, sections, bulwark ? 0 : BULWARK.height);
   if (bulwark) buildBulwark(shop, mats);
@@ -461,6 +462,10 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, bowWall = true
     const points = Array.from(floor.getVerticesData('position'));
     floor.setVerticesData('uv', points.flatMap((_, i) => (i % 3 ? [] : [points[i + 2] / 2.4, points[i] / 1.6])));
   };
+  if (sternWall === null) {
+    bottom(-4.3, 2.9, HOLD_Y);
+    return;
+  }
   bottom(-4.3, sternWall, HOLD_Y);
   if (bowWall) {
     bottom(sternWall, BOW_WALL_Z, FLOOR_Y);
@@ -478,6 +483,18 @@ function buildRail(shop, mats, sections, side) {
   const corner = (inward, y) => sections.map((s) => v3(side * Math.max(0, s.beam + inward), s.rail + y, s.z));
   const [inTop, outTop, outLow, inLow] = [corner(-0.17, 0.085), corner(0.06, 0.085), corner(0.06, -0.01), corner(-0.17, -0.01)];
   for (const face of [[inTop, outTop], [outTop, outLow], [outLow, inLow], [inLow, inTop]]) shop.surface(mats.trim, face);
+}
+
+/** Painel de popa inteiro, sem corte para o motor. */
+function buildPlainTransom(shop, mats, stern) {
+  for (const [inset, material] of [[0, mats.transom], [0.09, mats.inside]]) {
+    shop.surface(material, Array.from({ length: 9 }, (_, i) => [-1, 1].map((side) => {
+      const p = hullPoint(stern, i / 8, side);
+      p.z += inset;
+      return p;
+    })));
+  }
+  shop.box(mats.trim, [2 * stern.beam + 0.1, 0.1, 0.2], [0, stern.rail + 0.02, stern.z + 0.04]);
 }
 
 /** Painel de popa com um corte quadrado ao meio e a caixa onde o motor encaixa. */

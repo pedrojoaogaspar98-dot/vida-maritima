@@ -61,12 +61,13 @@
 - **Avarias e conserto (feito):** não há dia fixo. Rede rasgada ou guincho avariado consertam-se no quintal da lobá assim que se chega (arte amarrada à boia ou contas fechadas), para se poder voltar ao mar. Até lá não se larga a rede. Mantém-se CONSERTAR premido; o guincho custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
 - **Cubas (feitas):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
-  - **Modelo:** um dourado mais pequenino (0,55), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. Nunca inventar outro barco. Leva o gerador.
-  - **Luzes:** são postas à parte das cubas: uma jangada pequena com lâmpadas, que vai arrumada na cuba e, no sítio, se põe na água ao lado, ligada ao gerador por um cabo.
-  - **Ordem:** vão a reboque da arte até ao sítio. Ao largo, com a arte parada, 💡 LARGAR CUBAS solta-as: afastam-se à ginga, põem as luzes na água e ficam fixas a juntar o peixe. **A luz acende sempre antes do lanço, nunca no ARREIA!**
-  - **Espera:** a arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
-  - **Aviso:** quando sobe muito peixe, os homens da luz piscam-na (arte a menos de 140 m) ou telefonam. Só depois a arte vem para junto da luz e pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
-  - **Fim:** com o cerco fechado recolhem as luzes, saem por cima das boias e voltam à ginga para a popa da arte, onde se prendem outra vez no fim da alagem.
+  - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
+  - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
+  - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, arrasta-as a reboque até ao destino da pesca.
+  - **Longe uma da outra:** largam-se uma de cada vez, com a arte parada, em 💡 LARGAR CUBA. A segunda só se larga a 100 m ou mais da primeira. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **A luz acende sempre antes do lanço, nunca no ARREIA!**
+  - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
+  - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Só depois a arte vem para junto da luz e pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
+  - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
 
 ## Visual
@@ -193,9 +194,9 @@
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta da tripulação no ecrã
-- `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação, gerador, ginga e os dois homens
-- `js/lamps.js`: as luzes à parte: jangada com lâmpadas, pô-la na água e recolhê-la
-- `js/tow.js`: o caminho das cubas: reboque, sítio da luz, saída do cerco e volta
+- `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, gerador, ginga e os dois homens
+- `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, e a caixa delas na lobá
+- `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, saída do cerco e volta
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador

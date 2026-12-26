@@ -1,33 +1,44 @@
-// As luzes, à parte das cubas: uma jangada pequena com quatro lâmpadas. Vai arrumada na cuba e, no sítio, o homem das luzes
-// põe-na na água, ao lado, ligada ao gerador por um cabo.
+// As luzes da cuba: à volta, em cima da borda, cada uma no seu pé e virada para a água. Um cabo liga-as ao gerador.
 import { boatMaterials, createWorkshop } from './arte.js';
-import { createRope, hang } from './ropes.js';
 
-const PLACING = 3;       // s a pôr ou a tirar da água
-const BAR = 1.22;        // m, altura da travessa das lâmpadas
-const BULBS = [[-0.42, 0], [-0.14, 0], [0.14, 0], [0.42, 0]];
-const CABLE = 3.4;       // m
+const POST = 0.5;        // m acima da borda
+const REACH = 0.24;      // m para fora da borda
+const GLOW = 0.8;        // m do clarão, visto de perto
+const FULL_SIZE = 18;    // m: mais longe, o clarão cresce, para se ver a luz ao largo
+const MAX_SIZE = 5;
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
 /** Lâmpada com o prato por cima. */
 function buildLamp(shop, mats, [x, y, z], bulb) {
-  shop.cylinder(mats.white, [0.07, 0.25, 0.11], [x, y, z], [0, 0, 0], 16);
-  shop.cylinder(mats.rubber, [0.06, 0.06, 0.09], [x, y + 0.08, z], [0, 0, 0], 10);
-  shop.sphere(bulb, 0.14, [x, y - 0.07, z], 8);
+  shop.cylinder(mats.white, [0.06, 0.22, 0.1], [x, y, z], [0, 0, 0], 14);
+  shop.cylinder(mats.rubber, [0.05, 0.05, 0.08], [x, y + 0.07, z], [0, 0, 0], 8);
+  shop.sphere(bulb, 0.13, [x, y - 0.06, z], 8);
 }
 
-/** Jangada de tábuas sobre dois flutuadores, com o poste e a travessa das lâmpadas. */
-export function buildLampFloat(shop, mats, bulb = mats.yellow) {
-  for (const side of [-1, 1]) shop.cylinder(mats.blue, [0.2, 0.2, 0.62], [side * 0.2, 0.1, 0], [Math.PI / 2, 0, 0], 14);
-  for (const z of [-0.22, 0, 0.22]) shop.box(mats.trim, [0.62, 0.035, 0.17], [0, 0.215, z]);
-  shop.cylinder(mats.metal, [0.045, 0.045, BAR - 0.2], [0, BAR / 2 + 0.1, 0], [0, 0, 0], 10);
-  shop.cylinder(mats.metal, [0.035, 0.035, 0.96], [0, BAR, 0], [0, 0, Math.PI / 2], 8);
-  for (const side of [-1, 1]) shop.tube(mats.metal, [v3(side * 0.26, 0.23, 0), v3(0, 0.75, 0)], 0.012, 6);
-  for (const [x, z] of BULBS) buildLamp(shop, mats, [x, BAR - 0.11, z], bulb);
+/** Uma luz com o pé dela. at: { x, y, z, side }, o sítio na borda e o lado para onde se vira. Devolve onde fica a lâmpada. */
+function buildLight(shop, mats, { x, y, z, side }, bulb) {
+  shop.box(mats.metal, [0.09, 0.025, 0.09], [x, y + 0.012, z]);
+  const lamp = [x + side * REACH, y + POST - 0.12, z];
+  shop.tube(mats.metal, BABYLON.Curve3.CreateCatmullRomSpline(
+    [v3(x, y, z), v3(x, y + POST * 0.75, z), v3(x + side * REACH * 0.4, y + POST, z), v3(lamp[0], lamp[1] + 0.1, z)], 5).getPoints(), 0.014, 6);
+  buildLamp(shop, mats, lamp, bulb);
+  return lamp;
 }
 
-function createGlow(scene) {
+/** As luzes de uma cuba guardadas numa caixa, na lobá. */
+export function buildLampCrate(shop, mats) {
+  for (const side of [-1, 1]) {
+    shop.box(mats.trim, [0.03, 0.2, 0.86], [side * 0.27, 0.12, 0]);
+    shop.box(mats.trim, [0.56, 0.2, 0.03], [0, 0.12, side * 0.43]);
+  }
+  shop.box(mats.trim, [0.54, 0.03, 0.86], [0, 0.03, 0]);
+  for (const z of [-0.3, -0.1, 0.1, 0.3]) for (const side of [-1, 1]) buildLight(shop, mats, { x: side * 0.05, y: 0.05, z, side: side * 0.5 }, mats.yellow);
+}
+
+let shine = null; // o mesmo clarão para todas
+function glowMaterial(scene) {
+  if (shine) return shine;
   const texture = new BABYLON.DynamicTexture('lamp-glow', { width: 64, height: 64 }, scene, false);
   const ctx = texture.getContext();
   const spread = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -36,69 +47,52 @@ function createGlow(scene) {
   ctx.fillRect(0, 0, 64, 64);
   texture.hasAlpha = true;
   texture.update();
-  const shine = new BABYLON.StandardMaterial('lamp-shine', scene);
+  shine = new BABYLON.StandardMaterial('lamp-shine', scene);
   shine.emissiveTexture = shine.opacityTexture = texture;
   shine.disableLighting = true;
   shine.disableDepthWrite = true;
   return shine;
 }
 
-/** cuba: o barco que a leva, com o sítio de a arrumar, o da água e a ponta do cabo. */
-export function createLamps(scene, ocean, cuba) {
+/** spots: os sítios na borda, seguidos da popa para a proa, um de cada lado. plug: onde o cabo sai do gerador. */
+export function createLamps(scene, parent, spots, plug) {
   const mats = boatMaterials(scene);
-  const node = new BABYLON.TransformNode('lamps', scene);
   const bulb = mats.white.clone('lamp-bulb');
   const shop = createWorkshop(scene);
-  buildLampFloat(shop, mats, bulb);
-  shop.finish(node);
-  const shine = createGlow(scene);
-  const glows = BULBS.map(([x, z]) => {
-    const plane = BABYLON.MeshBuilder.CreatePlane('lamp-glow', { size: 0.95 }, scene);
-    plane.material = shine;
+  const lamps = spots.map((spot) => buildLight(shop, mats, spot, bulb));
+  // O cabo corre por dentro da borda, de luz em luz, e desce para o gerador.
+  for (const side of [-1, 1]) {
+    const along = spots.filter((spot) => spot.side === side).map(({ x, y, z }) => v3(x - side * 0.03, y + 0.02, z));
+    shop.tube(mats.rubber, along, 0.011, 5);
+    shop.tube(mats.rubber, BABYLON.Curve3.CreateCatmullRomSpline(
+      [along[1], v3(along[1].x - side * 0.09, plug.y, along[1].z + 0.06), v3(side * 0.24, plug.y - 0.1, plug.z - 0.12), v3(side * plug.x, plug.y, plug.z)], 5).getPoints(), 0.011, 5);
+  }
+  shop.finish(parent);
+
+  const model = BABYLON.MeshBuilder.CreatePlane('lamp-glow', { size: GLOW }, scene);
+  model.material = glowMaterial(scene);
+  const glows = lamps.map((at, i) => {
+    const plane = i ? model.createInstance('lamp-glow') : model;
     plane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
-    plane.parent = node;
-    plane.position.set(x, BAR - 0.18, z);
+    plane.parent = parent;
+    plane.position.set(at[0], at[1] - 0.06, at[2]);
     plane.isPickable = false;
     return plane;
   });
-  const cable = createRope(scene, mats.rubber, 0.014);
-  let out = 0;     // 0: arrumadas na cuba; 1: na água
+
   let lit = null;
-
-  function shineOn(on) {
-    if (on === lit) return;
-    lit = on;
-    bulb.emissiveColor.set(on ? 1 : 0, on ? 0.93 : 0, on ? 0.68 : 0);
-    for (const glow of glows) glow.setEnabled(on);
-  }
-  shineOn(false);
-
   return {
-    /** Arrumadas outra vez na cuba. */
-    get stowed() { return out === 0; },
-    /** Na água, a dar luz. */
-    get afloat() { return out === 1; },
-    /** Já, sem se ver. */
-    stow() { out = 0; },
-    /** wanted: na água; on: acesas. */
-    update(dt, wanted, on) {
-      out = Math.max(0, Math.min(1, out + (wanted ? dt : -dt) / PLACING));
-      const matrix = cuba.root.computeWorldMatrix(true);
-      const at = (point) => BABYLON.Vector3.TransformCoordinates(point, matrix);
-      const k = out * out * (3 - 2 * out);
-      const water = at(cuba.lampSpot);
-      water.y = ocean.heightAt(water.x, water.z) - 0.08;
-      BABYLON.Vector3.LerpToRef(at(cuba.lampRest), water, k, node.position);
-      node.position.y += 0.75 * Math.sin(Math.PI * k); // por cima da borda
-      const slope = (dx, dz) => (ocean.heightAt(water.x + dx, water.z + dz) - ocean.heightAt(water.x - dx, water.z - dz)) / 1.2;
-      const { x, y, z } = cuba.root.rotation;
-      node.rotation.set(x * (1 - k) - slope(0, 0.6) * k * 0.6, y, z * (1 - k) + slope(0.6, 0) * k * 0.6);
-      shineOn(out === 1 && on);
-      cable.show(out > 0);
-      if (out > 0) {
-        const [from, to] = [at(cuba.plug), node.position.add(v3(0, 0.3, 0))];
-        cable.draw(hang(from, to, Math.max(CABLE, BABYLON.Vector3.Distance(from, to) * 1.02), ocean.heightAt, 14));
+    get lit() { return lit; },
+    /** eye: a câmara, para a luz se ver de longe. */
+    update(on, eye) {
+      if (on !== lit) {
+        lit = on;
+        bulb.emissiveColor.set(on ? 1 : 0, on ? 0.93 : 0, on ? 0.68 : 0);
+        for (const glow of glows) glow.setEnabled(on);
       }
+      if (!on) return;
+      const size = Math.max(1, Math.min(MAX_SIZE, BABYLON.Vector3.Distance(eye, parent.position) / FULL_SIZE));
+      for (const glow of glows) glow.scaling.setAll(size);
     },
   };
 }

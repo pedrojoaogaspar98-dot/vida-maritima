@@ -285,7 +285,7 @@ function start() {
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
-  const tow = SAILING ? null : createTow(scene, boat, ocean, search.shoal);
+  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let preparation = null;
@@ -341,6 +341,12 @@ function start() {
   else if (week) whenMenuCloses(week.morning);
 
   let ashore = null; // yard ou loba, quando se está em terra
+  let moored = true;
+  const fade = () => {
+    canvas.classList.remove('cut');
+    void canvas.offsetWidth; // recomeça a passagem do escuro
+    canvas.classList.add('cut');
+  };
 
   scene.onBeforeRenderObservable.add(() => {
     const seconds = engine.getDeltaTime() / 1000;
@@ -352,9 +358,7 @@ function start() {
       if (ashore === yard) yard?.hide();
       ashore = place;
       document.body.classList.toggle('inland', ashore === loba || ashore === mending);
-      canvas.classList.remove('cut');
-      void canvas.offsetWidth; // recomeça a passagem do escuro
-      canvas.classList.add('cut');
+      fade();
     }
     const waiting = selling || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
@@ -372,7 +376,13 @@ function start() {
       launch?.update(dt);
       haul?.update(dt);
     }
-    if (!selling) tow?.update(dt, haul.active || !(launch.idle || launch.open) ? 'leave' : search.light ? 'light' : 'tow', search.light, search.blinking, launch.open);
+    if (tow && !selling) {
+      if (launch.open && search.light) tow.drift(search.light, search.shoal.x, search.shoal.z);
+      const lance = launch.open ? 'open' : haul.active || !launch.idle ? 'closed' : '';
+      tow.update(dt, { moored: mooring.tied, lance, light: search.light, blinking: search.blinking, eye: chase.camera.position });
+      if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
+      moored = mooring.tied;
+    }
     sailed ||= !mooring.tied;
     sale?.update(dt);
     week?.update();
@@ -386,7 +396,7 @@ function start() {
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: calendar.short });
     zones?.update(dt, boat, ocean);
-    minimap.update(dt, boat, search?.light);
+    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);
     if (!preparation && !week?.open) refuel.update();
     if (fishing) {
       fishing.update(dt);

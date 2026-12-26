@@ -1,11 +1,12 @@
-// Fase da saída e da procura: navegar pelos sinais do mar (aves, água a ferver, mancha), largar as cubas com a luz
-// e patrulhar longe até o peixe subir. Os homens da luz avisam, e a arte põe-se ao lado, devagar e com o cardume a
+// Fase da saída e da procura: navegar pelos sinais do mar (aves, água a ferver, mancha), largar as cubas com a luz,
+// uma longe da outra, e patrulhar até o peixe subir a uma delas. Os homens da luz avisam, e a arte põe-se ao lado, devagar e com o cardume a
 // bombordo. Quem passa depressa por cima assusta-o.
 import { seabedAt, createShoal } from './shoal.js';
 import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
 import { createGulls } from './gulls.js';
 import { createSonar } from './sonar.js';
+import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
 const SIGHT = 130;             // m: daqui já se percebe o que um bando faz
@@ -21,6 +22,7 @@ const ABEAM = 0.7;             // rad de folga para o cardume contar como a bomb
 const HOLD = 1.5;              // s em posição
 const THINK = 0.4;             // s entre palavras do mestre
 // A luz das cubas.
+const APART = 100;             // m entre as duas cubas, no mínimo
 const OFFSHORE = 90;           // m da boia de amarração, no mínimo
 const DEEP = 8;                // m de fundo, no mínimo
 const AWAY = 55;               // m: mais perto do que isto, a arte espanta o peixe que vem à luz
@@ -54,7 +56,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
   let think = 0;
   let wasTied = false;
   let cubas = null;    // o reboque, que as leva e as deixa
-  let light = null;    // onde estão as cubas com a luz: { x, z, heading }
+  let light = null;    // a cuba onde o peixe se junta, depois de largadas as duas
   let gather = 0;      // peixe junto na luz, de 0 a 1
   let wait = LURE[0];  // s que a luz demora a juntá-lo
   let blinking = 0;    // s que ainda pisca
@@ -78,36 +80,49 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
   /** Há muito peixe na luz: já se pode largar a rede. */
   const full = () => light !== null && gather >= 1;
 
-  /** Pode-se deixar aqui as cubas: ao largo, com fundo e a arte quase parada. */
-  const canDrop = () => running && !paused && !light && !mooring.tied && !faults.any && scared === 0 && Boolean(cubas)
+  /** m que faltam para a próxima cuba ficar bem longe das que já estão no mar. */
+  const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.posts.map((post) => APART - Math.hypot(cubas.next.x - post.x, cubas.next.z - post.z))) : 0);
+
+  /** Pode-se deixar aqui uma cuba: ao largo, com fundo, longe da outra e a arte quase parada. */
+  const canDrop = () => running && !paused && !light && !mooring.tied && !faults.any && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
     && Math.abs(boat.speed) < STILL_SPEED && distanceTo(boat, mooring.mapMarker) > OFFSHORE && seabedAt(boat.position.x, boat.position.z) > DEEP;
 
   dropButton.addEventListener('click', () => {
     if (!canDrop()) return;
-    light = cubas.midpoint();
+    cubas.drop();
+    think = 0;
+  });
+
+  /** Com as duas no mar, o peixe vai para a que lhe fica mais perto. */
+  function chooseLight() {
+    const far = (post) => Math.hypot(shoal.x - post.x, shoal.z - post.z);
+    light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
+    setWait();
+    gather = think = 0;
+  }
+
+  function setWait() {
     const far = Math.hypot(shoal.x - light.x, shoal.z - light.z);
     wait = Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0));
-    gather = think = 0;
-  });
+  }
 
   /** O peixe só vem com a luz acesa e a arte longe. Quando sobe, os homens da luz avisam. */
   function lure(dt) {
     blinking = Math.max(0, blinking - dt);
     if (gather >= 1) return;
     const distance = distanceTo(boat, light);
-    if (cubas.shining && distance > AWAY) gather = Math.min(1, gather + dt / wait);
+    if (cubas.shining(light) && distance > AWAY) gather = Math.min(1, gather + dt / wait);
     shoal.lure(light, gather);
     if (gather < 1) return;
     think = 0;
     if (distance < IN_SIGHT) blinking = BLINK;
-    else phone.call('Mestre, subiu muito peixe na luz. Pode vir!');
+    else phone.call('Mestre, subiu muito peixe na nossa luz. Pode vir!');
   }
 
   /** Enquanto a luz trabalha. */
   function speakOfLight() {
-    if (!cubas.shining) return say('As cubas estão a pôr a luz', '💡');
-    if (distanceTo(boat, light) < AWAY) return say('Afasta-te: espantas o peixe', '▲');
-    if (gather < 0.35) return say('Luz acesa: patrulha longe', '💡');
+    if (cubas.posts.some((post) => distanceTo(boat, post) < AWAY)) return say('Afasta-te: espantas o peixe', '▲');
+    if (gather < 0.35) return say('Luzes acesas: patrulha longe', '💡');
     return say(gather < 0.75 ? 'O peixe vem à luz: espera longe' : 'Junta-se peixe: espera o aviso', '💡');
   }
 
@@ -132,7 +147,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
     if (mooring.tied) return say('Arte amarrada. Acelera para sair', '⚓');
     if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say('O cardume fugiu! Segue as aves', '!', 'bad');
     if (light && !full()) return speakOfLight();
-    if (!full()) return speakOfSigns(distance);
+    if (!full()) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
     if (shoal.surface > 0.5) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
       if (distance < BESIDE[1] + 8) {
@@ -154,12 +169,19 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
     return light ? comeBack() : speakOfSigns(distance);
   }
 
+  /** Uma cuba já está no mar: falta levar a outra para longe dela. */
+  function speakOfSecond() {
+    const left = Math.ceil(tooNear() / 5) * 5;
+    if (left > 0) return say(`Leva a outra cuba para longe: ${left} m`, '▲');
+    return canDrop() ? say('Boa distância: larga a outra cuba', '💡', 'ok') : say('Boa distância: pára e larga a cuba', '■', 'ok');
+  }
+
   /** Ainda sem luz: os sinais do mar dizem onde vale a pena largar as cubas. */
   function speakOfSigns(distance) {
     if (shoal.surface > 0.5 && distance < BOIL) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
-      if (canDrop()) return say('Bom sítio: larga aqui as cubas', '💡', 'ok');
-      return say('Há peixe: pára e larga as cubas', '🐟', 'ok');
+      if (canDrop()) return say('Bom sítio: larga aqui uma cuba', '💡', 'ok');
+      return say('Há peixe: pára e larga uma cuba', '🐟', 'ok');
     }
     const near = Math.min(...decoys.map((decoy) => distanceTo(boat, decoy)));
     if (near < EMPTY) return say('Só aves: aqui não há peixe', '✕');
@@ -189,8 +211,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
 
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
-    /** Onde está a luz das cubas; null enquanto vão a reboque. */
+    /** A cuba onde o peixe se junta; null enquanto não estão as duas no mar. */
     get light() { return light; },
+    /** Já subiu muito peixe nessa luz. */
+    get full() { return full(); },
     /** A luz pisca, a chamar a arte. */
     get blinking() { return blinking > 0; },
 
@@ -234,8 +258,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
 
     update(dt, eye) {
       if (!running) return;
-      if (wasTied !== mooring.tied) begin(); // amarrada outra vez, as cubas voltam para o reboque
+      if (wasTied !== mooring.tied) begin(); // amarrada outra vez, as cubas vão para terra
       wasTied = mooring.tied;
+      if (!light && !paused && !mooring.tied && scared === 0 && cubas?.posts.length === CUBAS) chooseLight();
       if (light && !paused) lure(dt);
       phone.update(dt);
       shoal.update(dt);

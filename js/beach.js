@@ -202,6 +202,8 @@ export function createBeach(scene) {
     mapArea: { ...area, type: 'beach' },
     mapMarker: { x: SHORE_X + 8, z: LANDING_Z, icon: '🏖️', name: 'Praia' },
     groundAt,
+    /** Onde as duas cubas ficam em terra, puxadas para a areia, enquanto a arte está na boia. */
+    cubaSpots: [-26, -31].map((dz, i) => ({ x: shoreAt(DOURADO_Z + dz, 0.55) + 0.8 * i, z: DOURADO_Z + dz, heading: -Math.PI / 2 + 0.15 - 0.35 * i })),
     /** Onde o dourado para, para a venda: a popa quase na areia e o poste do cabo na beira. */
     douradoSpot: {
       stern: { x: shoreAt(DOURADO_Z, -0.35), z: DOURADO_Z },
