@@ -1,4 +1,5 @@
-// As duas cubas. Não ficam na boia: esperam em terra, na areia, e quando a arte sai vão a reboque até ao destino da pesca. Aí
+// As duas cubas. Não ficam na boia: esperam em terra, na areia, e quando a arte sai vão a reboque até ao destino da pesca. De dia vão
+// sem luz: ao ARREIA! soltam o cabo, esperam fora do cerco e voltam ao reboque no fim da alagem. De noite, no destino,
 // larga-se uma de cada vez, bem longe uma da outra, e cada uma fica fixa com a luz acesa enquanto a arte patrulha. Com o
 // cerco fechado, a que lá estava dentro apaga, sai por cima das boias e volta para a popa da arte. A outra fica onde está.
 import { FLOAT_Y, boatMaterials } from './arte.js';
@@ -17,15 +18,18 @@ const LOST = 70;                     // m da arte: o reboque já não a vai busc
 const FAR = 1e6;                     // onde ficam os sólidos quando não contam
 const BLINK = 0.45;                  // s acesa e s apagada, a chamar a arte
 const WAY_OUT = [[-7, 35], [17, 15], [14, -8]]; // saída do cerco e volta à arte, pela proa
+const ASIDE = [[24, -6], [24, -14]]; // onde esperam, a estibordo de onde a arte larga a rede
+const NEARBY = [[14, -8], [14, -15]]; // e com o cerco fechado, ao pé da arte
 const BEACHED = 0.29;                // m da origem à quilha: pousada na areia
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-/** ashore: { spots, groundAt }, onde esperam em terra. */
-export function createTow(scene, boat, ocean, ashore) {
+/** ashore: { spots, groundAt }, onde esperam em terra. night: levam o gerador e as luzes. */
+export function createTow(scene, boat, ocean, ashore, night) {
   const mats = boatMaterials(scene);
-  // state: 'shore' (na areia), 'tow' (a reboque), 'post' (fixa, com a luz) ou 'leave' (a sair do cerco).
+  // state: 'shore' (na areia), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco) ou 'aside'
+  // (à espera, fora do cerco).
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
     ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', x: 0, z: 0, heading: 0, line: 0, leg: 0, stroke: i, time: 0,
   }));
@@ -45,7 +49,7 @@ export function createTow(scene, boat, ocean, ashore) {
     cuba.state = state;
     cuba.time = cuba.leg = 0;
     if (state !== 'tow') train = train.filter((other) => other !== cuba);
-    if (state !== 'leave') cuba.scull(null);
+    if (state !== 'leave' && state !== 'aside') cuba.scull(null);
     cuba.man(state !== 'shore');
     if (state !== 'tow') cuba.rope.show(false);
   }
@@ -125,6 +129,21 @@ export function createTow(scene, boat, ocean, ashore) {
     if (row(cuba, ofBoat(side, ahead), dt)) cuba.leg = Math.min(WAY_OUT.length - 1, cuba.leg + 1);
   }
 
+  /** Larga o cabo e fica fora do cerco, à ginga. */
+  function wait(cuba) {
+    enter(cuba, 'aside');
+    cuba.spot = ofBoat(...ASIDE[cuba.index]);
+  }
+
+  /** Enquanto a rede sai, o sítio da espera vai com a corrente, como tudo o que está na água. */
+  function standBy(cuba, lance, dt) {
+    if (lance === 'open') {
+      cuba.spot.x += ocean.current.x * dt;
+      cuba.spot.z += ocean.current.z * dt;
+    } else cuba.spot = ofBoat(...NEARBY[cuba.index]);
+    row(cuba, cuba.spot, dt);
+  }
+
   /** Sólidas enquanto estão fixas, para a arte não as atravessar. */
   function block(cuba) {
     const [sin, cos] = [Math.abs(Math.sin(cuba.heading)), Math.abs(Math.cos(cuba.heading))];
@@ -140,7 +159,10 @@ export function createTow(scene, boat, ocean, ashore) {
     cuba.root.rotation.set(Math.atan2(stern - bow, 3), cuba.heading, Math.atan2(right - left, 1.2) * 0.8 + 0.03 * Math.sin(time * 1.3 + cuba.index));
   }
 
-  for (const cuba of cubas) beach(cuba);
+  for (const cuba of cubas) {
+    cuba.rig(night);
+    beach(cuba);
+  }
   return {
     colliders,
     /** As que estão fixas no mar: { x, z }. */
@@ -170,9 +192,10 @@ export function createTow(scene, boat, ocean, ashore) {
         train = [...cubas];
         line();
       } else if (jumped) line();
+      if (lance === 'open') for (const cuba of [...train]) wait(cuba);
       if (lance === 'closed' && light?.state === 'post') enter(light, 'leave');
       if (!lance) {
-        for (const cuba of cubas.filter(({ state }) => state === 'leave')) {
+        for (const cuba of cubas.filter(({ state }) => state === 'leave' || state === 'aside')) {
           const lost = Math.hypot(cuba.x - boat.position.x, cuba.z - boat.position.z) > LOST;
           join(cuba);
           if (lost) line();
@@ -181,6 +204,7 @@ export function createTow(scene, boat, ocean, ashore) {
       for (const cuba of cubas) {
         cuba.time += dt;
         if (cuba.state === 'leave') leave(cuba, dt);
+        else if (cuba.state === 'aside') standBy(cuba, lance, dt);
       }
       train.forEach((cuba, place) => follow(cuba, place, dt));
       for (const cuba of cubas) {

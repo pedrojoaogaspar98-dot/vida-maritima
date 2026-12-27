@@ -6,6 +6,8 @@ const REFRESH = 0.07;   // s entre desenhos
 const MAX_DEPTH = 30;   // m, no fundo do ecrã
 const REACH = 34;       // m: só apanha o que está quase por baixo da arte
 const MARGIN = 24;      // px para a escala
+const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
+const FADE = 8;         // s sem eco até deixar de marcar
 
 const $ = (id) => document.getElementById(id);
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
@@ -17,12 +19,15 @@ export function createSonar() {
   const canvas = $('sonar-screen');
   const ctx = canvas.getContext('2d');
   const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
+  const fishTag = $('sonar-fish');
   const floor = [];    // { time, depth }
   const echoes = [];   // { time, depth, size, color }
   let time = 0;
   let elapsed = 0;
   let nextEcho = 0;
   let nextStray = 2;
+  let certain = 0;     // 0 a 1: quanto os ecos já mostram que é cardume
+  let marks = false;
 
   function record(dt, position, shoal, distance, passing) {
     time += dt;
@@ -33,6 +38,10 @@ export function createSonar() {
       floor.push({ time, depth: depth + rough });
     }
     const strength = echoAt(distance);
+    certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
+    if (certain >= 1) marks = true;
+    else if (certain === 0) marks = false;
+    if (fishTag.hidden === marks) fishTag.hidden = !marks;
     nextEcho -= dt;
     if (strength > 0 && nextEcho <= 0) {
       // Longe, um eco verde de vez em quando; perto, muitos e vermelhos.
@@ -123,6 +132,14 @@ export function createSonar() {
   }
 
   return {
+    /** A sonda marca peixe: há um cardume por baixo ou mesmo ao lado. */
+    get marks() { return marks; },
+    /** O cardume mudou de sítio. */
+    forget() {
+      certain = 0;
+      marks = false;
+      fishTag.hidden = true;
+    },
     /** passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, shoal, distance, passing) {
       const depth = record(dt, position, shoal, distance, passing);

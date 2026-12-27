@@ -91,7 +91,7 @@ export function createLamps(scene, parent, spots, plug) {
         for (const glow of glows) glow.setEnabled(on);
       }
       if (!on) return;
-      const size = Math.max(1, Math.min(MAX_SIZE, BABYLON.Vector3.Distance(eye, parent.position) / FULL_SIZE));
+      const size = Math.max(1, Math.min(MAX_SIZE, BABYLON.Vector3.Distance(eye, parent.getAbsolutePosition()) / FULL_SIZE));
       for (const glow of glows) glow.scaling.setAll(size);
     },
   };

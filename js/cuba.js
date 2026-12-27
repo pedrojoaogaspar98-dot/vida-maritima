@@ -1,5 +1,6 @@
 // A cuba: um dourado mais pequenino, com o mesmo casco e a mesma pintura, mas sem a proa elevada, sem motor e sem divisões: só
-// um piso, para se estar de pé e gingar. Leva o gerador, as luzes à volta, na borda, e dois homens: um à ginga e outro nas luzes.
+// um piso, para se estar de pé e gingar. Leva dois homens: um à ginga e outro nas luzes. De noite leva também o gerador e as luzes à
+// volta, na borda; de dia não, que com claridade não fazem efeito.
 import { MID_RAIL, HOLD_Y, buildHull, closestSection, createWorkshop, railAt } from './arte.js';
 import { createWorker } from './crew.js';
 import { buildBattens, hullMaterials } from './dourado.js';
@@ -64,20 +65,26 @@ export function createCuba(scene, index) {
   const shop = createWorkshop(scene);
   // Os dois toletes do remo, em cima da popa.
   for (const x of [-0.07, 0.07]) shop.cylinder(mats.trim, [0.035, 0.045, 0.2], [x, NOTCH[1] + 0.04, NOTCH[2]], [0, 0, 0], 8);
+  shop.finish(root);
+
+  // Só de noite.
+  const rig = new BABYLON.TransformNode('cuba-rig', scene);
+  rig.parent = root;
+  const power = createWorkshop(scene);
   const place = new BABYLON.TransformNode('cuba-generator', scene);
   place.position.set(0, floor, -0.06);
   const generator = createWorkshop(scene);
   buildGenerator(generator, mats);
-  shop.place(generator, place);
+  power.place(generator, place);
   place.dispose();
-  shop.finish(root);
+  power.finish(rig);
 
   // As luzes, à volta, em cima da borda e viradas para a água.
   const rail = (MID_RAIL + 0.085) * CUBA_SCALE;
   const spots = LAMPS_Z.flatMap((z) => [-1, 1].map((side) => ({
     x: side * (closestSection(z).beam - 0.055) * CUBA_SCALE, y: rail, z: z * CUBA_SCALE, side,
   })));
-  const lamps = createLamps(scene, root, spots, v3(0.2, floor + 0.35, -0.02));
+  const lamps = createLamps(scene, rig, spots, v3(0.2, floor + 0.35, -0.02));
 
   const oar = new BABYLON.TransformNode('ginga', scene);
   oar.parent = root;
@@ -93,8 +100,6 @@ export function createCuba(scene, index) {
   const men = fuseParts(scene, `cuba-men-${index}`, [...rower.meshes, ...lighter.meshes], root);
   lighter.stand(0.02, floor, 0.86);
   lighter.face(-0.35);
-  lighter.reach(v3(-0.3, floor + 0.95, 1.12), v3(0.1, floor + 0.95, 1.24), 0.12);
-  men.sync(rower.meshes.length, rower.meshes.length + lighter.meshes.length);
   rower.stand(0.2, floor, -0.92);
   rower.face(PI + 0.25);
 
@@ -106,6 +111,13 @@ export function createCuba(scene, index) {
     /** Olhais do cabo de reboque: à proa e à popa. */
     bow: v3(0, 0.61, 1.65),
     stern: v3(0.34, 0.58, -2.02),
+    /** Leva o gerador e as luzes, ou não. */
+    rig(on) {
+      rig.setEnabled(on);
+      if (on) lighter.reach(v3(-0.3, floor + 0.95, 1.12), v3(0.1, floor + 0.95, 1.24), 0.12);
+      else lighter.reach(v3(-0.26, floor + 0.72, 0.98), v3(0.3, floor + 0.72, 1.08), 0.04); // de folga
+      men.sync(rower.meshes.length, rower.meshes.length + lighter.meshes.length);
+    },
     /** Os homens só lá estão no mar. */
     man(on) { men.mesh.setEnabled(on); },
     /** Ginga: stroke é o vaivém do remo, em rad; null: remo fora de água, a reboque. */

@@ -7,17 +7,20 @@ const ITEMS = [
   { id: 'sonar', icon: '📟', name: 'Sonda' },
   { id: 'hoses', icon: '➰', name: 'Mangueiras' },
 ];
+const LIGHTS = 'generator'; // de dia fica na lobá: com claridade a luz não faz efeito
 const TAP_RANGE = 60; // px à volta do material
 
 const $ = (id) => document.getElementById(id);
 
-export function createStore(scene, loba) {
+/** night: leva-se também o que é preciso para fazer luz. */
+export function createStore(scene, loba, night) {
+  const staying = night ? [] : [LIGHTS];
   const [panel, title, list, hint, next, canvas] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'loba-next', 'game'].map($);
   let after = null;    // o que vem a seguir; null: fechado
   let toBoat = true;
   const sent = new Set();
 
-  const rows = ITEMS.map(({ id, icon, name }) => {
+  const rows = ITEMS.filter(({ id }) => !staying.includes(id)).map(({ id, icon, name }) => {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'prep-item';
@@ -68,7 +71,7 @@ export function createStore(scene, loba) {
     if (!after) return;
     const camera = scene.activeCamera;
     const view = camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight);
-    const near = loba.places().filter(({ id }) => !sent.has(id)).map(({ id, at }) => {
+    const near = loba.places().filter(({ id }) => !sent.has(id) && !staying.includes(id)).map(({ id, at }) => {
       const p = BABYLON.Vector3.Project(at, BABYLON.Matrix.IdentityReadOnly, camera.getTransformationMatrix(), view);
       return { id, gap: Math.hypot(p.x - e.clientX, p.y - e.clientY) };
     }).sort((a, b) => a.gap - b.gap)[0];
@@ -104,7 +107,7 @@ export function createStore(scene, loba) {
       title.textContent = load ? 'Lobá: material para os barcos' : 'Lobá: guardar o material';
       next.textContent = load ? 'PREPARAR A ARTE' : 'FECHAR A LOBÁ';
       panel.hidden = next.hidden = false;
-      loba.open(load);
+      loba.open(load, staying);
       refresh();
     },
     update() { if (after) refresh(); },

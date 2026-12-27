@@ -46,6 +46,7 @@ const PREPARED = new URLSearchParams(window.location.search).has('sair');
 // ?navegar salta a preparação e abre a condução livre com as zonas de pesca antigas, para experiências.
 const SAILING = new URLSearchParams(window.location.search).has('navegar');
 
+const NIGHT = false; // por agora só se pesca de dia, à sonda, sem gerador nem luz
 const KEEPS = !PREPARED && !SAILING; // as experiências não mexem no progresso
 
 function createEnvironment(scene) {
@@ -292,12 +293,12 @@ function start() {
     dourado.setLoad(hold.fish);
     faults.restore(saved.faults);
   }
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, NIGHT);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
-  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
+  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, NIGHT);
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -318,7 +319,7 @@ function start() {
   const calendar = createCalendar();
   if (saved) calendar.restore(saved.calendar);
   const loba = createLoba(scene, beach.groundAt);
-  const store = createStore(scene, loba);
+  const store = createStore(scene, loba, NIGHT);
   const mending = createMending(scene, beach.groundAt);
   const repair = createRepair({ mending, faults, roster, player, onCrew: crewUp });
   /** Guincho avariado: a arte fica na boia, conserta-se já e depois segue-se com then. */

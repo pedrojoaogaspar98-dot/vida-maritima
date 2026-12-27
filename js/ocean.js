@@ -278,6 +278,7 @@ export function createOcean(scene, environment) {
     },
 
     /** Corrente em m/s: a ondulação fina corre com ela. */
+    get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
     /** Mar mexido, de 0 (manso) a 1. */
     setSea(value) { seaTarget = value; },

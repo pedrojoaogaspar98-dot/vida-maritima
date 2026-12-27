@@ -1,6 +1,6 @@
-// Fase da saída e da procura: navegar pelos sinais do mar (aves, água a ferver, mancha), largar as cubas com a luz,
-// uma longe da outra, e patrulhar até o peixe subir a uma delas. Os homens da luz avisam, e a arte põe-se ao lado, devagar e com o cardume a
-// bombordo. Quem passa depressa por cima assusta-o.
+// Fase da saída e da procura. Os sinais do mar (aves, água a ferver, mancha) dizem onde pode haver peixe. De dia confirma-se com a
+// sonda: só se larga a rede quando ela marca. De noite largam-se as cubas com a luz, uma longe da outra, e patrulha-se até o peixe
+// subir a uma delas. Em ambos, a arte põe-se ao lado, devagar e com o cardume a bombordo. Quem passa depressa por cima assusta-o.
 import { seabedAt, createShoal } from './shoal.js';
 import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
@@ -39,7 +39,8 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
+/** night: pesca-se com a luz das cubas; senão, só à sonda. */
+export function createSearch(scene, boat, mooring, ocean, order, faults, hold, night) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
@@ -67,6 +68,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
     held = scared = think = gather = blinking = 0;
     light = null;
     phone.hangUp();
+    sonar.forget();
     shoal.move({ x: boat.position.x, z: boat.position.z });
     fishing.place(shoal);
     const taken = [{ x: shoal.x, z: shoal.z }];
@@ -80,11 +82,14 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
   /** Há muito peixe na luz: já se pode largar a rede. */
   const full = () => light !== null && gather >= 1;
 
+  /** Já se sabe onde está o peixe: de dia pela sonda, de noite pela luz. */
+  const found = () => (night ? full() : sonar.marks);
+
   /** m que faltam para a próxima cuba ficar bem longe das que já estão no mar. */
   const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.posts.map((post) => APART - Math.hypot(cubas.next.x - post.x, cubas.next.z - post.z))) : 0);
 
   /** Pode-se deixar aqui uma cuba: ao largo, com fundo, longe da outra e a arte quase parada. */
-  const canDrop = () => running && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
+  const canDrop = () => night && running && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
     && Math.abs(boat.speed) < STILL_SPEED && distanceTo(boat, mooring.mapMarker) > OFFSHORE && seabedAt(boat.position.x, boat.position.z) > DEEP;
 
   dropButton.addEventListener('click', () => {
@@ -147,13 +152,14 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
     if (mooring.tied) return hold.fish > 0 ? say('Vende o peixe antes de acabar o dia', '💰') : say('Arte amarrada. Acelera para sair', '⚓');
     if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say('O cardume fugiu! Segue as aves', '!', 'bad');
     if (light && !full()) return speakOfLight();
-    if (!full()) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
+    if (night && !full()) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
     if (shoal.surface > 0.5) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
       if (distance < BESIDE[1] + 8) {
         const turn = offPort();
         if (speed > SCARE_SPEED) return say('Mais devagar, não o assustes', '▼', 'bad');
         if (beside(distance)) {
+          if (!found()) return say('Aguenta: a sonda ainda não marca', '📟');
           if (ready) return say('Pronto: toca em ARREIA!', '✓', 'ok');
           return speed > STILL_SPEED ? say('Cardume a bombordo: pára', '■', 'ok') : say('Aguenta aqui…', '✓', 'ok');
         }
@@ -163,7 +169,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
         return say('Vira: cardume a bombordo', turn > 0 ? '▶' : '◀', 'ok');
       }
       if (distance < BOIL) {
-        return speed > APPROACH_SPEED ? say('Água a ferver: abranda', '▼', 'ok') : say('Água a ferver: passa ao lado', '🐟', 'ok');
+        return speed > APPROACH_SPEED ? say('Água a ferver: abranda', '▼', 'ok') : say(night ? 'Água a ferver: passa ao lado' : 'Água a ferver: vai ver à sonda', '🐟', 'ok');
       }
     }
     return light ? comeBack() : speakOfSigns(distance);
@@ -198,6 +204,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
       blinking = 0;
     } else fishing.head(shoal.flee(boat.position));
     phone.hangUp();
+    sonar.forget();
     scared = 5;
     ready = false;
     think = 0;
@@ -207,7 +214,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
     shoal,
     scare,
     /** Arte em posição para largar. */
-    get ready() { return running && !paused && full() && ready && beside(distanceTo(boat, shoal)) && Math.abs(boat.speed) < STILL_SPEED * 1.6; },
+    get ready() { return running && !paused && found() && ready && beside(distanceTo(boat, shoal)) && Math.abs(boat.speed) < STILL_SPEED * 1.6; },
 
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
@@ -282,7 +289,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
       sonar.update(dt, boat.position, shoal, shoal.surface > 0.3 ? distance : Infinity, Boolean(light));
       dropButton.hidden = !canDrop();
 
-      held = full() && beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;
+      held = found() && beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;
       if (!ready && held > HOLD) {
         ready = true;
         think = 0;
