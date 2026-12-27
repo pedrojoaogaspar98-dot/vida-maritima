@@ -75,6 +75,20 @@ button {
   line-height: 1;
 }
 
+#btn-pause {
+  position: absolute;
+  top: calc(64px + var(--safe-t));
+  right: calc(10px + var(--safe-r));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+}
+#btn-pause i { width: 5px; height: 18px; border-radius: 2px; background: #fff; }
+
 #minimap {
   position: absolute;
   top: calc(64px + var(--safe-t));
@@ -484,7 +498,7 @@ button {
   #btn-launch, #btn-clear, #btn-cubas { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   /* Longe do ARREIA!, que de noite pode aparecer ao mesmo tempo. */
   #btn-cubas { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
-  #btn-view { top: calc(62px + var(--safe-t)); }
+  #btn-view { top: calc(116px + var(--safe-t)); }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
 }
@@ -759,6 +773,15 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
   border-radius: 25px;
   font-weight: 800;
 }
+
+/* Pausa */
+#pause { width: min(360px, calc(100vw - 16px)); }
+#pause .go { width: 100%; }
+#pause .two { margin: 8px 0; }
+#pause .two .go { font-size: 17px; white-space: nowrap; }
+#pause .two .go, #pause-leave { background: linear-gradient(#1c6fd6, #0f4da3); }
+#pause-leave.sure { background: linear-gradient(#d8452c, #a52a14); }
+#pause p { margin: 8px 4px 0; font-size: 13px; text-align: center; }
 
 /* Dia de trabalho */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

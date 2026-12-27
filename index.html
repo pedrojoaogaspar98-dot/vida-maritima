@@ -28,6 +28,7 @@
     <div class="stat stat-fish"><span class="value">📅 <b id="hud-day">Seg</b></span></div>
   </div>
   <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
+  <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
   <div id="notice" hidden></div>
 
@@ -147,6 +148,17 @@
     <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
   </dialog>
 
+  <dialog id="pause" class="cream" aria-labelledby="pause-title">
+    <h2 id="pause-title" tabindex="-1" autofocus>PAUSA</h2>
+    <button id="pause-go" class="go" type="button">CONTINUAR</button>
+    <div class="two">
+      <button id="pause-help" class="go" type="button">COMO JOGAR</button>
+      <button id="pause-options" class="go" type="button">OPÇÕES</button>
+    </div>
+    <button id="pause-leave" class="go" type="button">MENU INICIAL</button>
+    <p>O progresso fica guardado. Um lanço ou uma venda a meio perde-se se saíres.</p>
+  </dialog>
+
   <dialog id="rotate" aria-labelledby="rotate-title">
     <span class="phone" aria-hidden="true"></span>
     <h2 id="rotate-title">Roda o telemóvel</h2>
@@ -202,6 +214,7 @@
         <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
         <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia. Um lanço a meio perde-se. Para recomeçar, vai a Opções.</li>
         <li><b>Posição:</b> joga-se só com o telemóvel na horizontal.</li>
+        <li><b>Pausa:</b> toca em ⏸, por baixo do ecrã inteiro. Se saíres do jogo ou te ligarem, ele pára sozinho.</li>
         <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
       </ul>
       <button>FECHAR</button>

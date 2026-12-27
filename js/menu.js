@@ -11,8 +11,6 @@ $('menu-play').addEventListener('click', () => {
   menu.hidden = true;
   if (window.matchMedia('(pointer: coarse)').matches) goLandscape(); // no telemóvel, aproveita o ecrã todo
 });
-$('menu-help').addEventListener('click', () => $('panel-help').showModal());
-$('menu-options').addEventListener('click', () => $('panel-options').showModal());
 
 for (const input of document.querySelectorAll('[data-setting]')) {
   input.checked = settings[input.dataset.setting];
@@ -21,7 +19,15 @@ for (const input of document.querySelectorAll('[data-setting]')) {
 
 // Começar de novo: apaga o progresso, só depois de um segundo toque.
 const restart = $('restart');
-restart.hidden = !loadGame();
+
+export const openHelp = () => $('panel-help').showModal();
+export function openOptions() {
+  restart.hidden = !loadGame();
+  $('panel-options').showModal();
+}
+$('menu-help').addEventListener('click', openHelp);
+$('menu-options').addEventListener('click', openOptions);
+
 restart.addEventListener('click', () => {
   if (!restart.classList.contains('sure')) {
     restart.classList.add('sure');

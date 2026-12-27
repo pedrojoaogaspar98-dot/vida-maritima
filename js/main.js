@@ -10,6 +10,7 @@ import { createControls } from './controls.js';
 import { createHaul } from './haul.js';
 import { createHiring } from './hiring.js';
 import { createHud } from './hud.js';
+import { isPaused } from './pause.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
 import { createRefuel } from './refuel.js';
@@ -385,9 +386,12 @@ function start() {
     checkQuality(seconds);
   });
 
-  window.addEventListener('resize', () => engine.resize());
+  window.addEventListener('resize', () => {
+    engine.resize();
+    if (isPaused()) scene.render(); // mudar de tamanho apaga a imagem
+  });
   scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
-  engine.runRenderLoop(() => { if (!isMenuOpen() && !isUpright()) scene.render(); });
+  engine.runRenderLoop(() => { if (!isMenuOpen() && !isUpright() && !isPaused()) scene.render(); });
 }
 
 function fail(message) {
