@@ -31,7 +31,9 @@
   - **Mestre e sonda:** o mestre comenta o que se vê e só manda virar ao pé do cardume. A sonda (maquete 10) só apanha o que está quase por baixo.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
-  - **De dia (feito, por agora é só assim que se pesca):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. Só se larga a rede quando a sonda mostra 🐟 Marca peixe, o que leva uns segundos ao lado do cardume. Ao ARREIA! as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
+  - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
+  - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. Só se larga a rede quando a sonda mostra 🐟 Marca peixe, o que leva uns segundos ao lado do cardume. Ao ARREIA! as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
+  - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Na luz só se larga a rede quando, depois do aviso, a sonda também marca peixe debaixo da cuba. Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 80 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera. Nunca com uma cuba fixa no caminho da rede (60 m).
   - **Fim:** com a sonda a marcar (de noite, depois do aviso da luz), arte quase parada ao lado do cardume, com ele a bombordo, pronta a largar a rede.
 - **Lançamento e cerco (feito):** ARREIA! larga a boia de ponta laranja, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
@@ -58,27 +60,24 @@
   - **Por fazer, só com pedido:** mesa do direito do mestre, 15%. O utilizador ainda vai definir o que sai antes e depois de que despesas.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
-- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a pesca de noite.
+- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
   - **Rede rasgada:** não impede a pesca, mas apanha menos: 30% com um rasgão, 50% com dois ou mais. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. Custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
-- **Cubas (feitas; a luz está desligada até haver noite, `NIGHT` em `js/main.js`):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
+- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, arrasta-as a reboque até ao destino da pesca.
   - **Longe uma da outra:** largam-se uma de cada vez, com a arte parada, em 💡 LARGAR CUBA. A segunda só se larga a 100 m ou mais da primeira. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **A luz acende sempre antes do lanço, nunca no ARREIA!**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
-  - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Só depois a arte vem para junto da luz e pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
+  - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Só depois a arte vem para junto da luz e, com a sonda a marcar, pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
-- **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos, se é dia ou noite, se as luzes já saíram da lobá e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 - **Regras decididas pelo utilizador, ainda por fazer** (um lote de cada vez; onde contrariam o que está acima, valem estas):
-  - **Dia ou noite:** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE.
-  - **De noite:** está escuro e as cubas levam gerador e fazem luz, que junta o peixe.
-  - **Quando se larga a rede:** na luz, só quando a sonda também marca peixe debaixo da cuba. Também se pesca só à sonda, sem luz, quando ela marca peixe noutro sítio.
   - **Caminho da rede no conserto:** os marinheiros vão à arte e passam a rede para o dourado, que a traz à beira. Tiram-na para o carro, que a leva à lobá. Consertada, volta pelo mesmo caminho.
 
 ## Visual
@@ -168,7 +167,8 @@
 - Atrás da praia há falésia. A cidade fica só junto ao porto.
 
 ## Ficheiros
-- `js/main.js`: arranque, céu e luz, câmara, ciclo do jogo
+- `js/main.js`: arranque, câmara, ciclo do jogo
+- `js/sky.js`: céu, luz e neblina, de dia e de noite
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/landscape.js`: jogo só na horizontal: aviso com o telemóvel em pé e ecrã inteiro deitado
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar

@@ -386,8 +386,8 @@ export function createLoba(scene, groundAt) {
 
   return {
     spot: LOBA_SPOT,
-    /** toBoat: o material está em casa e vai para os barcos; senão, está nos barcos e vem para casa. staying: o que não sai de casa. */
-    open(toBoat, staying) {
+    /** toBoat: o material está em casa e vai para os barcos; senão, está nos barcos e vem para casa. moving: o que se leva agora; home: o que, do resto, está em casa. */
+    open(toBoat, moving, home) {
       if (!inside) furnish();
       inside.root.setEnabled(true);
       inside.queue = [];
@@ -396,7 +396,7 @@ export function createLoba(scene, groundAt) {
         team.job = null;
         inside.carriers.hide(team);
       }
-      for (const load of inside.loads) shelve(load, toBoat || staying.includes(load.id));
+      for (const load of inside.loads) shelve(load, moving.includes(load.id) ? toBoat : home.includes(load.id));
       inside.toBoat = toBoat;
     },
     close() { inside?.root.setEnabled(false); },

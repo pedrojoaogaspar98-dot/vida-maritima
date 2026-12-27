@@ -48,6 +48,7 @@ varying float vY;
 uniform float wet;      // 1: vista através da água
 uniform float paid;     // m de rede já largada
 uniform float hauled;   // m de rede já alada
+uniform float dim;      // 1 de dia, menos de noite
 void main() {
   if (wet > 0.5 && (vUV.x > paid || vUV.x < hauled)) discard;
   // Asas e corpo de malha aberta; saco, na ponta de fecho, de malha apertada e reforçada.
@@ -68,17 +69,18 @@ void main() {
   if (seam) color = vec3(0.62, 0.55, 0.38);
   if (lead) color = vec3(0.55, 0.58, 0.60);
   if (wet > 0.5) color = mix(vec3(0.19, 0.35, 0.42), color, 0.85 * exp(min(vY, 0.0) * 0.15));
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color * dim, 1.0);
 }`;
 
 function createSheet(scene, name, across, rows, wet) {
   const material = new BABYLON.ShaderMaterial(name, scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
-    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid', 'hauled'],
+    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid', 'hauled', 'dim'],
   });
   material.backFaceCulling = false;
   material.setFloat('wet', wet ? 1 : 0);
   material.setFloat('paid', 0);
   material.setFloat('hauled', 0);
+  material.setFloat('dim', 1);
   if (wet) {
     // A água desenha-se primeiro e é opaca: a cortina só aparece onde fica por baixo dela.
     material.depthFunction = BABYLON.Constants.GREATER;
@@ -168,6 +170,8 @@ export function createSeine(scene, ocean) {
   };
 
   const seine = {
+    /** De noite a rede vê-se menos. */
+    setNight(on) { for (const { material } of [curtain, stream]) material.setFloat('dim', on ? 0.35 : 1); },
     nodes,
     paid: 0,           // m largados
     pulls: [0, 0],     // quanto do cabo de fechar já entrou, por cada ponta

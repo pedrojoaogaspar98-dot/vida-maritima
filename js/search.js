@@ -1,11 +1,11 @@
 // Fase da saída e da procura. Os sinais do mar (aves, água a ferver, mancha) dizem onde pode haver peixe. De dia confirma-se com a
 // sonda: só se larga a rede quando ela marca. De noite largam-se as cubas com a luz, uma longe da outra, e patrulha-se até o peixe
-// subir a uma delas. Em ambos, a arte põe-se ao lado, devagar e com o cardume a bombordo. Quem passa depressa por cima assusta-o.
+// subir a uma delas e a sonda o marcar lá; também se pode pescar só à sonda, longe da luz. Em ambos, a arte põe-se ao lado, devagar e com o cardume a bombordo. Quem passa depressa por cima assusta-o.
 import { seabedAt, createShoal } from './shoal.js';
 import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
 import { createGulls } from './gulls.js';
-import { createSonar } from './sonar.js';
+import { ECHO, createSonar } from './sonar.js';
 import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
@@ -30,6 +30,9 @@ const LURE = [25, 0.12, 75];   // s a juntar o peixe: ao pé dele, por cada metr
 const POOR = 110;              // m do cardume: daqui para lá, a luz demora
 const IN_SIGHT = 140;          // m: daqui a arte vê a luz piscar; de mais longe, telefonam
 const BLINK = 12;              // s a piscar
+const OTHER = [80, 130];       // m da luz a que pode andar outro cardume, que só a sonda apanha
+const CLEAR = 60;              // m: com uma cuba fixa mais perto do peixe do que isto, a rede passava-lhe por cima
+const LEFT = 90;               // m: a arte foi-se embora do outro cardume
 const SUNK = 0.55;             // quanto peixe fica junto quando se assusta debaixo da luz
 
 const $ = (id) => document.getElementById(id);
@@ -39,7 +42,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-/** night: pesca-se com a luz das cubas; senão, só à sonda. */
+/** night(): pesca-se também com a luz das cubas; senão, só à sonda. */
 export function createSearch(scene, boat, mooring, ocean, order, faults, hold, night) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
@@ -58,6 +61,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
   let wasTied = false;
   let cubas = null;    // o reboque, que as leva e as deixa
   let light = null;    // a cuba onde o peixe se junta, depois de largadas as duas
+  let other = null;    // de noite, outro cardume fora da luz: { x, z }
+  let elsewhere = false; // a arte pesca-o à sonda, longe da luz
   let gather = 0;      // peixe junto na luz, de 0 a 1
   let wait = LURE[0];  // s que a luz demora a juntá-lo
   let blinking = 0;    // s que ainda pisca
@@ -66,7 +71,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
   function begin() {
     ready = false;
     held = scared = think = gather = blinking = 0;
-    light = null;
+    light = other = null;
+    elsewhere = false;
     phone.hangUp();
     sonar.forget();
     shoal.move({ x: boat.position.x, z: boat.position.z });
@@ -82,14 +88,17 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
   /** Há muito peixe na luz: já se pode largar a rede. */
   const full = () => light !== null && gather >= 1;
 
-  /** Já se sabe onde está o peixe: de dia pela sonda, de noite pela luz. */
-  const found = () => (night ? full() : sonar.marks);
+  /** Não há cubas fixas no caminho da rede; a da luz fica dentro do cerco. */
+  const clear = () => !cubas?.posts.some((post) => post !== light && Math.hypot(post.x - shoal.x, post.z - shoal.z) < CLEAR);
+
+  /** A sonda marca peixe; na luz, só depois de lá ter subido muito. */
+  const found = () => sonar.marks && (!light || full()) && clear();
 
   /** m que faltam para a próxima cuba ficar bem longe das que já estão no mar. */
   const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.posts.map((post) => APART - Math.hypot(cubas.next.x - post.x, cubas.next.z - post.z))) : 0);
 
   /** Pode-se deixar aqui uma cuba: ao largo, com fundo, longe da outra e a arte quase parada. */
-  const canDrop = () => night && running && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
+  const canDrop = () => night() && running && !elsewhere && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
     && Math.abs(boat.speed) < STILL_SPEED && distanceTo(boat, mooring.mapMarker) > OFFSHORE && seabedAt(boat.position.x, boat.position.z) > DEEP;
 
   dropButton.addEventListener('click', () => {
@@ -104,6 +113,17 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
     setWait();
     gather = think = 0;
+    other = shoal.spotNear(light, OTHER, (spot) => seabedAt(spot.x, spot.z) > DEEP && distanceTo(boat, spot) > AWAY
+      && cubas.posts.every((post) => Math.hypot(post.x - spot.x, post.z - spot.z) >= OTHER[0]));
+  }
+
+  /** A sonda deu com o outro cardume: pesca-se esse, sem luz. A luz continua acesa e o peixe dela recomeça depois. */
+  function turnToOther() {
+    shoal.settle(other);
+    phone.hangUp();
+    light = other = null;
+    elsewhere = true;
+    gather = blinking = think = 0;
   }
 
   function setWait() {
@@ -126,8 +146,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
 
   /** Enquanto a luz trabalha. */
   function speakOfLight() {
+    if (other && distanceTo(boat, other) < ECHO) return say('A sonda dá sinal: abranda', '📟', 'ok');
     if (cubas.posts.some((post) => distanceTo(boat, post) < AWAY)) return say('Afasta-te: espantas o peixe', '▲');
-    if (gather < 0.35) return say('Luzes acesas: patrulha longe', '💡');
+    if (gather < 0.35) return say('Luzes acesas: patrulha com a sonda', '💡');
     return say(gather < 0.75 ? 'O peixe vem à luz: espera longe' : 'Junta-se peixe: espera o aviso', '💡');
   }
 
@@ -152,7 +173,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     if (mooring.tied) return hold.fish > 0 ? say('Vende o peixe antes de acabar o dia', '💰') : say('Arte amarrada. Acelera para sair', '⚓');
     if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say('O cardume fugiu! Segue as aves', '!', 'bad');
     if (light && !full()) return speakOfLight();
-    if (night && !full()) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
+    if (elsewhere && shoal.surface <= 0.5) return say('Há peixe fora da luz: pára aqui', '📟', 'ok');
+    // De noite, sem luz ainda, só se pesca aqui se a sonda marcar; senão, trata-se das cubas.
+    if (night() && !light && !elsewhere && !(sonar.marks && clear())) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
     if (shoal.surface > 0.5) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
       if (distance < BESIDE[1] + 8) {
@@ -169,7 +192,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
         return say('Vira: cardume a bombordo', turn > 0 ? '▶' : '◀', 'ok');
       }
       if (distance < BOIL) {
-        return speed > APPROACH_SPEED ? say('Água a ferver: abranda', '▼', 'ok') : say(night ? 'Água a ferver: passa ao lado' : 'Água a ferver: vai ver à sonda', '🐟', 'ok');
+        return speed > APPROACH_SPEED ? say('Água a ferver: abranda', '▼', 'ok') : say(light ? 'Água a ferver: passa ao lado' : 'Água a ferver: vai ver à sonda', '🐟', 'ok');
       }
     }
     return light ? comeBack() : speakOfSigns(distance);
@@ -187,7 +210,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     if (shoal.surface > 0.5 && distance < BOIL) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
       if (canDrop()) return say('Bom sítio: larga aqui uma cuba', '💡', 'ok');
-      return say('Há peixe: pára e larga uma cuba', '🐟', 'ok');
+      return say('Há peixe: larga cuba ou vê a sonda', '🐟', 'ok');
     }
     const near = Math.min(...decoys.map((decoy) => distanceTo(boat, decoy)));
     if (near < EMPTY) return say('Só aves: aqui não há peixe', '✕');
@@ -205,6 +228,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     } else fishing.head(shoal.flee(boat.position));
     phone.hangUp();
     sonar.forget();
+    elsewhere = false;
     scared = 5;
     ready = false;
     think = 0;
@@ -267,7 +291,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       if (!running) return;
       if (wasTied !== mooring.tied) begin(); // amarrada outra vez, as cubas vão para terra
       wasTied = mooring.tied;
-      if (!light && !paused && !mooring.tied && scared === 0 && cubas?.posts.length === CUBAS) chooseLight();
+      if (elsewhere && !paused && distanceTo(boat, shoal) > LEFT) elsewhere = false; // volta-se à luz
+      if (night() && !light && !elsewhere && !paused && !mooring.tied && scared === 0 && cubas?.posts.length === CUBAS && !sonar.marks) chooseLight();
       if (light && !paused) lure(dt);
       phone.update(dt);
       shoal.update(dt);
@@ -286,7 +311,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
         if (!shoal.fleeing) fishing.head(shoal);
         return;
       }
-      sonar.update(dt, boat.position, shoal, shoal.surface > 0.3 ? distance : Infinity, Boolean(light));
+      const toOther = other && !full() ? distanceTo(boat, other) : Infinity;
+      sonar.update(dt, boat.position, shoal, Math.min(shoal.surface > 0.3 || elsewhere ? distance : Infinity, toOther), Boolean(light));
+      if (sonar.marks && toOther < ECHO) turnToOther();
       dropButton.hidden = !canDrop();
 
       held = found() && beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;

@@ -11,6 +11,8 @@ export function createCalendar() {
   let owed = 0;   // Kz de renda em atraso
   let settled = 0; // dia de trabalho em que já se tratou da renda
   const calendar = {
+    /** Hoje pesca-se de noite. Escolhe-se todas as manhãs. */
+    night: false,
     get worked() { return worked; },
     get day() { return worked % WORKDAYS; },
     get week() { return Math.floor(worked / WORKDAYS) + 1; },
@@ -34,11 +36,12 @@ export function createCalendar() {
       owed -= paid;
       return { paid, owed };
     },
-    get state() { return { worked, owed, settled }; },
+    get state() { return { worked, owed, settled, night: calendar.night }; },
     restore(saved) {
       worked = Math.floor(safeNumber(saved?.worked, 0, 1e6, 0));
       owed = safeNumber(saved?.owed, 0, 1e9, 0);
       settled = Math.floor(safeNumber(saved?.settled, 0, worked, 0));
+      calendar.night = saved?.night === true;
     },
   };
   return calendar;

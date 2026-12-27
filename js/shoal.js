@@ -47,6 +47,15 @@ export function createShoal(from) {
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
+    /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. */
+    spotNear({ x, z }, [from, to], fits) {
+      for (let i = 0; i < 40; i++) {
+        const [angle, away] = [Math.random() * 2 * Math.PI, from + Math.random() * (to - from)];
+        const spot = { x: x + Math.sin(angle) * away, z: z + Math.cos(angle) * away };
+        if (spot.x < SEA.maxX && spot.z > SEA.minZ && spot.z < SEA.maxZ && fits(spot)) return spot;
+      }
+      return null;
+    },
     get fleeing() { return refuge !== null; },
 
     /** Vai para outro sítio, longe do anterior. */
@@ -57,6 +66,17 @@ export function createShoal(from) {
       rising = 1;
       shoal.radius = RADIUS;
       shoal.surface = 1;
+      shoal.update(0);
+    },
+
+    /** Outro cardume, já parado neste sítio, que vem à superfície. */
+    settle({ x, z }) {
+      home = { x, z };
+      refuge = lured = null;
+      calm = false;
+      rising = 1;
+      shoal.radius = RADIUS;
+      shoal.surface = 0;
       shoal.update(0);
     },
 

@@ -5,7 +5,7 @@ import { formatNumber } from './hud.js';
 const $ = (id) => document.getElementById(id);
 
 /**
- * carry(load, then): leva o material da lobá para os barcos (load) ou guarda-o.
+ * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
@@ -55,14 +55,16 @@ export function createWeek({ calendar, player, roster, hiring, carry, canEnd, on
       open = false;
       onSail(calendar.monday);
     };
-    if (calendar.monday) carry(true, leave); // o material passou o domingo na lobá
-    else leave();
+    carry(true, leave);
   }
 
-  $('day-start').addEventListener('click', () => {
-    card.close();
-    hiring.open(sail);
-  });
+  for (const [id, night] of [['day-start', false], ['day-night', true]]) {
+    $(id).addEventListener('click', () => {
+      calendar.night = night;
+      card.close();
+      hiring.open(sail);
+    });
+  }
   card.addEventListener('cancel', (event) => event.preventDefault());
 
   function endDay() {

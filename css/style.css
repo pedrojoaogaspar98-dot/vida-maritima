@@ -482,6 +482,8 @@ button {
 @media (orientation: landscape) {
   #phone { top: calc(68px + var(--safe-t)); }
   #btn-launch, #btn-clear, #btn-cubas { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
+  /* Longe do ARREIA!, que de noite pode aparecer ao mesmo tempo. */
+  #btn-cubas { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(62px + var(--safe-t)); }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
@@ -765,6 +767,8 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 #accounts .two button[hidden] + button { grid-column: 1 / -1; }
 #accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
 #day { width: min(380px, calc(100vw - 16px)); }
+#day .go small { display: block; font-size: 12px; font-weight: 600; }
+#day-night { background: linear-gradient(#2b4a86, #14264d); }
 #day-number { margin: 0; font-weight: 700; text-align: center; }
 #day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
 #day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }
@@ -862,6 +866,7 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
+  #btn-cubas { bottom: calc(136px + var(--safe-b)); height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }

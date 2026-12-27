@@ -1,4 +1,5 @@
-// Ecrã da lobá: na segunda de manhã leva-se o material para os barcos; no sábado, depois das vendas, guarda-se.
+// Ecrã da lobá: na segunda de manhã leva-se o material para os barcos; no sábado, depois das vendas, guarda-se. Os geradores e as luzes
+// só saem para a primeira pesca de noite da semana.
 const ITEMS = [
   { id: 'motors', icon: '⚙️', name: 'Motores' },
   { id: 'drums', icon: '🛢️', name: 'Bidões' },
@@ -7,20 +8,20 @@ const ITEMS = [
   { id: 'sonar', icon: '📟', name: 'Sonda' },
   { id: 'hoses', icon: '➰', name: 'Mangueiras' },
 ];
-const LIGHTS = 'generator'; // de dia fica na lobá: com claridade a luz não faz efeito
+const LIGHTS = 'generator'; // com claridade não faz efeito
 const TAP_RANGE = 60; // px à volta do material
 
 const $ = (id) => document.getElementById(id);
 
-/** night: leva-se também o que é preciso para fazer luz. */
-export function createStore(scene, loba, night) {
-  const staying = night ? [] : [LIGHTS];
+export function createStore(scene, loba) {
   const [panel, title, list, hint, next, canvas] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'loba-next', 'game'].map($);
   let after = null;    // o que vem a seguir; null: fechado
   let toBoat = true;
+  let moving = [];     // o que se leva ou guarda desta vez
+  let lightsOut = false; // os geradores e as luzes já saíram da lobá esta semana
   const sent = new Set();
 
-  const rows = ITEMS.filter(({ id }) => !staying.includes(id)).map(({ id, icon, name }) => {
+  const rows = ITEMS.map(({ id, icon, name }) => {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'prep-item';
@@ -35,7 +36,6 @@ export function createStore(scene, loba, night) {
     part('prep-name', name);
     const state = part('prep-state', '○');
     item.addEventListener('click', () => send(id));
-    list.append(item);
     return { id, name, item, state };
   });
 
@@ -46,6 +46,7 @@ export function createStore(scene, loba, night) {
   }
 
   const missing = () => rows.filter(({ id }) => {
+    if (!moving.includes(id)) return false;
     const [done, all] = loba.progress(id);
     return done < all;
   });
@@ -60,7 +61,7 @@ export function createStore(scene, loba, night) {
     }
     const left = missing();
     const text = !left.length ? (toBoat ? 'Está tudo nos barcos' : 'Está tudo guardado na lobá')
-      : rows.some(({ id }) => !sent.has(id)) ? (toBoat ? 'Toca no material que vai para os barcos' : 'Toca no material que se guarda')
+      : moving.some((id) => !sent.has(id)) ? (toBoat ? 'Toca no material que vai para os barcos' : 'Toca no material que se guarda')
         : 'Os homens estão a carregar…';
     if (hint.textContent !== text) hint.textContent = text;
     next.classList.toggle('ready', !left.length);
@@ -71,7 +72,7 @@ export function createStore(scene, loba, night) {
     if (!after) return;
     const camera = scene.activeCamera;
     const view = camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight);
-    const near = loba.places().filter(({ id }) => !sent.has(id) && !staying.includes(id)).map(({ id, at }) => {
+    const near = loba.places().filter(({ id }) => !sent.has(id) && moving.includes(id)).map(({ id, at }) => {
       const p = BABYLON.Vector3.Project(at, BABYLON.Matrix.IdentityReadOnly, camera.getTransformationMatrix(), view);
       return { id, gap: Math.hypot(p.x - e.clientX, p.y - e.clientY) };
     }).sort((a, b) => a.gap - b.gap)[0];
@@ -90,6 +91,7 @@ export function createStore(scene, loba, night) {
       }
       return;
     }
+    if (moving.includes(LIGHTS)) lightsOut = toBoat;
     const then = after;
     after = null;
     panel.hidden = next.hidden = true;
@@ -99,16 +101,24 @@ export function createStore(scene, loba, night) {
 
   return {
     get open() { return Boolean(after); },
-    /** load: leva para os barcos; senão, guarda. then: o que vem a seguir. */
-    start(load, then) {
+    get lightsOut() { return lightsOut; },
+    restore(out) { lightsOut = out === true; },
+    /**
+     * load: leva para os barcos; senão, guarda. all: todo o material, e não só o que falta para a noite. night: hoje faz-se luz.
+     * then: o que vem a seguir, logo se não houver nada para levar.
+     */
+    start({ load, all, night, then }) {
+      moving = ITEMS.map(({ id }) => id).filter((id) => (id !== LIGHTS ? all : load ? night && !lightsOut : lightsOut));
+      if (!moving.length) return then();
       after = then;
       toBoat = load;
       sent.clear();
-      title.textContent = load ? 'Lobá: material para os barcos' : 'Lobá: guardar o material';
-      next.textContent = load ? 'PREPARAR A ARTE' : 'FECHAR A LOBÁ';
+      title.textContent = !load ? 'Lobá: guardar o material' : all ? 'Lobá: material para os barcos' : 'Lobá: a luz para esta noite';
+      next.textContent = !load ? 'FECHAR A LOBÁ' : all ? 'PREPARAR A ARTE' : 'IR PARA A ARTE';
+      list.replaceChildren(...rows.filter(({ id }) => moving.includes(id)).map(({ item }) => item));
       panel.hidden = next.hidden = false;
-      loba.open(load, staying);
-      refresh();
+      loba.open(load, moving, lightsOut ? [] : [LIGHTS]);
+      return refresh();
     },
     update() { if (after) refresh(); },
   };

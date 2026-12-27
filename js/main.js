@@ -1,4 +1,5 @@
 // Arranque: motor, céu e luz, câmara e ciclo do jogo.
+import { createEnvironment } from './sky.js';
 import { createOcean } from './ocean.js';
 import { createBoat } from './boat.js';
 import { createDourado } from './dourado.js';
@@ -43,91 +44,12 @@ const MAX_STEP = 0.1; // s, evita saltos depois de uma pausa
 const STILL = { throttle: 0, steer: 0 };
 // ?sair começa já com a arte preparada, amarrada à boia, pronta a sair.
 const PREPARED = new URLSearchParams(window.location.search).has('sair');
+// ?sair&noite: o mesmo, de noite.
+const PREPARED_NIGHT = PREPARED && new URLSearchParams(window.location.search).has('noite');
 // ?navegar salta a preparação e abre a condução livre com as zonas de pesca antigas, para experiências.
 const SAILING = new URLSearchParams(window.location.search).has('navegar');
 
-const NIGHT = false; // por agora só se pesca de dia, à sonda, sem gerador nem luz
 const KEEPS = !PREPARED && !SAILING; // as experiências não mexem no progresso
-
-function createEnvironment(scene) {
-  const environment = {
-    sunDirection: new BABYLON.Vector3(-0.55, 0.5, 0.67).normalize(),
-    horizonColor: BABYLON.Color3.FromHexString('#d0dadd'),
-    zenithColor: BABYLON.Color3.FromHexString('#7ba3c2'),
-    fogDensity: 0.0018,
-  };
-
-  scene.clearColor = environment.horizonColor.toColor4(1);
-  scene.ambientColor = BABYLON.Color3.Black();
-  scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
-  scene.fogDensity = environment.fogDensity;
-  scene.fogColor = environment.horizonColor;
-
-  const skyLight = new BABYLON.HemisphericLight('sky', BABYLON.Vector3.Up(), scene);
-  skyLight.intensity = 0.62;
-  skyLight.groundColor = BABYLON.Color3.FromHexString('#6f8288');
-  const sun = new BABYLON.DirectionalLight('sun', environment.sunDirection.scale(-1), scene);
-  sun.intensity = 0.85;
-  sun.diffuse = BABYLON.Color3.FromHexString('#fff0d2');
-
-  environment.sun = sun;
-  createSky(scene, environment);
-  return environment;
-}
-
-function createSky(scene, environment) {
-  const material = new BABYLON.ShaderMaterial('sky', scene, {
-    vertexSource: `
-      precision highp float;
-      attribute vec3 position;
-      uniform mat4 worldViewProjection;
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        gl_Position = worldViewProjection * vec4(position, 1.0);
-      }`,
-    fragmentSource: `
-      precision highp float;
-      varying vec3 vDir;
-      uniform vec3 sunDir;
-      uniform vec3 horizonColor;
-      uniform vec3 zenithColor;
-      float hash(vec2 p) {
-        p = fract(p * vec2(0.1031, 0.1030));
-        p += dot(p, p.yx + 33.33);
-        return fract((p.x + p.y) * p.x);
-      }
-      float noise(vec2 p) {
-        vec2 i = floor(p), f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-                   mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-      }
-      void main() {
-        vec3 d = normalize(vDir);
-        float up = max(d.y, 0.0);
-        vec3 color = mix(horizonColor, zenithColor, pow(up, 0.55));
-        vec2 p = d.xz / (up + 0.12) * 1.6 + 40.0;
-        float n = noise(p) * 0.55 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.15;
-        float cloud = smoothstep(0.52, 0.85, n) * smoothstep(0.04, 0.3, up);
-        color = mix(color, vec3(0.97, 0.97, 0.95), cloud * 0.6);
-        float s = max(dot(d, sunDir), 0.0);
-        color += vec3(1.0, 0.85, 0.6) * (pow(s, 12.0) * 0.16 + pow(s, 180.0) * 0.35);
-        color = mix(color, vec3(1.0, 0.98, 0.9), smoothstep(0.9992, 0.9996, s));
-        gl_FragColor = vec4(color, 1.0);
-      }`,
-  }, { attributes: ['position'], uniforms: ['worldViewProjection', 'sunDir', 'horizonColor', 'zenithColor'] });
-  material.setVector3('sunDir', environment.sunDirection);
-  material.setColor3('horizonColor', environment.horizonColor);
-  material.setColor3('zenithColor', environment.zenithColor);
-  material.backFaceCulling = false;
-
-  const dome = BABYLON.MeshBuilder.CreateSphere('sky', { diameter: 3000, segments: 12 }, scene);
-  dome.material = material;
-  dome.infiniteDistance = true;
-  dome.isPickable = false;
-  dome.applyFog = false;
-}
 
 /** Arrastar o dedo no mar roda a vista à volta da arte, para procurar. Volta sozinha para a proa a navegar. */
 function createLook(canvas) {
@@ -293,12 +215,15 @@ function start() {
     dourado.setLoad(hold.fish);
     faults.restore(saved.faults);
   }
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, NIGHT);
+  const calendar = createCalendar();
+  if (saved) calendar.restore(saved.calendar);
+  calendar.night ||= PREPARED_NIGHT;
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
-  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, NIGHT);
+  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -316,10 +241,9 @@ function start() {
   };
 
   const launchButton = document.getElementById('btn-launch');
-  const calendar = createCalendar();
-  if (saved) calendar.restore(saved.calendar);
   const loba = createLoba(scene, beach.groundAt);
-  const store = createStore(scene, loba, NIGHT);
+  const store = createStore(scene, loba);
+  store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
   const repair = createRepair({ mending, faults, roster, player, onCrew: crewUp });
   /** Guincho avariado: a arte fica na boia, conserta-se já e depois segue-se com then. */
@@ -340,7 +264,7 @@ function start() {
     player,
     roster,
     hiring: createHiring(roster, crewUp),
-    carry: store.start,
+    carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       mooring.moor();
@@ -374,11 +298,12 @@ function start() {
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
     money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state,
-    crew: roster.state, calendar: calendar.state, stage, sailed,
+    crew: roster.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
   })) : null;
 
   let ashore = null; // yard ou loba, quando se está em terra
   let moored = true;
+  let dark = false;
   const fade = () => {
     canvas.classList.remove('cut');
     void canvas.offsetWidth; // recomeça a passagem do escuro
@@ -395,6 +320,15 @@ function start() {
       if (ashore === yard) yard?.hide();
       ashore = place;
       document.body.classList.toggle('inland', ashore === loba || ashore === mending);
+      fade();
+    }
+    // A noite é só no mar: a preparação, a lobá e a venda são com luz do dia.
+    const night = calendar.night && (stage === 'sea' || PREPARED) && !ashore && !week?.open;
+    if (night !== dark) {
+      dark = night;
+      environment.setNight(dark);
+      ocean.setNight(dark);
+      seine?.setNight(dark);
       fade();
     }
     const waiting = selling || Boolean(week?.open);
@@ -416,7 +350,7 @@ function start() {
     if (tow && !selling) {
       if (launch.open && search.light) tow.drift(search.light, search.shoal.x, search.shoal.z);
       const lance = launch.open ? 'open' : haul.active || !launch.idle ? 'closed' : '';
-      tow.update(dt, { moored: mooring.tied, lance, light: search.light, blinking: search.blinking, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, light: search.light, blinking: search.blinking, night: calendar.night, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
@@ -433,7 +367,7 @@ function start() {
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : loba.spot) : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: calendar.short });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: `${dark ? '🌙 ' : ''}${calendar.short}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);
     if (!preparation && !week?.open) refuel.update();

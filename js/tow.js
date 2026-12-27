@@ -25,8 +25,8 @@ const BEACHED = 0.29;                // m da origem à quilha: pousada na areia
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-/** ashore: { spots, groundAt }, onde esperam em terra. night: levam o gerador e as luzes. */
-export function createTow(scene, boat, ocean, ashore, night) {
+/** ashore: { spots, groundAt }, onde esperam em terra. */
+export function createTow(scene, boat, ocean, ashore) {
   const mats = boatMaterials(scene);
   // state: 'shore' (na areia), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco) ou 'aside'
   // (à espera, fora do cerco).
@@ -37,6 +37,7 @@ export function createTow(scene, boat, ocean, ashore, night) {
   const last = { x: Infinity, z: 0 };
   let train = [];     // as que vão a reboque, por ordem a partir da arte
   let time = 0;
+  let rigged = false; // levam o gerador e as luzes
 
   const ofBoat = (side, ahead) => {
     const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
@@ -160,7 +161,7 @@ export function createTow(scene, boat, ocean, ashore, night) {
   }
 
   for (const cuba of cubas) {
-    cuba.rig(night);
+    cuba.rig(false);
     beach(cuba);
   }
   return {
@@ -175,10 +176,14 @@ export function createTow(scene, boat, ocean, ashore, night) {
 
     /**
      * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair) ou 'closed' (cerco fechado).
-     * light: a cuba que tem o peixe; blinking: a chamar a arte. eye: a câmara.
+     * light: a cuba que tem o peixe; blinking: a chamar a arte. night: levam gerador e luzes. eye: a câmara.
      */
-    update(dt, { moored, lance, light, blinking, eye }) {
+    update(dt, { moored, lance, light, blinking, night, eye }) {
       time += dt;
+      if (rigged !== night) {
+        rigged = night;
+        for (const cuba of cubas) cuba.rig(night);
+      }
       const jumped = Math.hypot(boat.position.x - last.x, boat.position.z - last.z) > JUMP;
       Object.assign(last, { x: boat.position.x, z: boat.position.z });
       if (moored) {
@@ -211,7 +216,9 @@ export function createTow(scene, boat, ocean, ashore, night) {
         if (cuba.state !== 'shore') float(cuba);
         block(cuba);
         const calling = blinking && cuba === light;
-        cuba.lamps.update(cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK), eye);
+        const lit = cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
+        cuba.lamps.update(lit, eye);
+        ocean.setLamp(cuba.index, cuba.x, cuba.z, lit ? 1 : 0);
       }
       train.forEach((cuba, place) => {
         const bow = BABYLON.Vector3.TransformCoordinates(cuba.bow, cuba.root.computeWorldMatrix(true));

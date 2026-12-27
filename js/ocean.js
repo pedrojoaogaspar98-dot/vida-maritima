@@ -57,6 +57,8 @@ uniform vec4 mooredFit;
 uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escura (0 a 1)
 uniform float shoalTime;
 uniform float shoalSize;   // 1 à solta, menos quando está apertado no saco
+uniform float night;       // 0 de dia, 1 de noite
+uniform vec4 lamps[2];     // luz das cubas na água: x, z e força
 uniform sampler2D ripples;
 
 // Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
@@ -102,20 +104,22 @@ void main() {
   float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
   vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
-  vec3 color = mix(water, sky, fresnel);
-  color += vec3(1.0, 0.92, 0.75) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+  vec3 color;
+  float day = mix(1.0, 0.3, night);
+  color = mix(water * mix(1.0, 0.24, night), sky, fresnel);
+  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50), night) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
 
   // Cardume: mancha escura com brilhos de peixe e água a ferver à superfície.
   float fromShoal = distance(vPos.xz, shoal.xy) / shoalSize;
   if (shoal.z + shoal.w > 0.0 && fromShoal < 18.0) {
     vec3 e = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.013, 0.0)).xyz - 0.5;
     float inside = smoothstep(11.0, 5.5, fromShoal + e.z * 9.0);
-    color = mix(color, vec3(0.03, 0.10, 0.14), inside * shoal.w * 0.62);
+    color = mix(color, vec3(0.03, 0.10, 0.14) * day, inside * shoal.w * 0.62);
     vec3 g = texture2D(ripples, vPos.zx * 0.37 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
     vec3 q = texture2D(ripples, vPos.xz * 0.29 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
-    color += vec3(0.75, 0.88, 0.95) * smoothstep(0.66, 0.74, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
+    color += day * vec3(0.75, 0.88, 0.95) * smoothstep(0.66, 0.74, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
     float bubbles = smoothstep(0.53, 0.68, g.z * 0.55 + q.z * 0.45);
-    color = mix(color, vec3(0.92, 0.96, 0.97), bubbles * inside * shoal.z * 0.85);
+    color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);
   }
 
   // Espuma à volta do casco e esteira atrás da popa.
@@ -131,7 +135,17 @@ void main() {
              * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed);
   float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed);
   float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
-  color = mix(color, vec3(0.90, 0.95, 0.96), foam);
+  color = mix(color, vec3(0.90, 0.95, 0.96) * day, foam);
+
+  // A luz das cubas entra na água à volta delas e faz brilhar a ondulação.
+  if (night > 0.0) {
+    for (int i = 0; i < 2; i++) {
+      float away = distance(vPos.xz, lamps[i].xy);
+      float pool = lamps[i].z * exp(-away * away / 190.0);
+      color += pool * (color * 1.4 + vec3(0.10, 0.29, 0.26) + vec3(0.30, 0.27, 0.16) * smoothstep(-0.15, 0.55, a.z + b.z)
+        + vec3(0.9, 0.8, 0.5) * pow(max(N.y - abs(N.x) * 0.9, 0.0), 26.0) * 0.12);
+    }
+  }
 
   float fog = exp(-pow(dist * fogDensity, 2.0));
   gl_FragColor = vec4(mix(horizonColor, color, fog), 1.0);
@@ -225,7 +239,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -234,6 +248,9 @@ export function createOcean(scene, environment) {
   material.setColor3('horizonColor', environment.horizonColor);
   material.setColor3('zenithColor', environment.zenithColor);
   material.setFloat('fogDensity', environment.fogDensity);
+  material.setFloat('night', 0);
+  const lampData = new Array(8).fill(0);
+  material.setArray4('lamps', lampData);
   mesh.material = material;
 
   const waveData = new Array(WAVES.length * 4).fill(0);
@@ -280,6 +297,12 @@ export function createOcean(scene, environment) {
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
+    setNight(on) { material.setFloat('night', on ? 1 : 0); },
+    /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa. */
+    setLamp(i, x, z, strength) {
+      lampData.splice(i * 4, 3, x, z, strength);
+      material.setArray4('lamps', lampData);
+    },
     /** Mar mexido, de 0 (manso) a 1. */
     setSea(value) { seaTarget = value; },
 
