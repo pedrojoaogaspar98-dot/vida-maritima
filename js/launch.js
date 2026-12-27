@@ -252,7 +252,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'done';
     time = 0;
     boat.winchOn = false;
-    caught = Math.round(rollLance() * kept * holds);
+    caught = Math.round(rollLance(shoal.scattered) * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
     search.keep(caught > 0);
   }

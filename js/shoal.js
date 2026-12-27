@@ -45,6 +45,7 @@ export function createShoal(from) {
     radius: RADIUS, // m
     depth: DEPTH[1],
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
+    scattered: false, // peixe espalhado, e não um cardume
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
     /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. */
@@ -61,6 +62,7 @@ export function createShoal(from) {
     /** Vai para outro sítio, longe do anterior. */
     move(...others) {
       home = pickSpot([home, ...others]);
+      shoal.scattered = false;
       refuge = lured = null;
       calm = false;
       rising = 1;
@@ -69,8 +71,9 @@ export function createShoal(from) {
       shoal.update(0);
     },
 
-    /** Outro cardume, já parado neste sítio, que vem à superfície. */
-    settle({ x, z }) {
+    /** Outro peixe, já parado neste sítio, que vem à superfície: um cardume ou, com scattered, espalhado. */
+    settle({ x, z, scattered = false }) {
+      shoal.scattered = scattered;
       home = { x, z };
       refuge = lured = null;
       calm = false;
