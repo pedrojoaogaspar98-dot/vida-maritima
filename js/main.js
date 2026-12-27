@@ -292,7 +292,7 @@ function start() {
     dourado.setLoad(hold.fish);
     faults.restore(saved.faults);
   }
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
@@ -340,7 +340,7 @@ function start() {
     roster,
     hiring: createHiring(roster, crewUp),
     carry: store.start,
-    canEnd: inPort,
+    canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       mooring.moor();
       sailed = false;
@@ -358,7 +358,7 @@ function start() {
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
     canSell: () => free() && !week.open && !repair.open && launchButton.hidden,
-    onSold: (sales) => accounts.settle(sales),
+    onSold: (sales, left) => accounts.settle(sales, left),
   });
 
   if (PREPARED) search?.start();

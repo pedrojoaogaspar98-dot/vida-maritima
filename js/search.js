@@ -39,7 +39,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-export function createSearch(scene, boat, mooring, ocean, order, faults) {
+export function createSearch(scene, boat, mooring, ocean, order, faults, hold) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
@@ -144,7 +144,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
   function speak(distance) {
     const speed = Math.abs(boat.speed);
     boat.order = 0;
-    if (mooring.tied) return say('Arte amarrada. Acelera para sair', '⚓');
+    if (mooring.tied) return hold.fish > 0 ? say('Vende o peixe antes de acabar o dia', '💰') : say('Arte amarrada. Acelera para sair', '⚓');
     if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say('O cardume fugiu! Segue as aves', '!', 'bad');
     if (light && !full()) return speakOfLight();
     if (!full()) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);

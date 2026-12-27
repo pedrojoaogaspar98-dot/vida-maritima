@@ -1,4 +1,5 @@
 // Contas da faina: o que se vendeu e o que entra na conta do jogador, que é o mestre.
+import { sayBoxes } from './fish.js';
 import { formatNumber } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,8 +26,8 @@ export function createAccounts(roster, player, onClose) {
   }
   return {
     get open() { return dialog.open; },
-    /** sales: [{ paid }]: o que se vendeu. */
-    settle(sales) {
+    /** sales: [{ paid }]: o que se vendeu. left: caixas por vender; com peixe a bordo o dia não acaba. */
+    settle(sales, left) {
       const total = sales.reduce((sum, { paid }) => sum + paid, 0);
       const income = roster.masterShare(total);
       player.money += income;
@@ -34,6 +35,8 @@ export function createAccounts(roster, player, onClose) {
         line('Venda do peixe', kwanzas(total)),
         line('A tua parte de mestre', `+${kwanzas(income)}`, 'owner'),
       );
+      if (left > 0) $('accounts-split').append(line('Ainda por vender hoje', sayBoxes(left)));
+      $('accounts-day').hidden = left > 0;
       dialog.showModal();
       dialog.scrollTop = 0;
     },

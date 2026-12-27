@@ -47,14 +47,15 @@
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
 - **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço dá 10 a 45, menos as perdas. Cheio, o resto solta-se vivo. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
-- **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços antes de vender; o peixe não perde valor.
+- **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
+  - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
   - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
   - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
 - **Contas (feitas):** depois da venda, um ecrã simples com duas linhas: a venda do peixe e a parte de mestre, que é o que entra na conta do jogador.
   - **Por fazer, só com pedido:** mesa do direito do mestre, 15%. O utilizador ainda vai definir o que sai antes e depois de que despesas.
-- **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
+- **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), paga na segunda de manhã. Se o dinheiro não chegar, o resto fica em dívida para a segunda seguinte.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
@@ -73,9 +74,7 @@
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
-
 - **Regras decididas pelo utilizador, ainda por fazer** (um lote de cada vez; onde contrariam o que está acima, valem estas):
-  - **Vendas:** todo o peixe se vende no dia em que é pescado. O dia só acaba com o dourado vazio; o que ninguém quis, o gerente vende ao preço mais baixo.
   - **Dia ou noite:** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE.
   - **De dia:** as cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito. Pesca-se à sonda.
   - **De noite:** está escuro e as cubas levam gerador e fazem luz, que junta o peixe.

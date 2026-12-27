@@ -10,6 +10,7 @@ const speciesOf = (id) => SPECIES.find((species) => species.id === id);
 const FRESH = [0.35, 1];       // parte do intervalo de preço que o fresco paga, da procura mais fraca à mais forte
 const NOBLE = ['grande', 'caxuxu', 'pescada', 'corvina', 'garoupa']; // o que os empresários procuram
 const RAISE = 1.05;            // quanto sobe a oferta de cada vez que se pede mais
+const REST = 0.9;             // ao quilo, o resto vai a menos do que a última oferta recusada
 const SECOND_BUYER = 0.9;      // o segundo comprador já sabe que o primeiro se foi embora
 
 /**
@@ -49,7 +50,7 @@ function createHaggle({ price: [low, high] }, demand) {
         haggle.says = 'O primeiro desistiu. Este dá menos';
       } else {
         haggle.buyer = 0;
-        haggle.says = 'Desistiram. Fica para outro dia';
+        haggle.says = 'Desistiram. Vai com o resto';
       }
     },
   };
@@ -98,6 +99,13 @@ export function openMarket() {
     },
     /** Kz por estas caixas, ao preço por quilo que está na mesa. */
     haggleTotal: (id, n) => haggles[id].offer * BOX_KG * n,
+    /** O que já ninguém quer, ao preço mais baixo de cada espécie: { lines: [{ id, n, price }], count, total }. */
+    rest(boxes) {
+      const lines = SPECIES.filter(({ id }) => boxes[id] > 0).map(({ id, price: [low], perKg }) => ({
+        id, n: boxes[id], price: perKg ? round(Math.min(low, haggles[id].offer * REST), 50) * BOX_KG : low,
+      }));
+      return { lines, count: lines.reduce((sum, { n }) => sum + n, 0), total: lines.reduce((sum, { n, price }) => sum + n * price, 0) };
+    },
     /** Ainda há quem queira alguma coisa? */
     wanted(boxes) {
       return buyers.some((buyer) => this.offer(buyer, boxes).count > 0)

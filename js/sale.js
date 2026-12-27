@@ -1,4 +1,5 @@
 // A venda na praia, com o dourado na beira. Quem vende é o gerente: chama os compradores e recolhe os valores.
+// Todo o peixe se vende no dia em que é pescado: o que ninguém quis vai ao preço mais baixo.
 import { BOX_KG, SPECIES, sayBoxes } from './fish.js';
 import { formatNumber } from './hud.js';
 import { openMarket } from './market.js';
@@ -16,7 +17,7 @@ const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
 const ARRIVE = 1.6; // s a ver a beira antes de o gerente abrir as contas
 
-/** yard: a gente e as caixas na areia. canSell: a arte está livre? onSold([{ name, boxes, paid }]): vão fechar-se as contas. */
+/** yard: a gente e as caixas na areia. canSell: a arte está livre? onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
 export function createSale({ hold, dourado, yard, canSell, onSold }) {
   const dialog = $('sale');
   const skip = $('btn-skip');
@@ -59,6 +60,14 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
     refresh();
   }
 
+  function sellRest() {
+    const { lines, count, total } = market.rest(hold.boxes);
+    for (const { id, n } of lines) hold.remove(id, n);
+    record('Resto', count, total);
+    refresh();
+    say(`Gerente: despachei o resto por ${kwanzas(total)}. O dourado está vazio.`);
+  }
+
   function actionButton(className, label, onClick, ...content) {
     const node = element('button', className, ...content);
     node.type = 'button';
@@ -84,6 +93,15 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
     return card;
   }
 
+  /** Só aparece quando já ninguém quer o que sobra. */
+  function restCard() {
+    const { lines, count, total } = market.rest(hold.boxes);
+    const names = lines.map(({ id, n }) => `${n} ${SPECIES.find((s) => s.id === id).name.toLowerCase()}`);
+    const about = element('span', 'sale-about', element('b', '', 'O resto'), element('small', '', 'Ninguém mais quis: preço mais baixo'), element('small', 'sale-lines', names.join(' · ')));
+    return element('li', 'sale-buyer', element('span', 'sale-icon', '📦'), about,
+      actionButton('sale-yes', 'Vender o resto', sellRest, `${count} cx`, element('b', '', formatNumber(total)), 'VENDER'));
+  }
+
   function haggleCard({ id, name }) {
     const haggle = market.haggles[id];
     const kilos = hold.boxes[id] * BOX_KG;
@@ -106,7 +124,8 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
   function refresh() {
     const here = SPECIES.filter(({ id }) => hold.boxes[id] > 0);
     fishList.replaceChildren(...here.map(fishCard));
-    buyerList.replaceChildren(...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
+    const unwanted = here.length > 0 && !market.wanted(hold.boxes);
+    buyerList.replaceChildren(...(unwanted ? [restCard()] : []), ...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
     $('sale-left').textContent = sayBoxes(hold.fish);
     sum.textContent = kwanzas(sales.reduce((all, { paid }) => all + paid, 0));
     end.textContent = sales.length ? 'FECHAR CONTAS' : 'VOLTAR';
@@ -133,7 +152,7 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
     go('unloading');
     yard().unload(before - left, (k) => dourado.setLoad(before + (left - before) * k), () => {
       go('closed');
-      onSold(sales);
+      onSold(sales, left);
       sales = [];
     });
   }
@@ -171,9 +190,8 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
       landed = arrived;
       const ready = stage === 'closed' && arrived && hold.fish > 0 && canSell();
       if (ready) market ??= openMarket();
-      const show = ready && market.wanted(hold.boxes);
-      if (button.hidden === show) button.hidden = !show;
-      if (show && button.dataset.boxes !== String(hold.fish)) {
+      if (button.hidden === ready) button.hidden = !ready;
+      if (ready && button.dataset.boxes !== String(hold.fish)) {
         button.dataset.boxes = hold.fish;
         button.textContent = `💰 VENDER ${hold.fish} cx`;
       }

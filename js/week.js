@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 
 /**
  * carry(load, then): leva o material da lobá para os barcos (load) ou guarda-o.
- * canEnd: a arte está amarrada e sem nada em curso? onMoor: a arte volta para a boia, de um dia para o outro.
+ * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
 export function createWeek({ calendar, player, roster, hiring, carry, canEnd, onMoor, onSail }) {

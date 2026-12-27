@@ -759,6 +759,8 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 /* Dia de trabalho */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #accounts .two button { font-size: 15px; }
+#accounts .two button[hidden] { display: none; }
+#accounts .two button[hidden] + button { grid-column: 1 / -1; }
 #accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
 #day { width: min(380px, calc(100vw - 16px)); }
 #day-number { margin: 0; font-weight: 700; text-align: center; }
