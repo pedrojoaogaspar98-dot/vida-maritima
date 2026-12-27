@@ -31,7 +31,7 @@
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Aves só de dia:** de noite não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
   - **Mestre e sonda:** o mestre comenta o que se vê e só manda virar ao pé do cardume. A sonda (maquete 10) só apanha o que está quase por baixo.
-  - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. A etiqueta diz 🐟 CARDUME ou 🐟 PEIXE ESPALHADO.
+  - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras. O mestre só manda manobrar, sem dizer qual é.
   - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se: a sonda marca, pára-se ao lado e ARREIA!. Dá 5 a 15 caixas; o cardume dá 10 a 45. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).

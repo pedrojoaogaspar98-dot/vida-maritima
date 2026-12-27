@@ -376,11 +376,6 @@ button {
   font-size: 12px;
 }
 #sonar p span, #plan p span, #deck p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
-#sonar p #sonar-fish { border-color: #fff; background: #2c861a; font-weight: 800; }
-#sonar p span { white-space: nowrap; }
-/* A etiqueta do peixe é comprida: a água dá-lhe o lugar. */
-#sonar p:has(#sonar-fish:not([hidden])) span:nth-child(2) { display: none; }
-#sonar p #sonar-fish[hidden] { display: none; }
 #order {
   position: absolute;
   bottom: calc(var(--pads) + clamp(104px, 17vh, 150px) - 6px);

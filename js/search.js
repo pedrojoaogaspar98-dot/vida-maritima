@@ -245,8 +245,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     if (scared > 0) return sunk ? say('O peixe afundou! Afasta-te', '!', 'bad') : say(night() ? 'O peixe fugiu! Procura com a sonda' : 'O peixe fugiu! Segue as aves', '!', 'bad');
     if (near?.spot && near.distance < upgrades.reach) return say('A sonda dá sinal: abranda', '📟', 'ok');
     if (light && !full()) return speakOfLight();
-    if (elsewhere && shoal.surface <= 0.5) return say(shoal.scattered ? 'Peixe espalhado: pára aqui' : 'Cardume na sonda: pára aqui', '📟', 'ok');
-    const fish = shoal.scattered ? 'peixe' : 'cardume';
+    if (elsewhere && shoal.surface <= 0.5) return say('Peixe na sonda: pára aqui', '📟', 'ok');
+    const fish = elsewhere ? 'peixe' : 'cardume'; // o que só a sonda viu não se sabe se é cardume
     // De noite, sem luz ainda, só se pesca aqui se a sonda marcar; senão, trata-se das cubas.
     if (night() && !light && !elsewhere && !(sonar.marks && clear())) return cubas?.places.length ? speakOfSecond() : speakOfSigns(distance);
     if (shoal.surface > 0.5) {
@@ -257,7 +257,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
         if (beside(distance)) {
           if (!found()) return say('Aguenta: a sonda ainda não marca', '📟');
           if (ready) return say('Pronto: toca em ARREIA!', '✓', 'ok');
-          return speed > STILL_SPEED ? say(shoal.scattered ? 'Peixe a bombordo: pára' : 'Cardume a bombordo: pára', '■', 'ok') : say('Aguenta aqui…', '✓', 'ok');
+          return speed > STILL_SPEED ? say(elsewhere ? 'Peixe a bombordo: pára' : 'Cardume a bombordo: pára', '■', 'ok') : say('Aguenta aqui…', '✓', 'ok');
         }
         if (distance >= BESIDE[1]) return say('Chega-te mais, devagar', '🐟', 'ok');
         if (distance <= BESIDE[0]) return say('Perto de mais: afasta-te devagar', '!', 'bad');

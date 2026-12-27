@@ -1,5 +1,5 @@
 // Sonda: fundura, temperatura da água, fundo do mar e ecos de peixe a passar da direita para a esquerda.
-// Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
+// Não diz nada por palavras: só mostra o sinal, mais forte ou mais fraco. Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
 import { seabedAt } from './shoal.js';
 
 const SPAN = 13;        // s que cabem no ecrã da sonda
@@ -23,7 +23,6 @@ export function createSonar(upgrades) {
   const canvas = $('sonar-screen');
   const ctx = canvas.getContext('2d');
   const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
-  const fishTag = $('sonar-fish');
   const floor = [];    // { time, depth }
   const echoes = [];   // { time, depth, size, thick, color }
   let time = 0;
@@ -45,8 +44,6 @@ export function createSonar(upgrades) {
     certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
     if (certain >= 1) marks = true;
     else if (certain === 0) marks = false;
-    if (fishTag.hidden === marks) fishTag.hidden = !marks;
-    if (marks && strength > 0) setText(fishTag, fish.scattered ? '🐟 PEIXE ESPALHADO' : '🐟 CARDUME');
     nextEcho -= dt;
     if (strength > 0 && nextEcho <= 0) {
       // O cardume faz uma mancha cerrada; o peixe espalhado, ecos soltos em várias funduras.
@@ -144,7 +141,6 @@ export function createSonar(upgrades) {
     forget() {
       certain = 0;
       marks = false;
-      fishTag.hidden = true;
     },
     /** fish: o que está mais perto, { distance, depth, scattered }. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
