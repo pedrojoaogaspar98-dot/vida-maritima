@@ -1,5 +1,5 @@
 // Informação no ecrã: velocidade, combustível, dinheiro, avisos e ecrã inteiro.
-import { goLandscape } from './landscape.js';
+import { canFullscreen, goLandscape, isFullscreen, leaveFullscreen } from './landscape.js';
 
 const DRUM_LITRES = 60; // um bidão
 const MESSAGE_TIME = 4000; // ms que uma mensagem fica no ecrã
@@ -21,14 +21,13 @@ function setText(element, text) {
 }
 
 function setupFullscreen(button) {
-  const root = document.documentElement;
-  if (!root.requestFullscreen) {
+  if (!canFullscreen) {
     button.hidden = true;
     return;
   }
   button.addEventListener('click', () => {
-    const change = document.fullscreenElement
-      ? document.exitFullscreen()
+    const change = isFullscreen()
+      ? leaveFullscreen()
       : goLandscape();
     change.catch(() => {}); // o browser pode recusar; o jogo continua normal
   });

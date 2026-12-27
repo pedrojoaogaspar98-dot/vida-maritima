@@ -40,7 +40,6 @@ import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
 import { createRoster } from './roster.js';
 import { createAutosave, loadGame, safeNumber } from './save.js';
-import { isUpright } from './landscape.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
@@ -414,7 +413,7 @@ function start() {
   });
   scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
   engine.runRenderLoop(() => {
-    if (isMenuOpen() || isUpright() || isPaused()) hush();
+    if (isMenuOpen() || isPaused()) hush();
     else scene.render();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });

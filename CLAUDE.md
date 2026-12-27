@@ -12,13 +12,14 @@
 - Mais tarde será empacotado em APK com Capacitor.
 - Código limpo e modular: cada ficheiro com uma responsabilidade.
 - Sem erros na consola.
-- **Só na horizontal:** em pé, um aviso tapa tudo e o jogo pára. JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar nem testar ecrãs ao alto.
+- **Só na horizontal:** o jogo abre logo deitado, **sem aviso nenhum para virar o ecrã**. Com o telemóvel em pé, a moldura (`index.html`) mostra o jogo (`jogo.html`) rodado; JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar ecrãs ao alto.
 
 ## Fases
 - Desenvolvimento por fases, uma de cada vez, sempre jogável no Chrome.
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
+- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro fases: 1 Mestre da Embarcação, aberta e com o progresso guardado; 2 Capitão, 3 Proprietário e 4 Império Marítimo, com cadeado. Por fazer, só com pedido: a meta para chegar a Capitão e as fases 2 a 4.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
   - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar.
   - **Contas:** 40% fixos da venda para os marinheiros (arte, dourado e cubas), seja qual for o número. Repartem-se por dentro, sem se mostrar pessoa a pessoa nem grupo a grupo.
@@ -174,11 +175,14 @@
 - Atrás da praia há falésia. A cidade fica só junto ao porto.
 
 ## Ficheiros
+- `index.html`, `css/frame.css`, `js/frame.js`: a moldura, que mostra o jogo sempre deitado
+- `jogo.html`, `css/style.css`: a página do jogo
 - `js/main.js`: arranque, câmara, ciclo do jogo
 - `js/sky.js`: céu, luz e neblina, de dia e de noite
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
-- `js/landscape.js`: jogo só na horizontal: aviso com o telemóvel em pé e ecrã inteiro deitado
+- `js/career.js`: ecrã da carreira, entre o menu e o jogo
+- `js/landscape.js`: ecrã inteiro, preso deitado
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)

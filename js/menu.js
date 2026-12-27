@@ -1,14 +1,22 @@
-// Menu de abertura: Jogar, Como jogar e Opções.
+// Menu de abertura: Jogar (que passa pela carreira), Como jogar e Opções.
 // Carrega antes do motor 3D, para os botões responderem logo.
+import { createCareer, isCareerOpen } from './career.js';
 import { goLandscape } from './landscape.js';
 import { eraseGame, loadGame } from './save.js';
 import { settings, setSetting } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
 const menu = $('menu');
+const waiting = []; // o que começa quando se entra no jogo
+
+const career = createCareer({
+  onPlay: () => waiting.splice(0).forEach((action) => action()),
+  onBack() { menu.hidden = false; },
+});
 
 $('menu-play').addEventListener('click', () => {
   menu.hidden = true;
+  career.open();
   if (window.matchMedia('(pointer: coarse)').matches) goLandscape(); // no telemóvel, aproveita o ecrã todo
 });
 
@@ -42,11 +50,11 @@ $('panel-options').addEventListener('close', () => {
   restart.textContent = 'COMEÇAR DE NOVO';
 });
 
-/** Enquanto o menu está aberto, o jogo fica parado. */
-export const isMenuOpen = () => !menu.hidden;
+/** Enquanto o menu ou a carreira estão abertos, o jogo fica parado. */
+export const isMenuOpen = () => !menu.hidden || isCareerOpen();
 
-/** Chama action quando se toca em Jogar, ou já, se o menu estiver fechado. */
+/** Chama action quando se entra no jogo, ou já, se o menu estiver fechado. */
 export function whenMenuCloses(action) {
-  if (isMenuOpen()) $('menu-play').addEventListener('click', action, { once: true });
+  if (isMenuOpen()) waiting.push(action);
   else action();
 }

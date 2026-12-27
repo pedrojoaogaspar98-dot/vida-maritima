@@ -848,52 +848,89 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 #loba-mend.pressed { background: #8f4a0a; }
 #loba-progress { width: min(260px, 100%); height: 12px; border-radius: 6px; background: rgba(0, 20, 35, .55); }
 
-/* Telemóvel em pé: o jogo só se joga deitado. */
-#rotate[open] {
-  position: fixed;
+/* A tua carreira: quatro cartões por cima do porto ao pôr do sol (parte de baixo da imagem do menu, sem botões). */
+#career {
+  position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 24px;
-  border: 0;
-  background: #0d3b52 url("../assets/menu-blur.webp") center / cover;
-  color: #fff;
-  text-align: center;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  padding: calc(6px + var(--safe-t)) calc(14px + var(--safe-r)) calc(8px + var(--safe-b)) calc(14px + var(--safe-l));
+  background: linear-gradient(rgba(8, 40, 74, .35), rgba(8, 40, 74, 0)), url("../assets/menu.webp") center bottom / max(100vw, 195vh) auto;
 }
-#rotate::before { content: ""; position: absolute; inset: 0; background: rgba(6, 34, 52, .72); }
-#rotate > * { position: relative; margin: 0; max-width: 320px; }
-#rotate h2 { font-size: 28px; }
-#rotate p { font-size: 17px; line-height: 1.4; }
-#rotate button {
-  min-height: 60px;
-  margin: 10px 0 4px;
-  padding: 0 22px;
-  border: 3px solid #fff;
-  border-radius: 18px;
-  background: #2f8a1c;
+#career[hidden] { display: none; }
+#career h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(26px, 10vh, 44px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .5px;
+  text-shadow: 0 0 6px #0b2f63, 0 2px 0 #0b2f63, 2px 0 0 #0b2f63, -2px 0 0 #0b2f63, 0 -2px 0 #0b2f63, 0 5px 0 #0b2f63;
+}
+#career h1 span { color: #ffc93c; }
+#career p { margin: 0; padding: 2px 18px; border: 2px solid #7fb4ea; border-radius: 10px; background: #0f3f7d; color: #fff; font-size: 13px; font-weight: 800; }
+#career ol {
+  display: grid;
+  grid-template-columns: 5fr 4fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 1000px);
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  height: 100%;
+  list-style: none;
+}
+#career li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  padding-right: 10px;
+  border: 3px solid #143f78;
+  border-radius: 20px;
+  background: linear-gradient(#c3cbd4, #97a6b7);
+  color: #12305c;
+}
+#career li.open { border-color: #2f9a1c; background: linear-gradient(#fffdf2, #e3f5cf); box-shadow: 0 0 0 2px #c9f59b, 0 0 14px #a6f06a; }
+#career i {
+  position: absolute;
+  z-index: 1; /* por cima da imagem */
+  top: 4px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #d5dbe2;
+  border-radius: 50%;
+  background: #2b4263;
   color: #fff;
   font-size: 18px;
-  font-weight: 800;
+  font-style: normal;
+  font-weight: 900;
 }
-#rotate .phone {
-  width: 62px;
-  height: 108px;
-  margin: 18px 0 26px;
-  border: 5px solid #fff;
-  border-bottom-width: 13px;
-  border-radius: 13px;
-  animation: lie-down 2.4s ease-in-out infinite;
+#career .open i { border-color: #ffc93c; background: #1450b4; }
+#career img { flex: none; width: 92px; height: 100%; object-fit: cover; filter: grayscale(.35); }
+#career .open img { width: 112px; object-position: 34% 50%; filter: none; }
+#career li div { flex: 1; min-width: 0; }
+#career h2 { margin: 0 0 4px; font-size: clamp(15px, 2.5vw, 22px); font-weight: 900; line-height: 1.05; }
+#career small { display: inline-block; padding: 2px 9px; border-radius: 9px; background: #1d3f6e; color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
+#career .open small { background: #23780f; }
+#career-progress { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.15; }
+#career li b { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 3px solid #5b86ba; border-radius: 50%; background: #0f3565; font-size: 22px; }
+#career button { min-height: 44px; border: 3px solid #fff; border-radius: 15px; color: #fff; font-weight: 900; white-space: nowrap; }
+#career-play { flex: none; min-height: 52px; padding: 0 12px; background: linear-gradient(#3f9f20, #23780f); font-size: 17px; }
+#career-back { padding: 0 26px; background: linear-gradient(#1c6fd6, #0f4da3); font-size: 17px; }
+/* Ecrã baixo: o VOLTAR vai para o canto e dá a altura toda aos cartões. */
+@media (max-height: 340px) {
+  #career-back { position: absolute; top: calc(8px + var(--safe-t)); left: calc(14px + var(--safe-l)); padding: 0 14px; font-size: 15px; }
 }
-@keyframes lie-down { 0%, 20% { transform: none; } 55%, 85% { transform: rotate(-90deg); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; transform: rotate(-90deg); } }
 
 /* Rede rasgada: conserta-se quando se quiser, na boia. Fica por baixo de TERMINAR O DIA e VENDER. */
 #btn-mend {

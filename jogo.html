@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d3b52">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Vida Marítima</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="image" href="assets/menu.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" async src="js/menu.js"></script>
+  <script defer src="https://cdn.babylonjs.com/v9.40.0/babylon.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="stat"><span class="label">Velocidade</span><span class="value"><b id="hud-speed">0,0</b> nós</span></div>
+    <div class="stat">
+      <span class="label">⛽ <span id="hud-drums">0 bidões</span></span><span class="value"><b id="hud-fuel">0</b> L</span>
+      <span class="bar"><i id="hud-fuel-bar"></i></span>
+    </div>
+    <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
+    <div class="stat stat-fish"><span class="value">🐟 <b id="hud-fish">0</b> <span id="hud-unit">cx</span></span></div>
+    <div class="stat stat-fish"><span class="value">📅 <b id="hud-day">Seg</b></span></div>
+  </div>
+  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
+  <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
+  <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
+  <div id="notice" hidden></div>
+
+  <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
+  <button id="btn-sale" type="button" hidden>💰 VENDER</button>
+  <button id="btn-end-day" type="button" hidden>🌙 TERMINAR O DIA</button>
+  <button id="btn-mend" type="button" hidden>🔧 CONSERTAR A REDE</button>
+  <button id="btn-skip" type="button" hidden>PASSAR ▸</button>
+  <button id="btn-fish" type="button" hidden>🕸️ PESCAR</button>
+  <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
+
+  <div class="pad pad-left">
+    <button type="button" data-action="left" aria-label="Virar à esquerda">◀&#xFE0E;</button>
+    <button type="button" data-action="right" aria-label="Virar à direita">▶&#xFE0E;</button>
+  </div>
+  <div class="pad pad-right">
+    <button type="button" data-action="forward" class="gas">ACELERAR</button>
+    <button type="button" data-action="reverse" class="brake">TRAVAR<small>ré</small></button>
+  </div>
+
+  <div id="prep-markers"></div>
+  <section id="prep" aria-label="Preparação da arte" hidden>
+    <h1>Preparação da arte <b id="prep-count">0/6</b></h1>
+    <div id="prep-list"></div>
+    <p id="prep-hint" role="status"></p>
+  </section>
+  <button id="prep-next" type="button">AVANÇAR</button>
+
+  <section id="loba" aria-labelledby="loba-title" hidden>
+    <h1 id="loba-title">Lobá</h1>
+    <div id="loba-list"></div>
+    <p id="loba-hint" role="status"></p>
+    <span class="bar" id="loba-progress" hidden><i id="loba-bar"></i></span>
+  </section>
+  <button id="loba-mend" type="button" hidden>🔧 CONSERTAR</button>
+  <button id="loba-next" type="button" hidden>AVANÇAR</button>
+
+  <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
+  <section id="sonar" aria-label="Sonda" hidden>
+    <canvas id="sonar-screen"></canvas>
+    <p><span>Profundidade <b id="sonar-depth">0 m</b></span><span>Água <b id="sonar-water">0 °C</b></span><span id="sonar-fish" hidden>🐟 Marca peixe</span></p>
+  </section>
+
+  <section id="plan" aria-label="Plano do lanço" hidden>
+    <canvas id="plan-screen"></canvas>
+    <p><span>Rede <b id="plan-net">0 m</b></span><span>Argolas <b id="plan-rings">0/24</b></span><span>Corrente <b id="plan-current">0 nós</b></span></p>
+  </section>
+  <button id="btn-launch" type="button" hidden>ARREIA!</button>
+  <button id="btn-cubas" type="button" hidden>💡 LARGAR CUBA</button>
+  <div id="phone" role="alert" hidden><span aria-hidden="true">📞</span><p><b>Homens da luz</b><span id="phone-text"></span></p><button id="phone-ok" type="button">JÁ VOU</button></div>
+  <button id="btn-clear" type="button" hidden>SAFAR<span class="bar"><i id="clear-bar"></i></span></button>
+  <button id="btn-view" type="button" aria-label="Ver de cima ou da arte" hidden>👁</button>
+  <div id="purse" hidden>
+    <button id="pull-first" type="button">PUXAR<small>1.ª ponta</small></button>
+    <button id="pull-second" type="button">PUXAR<small>2.ª ponta</small></button>
+  </div>
+
+  <section id="deck" aria-label="Alagem e convés" hidden>
+    <p><span>Alada <b id="deck-net">0 m</b></span><span>Saco <b id="deck-bag">0 cx</b></span><span>Dourado <b id="deck-load">0 cx</b></span></p>
+    <div class="deck-bars"><span class="bar"><i id="deck-net-bar"></i></span><span class="bar"><i id="deck-load-bar"></i></span></div>
+    <div id="deck-list"></div>
+  </section>
+  <div id="work" hidden>
+    <button id="work-first" type="button"><span>ALAR</span><small>a rede</small></button>
+    <button id="work-second" type="button"><span>ARRUMAR</span><small>a rede</small></button>
+  </div>
+
+  <dialog id="lance" class="panel" aria-labelledby="lance-title">
+    <form method="dialog">
+      <h2 id="lance-title">Cerco fechado</h2>
+      <p id="lance-fish"></p>
+      <ul id="lance-log"></ul>
+      <button id="lance-close">VER O CERCO</button>
+    </form>
+  </dialog>
+
+  <dialog id="day" class="cream" aria-labelledby="day-title">
+    <h2 id="day-title" tabindex="-1" autofocus>SEGUNDA-FEIRA</h2>
+    <p id="day-number">Semana 1</p>
+    <div id="day-week"></div>
+    <ul id="day-news"></ul>
+    <div class="day-end">
+      <button id="day-start" class="go" type="button">☀️ DIA <small>só à sonda</small></button>
+      <button id="day-night" class="go" type="button">🌙 NOITE <small>luz das cubas ou sonda</small></button>
+      <button id="day-shop" class="go" type="button">🛒 COMPRAR <small>material</small></button>
+    </div>
+  </dialog>
+
+  <dialog id="shop" class="cream" aria-labelledby="shop-title">
+    <h2 id="shop-title" tabindex="-1" autofocus>MATERIAL</h2>
+    <ul id="shop-list"></ul>
+    <div class="shop-end">
+      <p id="shop-money" role="status"></p>
+      <button id="shop-close" class="go" type="button">VOLTAR</button>
+    </div>
+  </dialog>
+
+  <dialog id="hiring" class="cream" aria-labelledby="hire-title">
+    <h2 id="hire-title" tabindex="-1" autofocus>TRIPULAÇÃO</h2>
+    <ul id="hire-list"></ul>
+    <div class="hire-end">
+      <p id="hire-sums" role="status">
+        <span>A bordo<b id="hire-total">11</b><small>de 11 a 16</small></span>
+        <span>Alagem<b id="hire-haul">26 s</b><small id="hire-tidy"></small></span>
+        <span>Contas<b id="hire-share">40%</b><small>marinheiros</small></span>
+      </p>
+      <button id="hire-confirm" type="button">CONFIRMAR</button>
+    </div>
+  </dialog>
+
+  <dialog id="sale" class="cream" aria-labelledby="sale-title">
+    <h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2>
+    <p id="sale-manager" role="status"></p>
+    <h3>No dourado: <span id="sale-left"></span></h3>
+    <ul id="sale-fish"></ul>
+    <h3>Compradores</h3>
+    <ul id="sale-buyers"></ul>
+    <div class="sale-foot">
+      <p>Vendido<b id="sale-sum">0 Kz</b></p>
+      <button id="sale-end" type="button">VOLTAR</button>
+    </div>
+  </dialog>
+
+  <dialog id="accounts" class="cream" aria-labelledby="accounts-title">
+    <h2 id="accounts-title" tabindex="-1" autofocus>CONTAS DA FAINA</h2>
+    <ul id="accounts-split"></ul>
+    <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
+  </dialog>
+
+  <dialog id="pause" class="cream" aria-labelledby="pause-title">
+    <h2 id="pause-title" tabindex="-1" autofocus>PAUSA</h2>
+    <button id="pause-go" class="go" type="button">CONTINUAR</button>
+    <div class="two">
+      <button id="pause-help" class="go" type="button">COMO JOGAR</button>
+      <button id="pause-options" class="go" type="button">OPÇÕES</button>
+    </div>
+    <button id="pause-leave" class="go" type="button">MENU INICIAL</button>
+    <p>O progresso fica guardado. Um lanço ou uma venda a meio perde-se se saíres.</p>
+  </dialog>
+
+  <div id="loading">A carregar…</div>
+
+  <div id="menu">
+    <div class="menu-stage">
+      <img src="assets/menu.webp" width="1125" height="2000" alt="Vida Marítima">
+      <button id="menu-play" type="button" aria-label="Jogar"></button>
+      <button id="menu-help" type="button" aria-label="Como jogar"></button>
+      <button id="menu-options" type="button" aria-label="Opções"></button>
+    </div>
+  </div>
+
+  <div id="career" hidden>
+    <h1>A TUA <span>CARREIRA</span></h1>
+    <p>Evolui e conquista o mar!</p>
+    <ol>
+      <li class="open">
+        <i>1</i><img src="assets/carreira-mestre.webp" alt="">
+        <div><h2>Mestre da Embarcação</h2><small>✓ DESBLOQUEADO</small><span id="career-progress"></span></div>
+        <button id="career-play" type="button">▶ JOGAR</button>
+      </li>
+      <li><i>2</i><img src="assets/carreira-capitao.webp" alt=""><div><h2>Capitão</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
+      <li><i>3</i><img src="assets/carreira-proprietario.webp" alt=""><div><h2>Proprietário</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
+      <li><i>4</i><img src="assets/carreira-imperio.webp" alt=""><div><h2>Império Marítimo</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
+    </ol>
+    <button id="career-back" type="button">← VOLTAR</button>
+  </div>
+
+  <dialog id="panel-help" class="panel" aria-labelledby="help-title">
+    <form method="dialog">
+      <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
+      <ul>
+        <li><b>Carreira:</b> começas como Mestre da Embarcação. As outras fases ainda estão fechadas.</li>
+        <li><b>Tripulação:</b> escolhe quantos levas em cada posto. Mais gente trabalha melhor e a parte dos marinheiros é sempre 40%.</li>
+        <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>
+        <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo.</li>
+        <li><b>Verificar:</b> toca na borracha e no poste.</li>
+        <li><b>Ver melhor:</b> arrasta o dedo para rodar à volta da arte.</li>
+        <li><b>Sair:</b> só quando as seis estações tiverem o sinal verde ✓. A arte larga a boia.</li>
+        <li><b>Procurar o peixe:</b> aves baixas a mergulhar e água a ferver são bom sinal. Aves altas podem não ter peixe.</li>
+        <li><b>Olhar à volta:</b> arrasta o dedo no mar.</li>
+        <li><b>Dia ou noite:</b> escolhes todas as manhãs. ☀️ De dia pesca-se só à sonda, e as cubas vão a reboque sem gerador nem luz. 🌙 De noite pesca-se com a luz das cubas ou só à sonda.</li>
+        <li><b>Sonda:</b> passa devagar junto dos sinais. Só se larga a rede quando ela mostra 🐟 Marca peixe.</li>
+        <li><b>Luz (de noite):</b> ao largo, onde houver sinais de peixe, pára e toca em 💡 LARGAR CUBA. Leva a outra para 100 m ou mais e larga-a também. Depois afasta-te: ao pé, espantas o peixe.</li>
+        <li><b>Aviso:</b> quando subir muito peixe numa luz, os homens dela piscam-na ou telefonam. Vai devagar para essa (fica verde no mini-mapa) e espera que a sonda marque.</li>
+        <li><b>Fora da luz:</b> enquanto esperas, a sonda pode dar com outro cardume. Se marcar, podes largar a rede aí.</li>
+        <li><b>Não o assustes:</b> a mais de 6 nós por cima do cardume, ele foge para outro sítio ou, na luz, afunda-se.</li>
+        <li><b>Posição:</b> pára ao lado, com o cardume a bombordo (à esquerda).</li>
+        <li><b>Largar a rede:</b> toca em ARREIA! e acelera entre 4 e 7 nós. A arte vira sozinha para bombordo: ◀ aperta a curva, ▶ abre.</li>
+        <li><b>Empacho:</b> ao ouvir "safa... safa...", abranda e toca em SAFAR. No fecho, larga o cabo e toca em SAFAR.</li>
+        <li><b>Fechar o fundo:</b> mantém premidas as duas pontas do cabo, juntas ou à vez.</li>
+        <li><b>Alar:</b> mantém premido ALAR. Se o monte crescer torto, larga e toca em SAFAR.</li>
+        <li><b>Dourado:</b> quando encostar, passa a espia. Tira o peixe com o SALABARDO e vai arrumando a rede ao mesmo tempo. Leva até 135 caixas (cx) de 20 kg.</li>
+        <li><b>Cubas no lanço:</b> as que vão a reboque soltam o cabo e esperam fora do cerco. A que estava dentro, com a luz, apaga-a e sai à ginga quando o cerco fecha. Voltam ao reboque com a rede arrumada. Na boia, vão as duas para a areia.</li>
+        <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER. O gerente chama os compradores: cada um paga o seu preço e leva até um limite. Podes juntar vários lanços do mesmo dia. O que ninguém quiser, o gerente vende ao preço mais baixo.</li>
+        <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
+        <li><b>Contas:</b> 40% da venda é para os marinheiros, que a repartem entre si. Na tua conta entra só a tua parte de mestre.</li>
+        <li><b>Semana:</b> trabalha-se de segunda a sábado e o domingo é folga. O peixe vende-se todo no dia em que é pescado: só com o dourado vazio podes acabar o dia, nas contas ou, amarrado à boia, em 🌙 TERMINAR O DIA.</li>
+        <li><b>Lobá:</b> na segunda leva-se o material para os barcos (motores, bidões, salva-vidas, sonda e mangueiras); no sábado, depois das vendas, guarda-se. Os geradores e as luzes só saem para a primeira pesca de noite da semana.</li>
+        <li><b>Avarias:</b> com a rede rasgada continuas a pescar, mas apanhas menos: 30% com um rasgão, 50% com dois ou mais. Conserta-a quando quiseres, na boia e com o peixe vendido, em 🔧 CONSERTAR A REDE: vai no dourado até à beira e no carro até à lobá, e volta pelo mesmo caminho. O guincho avariado conserta-se assim que se chega. Quem falta ao conserto fica de castigo em terra, sem percentagem.</li>
+        <li><b>Material:</b> de manhã, em 🛒 COMPRAR, gastas o teu dinheiro em peças do guincho, motor, luzes, sonda e pano. Fica para sempre.</li>
+        <li><b>Renda:</b> a lobá, onde se guarda o material, custa 15.000 Kz por mês.</li>
+        <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
+        <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
+        <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia. Um lanço a meio perde-se. Para recomeçar, vai a Opções.</li>
+        <li><b>Posição:</b> o jogo está sempre deitado.</li>
+        <li><b>Pausa:</b> toca em ⏸, por baixo do ecrã inteiro. Se saíres do jogo ou te ligarem, ele pára sozinho.</li>
+        <li><b>Som:</b> liga-se e desliga-se em Opções, no menu ou na pausa.</li>
+        <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
+      </ul>
+      <button>FECHAR</button>
+    </form>
+  </dialog>
+
+  <dialog id="panel-options" class="panel" aria-labelledby="options-title">
+    <form method="dialog">
+      <h2 id="options-title">Opções</h2>
+      <label>Som <input type="checkbox" data-setting="sound"></label>
+      <label>Vibração <input type="checkbox" data-setting="vibration"></label>
+      <button id="restart" type="button" hidden>COMEÇAR DE NOVO</button>
+      <button>FECHAR</button>
+    </form>
+  </dialog>
+
+  <noscript>Este jogo precisa de JavaScript.</noscript>
+</body>
+</html>
