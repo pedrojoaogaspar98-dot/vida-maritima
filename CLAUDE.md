@@ -59,7 +59,9 @@
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
-- **Avarias e conserto (feito):** não há dia fixo. Rede rasgada ou guincho avariado consertam-se no quintal da lobá assim que se chega (arte amarrada à boia ou contas fechadas), para se poder voltar ao mar. Até lá não se larga a rede. Mantém-se CONSERTAR premido; o guincho custa 5.000 Kz de peças.
+- **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
+  - **Rede rasgada:** não impede a pesca, mas apanha menos: 30% com um rasgão, 50% com dois ou mais. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia.
+  - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. Custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
 - **Cubas (feitas):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
@@ -71,6 +73,14 @@
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia.
+
+- **Regras decididas pelo utilizador, ainda por fazer** (um lote de cada vez; onde contrariam o que está acima, valem estas):
+  - **Vendas:** todo o peixe se vende no dia em que é pescado. O dia só acaba com o dourado vazio; o que ninguém quis, o gerente vende ao preço mais baixo.
+  - **Dia ou noite:** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE.
+  - **De dia:** as cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito. Pesca-se à sonda.
+  - **De noite:** está escuro e as cubas levam gerador e fazem luz, que junta o peixe.
+  - **Quando se larga a rede:** na luz, só quando a sonda também marca peixe debaixo da cuba. Também se pesca só à sonda, sem luz, quando ela marca peixe noutro sítio.
+  - **Caminho da rede no conserto:** os marinheiros vão à arte e passam a rede para o dourado, que a traz à beira. Tiram-na para o carro, que a leva à lobá. Consertada, volta pelo mesmo caminho.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).

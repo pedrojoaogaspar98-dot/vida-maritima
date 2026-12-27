@@ -1,5 +1,6 @@
-// Conserto na lobá: assim que há avaria e se chega a terra, conserta-se no quintal, para mais tarde se voltar ao mar.
+// Conserto no quintal da lobá: o guincho assim que se chega a terra, a rede quando o jogador decide.
 // Quem falta ao conserto fica de castigo em terra e não recebe nesses dias.
+import { FAULTS } from './faults.js';
 import { formatNumber } from './hud.js';
 import { createHoldButtons } from './hold.js';
 
@@ -64,10 +65,10 @@ export function createRepair({ mending, faults, roster, player, onCrew }) {
 
   return {
     get open() { return Boolean(after); },
-    /** then: o que vem a seguir ao conserto. */
-    start(then) {
+    /** id: o que se conserta. then: o que vem a seguir. */
+    start(id, then) {
       after = then;
-      queue = faults.list;
+      queue = FAULTS.filter((fault) => fault.id === id);
       notes = [];
       list.hidden = true;
       panel.hidden = false;

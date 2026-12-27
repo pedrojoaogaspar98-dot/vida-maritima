@@ -321,13 +321,17 @@ function start() {
   const store = createStore(scene, loba);
   const mending = createMending(scene, beach.groundAt);
   const repair = createRepair({ mending, faults, roster, player, onCrew: crewUp });
-  /** Há avaria: a arte fica na boia, conserta-se já e depois segue-se com then. */
+  /** Guincho avariado: a arte fica na boia, conserta-se já e depois segue-se com then. */
   const mendFirst = (then) => {
-    if (!faults.any) return then();
+    if (!faults.stopper) return then();
     mooring.moor();
-    return repair.start(then);
+    return repair.start(faults.stopper.id, then);
   };
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
+  // A rede rasgada só se conserta quando o jogador decide, com a arte na boia.
+  const mendButton = document.getElementById('btn-mend');
+  const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
+  mendButton.addEventListener('click', () => { if (canMendNet()) repair.start('net', () => {}); });
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
   const week = SAILING ? null : createWeek({
@@ -368,7 +372,7 @@ function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.list.map(({ id }) => id),
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state,
     crew: roster.state, calendar: calendar.state, stage, sailed,
   })) : null;
 
@@ -421,7 +425,9 @@ function start() {
     yard?.update(dt);
     loba.update(dt);
     store.update();
-    if (faults.any && inPort() && !week.open) mendFirst(() => {});
+    if (faults.stopper && inPort() && !week.open) mendFirst(() => {});
+    const canMend = canMendNet();
+    if (mendButton.hidden === canMend) mendButton.hidden = !canMend;
     repair.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);

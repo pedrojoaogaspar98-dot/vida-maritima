@@ -84,7 +84,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
   const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.posts.map((post) => APART - Math.hypot(cubas.next.x - post.x, cubas.next.z - post.z))) : 0);
 
   /** Pode-se deixar aqui uma cuba: ao largo, com fundo, longe da outra e a arte quase parada. */
-  const canDrop = () => running && !paused && !light && !mooring.tied && !faults.any && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
+  const canDrop = () => running && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
     && Math.abs(boat.speed) < STILL_SPEED && distanceTo(boat, mooring.mapMarker) > OFFSHORE && seabedAt(boat.position.x, boat.position.z) > DEEP;
 
   dropButton.addEventListener('click', () => {
@@ -288,11 +288,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults) {
         think = 0;
       }
       think -= dt;
-      if (faults.any) {
+      if (faults.stopper) {
         ready = false;
         if (think <= 0) {
           think = THINK;
-          say(`${faults.list[0].words}: vende o peixe ou volta à boia para consertar`, '🔧');
+          say(`${faults.stopper.words}: vende o peixe ou volta à boia para consertar`, '🔧');
         }
         return;
       }

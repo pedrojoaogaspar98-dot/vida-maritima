@@ -48,6 +48,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let hurry = 0;
   let deform = 0;       // 0 a 1: quanto a corrente entortou o cerco
   let kept = 1;         // parte do peixe que ainda não escapou
+  let holds = 1;        // parte do peixe que a rede segura; já rasgada, menos
   let uneven = 0;       // s a puxar torto
   let leaked = 0;
   let towed = 0;
@@ -77,11 +78,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function lose(share) { kept *= 1 - share; }
 
   function begin() {
-    if (!search.ready || faults.any) return;
+    if (!search.ready || faults.stopper) return;
     stage = 'call';
     crew = roster.effects;
     time = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
+    holds = faults.netHolds;
     winchBroken = above = false;
     log = [];
     notice = null;
@@ -250,7 +252,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'done';
     time = 0;
     boat.winchOn = false;
-    caught = Math.round(rollLance() * kept);
+    caught = Math.round(rollLance() * kept * holds);
+    if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
     search.keep(caught > 0);
   }
 

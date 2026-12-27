@@ -742,8 +742,8 @@ button {
 }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-end-day, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-end-day, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -841,3 +841,25 @@ body.inland :is(#btn-end-day, #hud, #minimap, .pad, #sonar, #order, #btn-refuel,
 }
 @keyframes lie-down { 0%, 20% { transform: none; } 55%, 85% { transform: rotate(-90deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #rotate .phone { animation: none; transform: rotate(-90deg); } }
+
+/* Rede rasgada: conserta-se quando se quiser, na boia. Fica por baixo de TERMINAR O DIA e VENDER. */
+#btn-mend {
+  position: absolute;
+  top: calc(172px + var(--safe-t));
+  left: calc(10px + var(--safe-l));
+  height: 40px;
+  padding: 0 14px;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: #b26a00;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
+@media (max-height: 345px) {
+  body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
+  body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
+  body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }
+  #btn-mend { top: calc(142px + var(--safe-t)); }
+}
