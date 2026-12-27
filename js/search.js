@@ -262,6 +262,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     keep(fish) { if (!fish) shoal.calm(); },
 
     /** Quanto a câmara se vira, para se ver o cardume ao lado da arte. */
+    get flocks() { return running ? flocks : []; },
     get lookAside() {
       if (!running || paused || mooring.tied || shoal.surface < 0.5) return 0;
       const near = (LOOK[0] - distanceTo(boat, shoal)) / (LOOK[0] - LOOK[1]);

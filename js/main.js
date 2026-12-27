@@ -13,6 +13,8 @@ import { createHud } from './hud.js';
 import { isPaused } from './pause.js';
 import { createMinimap } from './minimap.js';
 import { createImpactFeedback } from './impact.js';
+import { hush } from './audio.js';
+import { createSounds } from './sounds.js';
 import { createRefuel } from './refuel.js';
 import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
@@ -197,6 +199,7 @@ function start() {
     areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
   }, zones ? zones.list : []);
   const impact = createImpactFeedback();
+  const sounds = createSounds();
   const saved = KEEPS ? loadGame() : null;
   const player = { money: safeNumber(saved?.money, 0, 1e12, START_MONEY) };
   const roster = createRoster();
@@ -373,6 +376,20 @@ function start() {
     repair.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
+    const { position } = boat;
+    sounds.update(dt, {
+      eye: chase.camera.position,
+      inland: ashore === loba || ashore === mending || Boolean(netway.truck),
+      boat: position,
+      motor: !ashore && !preparation && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
+      winch: boat.winchOn && !ashore,
+      dourado: dourado.moored ? null : dourado.root.position,
+      truck: netway.truck,
+      lamps: calendar.night && tow ? tow.posts.filter(tow.shining) : [],
+      flocks: search?.flocks ?? [],
+      ringsOut: seine?.ringsOut ?? 0,
+      account: player.money,
+    });
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway ? netway.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: `${dark ? '🌙 ' : ''}${calendar.short}` });
     zones?.update(dt, boat, ocean);
@@ -391,7 +408,11 @@ function start() {
     if (isPaused()) scene.render(); // mudar de tamanho apaga a imagem
   });
   scene.executeWhenReady(() => { document.getElementById('loading').hidden = true; });
-  engine.runRenderLoop(() => { if (!isMenuOpen() && !isUpright() && !isPaused()) scene.render(); });
+  engine.runRenderLoop(() => {
+    if (isMenuOpen() || isUpright() || isPaused()) hush();
+    else scene.render();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 }
 
 function fail(message) {

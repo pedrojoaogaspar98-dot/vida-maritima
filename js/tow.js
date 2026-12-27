@@ -4,6 +4,7 @@
 // cerco fechado, a que lá estava dentro apaga, sai por cima das boias e volta para a popa da arte. A outra fica onde está.
 import { FLOAT_Y, boatMaterials } from './arte.js';
 import { CUBA_SCALE, createCuba } from './cuba.js';
+import { play } from './effects.js';
 import { createRope, hang } from './ropes.js';
 
 export const CUBAS = 2;
@@ -172,7 +173,10 @@ export function createTow(scene, boat, ocean, ashore) {
     /** A última do reboque, que é a primeira a largar-se. */
     get next() { return train.at(-1) ?? null; },
     /** Larga a última do reboque, que fica fixa onde está. */
-    drop() { enter(train.at(-1), 'post'); },
+    drop() {
+      play('plunge', 0.7, train.at(-1), 30);
+      enter(train.at(-1), 'post');
+    },
 
     /**
      * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair) ou 'closed' (cerco fechado).

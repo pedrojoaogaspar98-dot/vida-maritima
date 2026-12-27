@@ -246,6 +246,8 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
     takeBack() { start(BACK, true, null); },
     /** Onde o mar tem de estar mais bem desenhado; undefined: à volta da arte. */
     get focus() { return current === 'drive' ? gate : current === 'land' ? dourado.root.position : undefined; },
+    /** Onde vai o carro, com o motor a trabalhar; senão null. */
+    get truck() { return current === 'drive' ? set.truck.position : null; },
     view() {
       if (current === 'drive') {
         const { x, z } = set.truck.position;

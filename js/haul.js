@@ -4,6 +4,7 @@ import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
 import { DUMP_AT } from './salabardo.js';
 import { countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
+import { play } from './effects.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
 
@@ -154,6 +155,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         }
         bag = kinds.length;
         moved = countBoxes(landed);
+        play('dump', 0.8, dourado.root.position, 30);
         dourado.setLoad(hold.fish);
       }
       if (scoop >= 1) scoop = bag > 0 && hold.room > 0 && taking ? 0.001 : 0;
@@ -356,6 +358,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(9, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
       else search.keep(false);
       const packed = smooth(clamp01((share - 0.5) / 0.35));
+      if (packed > 0 && Math.random() < 5 * left * dt) play('splash', 0.7, loop, 30); // o peixe bate-se no saco
       if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 20));
       else fish.hideCova();
       const from = v3(loop.x, ocean.heightAt(loop.x, loop.z), loop.z);

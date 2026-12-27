@@ -46,6 +46,8 @@ export function createBoat(scene, { position, heading }, sun) {
     winchOn: false, // o guincho está a trabalhar (só aparência)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
+    /** Força do motor, de 0 a 1. */
+    get power() { return Math.abs(power); },
     get knots() { return Math.abs(boat.speed) * KNOTS_PER_MS; },
 
     update(dt, input, ocean, colliders) {

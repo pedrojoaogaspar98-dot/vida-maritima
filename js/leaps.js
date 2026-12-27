@@ -1,5 +1,7 @@
 // Peixe a saltar dentro do cerco, tanto mais quanto mais peixe ficou cercado.
 
+import { play } from './effects.js';
+
 const COUNT = 40;
 const TIME = 0.95;   // s de um salto
 const FULL = 36;     // caixas para saltarem todos
@@ -41,6 +43,7 @@ export function createLeaps(scene, ocean) {
         f.mesh.rotation.set(-1.1 * Math.cos(Math.PI * f.fly), f.way, 0);
         if (f.fly >= 1) {
           f.fly = 0;
+          play('splash', 0.6, f, 30);
           f.wait = 0.3 + Math.random() * 1.4;
         }
         return undefined;

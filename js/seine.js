@@ -1,5 +1,6 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
 import { boatMaterials, portRail } from './arte.js';
+import { play } from './effects.js';
 import { createStrands } from './gear.js';
 
 export const LENGTH = 200;       // m
@@ -209,6 +210,7 @@ export function createSeine(scene, ocean) {
       for (const node of nodes) Object.assign(node, { x: at.x, z: at.z, age: -1 });
       nodes[0].age = 0;
       buoy.setEnabled(true);
+      play('plunge', 0.8, at, 45);
       for (const part of [curtain, stream, corks, rings, lines, lines.hold]) part.mesh.setEnabled(true);
     },
 

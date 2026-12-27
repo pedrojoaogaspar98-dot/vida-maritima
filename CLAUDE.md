@@ -78,6 +78,7 @@
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos, se é dia ou noite, se as luzes já saíram da lobá e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
+- **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
@@ -227,6 +228,9 @@
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
 - `js/minimap.js`: mini-mapa (áreas do porto e da praia, destino Praia)
+- `js/audio.js`: a saída de som, uma só para tudo: abre no primeiro toque e cala-se na pausa
+- `js/effects.js`: sons curtos: água, argola, gaivota, peixe, aviso e dinheiro
+- `js/sounds.js`: sons contínuos: mar, motores, guincho, gerador e carro
 - `js/impact.js`: som, vibração e abanão da câmara ao bater
 - `js/zones.js`: zonas de pesca antigas, boias e marcadores 🐟 (só com `?navegar`)
 - `js/fishing.js`: pesca antiga por zona (só com `?navegar`)

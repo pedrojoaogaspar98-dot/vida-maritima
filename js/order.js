@@ -1,4 +1,5 @@
 // Frase curta da tripulação, por cima da sonda.
+import { play } from './effects.js';
 import { settings } from './settings.js';
 
 export function createOrder() {
@@ -10,7 +11,10 @@ export function createOrder() {
     say(words, sign, tone = '') {
       if (text.textContent !== words) {
         text.textContent = words;
-        if (tone === 'bad' && settings.vibration) navigator.vibrate?.(120);
+        if (tone === 'bad') {
+          play('alert', 0.7);
+          if (settings.vibration) navigator.vibrate?.(120);
+        }
       }
       if (arrow.textContent !== sign) arrow.textContent = sign;
       box.classList.toggle('ok', tone === 'ok');
