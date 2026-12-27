@@ -62,8 +62,8 @@ export function createBoat(scene, { position, heading }, sun) {
     },
   };
 
-  /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. */
-  function drive(dt, { throttle, steer, curve = null, limit = 1 }) {
+  /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque. */
+  function drive(dt, { throttle, steer, curve = null, limit = 1, burden = 1 }) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
     const engine = boat.fuel > 0 ? 1 : RESERVE_POWER;
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
@@ -85,7 +85,7 @@ export function createBoat(scene, { position, heading }, sun) {
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
     const burn = throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
-    boat.fuel = Math.max(0, boat.fuel - burn * boat.thirst * dt);
+    boat.fuel = Math.max(0, boat.fuel - burn * burden * boat.thirst * dt);
   }
 
   /** Afasta o casco (três círculos) dos retângulos sólidos do porto. */

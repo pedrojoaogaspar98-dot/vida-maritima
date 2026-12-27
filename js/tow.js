@@ -211,7 +211,8 @@ export function createTow(scene, boat, ocean, ashore) {
     take(cuba) { join(cuba); },
 
     /**
-     * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair) ou 'closed' (cerco fechado).
+     * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair), 'closed' (cerco fechado) ou
+     * 'laden' (a arte leva o saco cheio).
      * light: a cuba que tem o peixe; blinking: a chamar a arte. night: levam gerador e luzes. eye: a câmara.
      */
     update(dt, { moored, lance, light, blinking, night, eye }) {
@@ -235,8 +236,8 @@ export function createTow(scene, boat, ocean, ashore) {
       } else if (jumped) line();
       if (lance === 'open') for (const cuba of [...train]) wait(cuba);
       if (lance === 'closed' && light?.state === 'post') enter(light, 'leave');
+      if (!lance || lance === 'laden') for (const cuba of cubas) if (cuba.state === 'leave') enter(cuba, 'back');
       if (!lance) {
-        for (const cuba of cubas) if (cuba.state === 'leave') enter(cuba, 'back');
         for (const cuba of cubas.filter(({ state }) => state === 'aside')) {
           const lost = Math.hypot(cuba.x - boat.position.x, cuba.z - boat.position.z) > LOST;
           join(cuba);

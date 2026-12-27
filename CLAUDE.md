@@ -50,10 +50,15 @@
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
   - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Safar: parar de alar e rearrumar em camadas.
   - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
-  - **Transbordo:** com o salabardo, 2 caixas de cada vez, da cova para o dourado. Sem peixe, o dourado não encosta.
+  - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
-- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 (no peixe espalhado, 5 a 15), menos as perdas. Cheio, o resto solta-se vivo. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 (no peixe espalhado, 5 a 15; num cardume grande, 100 a 220), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Lanço grande (feito):** raro, 100 a 220 caixas: 1 em cada 12 cardumes e, na luz das cubas, 1 em cada 8. Pode encher o dourado e ainda sobrar.
+  - **Na sonda:** uma mancha cerrada, que enche a água quase toda. Ninguém diz por palavras que é grande.
+  - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
+  - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
+  - **Fim:** vendido o peixe todo do dourado e com a arte parada, ele volta sozinho buscar o resto, no mesmo dia. Até lá não se larga a rede nem se acaba o dia. SOLTAR O PEIXE (dois toques) desiste do resto.
 - **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
   - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).

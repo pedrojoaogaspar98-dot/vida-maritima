@@ -404,7 +404,7 @@ button {
 #plan p, #deck p { left: 8px; font-size: 11px; }
 #plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
-#btn-launch, #btn-clear, #btn-cubas {
+#btn-launch, #btn-clear, #btn-cubas, #btn-free {
   position: absolute;
   top: calc(190px + var(--safe-t));
   left: 50%;
@@ -419,7 +419,7 @@ button {
   font-weight: 800;
   white-space: nowrap;
 }
-#btn-cubas { background: #b36b00; }
+#btn-cubas, #btn-free { background: #b36b00; }
 #phone {
   position: absolute;
   z-index: 2;
@@ -489,13 +489,13 @@ button {
   .launching #order { font-size: 13px; }
   #plan p, #deck p { font-size: 10px; gap: 3px; }
   #plan p span, #deck p span { padding: 2px 4px; }
-  #btn-launch, #btn-clear, #btn-cubas { min-width: 150px; left: calc(50% - 26px); }
+  #btn-launch, #btn-clear, #btn-cubas, #btn-free { min-width: 150px; left: calc(50% - 26px); }
 }
 @media (orientation: landscape) {
   #phone { top: calc(68px + var(--safe-t)); }
-  #btn-launch, #btn-clear, #btn-cubas { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
+  #btn-launch, #btn-clear, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   /* Longe do ARREIA!, que de noite pode aparecer ao mesmo tempo. */
-  #btn-cubas { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
+  #btn-cubas, #btn-free { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(116px + var(--safe-t)); }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
@@ -759,7 +759,7 @@ button {
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
 body.ashore :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -946,7 +946,7 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
-  #btn-cubas { bottom: calc(136px + var(--safe-b)); height: 34px; }
+  #btn-cubas, #btn-free { bottom: calc(136px + var(--safe-b)); height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }

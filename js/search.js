@@ -37,6 +37,8 @@ const CLEAR = 60;              // m: com uma cuba fixa mais perto do peixe do qu
 const LEFT = 60;               // m: a arte foi-se embora do peixe que a sonda encontrou
 const PATCHES = [3, 5];        // sítios com peixe espalhado, em cada saída
 const AROUND = [130, 330];     // m do sítio de partida
+const BIG = 1 / 12;            // cardumes que são grandes
+const BIG_LIT = 1 / 22;        // e os que a luz ainda faz crescer: na luz, ao todo, 1 em cada 8
 const LIT = 90;                // m: mais perto do que isto, a luz de uma cuba já levou o peixe espalhado
 const SUNK = 0.55;             // quanto peixe fica junto quando se assusta debaixo da luz
 
@@ -67,7 +69,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
   let wasTied = false;
   let cubas = null;    // o reboque, que as leva e as deixa
   let light = null;    // a cuba onde o peixe se junta, depois de largadas as duas
-  let hidden = [];     // peixe sem sinais no mar, que só a sonda encontra: { x, z, scattered }; de noite, um deles é cardume
+  let hidden = [];     // peixe sem sinais no mar, que só a sonda encontra: { x, z, scattered, big }; de noite, um deles é cardume
   let elsewhere = null; // o que deles a arte está a pescar
   let left = null;     // o que ficou para trás entretanto: { x, z, light, gather }
   let near = null;     // o que a sonda apanha agora: { spot, distance }; spot null: é o cardume dos sinais
@@ -84,6 +86,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     phone.hangUp();
     sonar.forget();
     shoal.move({ x: boat.position.x, z: boat.position.z });
+    shoal.big = Math.random() < BIG;
     fishing.place(shoal);
     const taken = [{ x: shoal.x, z: shoal.z }];
     for (const decoy of decoys) {
@@ -140,7 +143,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       phone.hangUp();
       light = null;
       gather = blinking = 0;
-      shoal.settle({ x: shoal.x, z: shoal.z });
+      shoal.settle({ x: shoal.x, z: shoal.z, big: shoal.big });
     }
     if (left?.light === post) left.light = null;
     cubas.take(post);
@@ -159,10 +162,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
     setWait();
     gather = think = 0;
+    shoal.big ||= Math.random() < BIG_LIT;
     const spot = shoal.spotNear(light, OTHER, (at) => seabedAt(at.x, at.z) > DEEP && distanceTo(boat, at) > AWAY
       && cubas.posts.every((post) => Math.hypot(post.x - at.x, post.z - at.z) >= OTHER[0]));
     hidden = hidden.filter(({ scattered }) => scattered);
-    if (spot) hidden.push({ ...spot, scattered: false });
+    if (spot) hidden.push({ ...spot, scattered: false, big: Math.random() < BIG });
   }
 
   /** O peixe mais perto da arte, dos sinais ou escondido. Junto da luz de uma cuba já não há espalhado. */
@@ -179,7 +183,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
 
   /** A sonda deu com peixe escondido: pode-se pescar esse. O outro fica à espera, também o que já estava na luz. */
   function turnTo(spot) {
-    left = { x: shoal.x, z: shoal.z, light, gather };
+    left = { x: shoal.x, z: shoal.z, big: shoal.big, light, gather };
     shoal.settle(spot);
     phone.hangUp();
     light = null;
@@ -399,7 +403,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
         return;
       }
       near = nearest(distance);
-      sonar.update(dt, boat.position, { distance: near.distance, depth: shoal.depth, scattered: (near.spot ?? shoal).scattered }, Boolean(light));
+      sonar.update(dt, boat.position, { distance: near.distance, depth: shoal.depth, scattered: (near.spot ?? shoal).scattered, big: (near.spot ?? shoal).big }, Boolean(light));
       if (sonar.marks && near.spot && near.distance < upgrades.reach) {
         turnTo(near.spot);
         near = null;

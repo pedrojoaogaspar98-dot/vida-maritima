@@ -47,11 +47,13 @@ export function createSonar(upgrades) {
     nextEcho -= dt;
     if (strength > 0 && nextEcho <= 0) {
       // O cardume faz uma mancha cerrada; o peixe espalhado, ecos soltos em várias funduras.
-      nextEcho = (fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2;
-      const spread = fish.scattered ? 5 : 1 + 2.5 * strength;
+      // O cardume grande enche a água quase toda, de cima ao fundo.
+      nextEcho = (fish.scattered ? 0.2 : fish.big ? 0 : 0.06) + (fish.big ? 0.6 : 1.1) * (1 - strength) ** 2;
+      const spread = fish.scattered ? 5 : fish.big ? 3 + (depth / 2 - 3) * strength : 1 + 2.5 * strength;
+      const middle = fish.big ? depth / 2 : fish.depth + (fish.scattered ? 3 : 0);
       echoes.push({
         time,
-        depth: Math.min(depth - 1, Math.max(1.5, fish.depth + (fish.scattered ? 3 : 0) + (Math.random() * 2 - 1) * spread)),
+        depth: Math.min(depth - 1, Math.max(1.5, middle + (Math.random() * 2 - 1) * spread)),
         size: 0.7 + 0.4 * Math.random() + 0.3 * strength,
         thick: 2 + 2.5 * strength,
         color: colorOf(strength + 0.25 * (Math.random() - 0.5)),
@@ -142,7 +144,7 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, depth, scattered }. passing: há uma luz a chamar peixe, e passa mais do solto. */
+    /** fish: o que está mais perto, { distance, depth, scattered, big }. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
       const depth = record(dt, position, fish, passing);
       elapsed += dt;

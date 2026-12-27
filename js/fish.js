@@ -4,7 +4,8 @@ import { safeNumber } from './save.js';
 export const BOX_KG = 20;      // kg de uma caixa
 export const FULL_BOXES = 135; // caixas do dourado cheio
 const LANCE = [10, 45];        // caixas num lanço, antes das perdas
-const SCATTERED = [5, 15];  // e o peixe espalhado, que só a sonda apanha
+const SCATTERED = [5, 15];     // e o peixe espalhado, que só a sonda apanha
+const HUGE = [100, 220];       // e o cardume grande, raro: pode encher o dourado e sobrar
 
 /**
  * price: Kz por caixa, do pior ao melhor dia. perKg: vende-se ao quilo, com negociação, e price é Kz por kg.
@@ -28,9 +29,9 @@ export const countBoxes = (boxes) => Object.values(boxes).reduce((sum, n) => sum
 /** 1 → "1 caixa"; 12 → "12 caixas" */
 export const sayBoxes = (n) => `${n} ${n === 1 ? 'caixa' : 'caixas'}`;
 
-/** Quantas caixas tem o cardume, ou o peixe espalhado, deste lanço. */
-export function rollLance(scattered) {
-  const [least, most] = scattered ? SCATTERED : LANCE;
+/** Quantas caixas tem o peixe deste lanço: { scattered, big } (ver shoal.js). */
+export function rollLance({ scattered, big }) {
+  const [least, most] = big ? HUGE : scattered ? SCATTERED : LANCE;
   return least + Math.random() * (most - least);
 }
 

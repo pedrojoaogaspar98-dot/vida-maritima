@@ -295,8 +295,8 @@ function start() {
     hold,
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
-    canSell: () => free() && !week.open && !repair.open && !netway.open && launchButton.hidden,
-    onSold: (sales, left) => accounts.settle(sales, left),
+    canSell: () => (free() || haul.laden) && !week.open && !repair.open && !netway.open && launchButton.hidden,
+    onSold: (sales, left) => accounts.settle(sales, left, haul.laden ? haul.bag : 0),
   });
 
   if (PREPARED) search?.start();
@@ -346,7 +346,7 @@ function start() {
     }
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
-    const input = launch ? launch.drive(given) : given;
+    const input = haul?.laden ? haul.drive(given) : launch ? launch.drive(given) : given;
     if (!selling) {
       boat.update(dt, input, ocean, colliders);
       mooring.update(dt, input, ocean);
@@ -363,8 +363,8 @@ function start() {
     }
     if (tow && !selling) {
       if (launch.open && search.light) tow.drift(search.light, search.shoal.x, search.shoal.z);
-      const lance = launch.open ? 'open' : haul.active || !launch.idle ? 'closed' : '';
-      tow.update(dt, { moored: mooring.tied, lance, light: search.light, blinking: search.blinking, night: calendar.night, eye: chase.camera.position });
+      const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !launch.idle ? 'closed' : '';
+      tow.update(dt, { moored: mooring.tied, lance, light: haul.trips ? null : search.light, blinking: search.blinking, night: calendar.night, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }

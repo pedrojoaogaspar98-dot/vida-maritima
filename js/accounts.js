@@ -26,8 +26,9 @@ export function createAccounts(roster, player, onClose) {
   }
   return {
     get open() { return dialog.open; },
-    /** sales: [{ paid }]: o que se vendeu. left: caixas por vender; com peixe a bordo o dia não acaba. */
-    settle(sales, left) {
+    /** sales: [{ paid }]: o que se vendeu. left: caixas por vender; com peixe a bordo o dia não acaba. waiting: as que
+     * ainda estão no saco, à espera do dourado. */
+    settle(sales, left, waiting = 0) {
       const total = sales.reduce((sum, { paid }) => sum + paid, 0);
       const income = roster.masterShare(total);
       player.money += income;
@@ -36,7 +37,8 @@ export function createAccounts(roster, player, onClose) {
         line('A tua parte de mestre', `+${kwanzas(income)}`, 'owner'),
       );
       if (left > 0) $('accounts-split').append(line('Ainda por vender hoje', sayBoxes(left)));
-      $('accounts-day').hidden = left > 0;
+      if (waiting > 0) $('accounts-split').append(line('No saco, à espera do dourado', sayBoxes(waiting)));
+      $('accounts-day').hidden = left > 0 || waiting > 0;
       dialog.showModal();
       dialog.scrollTop = 0;
     },
