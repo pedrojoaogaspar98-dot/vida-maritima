@@ -1,4 +1,5 @@
 // O peixe: espécies, preço de cada uma, o que vem em cada lanço e o que está no dourado. Tudo se conta em caixas.
+import { safeNumber } from './save.js';
 
 export const BOX_KG = 20;      // kg de uma caixa
 export const FULL_BOXES = 135; // caixas do dourado cheio
@@ -68,5 +69,11 @@ export function createCargo() {
     get room() { return FULL_BOXES - countBoxes(boxes); },
     add(id) { boxes[id] = (boxes[id] ?? 0) + 1; },
     remove(id, n) { boxes[id] = Math.max(0, (boxes[id] ?? 0) - n); },
+    restore(saved) {
+      for (const { id } of SPECIES) {
+        const n = Math.floor(safeNumber(saved?.[id], 0, this.room, 0));
+        if (n) boxes[id] = n;
+      }
+    },
   };
 }

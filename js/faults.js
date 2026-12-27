@@ -10,6 +10,7 @@ export function createFaults() {
   return {
     add(id) { if (id) broken.add(id); },
     mend(id) { broken.delete(id); },
+    restore(ids) { for (const { id } of FAULTS) if (Array.isArray(ids) && ids.includes(id)) broken.add(id); },
     has: (id) => broken.has(id),
     get any() { return broken.size > 0; },
     /** Avarias por consertar, pela ordem em que se consertam. */

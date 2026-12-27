@@ -64,6 +64,14 @@ export function createRoster() {
       for (const { id } of back) this.change(id, 1);
       return back;
     },
+    /** Quem vai em cada posto e quem está de castigo. */
+    get state() { return { counts, grounded }; },
+    restore(saved) {
+      grounded = (Array.isArray(saved?.grounded) ? saved.grounded : [])
+        .filter((man) => Number.isFinite(man?.left) && POSTS.some(({ id, min, max }) => id === man.id && max > min))
+        .map(({ id, left }) => ({ id, left, who: POSTS.find((post) => post.id === id).who }));
+      for (const post of POSTS) counts[post.id] = Math.max(post.min, Math.min(most(post), Math.round(Number(saved?.counts?.[post.id])) || post.min));
+    },
     save() {
       try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch { /* fica só para esta sessão */ }
     },

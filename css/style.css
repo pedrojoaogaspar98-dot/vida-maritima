@@ -554,6 +554,10 @@ button {
   font-weight: 700;
 }
 
+.panel button[hidden] { display: none; }
+.panel #restart { background: #1b6ea8; }
+.panel #restart.sure { background: #b3261e; }
+
 /* Contratação da tripulação: painel creme com faixa verde, como nas Peixeiras. */
 .cream {
   box-sizing: border-box;

@@ -32,6 +32,7 @@ import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
 import { createRoster } from './roster.js';
+import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isUpright } from './landscape.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
@@ -44,6 +45,8 @@ const STILL = { throttle: 0, steer: 0 };
 const PREPARED = new URLSearchParams(window.location.search).has('sair');
 // ?navegar salta a preparação e abre a condução livre com as zonas de pesca antigas, para experiências.
 const SAILING = new URLSearchParams(window.location.search).has('navegar');
+
+const KEEPS = !PREPARED && !SAILING; // as experiências não mexem no progresso
 
 function createEnvironment(scene) {
   const environment = {
@@ -269,8 +272,10 @@ function start() {
     areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
   }, zones ? zones.list : []);
   const impact = createImpactFeedback();
-  const player = { money: START_MONEY };
+  const saved = KEEPS ? loadGame() : null;
+  const player = { money: safeNumber(saved?.money, 0, 1e12, START_MONEY) };
   const roster = createRoster();
+  if (saved) roster.restore(saved.crew);
   const crewUp = () => {
     boat.response = roster.effects.response;
     boat.deckhands.board(roster.counts);
@@ -281,6 +286,12 @@ function start() {
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
   const faults = createFaults();
+  if (saved) {
+    boat.fuel = safeNumber(saved.fuel, 0, boat.fuelCapacity, boat.fuelCapacity);
+    hold.restore(saved.boxes);
+    dourado.setLoad(hold.fish);
+    faults.restore(saved.faults);
+  }
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
@@ -289,11 +300,14 @@ function start() {
   const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
+  let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
   let preparation = null;
   const prepare = () => {
+    stage = 'prep';
     search.rest();
     preparation = createPreparation(scene, boat, hud, () => {
       preparation = null;
+      stage = 'sea';
       chase.glide();
       mooring.release();
       search.start();
@@ -302,6 +316,7 @@ function start() {
 
   const launchButton = document.getElementById('btn-launch');
   const calendar = createCalendar();
+  if (saved) calendar.restore(saved.calendar);
   const loba = createLoba(scene, beach.groundAt);
   const store = createStore(scene, loba);
   const mending = createMending(scene, beach.groundAt);
@@ -313,7 +328,7 @@ function start() {
     return repair.start(then);
   };
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
-  let sailed = false; // já se saiu da boia hoje
+  let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
   const week = SAILING ? null : createWeek({
     calendar,
@@ -325,8 +340,12 @@ function start() {
     onMoor() {
       mooring.moor();
       sailed = false;
+      stage = 'morning';
     },
-    onSail: (unprepared) => { if (unprepared) prepare(); },
+    onSail(unprepared) {
+      if (unprepared) prepare();
+      else stage = 'sea';
+    },
   });
   const accounts = createAccounts(roster, player, (endDay) => mendFirst(() => { if (endDay) week.endDay(); }));
   let yard = null; // a gente da beira só se faz quando é precisa
@@ -339,7 +358,19 @@ function start() {
   });
 
   if (PREPARED) search?.start();
-  else if (week) whenMenuCloses(week.morning);
+  else if (week) {
+    if (stage === 'sea' || (stage === 'morning' && !calendar.monday)) search.start(); // a arte já está preparada
+    whenMenuCloses(() => {
+      if (stage === 'prep') prepare();
+      else if (stage === 'morning') week.morning();
+      if (saved) hud.showMessage(`Progresso recuperado: ${calendar.name.toLowerCase()}, semana ${calendar.week}`, true);
+    });
+  }
+  // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
+  const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.list.map(({ id }) => id),
+    crew: roster.state, calendar: calendar.state, stage, sailed,
+  })) : null;
 
   let ashore = null; // yard ou loba, quando se está em terra
   let moored = true;
@@ -403,6 +434,7 @@ function start() {
       fishing.update(dt);
       boat.winchOn = fishing.isHauling();
     }
+    autosave?.update(dt);
     checkQuality(seconds);
   });
 
