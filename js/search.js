@@ -171,7 +171,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     const speed = Math.abs(boat.speed);
     boat.order = 0;
     if (mooring.tied) return hold.fish > 0 ? say('Vende o peixe antes de acabar o dia', '💰') : say('Arte amarrada. Acelera para sair', '⚓');
-    if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say('O cardume fugiu! Segue as aves', '!', 'bad');
+    if (scared > 0) return light ? say('O peixe afundou! Afasta-te', '!', 'bad') : say(night() ? 'O cardume fugiu! Procura com a sonda' : 'O cardume fugiu! Segue as aves', '!', 'bad');
     if (light && !full()) return speakOfLight();
     if (elsewhere && shoal.surface <= 0.5) return say('Há peixe fora da luz: pára aqui', '📟', 'ok');
     // De noite, sem luz ainda, só se pesca aqui se a sonda marcar; senão, trata-se das cubas.
@@ -212,6 +212,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       if (canDrop()) return say('Bom sítio: larga aqui uma cuba', '💡', 'ok');
       return say('Há peixe: larga cuba ou vê a sonda', '🐟', 'ok');
     }
+    if (night()) return say(canDrop() ? 'Larga uma cuba ou procura com a sonda' : 'Procura devagar com a sonda', '📟');
     const near = Math.min(...decoys.map((decoy) => distanceTo(boat, decoy)));
     if (near < EMPTY) return say('Só aves: aqui não há peixe', '✕');
     if (distanceTo(boat, fishing) < SIGHT && !shoal.fleeing) return say('Aves baixas a mergulhar', '👁');
@@ -262,7 +263,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     keep(fish) { if (!fish) shoal.calm(); },
 
     /** Quanto a câmara se vira, para se ver o cardume ao lado da arte. */
-    get flocks() { return running ? flocks : []; },
+    get flocks() { return running && !night() ? flocks : []; },
     get lookAside() {
       if (!running || paused || mooring.tied || shoal.surface < 0.5) return 0;
       const near = (LOOK[0] - distanceTo(boat, shoal)) / (LOOK[0] - LOOK[1]);
@@ -304,8 +305,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       }
       scared = Math.max(0, scared - dt);
 
-      fishing.update(dt, shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow) : 0, eye, ocean);
-      for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
+      if (night()) for (const flock of flocks) flock.hide();
+      else {
+        fishing.update(dt, shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow) : 0, eye, ocean);
+        for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
+      }
       boil.update(dt, shoal, eye, boat.position);
       if (light) fishing.head(shoal);
       if (paused) {

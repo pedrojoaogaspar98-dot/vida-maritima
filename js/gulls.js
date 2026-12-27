@@ -73,6 +73,9 @@ function createFlock(scene, bodyModel, wingModel, count) {
       for (const gull of gulls) gull.node.setEnabled(true);
     },
 
+    /** De noite não há aves. */
+    hide() { for (const gull of gulls) gull.node.setEnabled(false); },
+
     /** Voa até este sítio. */
     head({ x, z }) { target = { x, z }; },
 
