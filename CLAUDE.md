@@ -83,7 +83,8 @@
   - **Longe uma da outra:** largam-se uma de cada vez, com a arte parada, em 💡 LARGAR CUBA. A segunda só se larga a 100 m ou mais da primeira. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **A luz acende sempre antes do lanço, nunca no ARREIA!**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Só depois a arte vem para junto da luz e, com a sonda a marcar, pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
-  - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
+  - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e espera ao lado, sem se prender à arte. Com a rede arrumada, volta à ginga para o lugar dela e acende a luz. A outra fica no mar, com a luz acesa.
+  - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, se as luzes já saíram da lobá e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
@@ -227,7 +228,7 @@
 - `js/order.js`: frase curta da tripulação no ecrã
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, gerador, ginga e os dois homens
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, e a caixa delas na lobá
-- `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta
+- `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador

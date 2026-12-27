@@ -28,6 +28,7 @@ const DEEP = 8;                // m de fundo, no mínimo
 const AWAY = 55;               // m: mais perto do que isto, a arte espanta o peixe que vem à luz
 const LURE = [25, 0.12, 75];   // s a juntar o peixe: ao pé dele, por cada metro de distância e no máximo
 const POOR = 110;              // m do cardume: daqui para lá, a luz demora
+const TAKE = 12.5;             // m: daqui apanha-se uma cuba que está fixa, para a mudar de lugar
 const IN_SIGHT = 140;          // m: daqui a arte vê a luz piscar; de mais longe, telefonam
 const BLINK = 12;              // s a piscar
 const OTHER = [80, 130];       // m da luz a que pode andar outro cardume, que só a sonda apanha
@@ -89,23 +90,47 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
   const full = () => light !== null && gather >= 1;
 
   /** Não há cubas fixas no caminho da rede; a da luz fica dentro do cerco. */
-  const clear = () => !cubas?.posts.some((post) => post !== light && Math.hypot(post.x - shoal.x, post.z - shoal.z) < CLEAR);
+  const clear = () => !cubas?.places.some(({ cuba, x, z }) => cuba !== light && Math.hypot(x - shoal.x, z - shoal.z) < CLEAR);
 
   /** A sonda marca peixe; na luz, só depois de lá ter subido muito. */
   const found = () => sonar.marks && (!light || full()) && clear();
 
   /** m que faltam para a próxima cuba ficar bem longe das que já estão no mar. */
-  const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.posts.map((post) => APART - Math.hypot(cubas.next.x - post.x, cubas.next.z - post.z))) : 0);
+  const tooNear = () => (cubas?.next ? Math.max(0, ...cubas.places.map(({ x, z }) => APART - Math.hypot(cubas.next.x - x, cubas.next.z - z))) : 0);
 
   /** Pode-se deixar aqui uma cuba: ao largo, com fundo, longe da outra e a arte quase parada. */
-  const canDrop = () => night() && running && !elsewhere && !paused && !light && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
+  const canDrop = () => night() && running && !elsewhere && !paused && !mooring.tied && !faults.stopper && scared === 0 && Boolean(cubas?.next) && tooNear() === 0
     && Math.abs(boat.speed) < STILL_SPEED && distanceTo(boat, mooring.mapMarker) > OFFSHORE && seabedAt(boat.position.x, boat.position.z) > DEEP;
 
+  /** A cuba fixa ao pé da arte, que se pode levar para outro lugar. */
+  const canTake = () => (night() && running && !paused && !mooring.tied && scared === 0 && Math.abs(boat.speed) < STILL_SPEED
+    ? cubas?.posts.find((post) => distanceTo(boat, post) < TAKE) : undefined);
+
+  // O mesmo botão larga e leva: perto de uma cuba fixa nunca se pode largar outra.
   dropButton.addEventListener('click', () => {
-    if (!canDrop()) return;
-    cubas.drop();
+    const post = canTake();
+    if (post) take(post);
+    else if (canDrop()) cubas.drop();
     think = 0;
   });
+
+  /** Sai do lugar, com a luz apagada. Se o peixe estava a vir para ela, fica por ali à solta. */
+  function take(post) {
+    if (post === light) {
+      phone.hangUp();
+      light = other = null;
+      gather = blinking = 0;
+      shoal.settle({ x: shoal.x, z: shoal.z });
+    }
+    cubas.take(post);
+  }
+
+  function showButton() {
+    const taking = Boolean(canTake());
+    const words = taking ? '🪢 LEVAR CUBA' : '💡 LARGAR CUBA';
+    if (dropButton.textContent !== words) dropButton.textContent = words;
+    dropButton.hidden = !taking && !canDrop();
+  }
 
   /** Com as duas no mar, o peixe vai para a que lhe fica mais perto. */
   function chooseLight() {
@@ -175,7 +200,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
     if (light && !full()) return speakOfLight();
     if (elsewhere && shoal.surface <= 0.5) return say('Há peixe fora da luz: pára aqui', '📟', 'ok');
     // De noite, sem luz ainda, só se pesca aqui se a sonda marcar; senão, trata-se das cubas.
-    if (night() && !light && !elsewhere && !(sonar.marks && clear())) return cubas?.posts.length ? speakOfSecond() : speakOfSigns(distance);
+    if (night() && !light && !elsewhere && !(sonar.marks && clear())) return cubas?.places.length ? speakOfSecond() : speakOfSigns(distance);
     if (shoal.surface > 0.5) {
       if (distance < OVER) return say('Em cima do cardume: sai devagar', '!', 'bad');
       if (distance < BESIDE[1] + 8) {
@@ -200,6 +225,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
 
   /** Uma cuba já está no mar: falta levar a outra para longe dela. */
   function speakOfSecond() {
+    if (cubas.returning) return cubas.returning.blocked ? say('Dá lugar à cuba: afasta-te', '▲') : say('A cuba volta ao lugar dela', '💡');
+    if (!cubas.next) return speakOfSigns(Infinity);
     const left = Math.ceil(tooNear() / 5) * 5;
     if (left > 0) return say(`Leva a outra cuba para longe: ${left} m`, '▲');
     return canDrop() ? say('Boa distância: larga a outra cuba', '💡', 'ok') : say('Boa distância: pára e larga a cuba', '■', 'ok');
@@ -319,7 +346,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       const toOther = other && !full() ? distanceTo(boat, other) : Infinity;
       sonar.update(dt, boat.position, shoal, Math.min(shoal.surface > 0.3 || elsewhere ? distance : Infinity, toOther), Boolean(light));
       if (sonar.marks && toOther < upgrades.reach) turnToOther();
-      dropButton.hidden = !canDrop();
+      showButton();
 
       held = found() && beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;
       if (!ready && held > HOLD) {
