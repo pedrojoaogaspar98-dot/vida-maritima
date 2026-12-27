@@ -4,7 +4,6 @@ import { seabedAt } from './shoal.js';
 const SPAN = 13;        // s que cabem no ecrã da sonda
 const REFRESH = 0.07;   // s entre desenhos
 const MAX_DEPTH = 30;   // m, no fundo do ecrã
-export const ECHO = 34;       // m: só apanha o que está quase por baixo da arte
 const MARGIN = 24;      // px para a escala
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 const FADE = 8;         // s sem eco até deixar de marcar
@@ -12,10 +11,11 @@ const FADE = 8;         // s sem eco até deixar de marcar
 const $ = (id) => document.getElementById(id);
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-/** Força do eco: 0 longe do cardume, 1 em cima dele. */
-const echoAt = (distance) => Math.max(0, Math.min(1, 1 - (distance - 8) / (ECHO - 8)));
+/** Força do eco: 0 longe do cardume, 1 em cima dele. reach: m a que a sonda ainda apanha peixe. */
+const echoAt = (distance, reach) => Math.max(0, Math.min(1, 1 - (distance - 8) / (reach - 8)));
 
-export function createSonar() {
+/** upgrades.reach: só apanha o que está quase por baixo da arte. */
+export function createSonar(upgrades) {
   const canvas = $('sonar-screen');
   const ctx = canvas.getContext('2d');
   const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
@@ -37,7 +37,7 @@ export function createSonar() {
       const rough = 0.25 * Math.sin(time * 9) + 0.2 * Math.sin(time * 23);
       floor.push({ time, depth: depth + rough });
     }
-    const strength = echoAt(distance);
+    const strength = echoAt(distance, upgrades.reach);
     certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
     if (certain >= 1) marks = true;
     else if (certain === 0) marks = false;

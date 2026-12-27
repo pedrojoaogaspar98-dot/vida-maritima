@@ -44,6 +44,7 @@ export function createBoat(scene, { position, heading }, sun) {
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winchOn: false, // o guincho está a trabalhar (só aparência)
+    thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js)
     fuel: FUEL_CAPACITY,
     fuelCapacity: FUEL_CAPACITY,
     /** Força do motor, de 0 a 1. */
@@ -84,7 +85,7 @@ export function createBoat(scene, { position, heading }, sun) {
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
     const burn = throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
-    boat.fuel = Math.max(0, boat.fuel - burn * dt);
+    boat.fuel = Math.max(0, boat.fuel - burn * boat.thirst * dt);
   }
 
   /** Afasta o casco (três círculos) dos retângulos sólidos do porto. */

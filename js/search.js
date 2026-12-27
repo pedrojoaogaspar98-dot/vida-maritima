@@ -5,7 +5,7 @@ import { seabedAt, createShoal } from './shoal.js';
 import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
 import { createGulls } from './gulls.js';
-import { ECHO, createSonar } from './sonar.js';
+import { createSonar } from './sonar.js';
 import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
@@ -42,13 +42,13 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
-/** night(): pesca-se também com a luz das cubas; senão, só à sonda. */
-export function createSearch(scene, boat, mooring, ocean, order, faults, hold, night) {
+/** night(): pesca-se também com a luz das cubas; senão, só à sonda. upgrades: alcance da sonda e força das luzes. */
+export function createSearch(scene, boat, mooring, ocean, order, faults, hold, night, upgrades) {
   const shoal = createShoal({ x: boat.position.x, z: boat.position.z });
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
   const boil = createBoil(scene, ocean);
-  const sonar = createSonar();
+  const sonar = createSonar(upgrades);
   const phone = createPhone();
   const [panel, dropButton] = [$('sonar'), $('btn-cubas')];
   const { say } = order;
@@ -128,7 +128,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
 
   function setWait() {
     const far = Math.hypot(shoal.x - light.x, shoal.z - light.z);
-    wait = Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0));
+    wait = upgrades.luring * Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0));
   }
 
   /** O peixe só vem com a luz acesa e a arte longe. Quando sobe, os homens da luz avisam. */
@@ -146,7 +146,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
 
   /** Enquanto a luz trabalha. */
   function speakOfLight() {
-    if (other && distanceTo(boat, other) < ECHO) return say('A sonda dá sinal: abranda', '📟', 'ok');
+    if (other && distanceTo(boat, other) < upgrades.reach) return say('A sonda dá sinal: abranda', '📟', 'ok');
     if (cubas.posts.some((post) => distanceTo(boat, post) < AWAY)) return say('Afasta-te: espantas o peixe', '▲');
     if (gather < 0.35) return say('Luzes acesas: patrulha com a sonda', '💡');
     return say(gather < 0.75 ? 'O peixe vem à luz: espera longe' : 'Junta-se peixe: espera o aviso', '💡');
@@ -314,7 +314,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, hold, n
       }
       const toOther = other && !full() ? distanceTo(boat, other) : Infinity;
       sonar.update(dt, boat.position, shoal, Math.min(shoal.surface > 0.3 || elsewhere ? distance : Infinity, toOther), Boolean(light));
-      if (sonar.marks && toOther < ECHO) turnToOther();
+      if (sonar.marks && toOther < upgrades.reach) turnToOther();
       dropButton.hidden = !canDrop();
 
       held = found() && beside(distance) && Math.abs(boat.speed) < STILL_SPEED && !mooring.tied ? held + dt : 0;

@@ -789,9 +789,31 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #
 #accounts .two button[hidden] { display: none; }
 #accounts .two button[hidden] + button { grid-column: 1 / -1; }
 #accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
-#day { width: min(380px, calc(100vw - 16px)); }
+#day { width: min(560px, calc(100vw - 16px)); }
 #day .go small { display: block; font-size: 12px; font-weight: 600; }
 #day-night { background: linear-gradient(#2b4a86, #14264d); }
+.day-end { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.day-end .go { font-size: 18px; white-space: nowrap; }
+#day-shop { background: linear-gradient(#b8620c, #8a4504); }
+#shop { width: min(720px, calc(100vw - 16px)); }
+#shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
+.shop-buy {
+  min-width: 96px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #2f8f1f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.shop-buy.sure { background: #c2410c; }
+.shop-buy:disabled { background: #d5dde8; color: #4d5b70; }
+.shop-buy.owned:disabled { background: #dff5d6; color: #22641a; }
+.shop-end { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+#shop-money { margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
 #day-number { margin: 0; font-weight: 700; text-align: center; }
 #day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
 #day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }

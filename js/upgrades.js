@@ -1,0 +1,42 @@
+// Material que o mestre compra com o seu dinheiro e fica para sempre: preços e o que cada um muda na faina.
+
+export const UPGRADES = [
+  { id: 'winch', icon: '🪢', name: 'Peças do guincho', says: 'Fecha a rede mais depressa e encrava menos', price: 45000 },
+  { id: 'engine', icon: '⚙️', name: 'Revisão do motor', says: 'Gasta menos 30% de combustível', price: 60000 },
+  { id: 'lights', icon: '💡', name: 'Luzes mais fortes', says: 'De noite, o peixe junta-se mais depressa', price: 75000 },
+  { id: 'sonar', icon: '📟', name: 'Sonda melhor', says: 'Apanha o peixe de mais longe', price: 90000 },
+  { id: 'net', icon: '🕸️', name: 'Pano reforçado', says: 'A rede rasga metade das vezes', price: 120000 },
+];
+
+export function createUpgrades(saved) {
+  const owned = new Set(UPGRADES.map(({ id }) => id).filter((id) => Array.isArray(saved) && saved.includes(id)));
+  const pick = (id, better, normal) => (owned.has(id) ? better : normal);
+  return {
+    has: (id) => owned.has(id),
+    /** Compra, se ainda não o tem e o dinheiro chega. Devolve se comprou. */
+    buy(id, player) {
+      const { price } = UPGRADES.find((upgrade) => upgrade.id === id);
+      if (owned.has(id) || player.money < price) return false;
+      player.money -= price;
+      owned.add(id);
+      return true;
+    },
+    get state() { return [...owned]; },
+    /** Quanto se gasta de combustível, comparado com o normal. */
+    get thirst() { return pick('engine', 0.7, 1); },
+    /** m a que a sonda apanha o peixe. */
+    get reach() { return pick('sonar', 46, 34); },
+    /** Quanto demora a luz a juntar o peixe, comparado com o normal. */
+    get luring() { return pick('lights', 0.65, 1); },
+    /** Junta aos efeitos da tripulação (ver roster.js) os do guincho e do pano. */
+    improve(effects) {
+      const [tears, jams] = [pick('net', 0.5, 1), pick('winch', 0.5, 1)];
+      const { amurada, ponta, argolas } = effects.risks;
+      return {
+        ...effects,
+        purseTime: effects.purseTime * pick('winch', 0.8, 1),
+        risks: { amurada: amurada * tears, coca: tears, ponta: ponta * tears, argolas: argolas * tears, guincho: jams, alagem: tears },
+      };
+    },
+  };
+}

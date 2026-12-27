@@ -24,7 +24,8 @@ function load() {
   }));
 }
 
-export function createRoster() {
+/** improve(efeitos): o que o material comprado acrescenta. */
+export function createRoster(improve = (effects) => effects) {
   const counts = load();
   const second = (id) => counts[id] > 1;
   let grounded = []; // de castigo em terra: { id, left: dias depois de hoje }
@@ -78,7 +79,7 @@ export function createRoster() {
     /** O que a tripulação muda na faina. */
     get effects() {
       const extra = counts.net - 6;
-      return {
+      return improve({
         haulTime: [26, 23, 20][extra],       // s a alar até o peixe ficar no saco
         tidyTime: [17, 15, 13][extra],       // s a arrumar o convés todo
         tear: [0.25, 0.18, 0.12][extra],     // parte do peixe que se perde se rasgar pano na alagem
@@ -91,7 +92,7 @@ export function createRoster() {
           amurada: second('bow') ? 0.5 : 1,
           ponta: second('bow') ? 0.5 : 1,
         },
-      };
+      });
     },
   };
 }

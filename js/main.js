@@ -33,6 +33,8 @@ import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createYard } from './yard.js';
 import { createSale } from './sale.js';
+import { createShop } from './shop.js';
+import { createUpgrades } from './upgrades.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
@@ -202,10 +204,12 @@ function start() {
   const sounds = createSounds();
   const saved = KEEPS ? loadGame() : null;
   const player = { money: safeNumber(saved?.money, 0, 1e12, START_MONEY) };
-  const roster = createRoster();
+  const upgrades = createUpgrades(saved?.upgrades);
+  const roster = createRoster(upgrades.improve);
   if (saved) roster.restore(saved.crew);
   const crewUp = () => {
     boat.response = roster.effects.response;
+    boat.thirst = upgrades.thirst;
     boat.deckhands.board(roster.counts);
   };
   crewUp();
@@ -223,7 +227,7 @@ function start() {
   const calendar = createCalendar();
   if (saved) calendar.restore(saved.calendar);
   calendar.night ||= PREPARED_NIGHT;
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night, upgrades);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
@@ -285,6 +289,7 @@ function start() {
       else stage = 'sea';
     },
   });
+  if (week) createShop(upgrades, player, crewUp);
   const accounts = createAccounts(roster, player, (endDay) => mendFirst(() => { if (endDay) week.endDay(); }));
   let yard = null; // a gente da beira só se faz quando é precisa
   const sale = SAILING ? null : createSale({
@@ -306,7 +311,7 @@ function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state,
     crew: roster.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
   })) : null;
 
