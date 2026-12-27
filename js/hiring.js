@@ -1,5 +1,6 @@
 // Ecrã de contratação: todas as manhãs escolhe-se quantos vão em cada posto.
-import { CREW_SHARE, POSTS } from './roster.js';
+import { CREW_SHARE } from './ledger.js';
+import { POSTS } from './roster.js';
 
 const $ = (id) => document.getElementById(id);
 const element = (tag, className, text = '') => {

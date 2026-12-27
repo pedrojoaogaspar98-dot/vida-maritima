@@ -1,4 +1,4 @@
-// Tripulação contratada da arte: quantos vão em cada posto, o que isso muda na faina e a parte que levam nas contas.
+// Tripulação contratada da arte: quantos vão em cada posto, e o que isso muda na faina.
 // O mínimo de cada posto é obrigatório.
 
 export const POSTS = [
@@ -11,9 +11,6 @@ export const POSTS = [
 ];
 
 const KEY = 'vida-maritima-tripulacao';
-export const CREW_SHARE = 40; // % da venda para os marinheiros: arte, dourado e cubas, sejam quantos forem
-const OFFICERS = 20;          // % da parte dos marinheiros: mestre, contramestre e arguleiros
-const MASTER = 35;            // % da parte dos oficiais: o mestre, que é o jogador
 
 function load() {
   let saved = null;
@@ -34,11 +31,6 @@ export function createRoster(improve = (effects) => effects) {
   return {
     counts,
     get total() { return Object.values(counts).reduce((sum, n) => sum + n, 0); },
-    /**
-     * De uma venda, em Kz: a parte do mestre, dentro dos 40% dos marinheiros, é a única que entra na conta do
-     * jogador. O resto divide-se por dentro, sem se mostrar.
-     */
-    masterShare: (sale) => Math.round((sale * CREW_SHARE * OFFICERS * MASTER) / 1e6),
     /** Muda um posto em um, sem sair do intervalo. */
     change(id, by) {
       const post = POSTS.find((p) => p.id === id);

@@ -10,8 +10,8 @@ const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
 const TURN_RATE = 0.6;         // rad/s
 const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte
-const FUEL_IDLE = 0.002;       // L/s
-const FUEL_FULL = 0.1;         // L/s (acelerado face à realidade, para se notar)
+const FUEL_IDLE = 0.01;        // L/s
+const FUEL_FULL = 0.5;         // L/s (acelerado face à realidade, para se notar)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
 const HALF_BEAM = 1.3;
 const COLLISION_RADIUS = 1.5;
@@ -46,6 +46,7 @@ export function createBoat(scene, { position, heading }, sun) {
     winchOn: false, // o guincho está a trabalhar (só aparência)
     thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js)
     fuel: FUEL_CAPACITY,
+    burnt: 0, // L gastos neste fotograma
     fuelCapacity: FUEL_CAPACITY,
     /** Força do motor, de 0 a 1. */
     get power() { return Math.abs(power); },
@@ -85,7 +86,8 @@ export function createBoat(scene, { position, heading }, sun) {
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
     const burn = throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
-    boat.fuel = Math.max(0, boat.fuel - burn * burden * boat.thirst * dt);
+    boat.burnt = Math.min(boat.fuel, burn * burden * boat.thirst * dt);
+    boat.fuel -= boat.burnt;
   }
 
   /** Afasta o casco (três círculos) dos retângulos sólidos do porto. */

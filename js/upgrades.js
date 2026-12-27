@@ -1,4 +1,4 @@
-// Material que o mestre compra com o seu dinheiro e fica para sempre: preços e o que cada um muda na faina.
+// Material que o mestre pede e o dono paga, com a parte dele das vendas. Fica para sempre: preços e o que cada um muda na faina.
 
 export const UPGRADES = [
   { id: 'winch', icon: '🪢', name: 'Peças do guincho', says: 'Fecha a rede mais depressa e encrava menos', price: 45000 },
@@ -13,11 +13,11 @@ export function createUpgrades(saved) {
   const pick = (id, better, normal) => (owned.has(id) ? better : normal);
   return {
     has: (id) => owned.has(id),
-    /** Compra, se ainda não o tem e o dinheiro chega. Devolve se comprou. */
-    buy(id, player) {
+    /** O dono compra, se ainda não há e o dinheiro dele chega. Devolve se comprou. */
+    buy(id, ledger) {
       const { price } = UPGRADES.find((upgrade) => upgrade.id === id);
-      if (owned.has(id) || player.money < price) return false;
-      player.money -= price;
+      if (owned.has(id) || ledger.cash < price) return false;
+      ledger.ownerPays(price);
       owned.add(id);
       return true;
     },

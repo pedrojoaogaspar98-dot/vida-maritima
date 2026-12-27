@@ -114,7 +114,7 @@
     <div class="day-end">
       <button id="day-start" class="go" type="button">☀️ DIA <small>só à sonda</small></button>
       <button id="day-night" class="go" type="button">🌙 NOITE <small>luz das cubas ou sonda</small></button>
-      <button id="day-shop" class="go" type="button">🛒 COMPRAR <small>material</small></button>
+      <button id="day-shop" class="go" type="button">🛒 PEDIR <small>material ao dono</small></button>
     </div>
   </dialog>
 
@@ -140,6 +140,13 @@
     </div>
   </dialog>
 
+  <dialog id="deal" class="cream" aria-labelledby="deal-title">
+    <h2 id="deal-title" tabindex="-1" autofocus>COMBINAR O VALOR</h2>
+    <ul id="deal-list"></ul>
+    <p>Sai da venda, antes da divisão.</p>
+    <button id="deal-go" class="go" type="button">SEGUIR</button>
+  </dialog>
+
   <dialog id="sale" class="cream" aria-labelledby="sale-title">
     <h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2>
     <p id="sale-manager" role="status"></p>
@@ -155,7 +162,7 @@
 
   <dialog id="accounts" class="cream" aria-labelledby="accounts-title">
     <h2 id="accounts-title" tabindex="-1" autofocus>CONTAS DA FAINA</h2>
-    <ul id="accounts-split"></ul>
+    <div class="accounts-body"><ul id="accounts-costs"></ul><ul id="accounts-split"></ul></div>
     <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
   </dialog>
 
@@ -203,6 +210,7 @@
       <ul>
         <li><b>Carreira:</b> começas como Mestre da Embarcação. As outras fases ainda estão fechadas.</li>
         <li><b>Tripulação:</b> escolhe quantos levas em cada posto. Mais gente trabalha melhor e a parte dos marinheiros é sempre 40%.</li>
+        <li><b>Combinar:</b> antes de sair, acerta o valor dos homens das cubas e do guincho. Se ofereceres pouco, recusam.</li>
         <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>
         <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo.</li>
         <li><b>Verificar:</b> toca na borracha e no poste.</li>
@@ -227,14 +235,15 @@
         <li><b>Cubas no lanço:</b> as que vão a reboque soltam o cabo e esperam fora do cerco. A que estava dentro, com a luz, apaga-a e sai à ginga quando o cerco fecha. Com a rede arrumada, volta sozinha para o lugar dela. Para a mudares, pára ao pé dela e toca em 🪢 LEVAR CUBA; depois larga-a onde quiseres. Na boia, vão as duas para a areia.</li>
         <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER. O gerente chama os compradores: cada um paga o seu preço e leva até um limite. Podes juntar vários lanços do mesmo dia. O que ninguém quiser, o gerente vende ao preço mais baixo.</li>
         <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
-        <li><b>Contas:</b> 40% da venda é para os marinheiros, que a repartem entre si. Na tua conta entra só a tua parte de mestre.</li>
+        <li><b>Contas:</b> da venda saem as despesas, 5% para o dourado e 10% para ti. Depois a dívida. Do que resta, 40% divide-se por todos os que foram ao mar, contigo: ganhas duas vezes.</li>
+        <li><b>Dívida:</b> num dia sem venda, o dono adianta as despesas. Abatem-se 50 mil por cada 500 mil que ficam.</li>
         <li><b>Semana:</b> trabalha-se de segunda a sábado e o domingo é folga. O peixe vende-se todo no dia em que é pescado: só com o dourado vazio podes acabar o dia, nas contas ou, amarrado à boia, em 🌙 TERMINAR O DIA.</li>
         <li><b>Lobá:</b> na segunda leva-se o material para os barcos (motores, bidões, salva-vidas, sonda e mangueiras); no sábado, depois das vendas, guarda-se. Os geradores e as luzes só saem para a primeira pesca de noite da semana.</li>
         <li><b>Avarias:</b> com a rede rasgada continuas a pescar, mas apanhas menos: 30% com um rasgão, 50% com dois ou mais. Conserta-a quando quiseres, na boia e com o peixe vendido, em 🔧 CONSERTAR A REDE: vai no dourado até à beira e no carro até à lobá, e volta pelo mesmo caminho. O guincho avariado conserta-se assim que se chega. Quem falta ao conserto fica de castigo em terra, sem percentagem.</li>
-        <li><b>Material:</b> de manhã, em 🛒 COMPRAR, gastas o teu dinheiro em peças do guincho, motor, luzes, sonda e pano. Fica para sempre.</li>
-        <li><b>Renda:</b> a lobá, onde se guarda o material, custa 15.000 Kz por mês.</li>
+        <li><b>Material:</b> de manhã, em 🛒 PEDIR, o dono compra peças do guincho, motor, luzes, sonda e pano, com a parte dele das vendas. Fica para sempre.</li>
+        <li><b>Dono:</b> paga também o conserto e a renda da lobá. Nada disso sai do teu dinheiro.</li>
         <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
-        <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Custa 250 Kz por litro.</li>
+        <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Cada litro custa 300 Kz e sai da venda. De manhã os bidões estão cheios.</li>
         <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia. Um lanço a meio perde-se. Para recomeçar, vai a Opções.</li>
         <li><b>Posição:</b> o jogo está sempre deitado.</li>
         <li><b>Pausa:</b> toca em ⏸, por baixo do ecrã inteiro. Se saíres do jogo ou te ligarem, ele pára sozinho.</li>

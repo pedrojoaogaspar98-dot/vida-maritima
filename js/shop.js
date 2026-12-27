@@ -1,4 +1,4 @@
-// Ecrã do material: de manhã, o mestre gasta o seu dinheiro. Cada compra pede dois toques.
+// Ecrã do material: de manhã, o mestre pede e o dono paga, se já tiver que chegue. Cada pedido são dois toques.
 import { UPGRADES } from './upgrades.js';
 import { formatNumber } from './hud.js';
 
@@ -11,7 +11,7 @@ const element = (tag, className, text = '') => {
 };
 
 /** onBuy: comprou-se alguma coisa. */
-export function createShop(upgrades, player, onBuy) {
+export function createShop(upgrades, ledger, onBuy) {
   const dialog = $('shop');
   let sure = null; // à espera do segundo toque
 
@@ -25,7 +25,7 @@ export function createShop(upgrades, player, onBuy) {
       if (sure !== id) sure = id;
       else {
         sure = null;
-        if (upgrades.buy(id, player)) onBuy();
+        if (upgrades.buy(id, ledger)) onBuy();
       }
       refresh();
     });
@@ -35,11 +35,12 @@ export function createShop(upgrades, player, onBuy) {
   });
 
   function refresh() {
-    $('shop-money').textContent = `Tens ${formatNumber(player.money)} Kz`;
+    const waits = rows.some(({ id }) => !upgrades.has(id)) && !rows.some(({ id, price }) => !upgrades.has(id) && price <= ledger.cash);
+    $('shop-money').textContent = `O dono tem ${formatNumber(ledger.cash)} Kz${waits ? '. Diz para esperares' : ''}`;
     for (const { id, name, price, button } of rows) {
       const owned = upgrades.has(id);
-      button.disabled = owned || player.money < price;
-      button.textContent = owned ? '✓ Tens' : sure === id ? 'COMPRAR?' : `${formatNumber(price)} Kz`;
+      button.disabled = owned || ledger.cash < price;
+      button.textContent = owned ? '✓ Já há' : sure === id ? 'PEDIR?' : `${formatNumber(price)} Kz`;
       button.classList.toggle('sure', sure === id);
       button.classList.toggle('owned', owned);
       button.setAttribute('aria-label', `${name}: ${button.textContent}`);

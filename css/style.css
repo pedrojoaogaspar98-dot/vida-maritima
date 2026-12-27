@@ -747,15 +747,30 @@ button {
 }
 
 /* Contas da faina */
-#accounts ul { margin: 0 0 8px; padding: 0; border: 2px solid #a9c8ee; border-radius: 12px; background: #fff; list-style: none; }
-#accounts li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; font-size: 14px; }
+#accounts { width: min(720px, calc(100vw - 16px)); }
+.accounts-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+#accounts ul { display: flex; flex-direction: column; margin: 0; padding: 0; border: 2px solid #a9c8ee; border-radius: 12px; background: #fff; list-style: none; overflow: hidden; }
+#accounts li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; font-size: 14px; line-height: 1.2; }
 #accounts li + li { border-top: 1px solid #d8e6f7; }
 #accounts b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-#accounts-split li { font-size: 17px; }
-#accounts-split .owner { border-radius: 0 0 10px 10px; background: #2c861a; color: #fff; font-size: 19px; }
+#accounts .total { background: #e3eefb; font-weight: 700; }
+#accounts .owner { margin-top: auto; padding: 6px 10px; background: #2c861a; color: #fff; font-size: 17px; }
 @media (orientation: landscape) and (max-height: 520px) {
-  #accounts-split li { padding: 5px 10px; }
+  #accounts { padding: 6px 10px; }
+  #accounts h2 { margin-bottom: 5px; padding: 1px 16px; font-size: 17px; }
+  #accounts .two button { height: 44px; }
 }
+
+@media (max-height: 330px) {
+  #accounts li { padding: 2px 8px; font-size: 13px; }
+  #accounts .owner { padding: 3px 8px; font-size: 16px; }
+}
+
+/* Valor a combinar com os homens das cubas e do guincho */
+#deal { width: min(640px, calc(100vw - 16px)); }
+#deal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#deal p { margin: 8px 0; font-size: 14px; text-align: center; }
+.deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
 body.ashore :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
@@ -811,7 +826,7 @@ body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #b
 .shop-buy:disabled { background: #d5dde8; color: #4d5b70; }
 .shop-buy.owned:disabled { background: #dff5d6; color: #22641a; }
 .shop-end { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
-#shop-money { margin: 0; font-size: 18px; font-weight: 800; text-align: center; }
+#shop-money { margin: 0; font-size: 16px; line-height: 1.15; font-weight: 800; text-align: center; }
 #day-number { margin: 0; font-weight: 700; text-align: center; }
 #day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
 #day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }

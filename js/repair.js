@@ -10,7 +10,7 @@ const PUNISHMENT = 2;       // dias em terra, depois do dia da falta
 const $ = (id) => document.getElementById(id);
 
 /** onCrew: a tripulação a bordo mudou. */
-export function createRepair({ mending, faults, roster, player, onCrew }) {
+export function createRepair({ mending, faults, roster, ledger, onCrew }) {
   const [panel, title, list, hint, bar, fill, mend, next] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'loba-progress', 'loba-bar', 'loba-mend', 'loba-next'].map($);
   const hold = createHoldButtons(['loba-mend']);
   let after = null;   // o que vem a seguir; null: fechado
@@ -31,9 +31,8 @@ export function createRepair({ mending, faults, roster, player, onCrew }) {
   function finish() {
     faults.mend(task.id);
     if (task.cost) {
-      const paid = Math.min(task.cost, player.money);
-      player.money -= paid;
-      notes.push(`${task.done}. Peças: ${formatNumber(paid)} Kz.`);
+      ledger.ownerPays(task.cost);
+      notes.push(`${task.done}. O dono pagou as peças: ${formatNumber(task.cost)} Kz.`);
     } else notes.push(`${task.done}.`);
     queue.shift();
     hold.drop();

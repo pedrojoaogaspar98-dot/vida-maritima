@@ -7,9 +7,10 @@ const $ = (id) => document.getElementById(id);
 /**
  * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
+ * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, player, roster, hiring, carry, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, ledger, roster, hiring, deal, carry, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -25,10 +26,12 @@ export function createWeek({ calendar, player, roster, hiring, carry, canEnd, on
     const lines = [];
     for (const { who } of back) lines.push(`Acabou o castigo do homem ${who}.`);
     for (const { who, left } of roster.grounded) lines.push(`De castigo em terra: homem ${who}${left ? `, até ${left === 1 ? 'amanhã' : `daqui a ${left} dias`}` : ', último dia'}.`);
-    const rent = calendar.payRent(player);
-    if (rent?.owed) lines.push(`Renda da lobá: pagaste ${formatNumber(rent.paid)} Kz e ficaste a dever ${formatNumber(rent.owed)} Kz.`);
-    else if (rent) lines.push(`Renda da lobá paga: ${formatNumber(rent.paid)} Kz.`);
-    else if (calendar.monday) lines.push(`Renda da lobá: ${formatNumber(RENT)} Kz por mês. Paga-se daqui a ${calendar.rentIn} semana${calendar.rentIn > 1 ? 's' : ''}.`);
+    if (ledger.advanced > 0) lines.push(`Não houve venda: o dono adiantou ${formatNumber(ledger.advanced)} Kz de despesas.`);
+    if (ledger.debt > 0) lines.push(`Dívida ao dono: ${formatNumber(ledger.debt)} Kz. Abate-se nas vendas.`);
+    if (calendar.rentDue()) {
+      ledger.ownerPays(RENT);
+      lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
+    }
     if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Trabalha-se até sábado.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
     if (!lines.length) lines.push('Novo dia, novo cardume.');
@@ -62,7 +65,10 @@ export function createWeek({ calendar, player, roster, hiring, carry, canEnd, on
     $(id).addEventListener('click', () => {
       calendar.night = night;
       card.close();
-      hiring.open(sail);
+      hiring.open(() => deal.open(night, (agreed) => {
+        ledger.openDay(night, agreed);
+        sail();
+      }));
     });
   }
   card.addEventListener('cancel', (event) => event.preventDefault());
@@ -71,6 +77,7 @@ export function createWeek({ calendar, player, roster, hiring, carry, canEnd, on
     end.hidden = true;
     open = true;
     const sleep = () => {
+      ledger.closeDay();
       calendar.next();
       back = roster.nextDay();
       onMoor();
