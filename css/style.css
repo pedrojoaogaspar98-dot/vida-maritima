@@ -401,6 +401,7 @@ button {
   white-space: nowrap;
   pointer-events: none;
 }
+#order.quiet { visibility: hidden; }
 #order.ok { border-color: #9be08a; background: #1f7a2c; }
 #order.bad { border-color: #ffb09a; background: #a8301c; }
 @media (orientation: landscape) {
@@ -749,6 +750,9 @@ button {
 #sale-end.plain { background: #1767cf; }
 @media (orientation: landscape) and (max-height: 520px) {
   #btn-sale { top: calc(120px + var(--safe-t)); }
+  /* No mar o ARREIA! está sempre no lugar dele: o VENDER passa para cima. */
+  body:has(#btn-launch:not([hidden])) #btn-sale { top: calc(68px + var(--safe-t)); }
+  body:has(#btn-launch:not([hidden])):has(#btn-sale:not([hidden])) #notice { left: calc(206px + var(--safe-l)); }
   #sale { width: min(720px, calc(100vw - 16px)); padding: 6px 10px 0; }
   #sale h2 { margin-bottom: 5px; padding: 1px 16px; font-size: 17px; }
   #sale #sale-fish { grid-template-columns: repeat(4, 1fr); }
@@ -792,8 +796,8 @@ button {
 .deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {

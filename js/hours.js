@@ -20,7 +20,7 @@ export function createHours(clock) {
       back = onBack;
       const { name, travel } = clock.area;
       $('hours-where').textContent = `O peixe está a morrer ${name}: ${travel} hora${travel > 1 ? 's' : ''} de viagem.`;
-      $('hours-until').textContent = night ? 'Escurece pelas 18:30. Volta-se às 7 da manhã.' : 'Volta-se às 17 horas.';
+      $('hours-until').textContent = night ? 'Escurece pelas 18:30. Costuma-se voltar às 7 da manhã.' : 'Costuma-se voltar às 17 horas.';
       list.replaceChildren(...EMBARK[night ? 'night' : 'day'].map((hour) => {
         const button = document.createElement('button');
         button.type = 'button';

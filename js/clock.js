@@ -44,10 +44,8 @@ export function createClock(night, saved) {
     get hour() { return hour; },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
-    /** Ainda há noite pela frente: vale a pena largar as cubas. */
-    get nightAhead() { return hour < 24 || isDark(hour); },
     get home() { return HOME[kind()]; },
-    /** Já não se larga a rede: é hora de voltar. */
+    /** Já passa da hora a que se costuma voltar. */
     get late() { return hour >= HOME[kind()]; },
     get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100 }; },
     /** De manhã sabe-se onde está a morrer o peixe; é o mesmo o dia todo. */

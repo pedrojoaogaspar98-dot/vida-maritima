@@ -7,8 +7,14 @@ export function createOrder() {
   return {
     show() { box.hidden = false; },
     hide() { box.hidden = true; },
+    /** Nada a dizer: a frase desaparece até à próxima. */
+    quiet() {
+      box.classList.add('quiet');
+      text.textContent = '';
+    },
     /** tone: '' (normal), 'ok' (verde) ou 'bad' (vermelho, com um toque de vibração). */
     say(words, sign, tone = '') {
+      box.classList.remove('quiet');
       if (text.textContent !== words) {
         text.textContent = words;
         if (tone === 'bad') {

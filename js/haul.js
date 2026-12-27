@@ -30,10 +30,10 @@ const TIES = [[1.5, 1.6], [-2.7, -2.5], [0.4, 0.4], [-0.8, -0.8], [-1.9, -1.9]];
 
 /** Arrumação do convés, por ordem; seconds com o botão premido. */
 const TIDY = [
-  { ids: ['net'], seconds: 5, name: 'Boias e pano', say: 'Boias de um lado, pano em camadas' },
-  { ids: ['rings'], seconds: 6, name: 'Argolas', say: 'Chumbo e argolas a bombordo' },
-  { ids: ['line', 'coil'], seconds: 3.5, name: 'Cabos', say: 'Cabo na caixa, artinida na pistola' },
-  { ids: ['rail'], seconds: 2.5, name: 'Atritos', say: 'Safa os pontos de atrito' },
+  { ids: ['net'], seconds: 5, name: 'Boias e pano' },
+  { ids: ['rings'], seconds: 6, name: 'Argolas' },
+  { ids: ['line', 'coil'], seconds: 3.5, name: 'Cabos' },
+  { ids: ['rail'], seconds: 2.5, name: 'Atritos' },
 ];
 
 const TIDY_TIME = TIDY.reduce((sum, { seconds }) => sum + seconds, 0); // com a tripulação mínima
@@ -253,7 +253,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }
     if (bag <= 0 && scoop === 0) {
       go('release');
-      tell(full ? 'Dourado cheio! Solta o resto' : 'Peixe todo no dourado!', full ? '!' : '✓', 'ok');
+      tell(full ? 'Dourado cheio! O resto solta-se vivo' : 'Peixe todo no dourado!', full ? '!' : '✓', 'ok');
     }
     return undefined;
   }
@@ -304,21 +304,15 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       return order.say(time % 3 < 1.6 ? active.warn : active.fix, '!', 'bad');
     }
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
-    const step = TIDY[tidy.findIndex((t) => t < 1)];
-    if (stage === 'haul' && tense) return order.say('Muito peso: pára e alivia!', '!', 'bad');
-    if (stage === 'haul' && whole >= HEAVY && share > 0.5) return order.say('Saco pesado: ala aos poucos', '⇊', 'ok');
+    if (stage === 'haul' && tense) return order.say('Muito peso: o saco vai rasgar!', '!', 'bad');
+    if (stage === 'haul' && whole >= HEAVY && share > 0.5) return order.say('Saco pesado', '⇊', 'ok');
     if (stage === 'laden') {
-      if (strain > 0.1 && Math.abs(boat.speed) > CREEP) return order.say('Devagar: o saco rasga!', '▼', 'bad');
-      if (hold.fish === 0 && dourado.moored) return order.say('Pára: o dourado vem buscar o resto', '■', 'ok');
-      return dourado.moored ? order.say('Vende o peixe: o dourado volta', '💰', 'ok') : order.say('Leva o saco cheio, devagar', '⚓', 'ok');
+      if (strain > 0.1 && Math.abs(boat.speed) > CREEP) return order.say('Depressa de mais: o saco vai rasgar!', '!', 'bad');
+      return hold.fish === 0 && dourado.moored ? order.say('Dourado vazio, à espera na beira', '⚓', 'ok') : order.say('Saco cheio a bombordo', '⚓');
     }
-    if (stage === 'release' && bag > 0) return order.say('Dourado cheio: solta a espia', '⚓');
-    if (stage === 'haul') return order.say(dourado.called ? 'O dourado vem aí. Ala!' : 'Ala a rede, em camadas', '⇊', 'ok');
-    if (stage === 'couple') return dourado.beside ? order.say('Dourado encostado: passa a espia', '⚓', 'ok') : order.say('Aguenta: o dourado vai encostar', '⚓');
-    if (stage === 'transfer') return order.say(scoop > 0 ? 'Aos poucos, sem esmagar o peixe' : 'Tira o peixe e arruma a rede', '🐟', 'ok');
-    if (stage === 'release') return order.say('Cova vazia: solta a espia', '⚓');
-    if (stage === 'last') return order.say(share < 1 ? 'Mete o saco dentro' : step?.say ?? 'Rede arrumada', step ? '⇊' : '✓', 'ok');
-    return order.say('Convés arrumado e safo', '✓', 'ok');
+    if (stage === 'couple' || (stage === 'haul' && dourado.called)) return dourado.beside ? order.say('Dourado encostado', '⚓', 'ok') : order.say('O dourado vem aí', '⚓');
+    if (stage === 'release') return order.say(bag > 0 ? 'Dourado cheio' : 'Cova vazia', '⚓');
+    return stage === 'done' ? order.say('Convés arrumado e safo', '✓', 'ok') : order.quiet();
   }
 
   /** Botões de cada etapa: [título, legenda] ou nada. */
@@ -462,7 +456,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       const k = smooth(clamp01(share / 0.35));
       const left = whole ? bag / whole : 0;
       if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(9, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
-      else search.keep(false);
+      else if (whole > 0) search.keep(false); // num lanço vazio, longe do cardume, ele continua onde estava
       const packed = smooth(clamp01((share - 0.5) / 0.35));
       if (packed > 0 && Math.random() < 5 * left * dt) play('splash', 0.7, loop, 30); // o peixe bate-se no saco
       if (packed > 0 && bag > 0) fish.drawCova(dt, loop, boat.heading, packed * Math.min(1, 0.12 + left) * clamp01(0.35 + bag / 20));

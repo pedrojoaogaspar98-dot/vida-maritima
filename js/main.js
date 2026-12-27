@@ -234,7 +234,7 @@ function start() {
   if (saved) calendar.restore(saved.calendar);
   calendar.night ||= PREPARED_NIGHT;
   const clock = createClock(() => calendar.night, saved?.clock);
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night, clock, upgrades);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, upgrades);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
@@ -256,7 +256,6 @@ function start() {
     });
   };
 
-  const launchButton = document.getElementById('btn-launch');
   const loba = createLoba(scene, beach.groundAt);
   const store = createStore(scene, loba);
   store.restore(saved?.lightsOut);
@@ -307,7 +306,7 @@ function start() {
     hold,
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
-    canSell: () => (free() || haul.laden) && !week.open && !repair.open && !netway.open && launchButton.hidden,
+    canSell: () => (free() || haul.laden) && !week.open && !repair.open && !netway.open,
     onSold: (sales, left) => accounts.settle(sales, left, haul.laden ? haul.bag : 0),
   });
 
@@ -385,9 +384,8 @@ function start() {
       haul?.update(dt);
     }
     if (tow && !selling) {
-      if (launch.open && search.light) tow.drift(search.light, search.shoal.x, search.shoal.z);
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !launch.idle ? 'closed' : '';
-      tow.update(dt, { moored: mooring.tied, lance, light: haul.trips ? null : search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
@@ -397,7 +395,7 @@ function start() {
       const hours = clock.update(dt, Math.hypot(boat.position.x - x, boat.position.z - z));
       ledger.burn(boat.spend(hours * TRAVEL_FUEL));
       const soon = clock.hour > clock.home - 1 && !clock.late;
-      if (soon && !warned) hud.showMessage(`Falta uma hora: às ${clock.home % 24} volta-se`, true);
+      if (soon && !warned) hud.showMessage(`Falta uma hora para as ${clock.home % 24}`, true);
       warned = soon;
     }
     sale?.update(dt);
