@@ -64,7 +64,8 @@
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
-  - **Rede rasgada:** não impede a pesca, mas apanha menos: 30% com um rasgão, 50% com dois ou mais. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia.
+  - **Rede rasgada:** não impede a pesca, mas apanha menos: 30% com um rasgão, 50% com dois ou mais. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia e o dourado vazio (o peixe vende-se antes, porque a rede vai no lugar dele).
+  - **Caminho da rede (feito):** os marinheiros vão no dourado até à arte e passam a rede para ele, que a traz à beira. Tiram-na, em fila, para um carro de caixa aberta, que a leva à lobá. Consertada, volta pelo mesmo caminho. É sempre com luz do dia, e PASSAR salta a viagem. A meio não se perde nada: ao voltar ao jogo a rede está na arte, rasgada se ainda não foi consertada.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. Custa 5.000 Kz de peças.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40% como os outros, sem conta separada, e não se contratam.
@@ -77,8 +78,6 @@
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e volta à ginga para a popa da arte, onde se prende no fim da alagem. A outra fica no mar, com a luz acesa.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, castigos, se é dia ou noite, se as luzes já saíram da lobá e se a arte já está preparada. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
-- **Regras decididas pelo utilizador, ainda por fazer** (um lote de cada vez; onde contrariam o que está acima, valem estas):
-  - **Caminho da rede no conserto:** os marinheiros vão à arte e passam a rede para o dourado, que a traz à beira. Tiram-na para o carro, que a leva à lobá. Consertada, volta pelo mesmo caminho.
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
@@ -201,6 +200,9 @@
 - `js/store.js`: ecrã de levar e guardar o material
 - `js/faults.js`: o que está por consertar
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
+- `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara
+- `js/bundle.js`: a rede fora da água: monte no dourado ou no carro e pano a passar de mão em mão
+- `js/truck.js`: carros na praia: o do fresco, fechado, e o da rede, de caixa aberta
 - `js/mending.js`: o quintal em dia de conserto: rede aberta com o rombo, guincho no cavalete e homens
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá

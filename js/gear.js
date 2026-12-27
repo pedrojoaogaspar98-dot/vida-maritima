@@ -503,8 +503,8 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     },
     /** Monte torto, em rad. */
     skew(angle) { for (const mesh of netMeshes) mesh.rotation.z = angle; },
-    /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem do varão e o cabo sai da caixa. */
-    pay(share, ringsOut = 0) {
+    /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem do varão e o cabo sai da caixa. line: parte do cabo que saiu. */
+    pay(share, ringsOut = 0, line = share) {
       paid = share;
       const left = Math.max(0.04, 1 - share);
       for (const mesh of netMeshes) {
@@ -513,10 +513,10 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
         mesh.setEnabled(share < 0.98 && !(share > 0 && mesh.material === mats.rope));
       }
       rings.leave(ringsOut, left, state.rings.time < 1);
-      for (const mesh of parts.line.shackle) mesh.setEnabled(share === 0);
+      for (const mesh of parts.line.shackle) mesh.setEnabled(line === 0);
       const [coil] = parts.coil.meshes;
-      coil.scaling.y = 1 - 0.8 * share;
-      coil.position.y = box.floor * 0.8 * share;
+      coil.scaling.y = 1 - 0.8 * line;
+      coil.position.y = box.floor * 0.8 * line;
     },
     update(dt) {
       const moving = Object.keys(parts).filter((id) => state[id].time < state[id].target);

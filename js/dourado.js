@@ -318,6 +318,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     position.z += Math.cos(heading) * pace * dt;
     const arte = host();
     if (Math.hypot(position.x - arte.position.x, position.z - arte.position.z) < GONE && position.x < home.x - 12) return;
+    land();
+  }
+
+  function land() {
     position.copyFrom(home);
     speed.x = speed.z = 0;
     heading = seaward;
@@ -347,10 +351,12 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     get called() { return mode === 'coming' || mode === 'beside'; },
     get moored() { return mode === 'moored'; },
     get beside() { return mode === 'beside'; },
-    /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele. */
-    call(arte) {
+    /** Homens do salabardo a bordo; não vão quando ele leva a rede. */
+    unloaders: true,
+    /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele; done: parte da viagem já feita. */
+    call(arte, done = 0) {
       host = arte;
-      trip = 0;
+      trip = done;
       sail('coming');
     },
     leave() {
@@ -358,6 +364,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       trip = pace = 0;
       mode = 'leaving';
     },
+    /** Já na beira, seguro pelo cabo. */
+    land() { if (mode !== 'moored') land(); },
     /** boxes: caixas de peixe a bordo. */
     setLoad(boxes) {
       load = Math.min(1, boxes / FULL_BOXES);
@@ -382,7 +390,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
       pile.update(dt);
-      const near = BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
+      const near = this.unloaders && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
       men.show(near);
       if (near) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;

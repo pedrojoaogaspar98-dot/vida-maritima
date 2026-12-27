@@ -2,6 +2,7 @@
 // de mão em mão, da popa do dourado até ao monte na areia. Só se constrói na primeira venda.
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
+import { buildTruck } from './truck.js';
 
 const CHAIN = 5;          // homens a passar caixas
 const GAP = 1.3;          // m entre eles
@@ -77,46 +78,6 @@ function createCrates(scene, most) {
   };
 }
 
-/** Carro do fresco: cabina azul e caixa branca fechada, sem marca. A frente é +z. */
-function buildTruck(scene, [x, y, z], turn) {
-  const make = BABYLON.MeshBuilder;
-  const node = new BABYLON.TransformNode('truck', scene);
-  const groups = new Map();
-  const add = (hex, mesh, px, py, pz) => {
-    mesh.position.set(px, py, pz);
-    if (!groups.has(hex)) groups.set(hex, []);
-    groups.get(hex).push(mesh);
-    return mesh;
-  };
-  const box = (hex, width, height, depth, px, py, pz) => add(hex, make.CreateBox('truck', { width, height, depth }, scene), px, py, pz);
-  box('#eef1f0', 2.05, 2.0, 3.7, 0, 1.95, -0.95);
-  box('#2f7fb8', 2.09, 0.22, 3.74, 0, 1.4, -0.95);
-  box('#30343c', 1.7, 0.2, 5.6, 0, 0.78, 0);
-  box('#2467a8', 1.95, 1.0, 1.6, 0, 1.3, 1.85);
-  const top = box('#2467a8', 1.85, 0.8, 1.25, 0, 2.15, 1.7);
-  top.scaling.y = 1;
-  box('#1b262e', 1.65, 0.58, 0.04, 0, 2.16, 2.33);
-  for (const side of [-1, 1]) {
-    box('#1b262e', 0.04, 0.5, 0.8, side * 0.93, 2.16, 1.75);
-    box('#f6eec2', 0.3, 0.2, 0.05, side * 0.7, 1.2, 2.66);
-    for (const wz of [1.75, -1.7]) {
-      add('#17181a', make.CreateCylinder('wheel', { diameter: 0.86, height: 0.28, tessellation: 18 }, scene), side * 0.86, 0.43, wz).rotation.z = PI / 2;
-      add('#a9b1b5', make.CreateCylinder('hub', { diameter: 0.4, height: 0.3, tessellation: 12 }, scene), side * 0.86, 0.43, wz).rotation.z = PI / 2;
-    }
-  }
-  box('#30343c', 1.95, 0.2, 0.12, 0, 0.75, 2.68);
-  const meshes = [...groups].map(([hex, parts]) => {
-    const mesh = BABYLON.Mesh.MergeMeshes(parts, true);
-    mesh.material = plain(scene, `truck-${hex}`, hex);
-    mesh.parent = node;
-    mesh.isPickable = false;
-    return mesh;
-  });
-  node.position.set(x, y, z);
-  node.rotation.y = turn;
-  return { node, meshes };
-}
-
 /** stern: onde fica a popa do dourado, na beira. */
 export function createYard(scene, { stern }, groundAt) {
   const root = new BABYLON.TransformNode('yard', scene);
@@ -159,8 +120,10 @@ export function createYard(scene, { stern }, groundAt) {
   const crates = createCrates(scene, along * deep * high + CHAIN + 2);
   crates.mesh.parent = root;
   const truckAt = [stern.x + 15.5, stern.z + 6.5];
-  const truck = buildTruck(scene, [truckAt[0], groundAt(...truckAt) + 0.02, truckAt[1]], -PI * 0.62);
-  truck.node.parent = root;
+  const truck = buildTruck(scene);
+  truck.position.set(truckAt[0], groundAt(...truckAt) + 0.02, truckAt[1]);
+  truck.rotation.y = -PI * 0.62;
+  truck.parent = root;
 
   /** Sítio de cada caixa do monte: de baixo para cima. */
   function stacked(i) {

@@ -22,6 +22,7 @@ import { createCalendar } from './calendar.js';
 import { createLoba } from './loba.js';
 import { createFaults } from './faults.js';
 import { createMending } from './mending.js';
+import { createNetway } from './netway.js';
 import { createRepair } from './repair.js';
 import { createTow } from './tow.js';
 import { createStore } from './store.js';
@@ -255,10 +256,14 @@ function start() {
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
   // A rede rasgada só se conserta quando o jogador decide, com a arte na boia.
   const mendButton = document.getElementById('btn-mend');
-  const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
-  mendButton.addEventListener('click', () => { if (canMendNet()) repair.start('net', () => {}); });
+  const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.moored && hold.fish === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
+  // Vai no dourado e no carro até à lobá e, consertada, volta pelo mesmo caminho.
+  const netway = createNetway({ scene, boat, dourado, spot: beach.douradoSpot, gate: loba.spot, groundAt: beach.groundAt, onCut: () => fade() });
+  mendButton.addEventListener('click', () => {
+    if (canMendNet()) netway.bring(() => repair.start('net', () => netway.takeBack()));
+  });
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
-  const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open;
+  const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const week = SAILING ? null : createWeek({
     calendar,
     player,
@@ -282,7 +287,7 @@ function start() {
     hold,
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
-    canSell: () => free() && !week.open && !repair.open && launchButton.hidden,
+    canSell: () => free() && !week.open && !repair.open && !netway.open && launchButton.hidden,
     onSold: (sales, left) => accounts.settle(sales, left),
   });
 
@@ -315,11 +320,11 @@ function start() {
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
     const selling = Boolean(sale?.open || accounts.open || repair.open); // enquanto se vende, a arte e o cardume esperam
-    const place = repair.open ? mending : store.open ? loba : selling ? yard : null;
+    const place = repair.open ? mending : netway.open ? netway : store.open ? loba : selling ? yard : null;
     if (place !== ashore) {
       if (ashore === yard) yard?.hide();
       ashore = place;
-      document.body.classList.toggle('inland', ashore === loba || ashore === mending);
+      document.body.classList.toggle('inland', ashore === loba || ashore === mending || ashore === netway);
       fade();
     }
     // A noite é só no mar: a preparação, a lobá e a venda são com luz do dia.
@@ -331,7 +336,7 @@ function start() {
       seine?.setNight(dark);
       fade();
     }
-    const waiting = selling || Boolean(week?.open);
+    const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = launch ? launch.drive(given) : given;
     if (!selling) {
@@ -339,6 +344,7 @@ function start() {
       mooring.update(dt, input, ocean);
     }
     dourado.update(dt);
+    netway.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
     else if (ashore) chase.stand(ashore.view(engine.getAspectRatio(chase.camera) < 1));
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
@@ -366,7 +372,7 @@ function start() {
     repair.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
-    ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : loba.spot) : undefined);
+    ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway ? netway.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: `${dark ? '🌙 ' : ''}${calendar.short}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);

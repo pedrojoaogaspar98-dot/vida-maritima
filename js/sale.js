@@ -173,7 +173,7 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
     dialog.showModal();
     dialog.scrollTop = 0;
   }
-  skip.addEventListener('click', () => yard().skip());
+  skip.addEventListener('click', () => { if (stage === 'unloading') yard().skip(); });
   end.addEventListener('click', close);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
