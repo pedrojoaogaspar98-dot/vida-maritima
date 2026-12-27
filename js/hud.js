@@ -62,6 +62,7 @@ export function createHud() {
       message = { text, ok, until: performance.now() + MESSAGE_TIME };
     },
 
+    /** day: ícone e dia, com a hora quando a há. */
     update(state) {
       const ratio = state.fuel / state.fuelCapacity;
       setText(speed, state.knots.toFixed(1).replace('.', ','));

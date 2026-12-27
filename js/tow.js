@@ -41,6 +41,7 @@ export function createTow(scene, boat, ocean, ashore) {
   let train = [];     // as que vão a reboque, por ordem a partir da arte
   let time = 0;
   let rigged = false; // levam o gerador e as luzes
+  let dark = false;   // já escureceu: só então se acendem
 
   const ofBoat = (side, ahead) => {
     const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
@@ -197,7 +198,7 @@ export function createTow(scene, boat, ocean, ashore) {
       const cuba = cubas.find(({ state }) => state === 'back');
       return cuba ? { blocked: Math.hypot(cuba.place.x - boat.position.x, cuba.place.z - boat.position.z) < AROUND } : null;
     },
-    shining: (cuba) => cuba.state === 'post' && cuba.time > SETTLING,
+    shining: (cuba) => dark && cuba.state === 'post' && cuba.time > SETTLING,
     /** A última do reboque, que é a primeira a largar-se. */
     get next() { return train.at(-1) ?? null; },
     /** Larga a última do reboque, que fica fixa onde está. */
@@ -213,9 +214,10 @@ export function createTow(scene, boat, ocean, ashore) {
     /**
      * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair), 'closed' (cerco fechado) ou
      * 'laden' (a arte leva o saco cheio).
-     * light: a cuba que tem o peixe; blinking: a chamar a arte. night: levam gerador e luzes. eye: a câmara.
+     * light: a cuba que tem o peixe; blinking: a chamar a arte. night: levam gerador e luzes. isDark: já escureceu. eye: a câmara.
      */
-    update(dt, { moored, lance, light, blinking, night, eye }) {
+    update(dt, { moored, lance, light, blinking, night, isDark, eye }) {
+      dark = isDark;
       time += dt;
       if (rigged !== night) {
         rigged = night;
@@ -259,7 +261,7 @@ export function createTow(scene, boat, ocean, ashore) {
         if (cuba.state !== 'shore') float(cuba);
         block(cuba);
         const calling = blinking && cuba === light;
-        const lit = cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
+        const lit = dark && cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
         cuba.lamps.update(lit, eye);
         ocean.setLamp(cuba.index, cuba.x, cuba.z, lit ? 1 : 0);
       }

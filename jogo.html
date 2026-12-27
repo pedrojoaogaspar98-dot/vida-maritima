@@ -25,7 +25,7 @@
     </div>
     <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
     <div class="stat stat-fish"><span class="value">🐟 <b id="hud-fish">0</b> <span id="hud-unit">cx</span></span></div>
-    <div class="stat stat-fish"><span class="value">📅 <b id="hud-day">Seg</b></span></div>
+    <div class="stat stat-fish"><span class="value"><b id="hud-day">Seg</b></span></div>
   </div>
   <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
   <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
@@ -140,6 +140,14 @@
     </div>
   </dialog>
 
+  <dialog id="hours" class="cream" aria-labelledby="hours-title">
+    <h2 id="hours-title" tabindex="-1" autofocus>HORA DE EMBARQUE</h2>
+    <p id="hours-where"></p>
+    <div id="hours-list"></div>
+    <p id="hours-until"></p>
+    <button id="hours-back" type="button">VOLTAR</button>
+  </dialog>
+
   <dialog id="deal" class="cream" aria-labelledby="deal-title">
     <h2 id="deal-title" tabindex="-1" autofocus>COMBINAR O VALOR</h2>
     <ul id="deal-list"></ul>
@@ -220,6 +228,8 @@
         <li><b>Olhar à volta:</b> arrasta o dedo no mar.</li>
         <li><b>Dia ou noite:</b> escolhes todas as manhãs. ☀️ De dia pesca-se só à sonda, e as cubas vão a reboque sem gerador nem luz. 🌙 De noite pesca-se com a luz das cubas ou só à sonda.</li>
         <li><b>Sonda:</b> passa devagar junto dos sinais. Os ecos passam de verde a laranja e a vermelho quando te aproximas do peixe. A sonda não diz nada: lê o sinal. Mancha vermelha, grossa e junta é cardume; ecos soltos, em várias funduras, é peixe espalhado. Só se larga a rede com sinal forte.</li>
+        <li><b>Hora de embarque:</b> és tu que a dás. De noite, 14, 15 ou 16 horas; de dia, 6 ou 7. Com o peixe longe, a viagem é maior: sai mais cedo. Às 7 da manhã (de dia, às 17) volta-se e já não se larga a rede.</li>
+        <li><b>Escurecer:</b> as luzes das cubas só se acendem com o escuro, pelas 18:30. Antes disso, pesca-se à sonda.</li>
         <li><b>Peixe espalhado:</b> não dá sinal no mar nem aparece no mapa: só a sonda o encontra, de dia e de noite. Dá menos caixas do que um cardume.</li>
         <li><b>Luz (de noite):</b> ao largo, onde houver sinais de peixe, pára e toca em 💡 LARGAR CUBA. Leva a outra para 100 m ou mais e larga-a também. Depois afasta-te: ao pé, espantas o peixe.</li>
         <li><b>Aviso:</b> quando subir muito peixe numa luz, os homens dela piscam-na ou telefonam. Vai devagar para essa (fica verde no mini-mapa) e espera que a sonda marque.</li>

@@ -172,7 +172,7 @@ export function createSeine(scene, ocean) {
 
   const seine = {
     /** De noite a rede vê-se menos. */
-    setNight(on) { for (const { material } of [curtain, stream]) material.setFloat('dim', on ? 0.35 : 1); },
+    setNight(k) { for (const { material } of [curtain, stream]) material.setFloat('dim', 1 - 0.65 * k); },
     nodes,
     paid: 0,           // m largados
     pulls: [0, 0],     // quanto do cabo de fechar já entrou, por cada ponta

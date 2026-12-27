@@ -1,0 +1,72 @@
+// O relógio da faina: a que horas se embarca, quanto se demora a chegar ao peixe, quando escurece e a que horas é preciso voltar.
+import { safeNumber } from './save.js';
+
+/** Onde está a morrer o peixe. travel: horas de viagem; range: m da boia até lá; pay: quanto mais pedem os homens. */
+export const AREAS = [
+  { name: 'perto', travel: 1, range: [150, 230], pay: 0.9 },
+  { name: 'ao largo', travel: 2, range: [220, 340], pay: 1 },
+  { name: 'longe', travel: 4, range: [340, 480], pay: 1.25 },
+];
+const OPEN = 1;                              // a do costume, quando não há outra guardada
+export const EMBARK = { day: [6, 7], night: [14, 15, 16] }; // horas que o mestre pode dar
+const HOME = { day: 17, night: 31 };         // hora de voltar; 31 são as 7 da manhã seguinte
+const HALFWAY = { day: 7, night: 19 };       // hora a que se continua, sem relógio guardado
+const HOUR = 60;                             // s de jogo por hora, já no mar
+const DUSK = [17.5, 18.75];                  // horas entre o pôr do sol e o escuro
+const DAWN = [5, 6.25];
+const DARK = 0.6;                            // escuridão a partir da qual já é noite
+
+const smooth = ([from, to], x) => {
+  const k = Math.max(0, Math.min(1, (x - from) / (to - from)));
+  return k * k * (3 - 2 * k);
+};
+const darknessAt = (hour) => {
+  const h = hour % 24;
+  return h < 12 ? 1 - smooth(DAWN, h) : smooth(DUSK, h);
+};
+/** 14.5 → "14:30", de 10 em 10 minutos. */
+export const sayHour = (hour) => {
+  const tens = Math.floor(hour * 6 + 1e-6);
+  return `${Math.floor(tens / 6) % 24}:${tens % 6}0`;
+};
+export const isDark = (hour) => darknessAt(hour) > DARK;
+
+/** night(): hoje pesca-se de noite? */
+export function createClock(night, saved) {
+  const kind = () => (night() ? 'night' : 'day');
+  const known = AREAS[saved?.area] !== undefined;
+  let area = known ? saved.area : OPEN;
+  let rolled = known && saved.rolled === true; // já se sabe onde está hoje o peixe
+  let hour = safeNumber(saved?.hour, 0, 48, HALFWAY[kind()]);
+  let way = safeNumber(saved?.way, 0, 1, 1);   // parte da viagem de ida já feita
+  return {
+    get area() { return AREAS[area]; },
+    get hour() { return hour; },
+    get darkness() { return darknessAt(hour); },
+    get dark() { return isDark(hour); },
+    /** Ainda há noite pela frente: vale a pena largar as cubas. */
+    get nightAhead() { return hour < 24 || isDark(hour); },
+    get home() { return HOME[kind()]; },
+    /** Já não se larga a rede: é hora de voltar. */
+    get late() { return hour >= HOME[kind()]; },
+    get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100 }; },
+    /** De manhã sabe-se onde está a morrer o peixe; é o mesmo o dia todo. */
+    morning() {
+      if (!rolled) area = Math.floor(Math.random() * AREAS.length);
+      rolled = true;
+    },
+    endDay() { rolled = false; },
+    embark(at) {
+      hour = at;
+      way = 0;
+    },
+    /** away: m da arte à boia. As horas de viagem passam à medida que se afasta. Devolve as que passaram agora. */
+    update(dt, away) {
+      const done = Math.max(way, Math.min(1, away / AREAS[area].range[0]));
+      const travelled = (done - way) * AREAS[area].travel;
+      way = done;
+      hour += travelled + dt / HOUR;
+      return travelled;
+    },
+  };
+}

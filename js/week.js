@@ -7,10 +7,11 @@ const $ = (id) => document.getElementById(id);
 /**
  * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
+ * hours: a hora de embarque, antes da contratação.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, ledger, roster, hiring, deal, carry, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, ledger, clock, roster, hours, hiring, deal, carry, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -34,12 +35,13 @@ export function createWeek({ calendar, ledger, roster, hiring, deal, carry, canE
     }
     if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Trabalha-se até sábado.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
-    if (!lines.length) lines.push('Novo dia, novo cardume.');
+    lines.unshift(`O peixe está a morrer ${clock.area.name}.`);
     return lines;
   }
 
   function morning() {
     open = true;
+    clock.morning();
     $('day-title').textContent = calendar.name.toUpperCase();
     $('day-number').textContent = `Semana ${calendar.week}`;
     [...$('day-week').children].forEach((cell, i) => {
@@ -65,10 +67,11 @@ export function createWeek({ calendar, ledger, roster, hiring, deal, carry, canE
     $(id).addEventListener('click', () => {
       calendar.night = night;
       card.close();
-      hiring.open(() => deal.open(night, (agreed) => {
+      const crew = () => hiring.open(() => deal.open(night, clock.area.pay, (agreed) => {
         ledger.openDay(night, agreed);
         sail();
       }));
+      hours.open(night, crew, () => card.showModal());
     });
   }
   card.addEventListener('cancel', (event) => event.preventDefault());
@@ -78,6 +81,7 @@ export function createWeek({ calendar, ledger, roster, hiring, deal, carry, canE
     open = true;
     const sleep = () => {
       ledger.closeDay();
+      clock.endDay();
       calendar.next();
       back = roster.nextDay();
       onMoor();

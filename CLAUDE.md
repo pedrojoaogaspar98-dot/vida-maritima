@@ -27,7 +27,7 @@
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
-  - **Aves só de dia:** de noite não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
+  - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
   - **Mestre e sonda:** o mestre comenta o que se vê e só manda virar ao pé do cardume. A sonda (maquete 10) só apanha o que está quase por baixo.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras. O mestre só manda manobrar, sem dizer qual é.
   - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se: a sonda marca, pára-se ao lado e ARREIA!. Dá 5 a 15 caixas; o cardume dá 10 a 45. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
@@ -37,6 +37,13 @@
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. Só se larga a rede quando a sonda marca peixe, o que leva uns segundos ao lado do cardume. Ao ARREIA! as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Na luz só se larga a rede quando, depois do aviso, a sonda também marca peixe debaixo da cuba. Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera. Nunca com uma cuba fixa no caminho da rede (60 m).
   - **Fim:** com a sonda a marcar (de noite, depois do aviso da luz), arte quase parada ao lado do cardume, com ele a bombordo, pronta a largar a rede.
+- **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
+  - **Onde está a morrer o peixe:** sabe-se de manhã e muda todos os dias: perto (1 h de viagem), ao largo (2 h) ou longe (4 h). Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível.
+  - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 minuto. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+  - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
+  - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
+  - **Voltar:** às 7 da manhã (de dia, às 17) já não se larga a rede. Avisa-se uma hora antes. Um lanço a meio acaba-se, e o peixe vende-se.
+  - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
 - **Lançamento e cerco (feito):** ARREIA! larga a boia de ponta laranja, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
@@ -96,7 +103,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Só depois a arte vem para junto da luz e, com a sonda a marcar, pode largar a rede. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, a cuba que está dentro apaga a luz, sai por cima das boias e espera ao lado, sem se prender à arte. Com a rede arrumada, volta à ginga para o lugar dela e acende a luz. A outra fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -222,6 +229,8 @@
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
+- `js/clock.js`: relógio: hora de embarque, distância do peixe, escuridão e hora de voltar
+- `js/hours.js`: ecrã da hora de embarque
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
 - `js/upgrades.js`: material à venda: preços e o que muda na faina

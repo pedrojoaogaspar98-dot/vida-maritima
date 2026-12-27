@@ -1,6 +1,5 @@
 // Cardume escondido: onde está, a que fundura anda, quando foge e como é o fundo do mar. Muda de sítio em cada saída.
 
-const RANGE = [220, 340];   // m, do sítio de partida
 const SPREAD = 1.3;         // rad para cada lado do largo (oeste)
 const APART = 120;          // m, no mínimo, entre dois sítios
 const FLIGHT = [100, 160];  // m que foge quando se assusta
@@ -19,8 +18,8 @@ export function seabedAt(x, z) {
   return Math.max(1.5, Math.min(27, slope + bumps * Math.min(1, slope / 12)));
 }
 
-/** from: de onde a arte sai. */
-export function createShoal(from) {
+/** from: de onde a arte sai. range(): m, de e até, a que está hoje o peixe. */
+export function createShoal(from, range) {
   let home = { x: Infinity, z: Infinity };
   let refuge = null; // para onde vai, enquanto foge
   let time = 0;
@@ -30,12 +29,15 @@ export function createShoal(from) {
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
   function pickSpot(others) {
+    const [near, far] = range();
     let spot;
+    let apart = APART;
     do {
       const angle = (Math.random() * 2 - 1) * SPREAD;
-      const distance = RANGE[0] + Math.random() * (RANGE[1] - RANGE[0]);
+      const distance = near + Math.random() * (far - near);
+      apart *= 0.98; // se não couberem todos, ficam mais juntos
       spot = { x: from.x - Math.cos(angle) * distance, z: from.z + Math.sin(angle) * distance };
-    } while (others.some((o) => Math.hypot(spot.x - o.x, spot.z - o.z) < APART));
+    } while (spot.x > SEA.maxX || spot.z < SEA.minZ || spot.z > SEA.maxZ || others.some((o) => Math.hypot(spot.x - o.x, spot.z - o.z) < apart));
     return spot;
   }
 

@@ -3,9 +3,10 @@
 const DAY = { horizon: '#d0dadd', zenith: '#7ba3c2', fog: 0.0018, sky: 0.62, skyLight: '#ffffff', ground: '#6f8288', sun: 0.85, sunLight: '#fff0d2' };
 // De noite há lua, para se ver o barco e a rede; o resto do mar fica escuro.
 const NIGHT = { horizon: '#2a3b50', zenith: '#101d33', sky: 0.62, skyLight: '#8fa9d0', ground: '#2c3d52', sun: 0.75, sunLight: '#a9bfe6' };
+const DUSK = { horizon: '#e2a274', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
 
-/** Céu, luz e neblina. setNight(on) passa do dia para a noite e volta. */
+/** Céu, luz e neblina. setNight(k): 0 de dia, 1 de noite; pelo meio, o pôr e o nascer do sol. */
 export function createEnvironment(scene) {
   const environment = {
     sunDirection: new BABYLON.Vector3(-0.55, 0.5, 0.67).normalize(),
@@ -26,29 +27,35 @@ export function createEnvironment(scene) {
   const dome = createSky(scene, environment);
   const glowing = new Map(); // o que brilha um pouco de dia, de noite brilha menos: material → brilho de dia
 
-  function paint(look) {
+  function paint(k) {
     const hex = BABYLON.Color3.FromHexString;
-    environment.horizonColor.copyFrom(hex(look.horizon));
-    environment.zenithColor.copyFrom(hex(look.zenith));
+    const warm = 4 * k * (1 - k) * DUSK.most;
+    const color = (key) => {
+      const mixed = BABYLON.Color3.Lerp(hex(DAY[key]), hex(NIGHT[key]), k);
+      return DUSK[key] ? BABYLON.Color3.Lerp(mixed, hex(DUSK[key]), warm) : mixed;
+    };
+    const level = (key) => DAY[key] + (NIGHT[key] - DAY[key]) * k;
+    environment.horizonColor.copyFrom(color('horizon'));
+    environment.zenithColor.copyFrom(color('zenith'));
     scene.clearColor = environment.horizonColor.toColor4(1);
-    skyLight.intensity = look.sky;
-    skyLight.diffuse = hex(look.skyLight);
-    skyLight.groundColor = hex(look.ground);
-    sun.intensity = look.sun;
-    sun.diffuse = hex(look.sunLight);
-    dome.setFloat('night', look === NIGHT ? 1 : 0);
+    skyLight.intensity = level('sky');
+    skyLight.diffuse = color('skyLight');
+    skyLight.groundColor = color('ground');
+    sun.intensity = level('sun');
+    sun.diffuse = color('sunLight');
+    dome.setFloat('night', k);
   }
 
-  environment.setNight = (on) => {
-    paint(on ? NIGHT : DAY);
+  environment.setNight = (k) => {
+    paint(k);
     for (const material of scene.materials) {
       const glow = material.emissiveColor;
       if (!glow || material.name.startsWith('lamp')) continue; // as luzes das cubas brilham por si
       if (!glowing.has(material)) glowing.set(material, glow.clone());
-      glow.copyFrom(glowing.get(material).scale(on ? DIM : 1));
+      glow.copyFrom(glowing.get(material).scale(1 + (DIM - 1) * k));
     }
   };
-  paint(DAY);
+  paint(0);
   return environment;
 }
 
@@ -94,7 +101,7 @@ function createSky(scene, environment) {
         if (night > 0.5 && up > 0.05) {
           vec3 cell = floor(d * 170.0);
           float star = hash(cell.xy + cell.z * 7.31);
-          color += vec3(0.75, 0.82, 0.95) * smoothstep(0.9965, 1.0, star) * smoothstep(0.05, 0.35, up) * (1.0 - cloud);
+          color += vec3(0.75, 0.82, 0.95) * smoothstep(0.9965, 1.0, star) * smoothstep(0.05, 0.35, up) * (1.0 - cloud) * smoothstep(0.5, 0.95, night);
         }
         color = mix(color, vec3(1.0, 0.98, 0.9), smoothstep(0.9992, 0.9996, s));
         gl_FragColor = vec4(color, 1.0);

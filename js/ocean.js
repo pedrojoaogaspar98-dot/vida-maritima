@@ -297,7 +297,7 @@ export function createOcean(scene, environment) {
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
-    setNight(on) { material.setFloat('night', on ? 1 : 0); },
+    setNight(k) { material.setFloat('night', k); },
     /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa. */
     setLamp(i, x, z, strength) {
       lampData.splice(i * 4, 3, x, z, strength);

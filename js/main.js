@@ -31,7 +31,9 @@ import { createTow } from './tow.js';
 import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
+import { createClock, sayHour } from './clock.js';
 import { createDeal } from './deal.js';
+import { createHours } from './hours.js';
 import { createLedger } from './ledger.js';
 import { createYard } from './yard.js';
 import { createSale } from './sale.js';
@@ -45,6 +47,7 @@ import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
+const TRAVEL_FUEL = 25;      // L por hora de viagem até ao peixe
 const DOURADO_THIRST = 0.12; // L/m (acelerado, como o da arte)
 const OLD_HOLD = 200; // kg de peixe, só na pesca antiga
 const MAX_PIXEL_RATIO = 1.5;
@@ -230,7 +233,8 @@ function start() {
   const calendar = createCalendar();
   if (saved) calendar.restore(saved.calendar);
   calendar.night ||= PREPARED_NIGHT;
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night, upgrades);
+  const clock = createClock(() => calendar.night, saved?.clock);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, hold, () => calendar.night, clock, upgrades);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
@@ -278,7 +282,9 @@ function start() {
   const week = SAILING ? null : createWeek({
     calendar,
     ledger,
+    clock,
     roster,
+    hours: createHours(clock),
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
     carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
@@ -316,13 +322,14 @@ function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state,
     crew: roster.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
   })) : null;
 
   let ashore = null; // yard ou loba, quando se está em terra
   let moored = true;
-  let dark = false;
+  let dusk = 0;       // escuridão que se vê, de 0 a 1
+  let warned = false; // já se disse que falta uma hora para voltar
   let reach = 0; // m a que o dourado foi, nesta viagem
   const countTrip = () => {
     if (!dourado.moored) reach = Math.max(reach, Math.hypot(boat.position.x - beach.douradoSpot.stern.x, boat.position.z - beach.douradoSpot.stern.z));
@@ -350,13 +357,13 @@ function start() {
       fade();
     }
     // A noite é só no mar: a preparação, a lobá e a venda são com luz do dia.
-    const night = calendar.night && (stage === 'sea' || PREPARED) && !ashore && !week?.open;
-    if (night !== dark) {
-      dark = night;
-      environment.setNight(dark);
-      ocean.setNight(dark);
-      seine?.setNight(dark);
-      fade();
+    const darkness = !SAILING && (stage === 'sea' || PREPARED) && !ashore && !week?.open ? Math.round(clock.darkness * 50) / 50 : 0;
+    if (darkness !== dusk) {
+      if (Math.abs(darkness - dusk) > 0.3) fade();
+      dusk = darkness;
+      environment.setNight(dusk);
+      ocean.setNight(dusk);
+      seine?.setNight(dusk);
     }
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
@@ -380,11 +387,19 @@ function start() {
     if (tow && !selling) {
       if (launch.open && search.light) tow.drift(search.light, search.shoal.x, search.shoal.z);
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !launch.idle ? 'closed' : '';
-      tow.update(dt, { moored: mooring.tied, lance, light: haul.trips ? null : search.light, blinking: search.blinking, night: calendar.night, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, light: haul.trips ? null : search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
     sailed ||= !mooring.tied;
+    if (!SAILING && !waiting && !preparation && !mooring.tied) {
+      const { x, z } = mooring.mapMarker;
+      const hours = clock.update(dt, Math.hypot(boat.position.x - x, boat.position.z - z));
+      ledger.burn(boat.spend(hours * TRAVEL_FUEL));
+      const soon = clock.hour > clock.home - 1 && !clock.late;
+      if (soon && !warned) hud.showMessage(`Falta uma hora: às ${clock.home % 24} volta-se`, true);
+      warned = soon;
+    }
     sale?.update(dt);
     week?.update();
     yard?.update(dt);
@@ -411,7 +426,7 @@ function start() {
       account: player.money,
     });
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway ? netway.focus : loba.spot) : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: `${dark ? '🌙 ' : ''}${calendar.short}` });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.short}` : `${clock.dark ? '🌙' : '☀️'} ${calendar.short} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);
     if (!preparation && !week?.open) refuel.update();

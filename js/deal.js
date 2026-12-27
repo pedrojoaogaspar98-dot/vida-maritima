@@ -76,11 +76,11 @@ export function createDeal() {
   });
 
   return {
-    /** then({ cubas, winch }): Kz combinados com cada grupo. */
-    open(night, then) {
+    /** pay: quanto mais pedem, conforme a distância. then({ cubas, winch }): Kz combinados com cada grupo. */
+    open(night, pay, then) {
       next = then;
       for (const card of cards) {
-        card.ask = card.offer = round(between(...card.group.asks[night ? 1 : 0]));
+        card.ask = card.offer = round(between(...card.group.asks[night ? 1 : 0]) * pay);
         card.floor = card.ask * between(...FLOOR);
         card.refusals = 0;
         card.done = false;

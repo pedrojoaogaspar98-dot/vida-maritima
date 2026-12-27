@@ -63,6 +63,13 @@ export function createBoat(scene, { position, heading }, sun) {
     },
   };
 
+  /** Gasta combustível fora da condução. Devolve os litros. */
+  boat.spend = (litres) => {
+    const spent = Math.min(boat.fuel, litres * boat.thirst);
+    boat.fuel -= spent;
+    return spent;
+  };
+
   /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque. */
   function drive(dt, { throttle, steer, curve = null, limit = 1, burden = 1 }) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
