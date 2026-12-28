@@ -3,7 +3,7 @@
 Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. Onde choca com o `CLAUDE.md`, vale o `CLAUDE.md`:
 
 - **Largada:** por bombordo, nunca pela popa (confirmado pelo utilizador, que ainda quer ajustes mais à frente).
-- **Tripulação:** 11 a 16 homens na arte, conforme a contratação. A rede é a do perfil Leve, com 200 m.
+- **Tripulação:** 11 a 16 homens na arte, conforme a contratação. A rede é a rede modelo, com 334 m (ver `faina-e-recolha.md`).
 - **Sonda:** não fala.
 
 Lotes: 1. vento, corrente, cabo da boia e erro de fecho (feito); 2. fundura, altura da rede e fuga por baixo (feito; o pano afunda mais depressa do que na realidade, porque o lanço também é encurtado); 3. dureza do fundo, rasgo e engate; 4. fecho a 95%, guincho ou à mão, cabo no hélice e captura de 75 a 90%.

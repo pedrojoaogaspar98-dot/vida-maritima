@@ -1,6 +1,6 @@
 // Erro de fecho: quanto a corrente afasta as pontas da rede durante a volta, conforme o cabo da boia e quem está na proa.
 
-export const CABLE = 18.5;    // m do cabo da boia de largada: 10 braças
+export const CABLE = 22;      // m do cabo da boia de largada: 10 braças
 export const CLEAN = 0.05;    // parte do perímetro: abaixo disto, fecho limpo
 export const OPEN = 0.15;     // acima disto, as pontas não se encontram
 const HOLD = 0.22;            // quanto a ponta inicial anda com a água, com a folga deste cabo

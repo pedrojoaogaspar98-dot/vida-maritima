@@ -2,10 +2,10 @@
 
 Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. Onde choca com o `CLAUDE.md`, vale o `CLAUDE.md`:
 
-- **Cabo da boia:** sempre 10 braças (18,5 m), dito pelo utilizador depois do módulo. O exemplo de 28 m não conta.
-- **Largada:** por bombordo. Falta o utilizador dizer se é junto à popa, encostada ao poste (S3).
-- **Argolas:** 24 no jogo; o exemplo fala em 100. Falta confirmar.
-- **Cubas (S7):** falta o utilizador dizer se são os barcos da luz ou uma parte da rede.
+- **Cabo da boia:** sempre 10 braças (22 m), dito pelo utilizador depois do módulo. O exemplo de 28 m não conta.
+- **Largada:** por bombordo, junto à popa, encostada ao poste ao pé da borracha (S3).
+- **Argolas:** 39, da rede modelo (abaixo). O exemplo de 100 não conta.
+- **Cubas (S7):** são uma parte da rede, não os barcos da luz. Falta o utilizador dizer qual.
 
 Lotes: A. pegar a boia, S6 (feito); B. saída da rede e contagem, S3 e S4; C. cubas, artinida e alar à mão, S7 a S9.
 
@@ -76,4 +76,52 @@ S6: homem da popa falha a primeira pega, perde tensão, atraso de 2 min (+6–12
 S7: guincho puxa o cabo da boia até às cubas.
 S8: guincho nos dois cabos da artinida, bolsa fecha a 96%.
 S9: argolas sobem, 8 marinheiros alam à mão, resistência 78 -> 54. Peixe a bordo: 68% do cercado.
+```
+
+## Rede modelo, ligada aos 9 passos
+
+```text
+REDE DE RAPA MODELO LIGADA AOS 9 PASSOS DA FAINA
+
+Rede modelo: 334 m de comprimento, 26 m de altura, área de pano ~8.700 m²,
+39 argolas espaçadas de 4 braças (8,8 m), ~17 cabos de área (2,29 argolas
+e ~19,7 m por cabo de área), raio máximo de cerco 53 m,
+fator de arrasto 1,0 (rede de referência).
+
+S1_SAFAR: nada da rede entra. Só boia + cabo longo/rabicho. Os 334 m ficam
+secos a bordo. Reversível.
+
+S2_ORDEM_ARREAR: a decisão do mestre usa a altura de 26 m contra a
+profundidade do cardume (ideal 10–22 m) e contra o fundo: fundo a 26 m
+ou menos = chumbos tocam/arrastam, risco de engate conforme dureza.
+
+S3_SAIDA_POPA: saem os 334 m de pano pela popa, contidos pelo poste junto
+à borracha. Arrasto fator 1,0. O ritmo de saída define o tempo da volta.
+
+S4_CONTAGEM_ARGULEIRO: o arguleiro conta até 39 argolas, uma a cada 8,8 m
+de rede saída. Tolerância de erro ±2 argolas (±17,6 m). Erro acima da
+tolerância = desvio de fecho: aumenta fuga do cardume e tempo de artinida.
+
+S5_MANOBRA_RETORNO: volta à boia compensando corrente/vento. Raio do cerco
+nunca acima de 53 m (334 ÷ 2π): círculo maior deixa abertura por falta
+de rede, mesmo com manobra perfeita.
+
+S6_PEGAR_BOIA_GUINCHO: homem da popa pega a boia à mão e encaixa o cabo
+no guincho. Ainda sem carga da rede. Falha aqui atrasa S7–S9 e aumenta
+a fuga por baixo.
+
+S7_PUXAR_CUBAS: guincho puxa o cabo da boia até às cubas, carga base ×1,0.
+
+S8_ARTINIDA_GUINCHO: guincho nos dois cabos da artinida, carga ×1,25.
+É aqui que as 39 argolas são juntas para fechar a bolsa por baixo.
+Forçar com rede engatada no fundo = rasgo grande.
+
+S9_ALAR_MANUAL: argolas sobem, tripulação ala à mão. Trabalho base =
+39 unidades (1,0 por argola), multiplicado por volume de peixe e rede
+molhada (×1,5–2,5), dividido pelo número de marinheiros. Consome
+resistência e moral; cardume grande com tripulação curta = exaustão.
+
+Resumo de onde cada número manda: 26 m decide se vale a pena arrear;
+39 argolas mandam em S4 e S9; 334 m mandam no raio de S5;
+×1,25 manda no esforço do guincho em S8.
 ```

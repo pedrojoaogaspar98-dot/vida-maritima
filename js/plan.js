@@ -1,7 +1,8 @@
 // Plano do lanço visto de cima: rede, cardume, boia, arte, corrente e velocidade certa para largar.
+import { RINGS } from './seine.js';
 
 const REFRESH = 0.08;   // s
-const VIEW = 84;        // m que cabem na altura
+const VIEW = 131;       // m que cabem na altura
 const KNOTS = 12;       // fim do mostrador
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +21,7 @@ export function createPlan() {
       if (elapsed < REFRESH) return;
       elapsed = 0;
       setText(netText, `${Math.round(seine.paid)} m`);
-      setText(ringText, `${seine.ringsOut}/24`);
+      setText(ringText, `${seine.ringsOut}/${RINGS}`);
       setText(currentText, `${current.knots.toFixed(1).replace('.', ',')} nós`);
 
       const [width, height] = [canvas.clientWidth, canvas.clientHeight];

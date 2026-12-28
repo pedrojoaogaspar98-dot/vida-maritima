@@ -12,7 +12,7 @@ import { NET_HEIGHT, escapeBelow } from './reach.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 
-const RADIUS = 32;             // m do cerco, para a volta gastar a rede quase toda
+const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sobra alguma para a corrente
 const TIGHTEST = 1 / 14;       // 1/m, curva mais apertada
 const HELM = 1 / 26;           // 1/m que ◀ e ▶ mudam a curva
 const LIMIT = 0.55;            // força do motor com a rede na água
@@ -224,7 +224,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     let { throttle } = given;
     // Perto da boia o contramestre corta o motor.
     if (seine.paid > LENGTH * 0.6 && buoyDistance() < 24 && boat.speed > 2.2) throttle = -1;
-    if (homing() && pickup.passing(buoyDistance())) throttle = -1; // e não deixa passar da boia
+    if (homing() && pickup.arrived(buoyDistance())) throttle = -1; // e pára ao pé dela, para não ir para cima da rede
     if (throttle < 0 && boat.speed < 0.15) throttle = 0;
     return { throttle, steer: 0, curve: -curve(given.steer), limit: LIMIT };
   }
@@ -480,7 +480,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       if (above) {
         const c = middle();
         const [sin, cos] = [Math.sin(start.heading), Math.cos(start.heading)];
-        const [high, shift] = portrait ? [118, 17] : [96, 14];
+        const [high, shift] = portrait ? [184, 27] : [172, 20];
         return { eye: [c.x - sin * (shift + 22), high, c.z - cos * (shift + 22)], aim: [c.x - sin * shift, 0, c.z - cos * shift] };
       }
       // As argolas a chegar ao bordo veem-se de dentro do cerco.

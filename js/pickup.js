@@ -1,6 +1,7 @@
 // Pegar a boia no fim da volta: o homem da popa apanha-a à mão e passa o cabo ao guincho. Pode escapar-lhe; tenta-se outra vez.
 
 export const REACH = 9;       // m da boia ou do cabo: mais longe, não se chega lá
+const BESIDE = 7;             // m: aqui a arte pára
 const GRAB_TIME = 1.3;        // s da tentativa
 const PATIENCE = 8;           // s ao pé da boia sem a pegar até o peixe começar a sair
 const WAITING = 0.01;         // parte do peixe que sai por segundo, daí em diante
@@ -35,8 +36,8 @@ export function createPickup() {
       closest = Infinity;
     },
     try() { if (this.ready) left = GRAB_TIME; },
-    /** A arte já passou pela boia e está a afastar-se dela. */
-    passing: (distance) => distance < REACH && distance > closest + 0.4,
+    /** A arte já chegou à boia, ou está a passar dela. */
+    arrived: (distance) => distance < BESIDE || (distance < REACH && distance > closest + 0.4),
     /** Devolve null ou { got, lost }: se a pegou e a parte do peixe que fugiu neste instante. */
     update(dt, distance, conditions) {
       closest = Math.min(closest, distance);

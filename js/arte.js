@@ -570,8 +570,9 @@ export function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045)
 
 // Rede: panagem dobrada em ziguezague. É feita ao espelho: no barco, o chumbo e as argolas ficam a
 // bombordo, a borda de trabalho, e as boias a estibordo (ver createArte).
-// Rede de cerco real: 200 m de comprimento e 24 argolas, uma a cada 8,7 m. No barco vai toda dobrada.
-export const SEINE = { rings: 24, strop: 2 * 1.83 }; // strop: cabo de cada argola, duas braças
+// Rede modelo: 334 m de comprimento, 26 m de altura (reach.js) e 39 argolas, uma a cada 4 braças (8,8 m). No barco vai toda dobrada.
+export const FATHOM = 2.2; // m de uma braça
+export const SEINE = { length: 334, rings: 39, strop: 2 * FATHOM }; // strop: cabo de cada argola, duas braças
 export const NET = { from: STERN_WALL_Z + 0.06, to: -0.25, folds: 19, bag: 15, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
 // Borda do lado do chumbo: a rede faz um degrau.

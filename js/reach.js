@@ -1,7 +1,7 @@
 // Até onde chega a rede: altura do pano, fundura do cardume e quanto peixe foge por baixo.
 import { seabedAt } from './shoal.js';
 
-export const NET_HEIGHT = 20; // m de altura da rede na água
+export const NET_HEIGHT = 26; // m de altura da rede na água
 
 // Metros que faltam à rede e parte do peixe que foge. Mesmo com pano a sobrar, sai algum.
 const LEAK = [[-10, 0.05], [0, 0.1], [1, 0.15], [5, 0.3], [10, 0.55], [25, 0.85]];

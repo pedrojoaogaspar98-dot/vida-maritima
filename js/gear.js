@@ -153,7 +153,7 @@ function createNet(meshes) {
 
 /* ---------- Argolas ---------- */
 
-const RING = { diameter: 0.12, thickness: 0.02, pitch: 0.027 };
+const RING = { diameter: 0.12, thickness: 0.016, pitch: 0.0168 };
 const STROP_POINTS = 80;
 
 /** Cabo de duas braças largado ao acaso por cima do monte, do chumbo até à argola. */

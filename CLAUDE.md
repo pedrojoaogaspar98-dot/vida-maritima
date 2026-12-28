@@ -46,7 +46,7 @@
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
-  - **Melhor posição:** arte quase parada, com o cardume 13 a 27 m a bombordo.
+  - **Melhor posição:** arte quase parada, com o cardume 15 a 60 m a bombordo.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
   - **Onde está a morrer o peixe:** sabe-se de manhã e muda todos os dias: perto (1 h de viagem), ao largo (2 h) ou longe (4 h). Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível.
   - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 minuto. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
@@ -55,7 +55,7 @@
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.
   - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem o SAFAR dos empachos.
-  - **Rede a bordo, seca.** A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (18,5 m).
+  - **Rede a bordo, seca.** A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 2 nós, e até 0,8 nos três primeiros lanços. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem.
   - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
@@ -63,18 +63,18 @@
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lote A feito):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: B. saída da rede e contagem do arguleiro; C. cubas, artinida e alar à mão.
-- **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 20 m de altura.
-  - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 19 m.
+- **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 26 m de altura.
+  - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
   - **Na sonda:** a mancha vai do cimo ao fundo do cardume, à escala. A escala passa de 30 para 60 m quando o fundo o pede. É assim que o mestre vê se a rede lhe chega, sem palavras.
 - **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
-  - **Rede:** 200 m por 20 de altura. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
+  - **Rede:** 334 m por 26 de altura, com 39 argolas. O cerco tem 50 m de raio; nunca pode passar dos 53, porque a rede não chega. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
   - **Pegar a boia (feito, `js/pickup.js`):** o botão PEGAR BOIA está à mão desde meio da volta; só resulta a menos de 9 m da boia ou do cabo. O homem da popa (um dos da rede, a bombordo) apanha-a à mão e o guincho puxa o cabo.
     - **Pode escapar:** 5 a 35% com a arte quase parada, conforme o mar e a corrente; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
     - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.
-    - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre não deixa a arte passar da boia.
+    - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre pára a arte ao pé da boia, para não ir para cima da rede.
   - **Fecho duplo:** primeiro o perímetro, com a boia na mão; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
@@ -163,8 +163,8 @@
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
 - **Poste:** o fio da frente prende numa argola no meio da proa, logo atrás da ponta. Os outros dois prendem no piso da proa, um de cada lado, perto do poste. Segura-se só por estes cabos: não há poste branco de apoio na popa.
 - **Rede no meio:** é uma **rede de cerco**. Fica do lado da popa, dobrada em camadas em ziguezague. Não ocupa o meio todo: o monte fica abaixo da borda e, até à divisão da proa, há cerca de 1 m de zona de trabalho livre. Nunca enrolada num novelo nem pendurada. Tem três partes: linha das boias (em cima), malha (no meio) e linha do chumbo (em baixo). Arrumada, o chumbo e as argolas ficam virados para **bombordo** e as boias para estibordo. O que entra primeiro na água fica por cima.
-- **Escala da rede:** cerca de **200 metros** de comprimento e **24 argolas** (vinte e tal), espaçadas de 8 a 10 metros. É rede grande, não de mão: precisa do guincho a motor para fechar o fundo e para alar. No barco vai toda dobrada, por isso só se vê o monte, com as boias, o chumbo e as argolas pousadas em cima. No lançamento, usar estas medidas.
-- **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (cerca de 3,7 m), mais fino do que a artinida. **Por preparar, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, mas nunca desligadas da rede. Preparadas, vão todas para o varão e nenhuma fica em cima da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
+- **Escala da rede:** a rede modelo do utilizador tem **334 metros** de comprimento, **26 de altura** e **39 argolas**, uma a cada 4 braças (8,8 m). É rede grande, não de mão: precisa do guincho a motor para fechar o fundo e para alar. No barco vai toda dobrada, por isso só se vê o monte, com as boias, o chumbo e as argolas pousadas em cima. No lançamento, usar estas medidas.
+- **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (4,4 m), mais fino do que a artinida. **Por preparar, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, mas nunca desligadas da rede. Preparadas, vão todas para o varão e nenhuma fica em cima da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
 - **Retenida (o utilizador também lhe chama artinida):** é um cabo verde só, separado da rede.
   - **Arte preparada:** o cabo fica enrolado na caixa e a ponta, com a manilha, corre por dentro da borda e passa pela pistola. Ainda não está enfiada nas argolas, nem ligada à rede ou ao guincho.
   - **Lançamento (só quando for pedido):** é então que se passa por dentro de todas as argolas e se liga ao guincho. Caminho: caixa → argolas → manilha e destorcedor → espia → passa-cabos → cabrestante. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.

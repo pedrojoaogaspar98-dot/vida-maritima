@@ -18,6 +18,7 @@ const THINK = 0.4;             // s entre frases
 // A luz das cubas.
 const APART = 100;             // m entre as duas cubas: mais juntas, tiram peixe uma à outra
 const OFFSHORE = 90;           // m da boia de amarração, no mínimo
+const BUOY_ROOM = 12;          // m entre o cerco e a boia de amarração, que não pode ficar lá dentro
 const DEEP = 8;                // m de fundo, no mínimo
 const AWAY = 55;               // m: mais perto do que isto, a arte espanta o peixe que vem à luz
 const LURE = [25, 0.12, 75];   // s a juntar o peixe: ao pé dele, por cada metro de distância e no máximo
@@ -251,7 +252,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     canLaunch(radius) {
       const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
       const deep = (side, ahead) => seabedAt(boat.position.x + side * cos + ahead * sin, boat.position.z - side * sin + ahead * cos) > DEEP;
-      return !faults.stopper && offshore() && deep(-radius, radius) && deep(-radius, -radius) && deep(-2 * radius, 0);
+      const away = (side) => distanceTo({ position: { x: boat.position.x + side * cos, z: boat.position.z - side * sin } }, mooring.mapMarker);
+      return !faults.stopper && offshore() && away(-radius) > radius + BUOY_ROOM && deep(-radius, radius) && deep(-radius, -radius) && deep(-2 * radius, 0);
     },
     /** Quanto do peixe a luz trouxe, de 0 a 1; sem luz, 1. */
     get drawn() { return light ? drawn : 1; },
