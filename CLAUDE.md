@@ -19,7 +19,10 @@
 - Não adiantar trabalho de fases futuras.
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
-- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro fases: 1 Mestre da Embarcação, aberta e com o progresso guardado; 2 Capitão, 3 Proprietário e 4 Império Marítimo, com cadeado. Por fazer, só com pedido: a meta para chegar a Capitão e as fases 2 a 4.
+- **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
+- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: a meta para chegar a Capitão e as fases 2 a 4.
+  - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
+  - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
   - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. A seguir combina-se o valor dos homens das cubas e do guincho (ver Contas).
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
@@ -108,7 +111,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, as cubas que estão dentro apagam a luz, saem por cima das boias e esperam ao lado, sem se prenderem à arte. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. A meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -117,7 +120,7 @@
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir esse visual, ou mais realista. Não inventar outro estilo.
 - Objetivo: simulador 3D realista.
-- Fase atual da carreira: Mestre artesanal, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
+- Fase atual da carreira: Mestre de Rapa, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
 ## A arte (barco artesanal), como é na realidade
 - **Barco novo:** todo pintado, por dentro e por fora, incluindo o painel do motor. Nada de madeira crua, tinta lascada ou gasta, mesmo que as fotografias reais mostrem barcos antigos assim.
@@ -206,7 +209,7 @@
 - `js/sky.js`: céu, luz e neblina, de dia e de noite
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
-- `js/career.js`: ecrã da carreira, entre o menu e o jogo
+- `js/career.js`: ecrã da carreira, entre o menu e o jogo: cartões, continuar e novo jogo
 - `js/landscape.js`: ecrã inteiro, preso deitado
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel

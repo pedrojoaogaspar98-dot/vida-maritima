@@ -513,41 +513,28 @@ button {
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
 }
 
-/* Menu de abertura. A imagem já traz os botões desenhados; por cima ficam zonas de toque. */
+/* Menu de abertura: o porto enche o ecrã todo, cortando nas bordas; por cima, o título à esquerda e os botões à direita. */
 #menu {
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  align-items: center;
+  justify-items: center;
+  gap: 2vw;
   overflow: hidden;
-  container-type: size;
-  background: #d9966a url("../assets/menu-blur.webp") center / cover;
+  padding: var(--safe-t) calc(2vw + var(--safe-r)) var(--safe-b) calc(2vw + var(--safe-l));
+  background: #1d6f78 url("../assets/menu-bg.webp") center / cover;
 }
-/* Ao alto enche o ecrã, cortando só margens sem logótipo nem botões. */
-.menu-stage {
-  --fit: calc(100cqh * .5625);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(max(100cqw, var(--fit)), 100cqw / .79, var(--fit) / .83);
-  aspect-ratio: 1125 / 2000;
-  transform: translate(-50%, -50%);
-}
-/* Deitado mostra a faixa do logótipo até ao último botão. */
-@container (orientation: landscape) {
-  .menu-stage { width: calc(var(--fit) / .64); transform: translate(-50%, -39.5%); }
-}
-.menu-stage img { display: block; width: 100%; height: 100%; pointer-events: none; }
-.menu-stage button {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-}
-.menu-stage button:active { background: rgba(255, 255, 255, .3); }
-.menu-stage button:focus-visible { outline: 3px solid #fff; }
-#menu-play { left: 18.4%; top: 35.8%; width: 63.6%; height: 11.5%; }
-#menu-help { left: 20.9%; top: 50.9%; width: 57.7%; height: 8.5%; }
-#menu-options { left: 25.6%; top: 62.1%; width: 47.9%; height: 8.5%; }
+#menu[hidden] { display: none; }
+#menu img { display: block; width: 100%; height: auto; pointer-events: none; }
+#menu h1 { width: min(100%, 145vh); margin: 0; }
+#menu div { display: grid; justify-items: center; gap: 4vh; width: min(100%, 78vh); }
+#menu button { width: 100%; padding: 0; border: 0; border-radius: 999px; background: none; }
+#menu #menu-help { width: 91%; }
+#menu #menu-options { width: 75%; }
+#menu button:active { filter: brightness(1.2); }
+#menu button:focus-visible { outline: 3px solid #fff; }
 
 .panel {
   width: min(420px, 90%);
@@ -884,7 +871,7 @@ body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap
 #loba-mend.pressed { background: #8f4a0a; }
 #loba-progress { width: min(260px, 100%); height: 12px; border-radius: 6px; background: rgba(0, 20, 35, .55); }
 
-/* A tua carreira: quatro cartões por cima do porto ao pôr do sol (parte de baixo da imagem do menu, sem botões). */
+/* A tua carreira: quatro cartões por cima do porto do menu. */
 #career {
   position: absolute;
   inset: 0;
@@ -893,7 +880,7 @@ body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap
   justify-items: center;
   gap: 6px;
   padding: calc(6px + var(--safe-t)) calc(14px + var(--safe-r)) calc(8px + var(--safe-b)) calc(14px + var(--safe-l));
-  background: linear-gradient(rgba(8, 40, 74, .35), rgba(8, 40, 74, 0)), url("../assets/menu.webp") center bottom / max(100vw, 195vh) auto;
+  background: linear-gradient(rgba(8, 40, 74, .35), rgba(8, 40, 74, 0)), url("../assets/menu-bg.webp") center / cover;
 }
 #career[hidden] { display: none; }
 #career h1 {
@@ -909,7 +896,7 @@ body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap
 #career p { margin: 0; padding: 2px 18px; border: 2px solid #7fb4ea; border-radius: 10px; background: #0f3f7d; color: #fff; font-size: 13px; font-weight: 800; }
 #career ol {
   display: grid;
-  grid-template-columns: 5fr 4fr;
+  grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 8px;
   width: min(100%, 1000px);
@@ -920,20 +907,24 @@ body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap
   height: 100%;
   list-style: none;
 }
-#career li {
+#career li { display: grid; min-width: 0; min-height: 0; }
+#career .card {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  padding-right: 10px;
+  padding: 0 10px 0 0;
   border: 3px solid #143f78;
   border-radius: 20px;
   background: linear-gradient(#c3cbd4, #97a6b7);
   color: #12305c;
+  text-align: left;
 }
-#career li.open { border-color: #2f9a1c; background: linear-gradient(#fffdf2, #e3f5cf); box-shadow: 0 0 0 2px #c9f59b, 0 0 14px #a6f06a; }
+/* O cartão tocado. */
+#career .card.picked { border-color: #2f9a1c; background: linear-gradient(#fffdf2, #e3f5cf); box-shadow: 0 0 0 2px #c9f59b, 0 0 14px #a6f06a; }
 #career i {
   position: absolute;
   z-index: 1; /* por cima da imagem */
@@ -952,21 +943,30 @@ body.inland :is(#btn-launch, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap
   font-weight: 900;
 }
 #career .open i { border-color: #ffc93c; background: #1450b4; }
-#career img { flex: none; width: 92px; height: 100%; object-fit: cover; filter: grayscale(.35); }
-#career .open img { width: 112px; object-position: 34% 50%; filter: none; }
-#career li div { flex: 1; min-width: 0; }
-#career h2 { margin: 0 0 4px; font-size: clamp(15px, 2.5vw, 22px); font-weight: 900; line-height: 1.05; }
+#career img { flex: none; width: min(130px, 16vw); height: 100%; object-fit: cover; filter: grayscale(.35); }
+#career .open img { object-position: 34% 50%; filter: none; }
+#career .name { flex: 1; min-width: 0; }
+#career .card strong { display: block; margin: 0 0 5px; font-size: clamp(14px, 2.5vw, 22px); font-weight: 900; line-height: 1.05; }
 #career small { display: inline-block; padding: 2px 9px; border-radius: 9px; background: #1d3f6e; color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
 #career .open small { background: #23780f; }
-#career-progress { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.15; }
-#career li b { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 3px solid #5b86ba; border-radius: 50%; background: #0f3565; font-size: 22px; }
 #career button { min-height: 44px; border: 3px solid #fff; border-radius: 15px; color: #fff; font-weight: 900; white-space: nowrap; }
-#career-play { flex: none; min-height: 52px; padding: 0 12px; background: linear-gradient(#3f9f20, #23780f); font-size: 17px; }
-#career-back { padding: 0 26px; background: linear-gradient(#1c6fd6, #0f4da3); font-size: 17px; }
+#career-back, #pick-back { padding: 0 26px; background: linear-gradient(#1c6fd6, #0f4da3); font-size: 17px; }
 /* Ecrã baixo: o VOLTAR vai para o canto e dá a altura toda aos cartões. */
 @media (max-height: 340px) {
   #career-back { position: absolute; top: calc(8px + var(--safe-t)); left: calc(14px + var(--safe-l)); padding: 0 14px; font-size: 15px; }
 }
+/* Por cima dos cartões: continuar ou começar de novo na carreira escolhida. */
+#career.picking > :not(#pick) { visibility: hidden; }
+#pick { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l)); background: rgba(6, 26, 52, .35); }
+#pick[hidden], #pick [hidden] { display: none; }
+#career #pick h2 { margin: 0; color: #ffc93c; font-size: clamp(26px, 10vh, 44px); font-weight: 900; line-height: 1; text-align: center; text-shadow: 0 0 6px #0b2f63, 0 2px 0 #0b2f63, 2px 0 0 #0b2f63, -2px 0 0 #0b2f63, 0 -2px 0 #0b2f63, 0 5px 0 #0b2f63; }
+#career #pick-ask { font-size: 16px; text-align: center; }
+#pick div { display: flex; gap: 16px; }
+#pick div button { width: min(270px, 42vw); height: 96px; font-size: 24px; }
+#pick-go, #pick-no { background: linear-gradient(#3f9f20, #23780f); }
+#pick-new { background: linear-gradient(#f0891c, #c25c05); }
+#pick-yes { background: linear-gradient(#d8432b, #9c2413); }
+#career #pick-go:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
 
 /* Rede rasgada: conserta-se quando se quiser, na boia. Fica por baixo de TERMINAR O DIA e VENDER. */
 #btn-mend {

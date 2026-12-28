@@ -28,7 +28,27 @@ export function eraseGame() {
   try { ALL.forEach((key) => localStorage.removeItem(key)); } catch { /* bloqueado: não há nada guardado */ }
 }
 
-/** snapshot(): o que há a guardar, ou null se agora não se pode (a meio de uma venda). */
+const ENTER = 'vida-maritima-entrar';
+
+/** Jogo novo por cima de outro: apaga o progresso e recarrega, entrando logo no jogo. */
+export function restartGame() {
+  eraseGame();
+  try { sessionStorage.setItem(ENTER, '1'); } catch { /* bloqueado: volta ao menu */ }
+  window.location.reload();
+}
+
+/** Vem de um jogo novo: salta o menu. Só vale uma vez. */
+export function entersDirectly() {
+  try {
+    const enters = sessionStorage.getItem(ENTER) !== null;
+    sessionStorage.removeItem(ENTER);
+    return enters;
+  } catch {
+    return false;
+  }
+}
+
+/** snapshot(): o que há a guardar, ou null se agora não se pode (no menu ou a meio de uma venda). */
 export function createAutosave(snapshot) {
   let last = read();
   let wait = EVERY;

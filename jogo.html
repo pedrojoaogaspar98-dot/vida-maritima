@@ -8,7 +8,7 @@
   <title>Vida Marítima</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" as="image" href="assets/menu.webp">
+  <link rel="preload" as="image" href="assets/menu-bg.webp">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" async src="js/menu.js"></script>
   <script defer src="https://cdn.babylonjs.com/v9.40.0/babylon.js"></script>
@@ -188,11 +188,11 @@
   <div id="loading">A carregar…</div>
 
   <div id="menu">
-    <div class="menu-stage">
-      <img src="assets/menu.webp" width="1125" height="2000" alt="Vida Marítima">
-      <button id="menu-play" type="button" aria-label="Jogar"></button>
-      <button id="menu-help" type="button" aria-label="Como jogar"></button>
-      <button id="menu-options" type="button" aria-label="Opções"></button>
+    <h1><img src="assets/menu-logo.webp" width="980" height="510" alt="Vida Marítima"></h1>
+    <div>
+      <button id="menu-play" type="button"><img src="assets/menu-play.webp" width="733" height="234" alt="Jogar"></button>
+      <button id="menu-help" type="button"><img src="assets/menu-help.webp" width="666" height="172" alt="Como jogar"></button>
+      <button id="menu-options" type="button"><img src="assets/menu-options.webp" width="550" height="174" alt="Opções"></button>
     </div>
   </div>
 
@@ -200,23 +200,32 @@
     <h1>A TUA <span>CARREIRA</span></h1>
     <p>Evolui e conquista o mar!</p>
     <ol>
-      <li class="open">
-        <i>1</i><img src="assets/carreira-mestre.webp" alt="">
-        <div><h2>Mestre da Embarcação</h2><small>✓ DESBLOQUEADO</small><span id="career-progress"></span></div>
-        <button id="career-play" type="button">▶ JOGAR</button>
-      </li>
-      <li><i>2</i><img src="assets/carreira-capitao.webp" alt=""><div><h2>Capitão</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
-      <li><i>3</i><img src="assets/carreira-proprietario.webp" alt=""><div><h2>Proprietário</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
-      <li><i>4</i><img src="assets/carreira-imperio.webp" alt=""><div><h2>Império Marítimo</h2><small>BLOQUEADO</small></div><b aria-hidden="true">🔒</b></li>
+      <li><button id="career-mestre" class="card open picked" type="button"><i>1</i><img src="assets/carreira-mestre.webp" alt=""><span class="name"><strong>Mestre de Rapa</strong><small>DESBLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>2</i><img src="assets/carreira-capitao.webp" alt=""><span class="name"><strong>Capitão</strong><small>BLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>3</i><img src="assets/carreira-proprietario.webp" alt=""><span class="name"><strong>Proprietário</strong><small>BLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>4</i><img src="assets/carreira-imperio.webp" alt=""><span class="name"><strong>Império Marítimo</strong><small>BLOQUEADO</small></span></button></li>
     </ol>
     <button id="career-back" type="button">← VOLTAR</button>
+    <div id="pick" hidden>
+      <h2 id="pick-name"></h2>
+      <div id="pick-choice">
+        <button id="pick-go" type="button">CONTINUAR</button>
+        <button id="pick-new" type="button">NOVO JOGO</button>
+      </div>
+      <p id="pick-ask" hidden>Apagar o progresso e começar de novo?</p>
+      <div id="pick-sure" hidden>
+        <button id="pick-yes" type="button">SIM, APAGAR</button>
+        <button id="pick-no" type="button">NÃO</button>
+      </div>
+      <button id="pick-back" type="button">← VOLTAR</button>
+    </div>
   </div>
 
   <dialog id="panel-help" class="panel" aria-labelledby="help-title">
     <form method="dialog">
       <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
       <ul>
-        <li><b>Carreira:</b> começas como Mestre da Embarcação. As outras fases ainda estão fechadas.</li>
+        <li><b>Carreira:</b> começas como Mestre de Rapa. Toca no cartão para continuares ou começares um jogo novo. As outras carreiras ainda estão fechadas.</li>
         <li><b>Tripulação:</b> escolhe quantos levas em cada posto. Mais gente trabalha melhor e a parte dos marinheiros é sempre 40%.</li>
         <li><b>Combinar:</b> antes de sair, acerta o valor dos homens das cubas e do guincho. Se ofereceres pouco, recusam.</li>
         <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>

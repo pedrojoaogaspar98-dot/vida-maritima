@@ -320,7 +320,7 @@ function start() {
     });
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
-  const autosave = KEEPS ? createAutosave(() => (sale.open ? null : {
+  const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
     money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state,
     crew: roster.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
   })) : null;

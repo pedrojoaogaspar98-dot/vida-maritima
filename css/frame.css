@@ -1,5 +1,5 @@
 /* A moldura: o jogo ocupa o ecrã todo e está sempre deitado, mesmo com o telemóvel em pé. */
-html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #0d3b52; color: #fff; }
+html, body { width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; margin: 0; overflow: hidden; overscroll-behavior: none; background: #0d3b52; color: #fff; }
 iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; border: 0; }
 /* Em pé: o cimo do jogo fica do lado direito do telemóvel, como quando se deita para a esquerda. */
 @media (orientation: portrait) {
@@ -8,7 +8,7 @@ iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; width: 1
     height: 100vw;
     width: 100dvh;
     height: 100dvw;
-    transform: translateX(100vw) rotate(90deg);
+    transform: translateX(100dvw) rotate(90deg);
     transform-origin: 0 0;
   }
 }

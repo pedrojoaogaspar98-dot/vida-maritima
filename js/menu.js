@@ -2,7 +2,7 @@
 // Carrega antes do motor 3D, para os botões responderem logo.
 import { createCareer, isCareerOpen } from './career.js';
 import { goLandscape } from './landscape.js';
-import { eraseGame, loadGame } from './save.js';
+import { entersDirectly, eraseGame, loadGame } from './save.js';
 import { settings, setSetting } from './settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +13,8 @@ const career = createCareer({
   onPlay: () => waiting.splice(0).forEach((action) => action()),
   onBack() { menu.hidden = false; },
 });
+
+if (entersDirectly()) menu.hidden = true;
 
 $('menu-play').addEventListener('click', () => {
   menu.hidden = true;
