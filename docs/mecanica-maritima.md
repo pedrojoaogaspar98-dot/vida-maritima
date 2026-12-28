@@ -6,7 +6,7 @@ Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. O
 - **Tripulação:** 11 a 16 homens na arte, conforme a contratação. A rede é a do perfil Leve, com 200 m.
 - **Sonda:** não fala.
 
-Lotes: 1. vento, corrente, cabo da boia e erro de fecho (feito); 2. fundura, altura da rede e fuga por baixo; 3. dureza do fundo, rasgo e engate; 4. fecho a 95%, guincho ou à mão, cabo no hélice e captura de 75 a 90%.
+Lotes: 1. vento, corrente, cabo da boia e erro de fecho (feito); 2. fundura, altura da rede e fuga por baixo (feito; o pano afunda mais depressa do que na realidade, porque o lanço também é encurtado); 3. dureza do fundo, rasgo e engate; 4. fecho a 95%, guincho ou à mão, cabo no hélice e captura de 75 a 90%.
 
 ```text
 MÓDULO: MECÂNICA MARÍTIMA — MESTRE DE RAPA (CERCO ARTESANAL, ANGOLA)

@@ -61,11 +61,15 @@
   - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta, o cabo da boia e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela; apanha-se a boia ou o rabicho e puxa-se a cabeça da rede.
-- **Mecânica realista (lote 1 feito):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 2. fundura e altura da rede; 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
+- **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
+- **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 20 m de altura.
+  - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 19 m.
+  - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
+  - **Na sonda:** a mancha vai do cimo ao fundo do cardume, à escala. A escala passa de 30 para 60 m quando o fundo o pede. É assim que o mestre vê se a rede lhe chega, sem palavras.
 - **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
-  - **Rede:** 200 m. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
+  - **Rede:** 200 m por 20 de altura. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
   - **Fecho duplo:** primeiro o perímetro, junto à boia; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
@@ -78,7 +82,7 @@
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
 - **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 (no peixe espalhado, 5 a 15; num cardume grande, 100 a 220), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Lanço grande (feito):** raro, 100 a 220 caixas: 1 em cada 12 cardumes e, na luz das cubas, 1 em cada 8. Pode encher o dourado e ainda sobrar.
-  - **Na sonda:** uma mancha cerrada, que enche a água quase toda. Ninguém diz por palavras que é grande.
+  - **Na sonda:** uma mancha alta e muito cerrada, que em água baixa a enche quase toda. Ninguém diz por palavras que é grande.
   - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
   - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
   - **Fim:** vendido o peixe todo do dourado e com a arte parada, ele volta sozinho buscar o resto, no mesmo dia. Até lá não se larga a rede nem se acaba o dia. SOLTAR O PEIXE (dois toques) desiste do resto.
@@ -238,6 +242,7 @@
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
 - `js/current.js`: vento do dia e corrente de cada sítio do mar
 - `js/closing.js`: erro de fecho: cabo da boia, quanto as pontas se afastam e o peixe que sai
+- `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
 - `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam

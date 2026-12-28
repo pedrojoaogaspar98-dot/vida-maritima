@@ -1,14 +1,14 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
 import { boatMaterials, portRail } from './arte.js';
 import { createStrands } from './gear.js';
+import { NET_HEIGHT } from './reach.js';
 
 export const LENGTH = 200;       // m
 export const RINGS = 24;
 const STEP = 2;                  // m de rede entre dois pontos
 const COUNT = LENGTH / STEP + 1;
 const ROWS = 8;                  // da tralha das boias à do chumbo
-const DEEP = 11;                 // m de altura útil na água
-const SINK = 16;                 // s até o chumbo chegar ao fundo da rede
+const SINK = 20;                 // s até o chumbo chegar ao fundo da rede
 const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é uma parede
 const CORK_GAP = 1.25;           // m entre boias
 const RING_FALL = 0.9;           // s do varão à água
@@ -53,7 +53,7 @@ void main() {
   // Asas e corpo de malha aberta; saco, na ponta de fecho, de malha apertada e reforçada.
   float bag = step(158.0, vUV.x);
   float size = mix(vUV.x < 50.0 ? 0.95 : 0.75, 0.42, bag);
-  vec2 p = vec2(vUV.x, vUV.y * ${DEEP.toFixed(1)}) / size;
+  vec2 p = vec2(vUV.x, vUV.y * ${NET_HEIGHT.toFixed(1)}) / size;
   vec2 d = abs(fract(vec2(p.x + p.y, p.x - p.y)) - 0.5);
   float blur = fwidth(p.x) + fwidth(p.y);
   float thread = mix(0.055, 0.09, bag) + blur * 0.5;
@@ -323,7 +323,7 @@ export function createSeine(scene, ocean) {
   function drawCurtain(at, current) {
     const { positions, uvs } = curtain;
     const bagged = smooth(clamp01(seine.haul / 0.2));
-    const deep = mix(DEEP, BAG_DEEP, smooth(clamp01(seine.haul / 0.85)));
+    const deep = mix(NET_HEIGHT, BAG_DEEP, smooth(clamp01(seine.haul / 0.85)));
     const under = { x: mix(at.x, seine.loop.x, bagged), z: mix(at.z, seine.loop.z, bagged) }; // onde o fundo se junta
     for (let i = 0; i < COUNT; i++) {
       const [a, b] = [drawn[Math.max(0, i - 1)], drawn[Math.min(COUNT - 1, i + 1)]];
@@ -387,7 +387,7 @@ export function createSeine(scene, ocean) {
       const f = pullAt((r + 0.5) / RINGS);
       const node = drawn[Math.min(COUNT - 1, Math.round(((r + 0.5) * LENGTH) / RINGS / STEP))];
       const sunk = 1 - Math.exp((-3 * falls[r]) / SINK);
-      const low = { x: mix(node.x, at.x, f), y: mix(-DEEP * sunk, -1, f), z: mix(node.z, at.z, f) };
+      const low = { x: mix(node.x, at.x, f), y: mix(-NET_HEIGHT * sunk, -1, f), z: mix(node.z, at.z, f) };
       let place = v3(mix(top.x, at.x, fall), mix(top.y, 0, fall) + 0.5 * Math.sin(Math.PI * fall), mix(top.z, at.z, fall));
       if (fall === 1) place = v3(low.x, low.y, low.z);
       const lift = smooth(clamp01((f - 0.8) / 0.2));

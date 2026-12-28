@@ -4,7 +4,8 @@ import { seabedAt } from './shoal.js';
 
 const SPAN = 13;        // s que cabem no ecrã da sonda
 const REFRESH = 0.07;   // s entre desenhos
-const MAX_DEPTH = 30;   // m, no fundo do ecrã
+const SCALES = [30, 60]; // m no fundo do ecrã, conforme a fundura
+const CHANGE = [25, 28]; // m a que muda para a escala menor e para a maior
 const MARGIN = 24;      // px para a escala
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 const FADE = 8;         // s sem eco até deixar de marcar
@@ -27,6 +28,8 @@ export function createSonar(upgrades) {
   const echoes = [];   // { time, depth, size, thick, color }
   let time = 0;
   let elapsed = 0;
+  let wide = null;     // está na escala maior
+  let scale = SCALES[0]; // m no fundo do ecrã
   let nextEcho = 0;
   let nextStray = 2;
   let certain = 0;     // 0 a 1: quanto os ecos já mostram que é cardume
@@ -36,6 +39,8 @@ export function createSonar(upgrades) {
     time += dt;
     const depth = seabedAt(position.x, position.z);
     if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9) }); // a sonda já vinha ligada
+    wide = depth > CHANGE[wide ? 0 : 1];
+    scale += (SCALES[wide ? 1 : 0] - scale) * (1 - Math.exp(-3 * dt));
     if (time - floor[floor.length - 1].time > 0.09) {
       const rough = 0.25 * Math.sin(time * 9) + 0.2 * Math.sin(time * 23);
       floor.push({ time, depth: depth + rough });
@@ -47,13 +52,14 @@ export function createSonar(upgrades) {
     nextEcho -= dt;
     if (strength > 0 && nextEcho <= 0) {
       // O cardume faz uma mancha cerrada; o peixe espalhado, ecos soltos em várias funduras.
-      // O cardume grande enche a água quase toda, de cima ao fundo.
-      nextEcho = (fish.scattered ? 0.2 : fish.big ? 0 : 0.06) + (fish.big ? 0.6 : 1.1) * (1 - strength) ** 2;
-      const spread = fish.scattered ? 5 : fish.big ? 3 + (depth / 2 - 3) * strength : 1 + 2.5 * strength;
-      const middle = fish.big ? depth / 2 : fish.depth + (fish.scattered ? 3 : 0);
+      // Vai do cimo até onde o peixe desce: vê-se se a rede lhe chega.
+      const [top, belly] = [Math.max(1.5, fish.scattered ? 2 : fish.top - 1.5), Math.max(fish.top + 1, fish.belly)];
+      // Alta ou baixa, a mancha é igualmente junta; a do cardume grande é cerrada.
+      const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * (fish.big ? 0.4 : 1);
+      nextEcho = ((fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2) * packed;
       echoes.push({
         time,
-        depth: Math.min(depth - 1, Math.max(1.5, middle + (Math.random() * 2 - 1) * spread)),
+        depth: Math.min(depth - 1, top + Math.random() * (belly - top)),
         size: 0.7 + 0.4 * Math.random() + 0.3 * strength,
         thick: 2 + 2.5 * strength,
         color: colorOf(strength + 0.25 * (Math.random() - 0.5)),
@@ -80,7 +86,7 @@ export function createSonar(upgrades) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const toX = (t) => width - ((time - t) / SPAN) * (width - MARGIN);
-    const toY = (depth) => (depth / MAX_DEPTH) * height;
+    const toY = (depth) => (depth / scale) * height;
 
     const water = ctx.createLinearGradient(0, 0, 0, height);
     water.addColorStop(0, '#0b2f6b');
@@ -94,7 +100,8 @@ export function createSonar(upgrades) {
     ctx.font = '10px system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    for (let depth = 10; depth < MAX_DEPTH; depth += 10) {
+    const step = wide ? 20 : 10;
+    for (let depth = step; depth < scale - 2; depth += step) {
       ctx.beginPath();
       ctx.moveTo(MARGIN, toY(depth));
       ctx.lineTo(width, toY(depth));
@@ -144,7 +151,7 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, depth, scattered, big }. passing: há uma luz a chamar peixe, e passa mais do solto. */
+    /** fish: o que está mais perto, { distance, top, belly, scattered, big }; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
       const depth = record(dt, position, fish, passing);
       elapsed += dt;

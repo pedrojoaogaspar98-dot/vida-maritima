@@ -5,17 +5,34 @@ const APART = 120;          // m, no mínimo, entre dois sítios
 const FLIGHT = [100, 160];  // m que foge quando se assusta
 const SEA = { maxX: -110, minZ: -600, maxZ: 150 }; // para não fugir para a praia nem para o porto
 const WANDER = 4;           // m que o cardume se mexe à volta do seu sítio
-const DEPTH = [2, 7];       // m, do mais perto da superfície ao mais fundo
+const DEPTH = [2, 7];       // m a que anda o cimo do cardume, do mais perto da superfície ao mais fundo
+const BELLY = [0.3, 0.85];  // até onde desce o cardume, em parte da fundura do sítio
+const SHALLOWEST = 8;       // m: nunca menos do que isto, nem quando sobe à luz
+const HUGE = [0.9, 19];     // o cardume grande é alto e cerrado, mas a rede quase sempre lhe chega
+const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
 const RADIUS = 9;           // m do cardume à solta
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const SHORE_X = 46;
 
-/** Fundura do mar em metros: cresce para o largo, com pedras e covas. */
+const DEEPEST = 55;         // m
+
+/** Fundura do mar em metros: cresce para o largo, cada vez mais depressa, com pedras e covas. */
 export function seabedAt(x, z) {
-  const slope = 2 + Math.max(0, SHORE_X - x) * 0.075;
+  const out = Math.max(0, SHORE_X - x);
+  const slope = 2 + out * 0.065 + out * out * 0.00004;
   const bumps = 1.3 * Math.sin(x * 0.045 + z * 0.02) + 0.8 * Math.sin(z * 0.09 - x * 0.03) + 0.35 * Math.sin(x * 0.41 + z * 0.33);
-  return Math.max(1.5, Math.min(27, slope + bumps * Math.min(1, slope / 12)));
+  return Math.max(1.5, Math.min(DEEPEST, slope + bumps * Math.min(1, slope / 12)));
+}
+
+/** Quanto um cardume desce, de 0 a 1: mais vezes pouco do que muito. */
+export const rollDig = () => Math.random() ** 1.4;
+
+/** Até que fundura vai o peixe neste sítio, em m. */
+export function bellyAt({ x, z, dig = 0.5, big = false }) {
+  const sea = seabedAt(x, z);
+  const reach = big ? Math.min(HUGE[1], sea * HUGE[0]) : sea * (BELLY[0] + (BELLY[1] - BELLY[0]) * dig);
+  return Math.min(sea - 1.5, Math.max(SHALLOWEST, reach));
 }
 
 /** from: de onde a arte sai. range(): m, de e até, a que está hoje o peixe. */
@@ -45,7 +62,10 @@ export function createShoal(from, range) {
     x: 0,
     z: 0,
     radius: RADIUS, // m
-    depth: DEPTH[1],
+    depth: DEPTH[1], // m a que anda o cimo
+    dig: 0.5,       // quanto desce (ver bellyAt)
+    belly: SHALLOWEST, // m até onde vai
+    margin: MARGIN[0], // m que ainda afunda quando a rede o cerca
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
@@ -67,6 +87,8 @@ export function createShoal(from, range) {
       home = pickSpot([home, ...others]);
       shoal.scattered = false;
       shoal.big = false;
+      shoal.dig = rollDig();
+      shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;
       rising = 1;
@@ -76,7 +98,9 @@ export function createShoal(from, range) {
     },
 
     /** Outro peixe, já parado neste sítio, que vem à superfície: um cardume ou, com scattered, espalhado. */
-    settle({ x, z, scattered = false, big = false }) {
+    settle({ x, z, scattered = false, big = false, dig = 0.5 }) {
+      shoal.dig = dig;
+      shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       shoal.scattered = scattered;
       shoal.big = big;
       home = { x, z };
@@ -146,6 +170,9 @@ export function createShoal(from, range) {
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
       shoal.depth = DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow;
+      // Debaixo da luz, sobe todo.
+      const belly = bellyAt(shoal);
+      shoal.belly = lured ? belly + (Math.min(belly, SHALLOWEST) - belly) * rising : belly;
     },
   };
   return shoal;

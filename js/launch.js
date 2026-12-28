@@ -7,6 +7,7 @@ import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
 import { createPlan } from './plan.js';
+import { NET_HEIGHT, escapeBelow } from './reach.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 
@@ -351,6 +352,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       lose(0.1);
     }
     if (leaked > 5) note('Demoraste a fechar o fundo: o peixe foi saindo por baixo.');
+    // O cardume mais fundo do que o pano foge por baixo, mesmo com o cerco bem feito.
+    const { missing, lost } = escapeBelow(shoal);
+    if (aimed && kept > 0.05 && missing > 0.5) note(`O peixe afundou até aos ${Math.round(NET_HEIGHT + missing)} m e a rede só chega aos ${NET_HEIGHT}: fugiu por baixo.`);
+    lose(lost);
     stage = 'done';
     time = 0;
     boat.winchOn = false;
