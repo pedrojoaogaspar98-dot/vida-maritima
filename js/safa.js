@@ -7,7 +7,7 @@ import { createRope } from './ropes.js';
 const THROW = 1.4;        // s da mão à água
 const REEL = 4;           // m/s a recolher o cabo
 const ABOARD = 2.2;       // m de cabo com que a boia já se apanha à mão
-const HEAD_Z = -0.75;     // onde está a cabeça da rede, na borda de bombordo
+const HEAD_Z = -1.95;     // onde está a cabeça da rede, na borda de bombordo
 const STERN_Z = -2.35;    // onde o homem da popa a apanha, no fim da volta
 const HAND = [-0.9, 2, 2.4];
 const SPLASH = [-8, 0, 1.6];

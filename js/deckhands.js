@@ -1,12 +1,13 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, portRail } from './arte.js';
+import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, portRail } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
 const EASE = 7;      // rapidez com que mudam de posição
 const EXIT = -0.7;   // z do meio do pano que entra pela borda (ver seine.js)
+const STERN_MAN = 5; // dos da rede, o que trabalha junto à popa
 const PILE = 0.6;    // m do monte inteiro, onde se põem os pés
 
 // Cada homem do convés, por posto. Os primeiros de cada posto são os que vão sempre.
@@ -113,8 +114,19 @@ function secondRings(task, t) {
   return standing(0.1, FLOOR_Y, 0.48, -0.1);
 }
 
+/** O homem da popa, na largada: uma mão no poste, a outra a encostar-lhe o pano. */
+function atPost(t) {
+  const post = portRail(WORK_RAIL.postZ);
+  return {
+    x: -0.62, y: FLOOR_Y + 0.12, z: -2.72, turn: -1.15, lean: 0.12,
+    left: v3(post.x + 0.05, post.y + 0.45, post.z), right: v3(-0.98, 1.42 + 0.06 * Math.sin(t * 5), -2.4),
+  };
+}
+
 /** Os outros da rede, do 1 ao 7. top: altura do monte; left: parte da rede a bordo. */
 function netman(nth, task, t, top, left) {
+  if (task === 'set' && nth === STERN_MAN) return atPost(t);
+  if (task === 'set' && nth === 4) return { x: -0.42, y: FLOOR_Y, z: -0.72, turn: -2.35, lean: 0.25, ...handOver(v3(-0.5, 1.12, -1.35), v3(-1, 1.38, -1.4), t) };
   const starboard = nth <= 3;
   const phase = t + nth * 1.3;
   const rail = (z) => { const p = portRail(z); return [p.x, p.y, z]; };
@@ -144,8 +156,7 @@ function netman(nth, task, t, top, left) {
   return seated(starboard ? -x - 0.02 : x + 0.02, y, z, starboard ? -Math.PI / 2 : Math.PI / 2);
 }
 
-/** O homem da popa, debruçado por bombordo, a deitar a mão à boia. */
-const STERN_MAN = 5;
+/** E no fim da volta: debruçado por bombordo, a deitar a mão à boia. */
 function reaching(t) {
   const stretch = 0.12 * Math.sin(t * 6);
   return { x: -0.78, y: FLOOR_Y + 0.12, z: -2.35, turn: -Math.PI / 2, lean: 0.6, left: v3(-1.6 - stretch, 1.05, -2.52), right: v3(-1.62 + stretch, 1, -2.18) };

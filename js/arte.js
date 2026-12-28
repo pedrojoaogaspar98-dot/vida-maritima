@@ -1092,7 +1092,7 @@ function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
 
 // Borda de trabalho: bombordo. A mangueira vai da popa até onde a proa começa a subir. Do centro para
 // a proa: pistola, um troço livre, varão, outro troço livre e só depois a caixa dos cabos.
-export const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 0, rodZ: 0.78 };
+export const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 0, rodZ: 0.78, postZ: -2.74 };
 export const HOSE = { half: 0.135, height: 0.03, lip: 0.105 }; // a mangueira abraça a borda, que tem 0,23 de largo
 
 /** Meio da borda de bombordo, em cima da madeira. */
@@ -1133,6 +1133,15 @@ function buildGun(shop, mats) {
     return base.add(v3(0, height - half + Math.sin(angle) * half, Math.cos(angle) * half));
   });
   shop.tube(mats.motorTrim, [base.add(v3(0, 0, -half)), ...bend, base.add(v3(0, 0, half))], 0.02, 10);
+}
+
+/** Poste da popa: madeira grossa em pé na borracha. A rede sai encostada a ele, longe da hélice. */
+function buildSternPost(shop, mats) {
+  const base = portRail(WORK_RAIL.postZ).add(v3(0, HOSE.height - 0.02, 0));
+  const height = 0.62;
+  shop.cylinder(mats.trim, [0.1, 0.12, height], base.add(v3(0, height / 2, 0)).asArray(), [0, 0, 0], 14);
+  shop.sphere(mats.trim, 0.1, base.add(v3(0, height, 0)).asArray(), 8);
+  shop.cylinder(mats.metal, [0.17, 0.17, 0.025], base.add(v3(0, 0.03, 0)).asArray(), [0, 0, 0], 14);
 }
 
 /** Varão: pau curto e fino, em pé na borda, onde se hão de enfiar as argolas. */
@@ -1364,6 +1373,7 @@ export function createArte(scene, sun) {
   buildRailHose(shop, mats);
   buildGun(shop, mats);
   buildRingRod(shop, mats);
+  buildSternPost(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
   // A rede vira-se para o lado certo: chumbo e argolas a bombordo, boias a estibordo.

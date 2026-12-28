@@ -7,7 +7,7 @@ Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. O
 - **Argolas:** 39, da rede modelo (abaixo). O exemplo de 100 não conta.
 - **Cubas (S7):** são uma parte da rede, não os barcos da luz. Falta o utilizador dizer qual.
 
-Lotes: A. pegar a boia, S6 (feito); B. saída da rede e contagem, S3 e S4; C. cubas, artinida e alar à mão, S7 a S9.
+Lotes: A. pegar a boia, S6 (feito); B. rede modelo, saída da rede e contagem, S3 e S4 (feito); C. cubas, artinida e alar à mão, S7 a S9. A dureza do fundo (S2 e S8) fica no lote 3 de `mecanica-maritima.md`.
 
 ```text
 MÓDULO: FAINA E RECOLHA DA REDE DE RAPA (CERCO ARTESANAL, ANGOLA)

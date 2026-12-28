@@ -5,7 +5,7 @@ export const POSTS = [
   { id: 'master', icon: '🧭', name: 'Mestre', min: 1, max: 1, says: ['Dá o rumo'] },
   { id: 'engine', icon: '⚙️', name: 'Motor', who: 'do motor', min: 1, max: 2, says: ['Resposta normal', 'Mais rápido: +40%'] },
   { id: 'winch', icon: '🪢', name: 'Guincho', min: 1, max: 1, says: ['Puxa os cabos'] },
-  { id: 'rings', icon: '⭕', name: 'Argolas', who: 'das argolas', min: 1, max: 2, says: ['Fecho normal', 'Fecho mais limpo'] },
+  { id: 'rings', icon: '⭕', name: 'Argolas', who: 'das argolas', min: 1, max: 2, says: ['Fecho normal', 'Conta e fecho mais certos'] },
   { id: 'net', icon: '🕸️', name: 'Rede e safa', who: 'da rede', min: 6, max: 8, says: ['Alagem normal', 'Ala mais depressa', 'Ala muito depressa'] },
   { id: 'bow', icon: '👀', name: 'Proa e vigia', who: 'da vigia', min: 1, max: 2, says: ['Vigia normal', 'Hélice mais segura'] },
 ];
@@ -79,6 +79,7 @@ export function createRoster(improve = (effects) => effects) {
         uneven: second('rings') ? 0.42 : 0.3, // diferença entre as pontas até o fecho entortar
         response: second('engine') ? 1.4 : 1, // rapidez do leme e do motor
         grip: second('bow') ? 0.8 : 1,         // quanto a ponta da rede anda com a corrente
+        careful: second('rings') ? 0.5 : 1,    // quanto o arguleiro se engana (ver ringman.js)
         clumsy: second('bow') ? 0.6 : 1,       // quanto a boia escapa ao homem da popa (ver pickup.js)
         foul: second('bow') ? 2 : 2.7,        // m da própria rede: mais perto vai à hélice
         risks: {                              // quanto pesa o risco de cada falha (ver mishaps.js)

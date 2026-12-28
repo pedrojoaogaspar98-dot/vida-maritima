@@ -4,6 +4,7 @@ const SAFE_SPEED = 1.3;  // m/s: devagar que chegue para safar
 const CLEARING = 1.6;    // s a safar
 
 /**
+ * Sem at, não acontece sozinha: provoca-se com strike(). quick: há menos tempo para safar.
  * stage: 'set' (largada), 'purse' (fecho) ou 'haul' (alagem). at: altura do lanço em que pode acontecer (0 a 1).
  * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js).
  */
@@ -29,6 +30,12 @@ const KINDS = [
     fail: (speed) => (speed > 3.5
       ? { lost: true, broken: 'net', text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
       : { loss: 0.5, text: 'A ponta de caça saiu antes da hora: abriu fuga por baixo e o peixe escapou.' }),
+  },
+  {
+    id: 'helice', stage: 'set', quick: 0.7,
+    warn: 'Pano a correr para a hélice!', fix: 'Abranda e toca em SAFAR',
+    good: 'O pano fugia para a hélice: abrandaste e voltou a encostar-se ao poste.',
+    fail: () => ({ lost: true, broken: 'net', text: 'O pano enrolou-se na hélice: o motor parou e perdeu-se o cerco.' }),
   },
   {
     id: 'argolas', stage: 'purse', at: 0.3,
@@ -57,12 +64,19 @@ export function createMishaps() {
   let allowed = 0;
   let active = null;
 
+  function start(kind) {
+    const time = (conditions.level < 3 ? 9 : 6.5) * (kind.quick ?? 1);
+    active = { ...kind, time, left: time, clearing: 0 };
+  }
+
   return {
     get active() { return active; },
+    /** O que não é por acaso: provocou-o a manobra. */
+    strike(id) { if (!active) start(KINDS.find((kind) => kind.id === id)); },
 
     begin(given) {
       conditions = given;
-      pending = [...KINDS];
+      pending = KINDS.filter((kind) => kind.at !== undefined);
       active = null;
       allowed = given.level < 2 ? 1 : given.level < 5 ? 2 : 4;
     },
@@ -78,8 +92,7 @@ export function createMishaps() {
         const risk = Math.min(0.8, danger) * (crew.risks[kind.id] ?? 1);
         if (allowed <= 0 || Math.random() >= risk) continue;
         allowed--;
-        const time = level < 3 ? 9 : 6.5;
-        active = { ...kind, time, left: time, clearing: 0 };
+        start(kind);
         return;
       }
     },

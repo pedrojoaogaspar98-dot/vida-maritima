@@ -62,7 +62,7 @@
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
-- **Faina e recolha (lote A feito):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: B. saída da rede e contagem do arguleiro; C. cubas, artinida e alar à mão.
+- **Faina e recolha (lotes A e B feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: C. cubas (são uma parte da rede; falta saber qual), artinida e alar à mão.
 - **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 26 m de altura.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
@@ -75,6 +75,10 @@
     - **Pode escapar:** 5 a 35% com a arte quase parada, conforme o mar e a corrente; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
     - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.
     - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre pára a arte ao pé da boia, para não ir para cima da rede.
+  - **Saída junto à popa (feita, `js/runout.js`):** a rede sai por bombordo, encostada ao poste da popa, em pé na borracha, com o homem da popa a segurá-la.
+    - **Risco de hélice:** 2 a 6% por cada 60 m de rede. Com o pano no poste, 0,2 disso; em guinada, 2,5 vezes; entre 4 e 7 nós, metade; frouxa ou depressa de mais, 1,8. Mais de 2 s seguidos de leme fazem o pano saltar do poste.
+    - **Pano a correr para a hélice:** avisa e dá tempo para SAFAR. Se se forçar, perde-se o lanço e a rede rasga.
+  - **Arguleiro (feito, `js/ringman.js`):** conta as argolas à saída, com 85 a 99% de acerto: pior com mar, de noite e com pressa; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
   - **Fecho duplo:** primeiro o perímetro, com a boia na mão; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
@@ -151,6 +155,7 @@
 - **Borda de trabalho:** é a de **bombordo** (lado esquerdo, a olhar para a proa), do centro para a proa, na zona baixa da borda, antes do princípio da elevação da proa. Nunca perto da popa nem do motor. Da popa para a proa: primeiro a pistola, um troço livre de borda, depois o varão, outro troço livre e só então a caixa dos cabos. Nunca colados uns aos outros. O modelo está feito; o uso fica para o lançamento, só com pedido.
   - **Mangueira da borda:** grossa, cortada, preta, lisa e arredondada, pregada por cima da madeira, só em bombordo. Começa na popa e acaba aos 70% do comprimento, onde a proa começa a subir: não continua pela parte subida. Estibordo fica de madeira, com uma régua escura por cima da borda. **Função:** a rede desliza por cima sem se danificar nem prender em farpas ou pregos, e o chumbo e as argolas não cortam a madeira.
   - **Pneus de defesa:** só a estibordo. Nunca em bombordo, porque tapam a borda de trabalho.
+  - **Poste da popa:** pau grosso e curto, em pé na borracha, logo à frente da divisão da popa. **Função:** a rede sai encostada a ele, longe da hélice. Não é o poste principal, da proa.
   - **Vistos de lado:** pistola, varão e caixa dos cabos têm de se distinguir acima da borda, com distância entre eles.
   - **Pistola:** peça de metal pequena, estreita e baixa, em U invertido, encaixada na borda. **Função:** guia da artinida, que passa por dentro dela para não saltar da borda, entrar sempre na direção certa para o guincho ou a caixa e não cortar a madeira.
   - **Varão:** pauzinho vertical, curto e fino, espetado na borda, à frente da pistola. **Função:** na preparação, as argolas ficam enfiadas e empilhadas nele, por ordem. No lançamento saem uma a uma, e na recolha voltam a enfiar-se ali.
@@ -247,6 +252,8 @@
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
 - `js/current.js`: vento do dia e corrente de cada sítio do mar
 - `js/closing.js`: erro de fecho: cabo da boia (10 braças), quanto as pontas se afastam e o peixe que sai
+- `js/runout.js`: saída da rede: poste da popa, tensão, guinadas e risco de hélice
+- `js/ringman.js`: o arguleiro: conta das argolas e desvio do fecho
 - `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
 - `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço

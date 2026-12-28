@@ -9,6 +9,8 @@ import { createMishaps } from './mishaps.js';
 import { REACH, createPickup } from './pickup.js';
 import { createPlan } from './plan.js';
 import { NET_HEIGHT, escapeBelow } from './reach.js';
+import { createRingman } from './ringman.js';
+import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 
@@ -45,6 +47,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const plan = createPlan();
   const mishaps = createMishaps();
   const pickup = createPickup();
+  const runout = createRunout();
+  const ringman = createRingman();
   const leaps = createLeaps(scene, ocean);
   const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
@@ -59,6 +63,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const still = { x: 0, z: 0, knots: 0, speed: 0 };
   let water = still;    // a corrente deste sítio
   let current = still;  // com que anda tudo o que está na água
+  let astray = 0;       // argolas de engano no fecho: a artinida demora mais
   let sea = 0;          // mar deste lanço, de 0 a 1
   let lap = 0;          // s que a volta já leva
   let hurry = 0;
@@ -136,6 +141,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const carried = Math.min(1, HELD / Math.max(0.01, water.speed));
     current = { x: water.x * carried, z: water.z * carried, speed: water.speed * carried, knots: water.knots };
     ocean.setCurrent(current);
+    runout.begin(count);
+    ringman.begin({ sea, dark: clock.darkness, careful: crew.careful });
     mishaps.begin({ level: count, sea, current: water.speed / STRONGEST, crew });
     trace();
     count += 1;
@@ -233,7 +240,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     lap += dt;
     const speed = Math.max(0, boat.speed);
     const progress = seine.paid / LENGTH;
+    const before = seine.paid;
     seine.pay(speed * dt * (mishaps.active ? 0.6 : 1));
+    ringman.update(seine.ringsOut, clamp((speed * 1.944 - 5.5) / 3, 0, 1));
+    if (runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before, best: BEST })) mishaps.strike('helice');
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     if (speed > HURRY) hurry = Math.min(1, hurry + dt * 0.12 * (speed - HURRY));
 
@@ -309,11 +319,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       lose(deform * 0.5);
     }
     // A corrente que se leu na boia: afasta as pontas durante a volta.
-    seine.gap = closingError(water, lap, crew.grip);
+    const apart = closingError(water, lap, crew.grip);
+    astray = ringman.astray;
+    seine.gap = apart + ringman.drift; // e o engano do arguleiro desvia o fecho
     const open = seine.gap / seine.paid;
     lose(lossAt(open));
-    if (open > OPEN) note(`Corrente de ${sayKnots(water)}: as pontas não se encontraram e o cerco ficou aberto.`);
-    else if (open >= CLEAN) note(`Corrente de ${sayKnots(water)}: as pontas fecharam afastadas e saiu peixe pela abertura.`);
+    const pushed = apart / seine.paid;
+    if (pushed > OPEN) note(`Corrente de ${sayKnots(water)}: as pontas não se encontraram e o cerco ficou aberto.`);
+    else if (pushed >= CLEAN) note(`Corrente de ${sayKnots(water)}: as pontas fecharam afastadas e saiu peixe pela abertura.`);
+    if (ringman.astray) note(`O arguleiro contou ${ringman.counted} argolas e eram ${ringman.real}: o cerco fechou desviado${open >= CLEAN ? ' e saiu peixe' : ''}.`);
     if (pickup.misses) note(`A boia escapou ao homem da popa${pickup.misses > 1 ? ` ${pickup.misses} vezes` : ''}: no atraso, fugiu peixe por baixo.`);
     if (pickup.slow) note('Demoraste a pegar a boia: o peixe foi saindo pela abertura.');
     if (towed > 4) note('A rede acabou antes de chegares à boia: o peixe saiu pela abertura.');
@@ -324,6 +338,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     // O resto da rede e a ponta de caça saem com as extremidades já juntas.
     if (seine.paid < LENGTH) {
       seine.pay(dt * 8);
+      ringman.update(seine.ringsOut, 0);
       boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     }
     const held = pulls.read();
@@ -331,7 +346,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const [a, b] = seine.pulls;
     boat.winchOn = (pulling || safa.out) && !winchBroken;
     if (!mishaps.active) {
-      const speed = (dt / crew.purseTime) * (winchBroken ? 0.5 : 1);
+      const speed = (dt / (crew.purseTime * (1 + 0.1 * astray))) * (winchBroken ? 0.5 : 1);
       held.forEach((on, i) => {
         if (!on) return;
         const ahead = seine.pulls[i] - seine.pulls[1 - i];
@@ -445,7 +460,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (speed > HURRY && current.speed > 0.13) return order.say('Corrente forte: o cerco entorta', '!', 'bad');
     if (speed > HURRY) return order.say('A rede sai depressa de mais', '!', 'bad');
     if (seine.tow) return order.say('Rede toda fora: o cerco está aberto', '!', 'bad');
-    return seine.ringsOut && speed > 0.5 ? order.say(`Argola ${seine.ringsOut}!`, '◉', 'ok') : order.quiet();
+    if (!runout.held) return order.say('O pano saltou do poste', '!', 'bad');
+    if (runout.slack) return order.say('Rede frouxa junto à popa', '!', 'bad');
+    return ringman.counted && speed > 0.5 ? order.say(`Argola ${ringman.counted}!`, '◉', 'ok') : order.quiet();
   }
 
   return {
@@ -543,7 +560,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       }
       purse.hidden = stage !== 'purse';
       speak();
-      plan.update(dt, { seine, safa, shoal, boat, start, current, best: BEST });
+      plan.update(dt, { seine, ringman, safa, shoal, boat, start, current, best: BEST });
     },
   };
 }

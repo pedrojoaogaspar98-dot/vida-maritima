@@ -14,14 +14,15 @@ export function createPlan() {
   const [netText, ringText, currentText] = ['plan-net', 'plan-rings', 'plan-current'].map($);
   let elapsed = 0;
 
-  /** state: { seine, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
+  // Rede e argolas são as que o arguleiro conta.
+  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
   return {
-    update(dt, { seine, safa, shoal, boat, start, current, best }) {
+    update(dt, { seine, ringman, safa, shoal, boat, start, current, best }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
-      setText(netText, `${Math.round(seine.paid)} m`);
-      setText(ringText, `${seine.ringsOut}/${RINGS}`);
+      setText(netText, `${Math.round(ringman.metres)} m`);
+      setText(ringText, `${ringman.counted}/${RINGS}`);
       setText(currentText, `${current.knots.toFixed(1).replace('.', ',')} nós`);
 
       const [width, height] = [canvas.clientWidth, canvas.clientHeight];

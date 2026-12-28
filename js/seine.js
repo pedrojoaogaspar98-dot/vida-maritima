@@ -14,7 +14,8 @@ const CORK_GAP = 1.25;           // m entre boias
 const RING_FALL = 0.9;           // s do varão à água
 const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
-const EXIT_Z = -0.75;
+const EXIT_Z = -0.75;            // zona de trabalho: por aqui se fecha e se ala
+const RUN_Z = -1.95;             // por aqui sai a rede, encostada ao poste da popa
 const WINCH_HEAD = [0.6, 1.42, 0.86];
 const WINCH_HOLD = [0.44, 1.23, 0.56];
 
@@ -154,9 +155,10 @@ export function createSeine(scene, ocean) {
   let thrown = -1;
   let world = null;
   const local = (x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), world);
+  let doorZ = RUN_Z; // por onde passa a rede agora
   const exit = () => {
-    const rail = portRail(EXIT_Z);
-    return local(rail.x - 0.55, 0, EXIT_Z);
+    const rail = portRail(doorZ);
+    return local(rail.x - 0.55, 0, doorZ);
   };
 
   const seine = {
@@ -192,13 +194,14 @@ export function createSeine(scene, ocean) {
     begin() {
       world = boat.root.computeWorldMatrix(true);
       thrown = 0;
+      doorZ = RUN_Z;
       seine.paid = 0;
       seine.pulls = [0, 0];
       seine.closed = seine.tow = false;
       seine.gap = 0;
       seine.haul = seine.cova = 0;
       falls.fill(-1);
-      const at = local(-4.2, 0, EXIT_Z - 0.4);
+      const at = local(-4.2, 0, RUN_Z - 0.4);
       for (const node of nodes) Object.assign(node, { x: at.x, z: at.z, age: -1 });
       nodes[0].age = 0;
       for (const part of [curtain, stream, corks, rings, lines, lines.hold]) part.mesh.setEnabled(true);
@@ -262,6 +265,7 @@ export function createSeine(scene, ocean) {
     update(dt, current) {
       if (thrown < 0) return;
       thrown += dt;
+      if (seine.closed) doorZ += (EXIT_Z - doorZ) * (1 - Math.exp(-1.2 * dt));
       world = boat.root.computeWorldMatrix(true);
       const at = exit();
       for (const node of nodes) {
@@ -423,7 +427,7 @@ export function createSeine(scene, ocean) {
         const v = r / 7;
         const spread = mix(1.5, 0.95, i / 8);
         const slide = metre * 1.3 + i * 1.7 + r;
-        const p = local(x + 0.03 * Math.sin(slide * 2), y + 0.05 * Math.abs(Math.sin(slide + r * 2.3)) + 0.02, EXIT_Z - spread / 2 + v * spread);
+        const p = local(x + 0.03 * Math.sin(slide * 2), y + 0.05 * Math.abs(Math.sin(slide + r * 2.3)) + 0.02, doorZ - spread / 2 + v * spread);
         if (i === 8) p.y = Math.min(p.y, ocean.heightAt(at.x, at.z) - 0.15);
         positions.set([p.x, p.y, p.z], (i * 8 + r) * 3);
         uvs.set([metre + 1.4 - i * 0.35, v * 0.35 + (v > 0.95 ? 0.65 : 0)], (i * 8 + r) * 2);
@@ -451,7 +455,7 @@ export function createSeine(scene, ocean) {
     lines.set(0, path(hauling ? toWinch : slack, 14));
     lines.set(1, path(hauling ? second : slack, 14));
     lines.flush();
-    const end = seine.closed || seine.tow || seine.paid >= LENGTH ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, EXIT_Z], [-1.7, 0.6, EXIT_Z]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
+    const end = seine.closed || seine.tow || seine.paid >= LENGTH ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
     lines.hold.set(0, path([WINCH_HOLD, ...end], 14));
     lines.hold.flush();
   }
