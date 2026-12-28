@@ -144,6 +144,13 @@ function netman(nth, task, t, top, left) {
   return seated(starboard ? -x - 0.02 : x + 0.02, y, z, starboard ? -Math.PI / 2 : Math.PI / 2);
 }
 
+/** O homem da popa, debruçado por bombordo, a deitar a mão à boia. */
+const STERN_MAN = 5;
+function reaching(t) {
+  const stretch = 0.12 * Math.sin(t * 6);
+  return { x: -0.78, y: FLOOR_Y + 0.12, z: -2.35, turn: -Math.PI / 2, lean: 0.6, left: v3(-1.6 - stretch, 1.05, -2.52), right: v3(-1.62 + stretch, 1, -2.18) };
+}
+
 function winchman(task, t, going) {
   const [x, z] = [0.12, 1.16];
   const pulling = going && (task === 'purse' || task === 'haul') ? 0.09 * Math.sin(t * 3) : 0;
@@ -164,10 +171,12 @@ export function createDeckhands(scene, parent) {
   let task = 'rest';
   let going = false;
   let time = 0;
+  let grabbing = false;
   let left = 1; // parte da rede a bordo
 
   function goalOf({ post, nth }, pair) {
     const top = FLOOR_Y + PILE * left;
+    if (post === 'net' && nth === STERN_MAN && grabbing) return reaching(time);
     if (post === 'net') return nth ? netman(nth, task, time, top, left) : { y: FLOOR_Y, ...pair[1] };
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
     if (post === 'winch') return winchman(task, time, going);
@@ -218,9 +227,11 @@ export function createDeckhands(scene, parent) {
       task = name;
       going = moving;
     },
+    /** O homem da popa está a pegar a boia. */
+    grab(on) { grabbing = on; },
     /** onDeck: parte da rede a bordo, de 0 a 1. */
     update(dt, onDeck) {
-      if (going) time += dt;
+      if (going || grabbing) time += dt;
       left = onDeck;
       const k = 1 - Math.exp(-EASE * dt);
       const pair = front[task](time);

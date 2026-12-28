@@ -79,6 +79,7 @@ export function createRoster(improve = (effects) => effects) {
         uneven: second('rings') ? 0.42 : 0.3, // diferença entre as pontas até o fecho entortar
         response: second('engine') ? 1.4 : 1, // rapidez do leme e do motor
         grip: second('bow') ? 0.8 : 1,         // quanto a ponta da rede anda com a corrente
+        clumsy: second('bow') ? 0.6 : 1,       // quanto a boia escapa ao homem da popa (ver pickup.js)
         foul: second('bow') ? 2 : 2.7,        // m da própria rede: mais perto vai à hélice
         risks: {                              // quanto pesa o risco de cada falha (ver mishaps.js)
           argolas: second('rings') ? 0.5 : 1,

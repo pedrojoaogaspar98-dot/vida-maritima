@@ -2,7 +2,7 @@
 // Ao voltar, a arte está na boia. Um lanço a meio não se guarda.
 
 const KEY = 'vida-maritima-jogo';
-const ALL = [KEY, 'vida-maritima-lancos', 'vida-maritima-tripulacao', 'vida-maritima-cabo']; // as opções ficam
+const ALL = [KEY, 'vida-maritima-lancos', 'vida-maritima-tripulacao']; // as opções ficam
 const VERSION = 1;
 const EVERY = 2; // s entre gravações
 

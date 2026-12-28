@@ -8,6 +8,7 @@ const THROW = 1.4;        // s da mão à água
 const REEL = 4;           // m/s a recolher o cabo
 const ABOARD = 2.2;       // m de cabo com que a boia já se apanha à mão
 const HEAD_Z = -0.75;     // onde está a cabeça da rede, na borda de bombordo
+const STERN_Z = -2.35;    // onde o homem da popa a apanha, no fim da volta
 const HAND = [-0.9, 2, 2.4];
 const SPLASH = [-8, 0, 1.6];
 const WAVES = 3;          // meias voltas que o cabo com folga faz na água
@@ -42,7 +43,8 @@ export function createSafa(scene, boat, ocean) {
   const buoy = { x: 0, z: 0 };
   let state = '';     // '' (a bordo), out (na água) ou in (a recolher)
   let time = 0;
-  let cable = 0;      // m do rabicho, à escolha do mestre
+  let cable = 0;      // m do rabicho
+  let railZ = HEAD_Z; // por onde entra o cabo
   let length = 0;     // m que estão fora
   let from = null;    // donde foi atirada
   let taut = false;
@@ -109,12 +111,11 @@ export function createSafa(scene, boat, ocean) {
     /** O cabo não dá mais: a boia vem atrás da arte. */
     get taut() { return taut; },
 
-    get cable() { return cable; },
-
     /** Boia à água, por bombordo, com este cabo. */
     drop(metres) {
       cable = metres;
       state = 'out';
+      railZ = HEAD_Z;
       time = 0;
       length = cable;
       from = local(...HAND);
@@ -125,11 +126,12 @@ export function createSafa(scene, boat, ocean) {
       play('plunge', 0.8, buoy, 45);
     },
 
-    /** Puxa-se o cabo até a boia chegar a bordo. */
-    pull() {
+    /** Puxa-se o cabo até a boia chegar a bordo. stern: pela popa, no fim da volta. */
+    pull(stern = false) {
       if (state !== 'out') return;
       state = 'in';
-      const { x, z } = local(-1.3, 0, HEAD_Z);
+      if (stern) railZ = STERN_Z;
+      const { x, z } = local(-1.3, 0, railZ);
       length = Math.min(cable, Math.hypot(buoy.x - x, buoy.z - z) + 0.5);
     },
 
@@ -139,8 +141,8 @@ export function createSafa(scene, boat, ocean) {
     update(dt, drift, head = null) {
       if (!state) return;
       time += dt;
-      const rail = portRail(HEAD_Z);
-      const end = head ? v3(head.x, ocean.heightAt(head.x, head.z) + 0.05, head.z) : local(rail.x, rail.y + 0.08, HEAD_Z);
+      const rail = portRail(railZ);
+      const end = head ? v3(head.x, ocean.heightAt(head.x, head.z) + 0.05, head.z) : local(rail.x, rail.y + 0.08, railZ);
       buoy.x += drift.x * dt;
       buoy.z += drift.z * dt;
       if (state === 'in') {

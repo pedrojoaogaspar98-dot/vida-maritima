@@ -55,13 +55,14 @@
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.
   - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem o SAFAR dos empachos.
-  - **Rede a bordo, seca.** A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelpelo rabicho, um cabo com folga. O mestre escolhe-o antes da safa, em CABO: 5, 10, 15 (o do costume) ou 20 m.
+  - **Rede a bordo, seca.** A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (18,5 m).
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 2 nós, e até 0,8 nos três primeiros lanços. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem.
-  - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta, o cabo da boia e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
+  - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
-  - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela; apanha-se a boia ou o rabicho e puxa-se a cabeça da rede.
+  - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
+- **Faina e recolha (lote A feito):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: B. saída da rede e contagem do arguleiro; C. cubas, artinida e alar à mão.
 - **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 20 m de altura.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 19 m.
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
@@ -70,7 +71,11 @@
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
   - **Rede:** 200 m por 20 de altura. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
-  - **Fecho duplo:** primeiro o perímetro, junto à boia; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
+  - **Pegar a boia (feito, `js/pickup.js`):** o botão PEGAR BOIA está à mão desde meio da volta; só resulta a menos de 9 m da boia ou do cabo. O homem da popa (um dos da rede, a bombordo) apanha-a à mão e o guincho puxa o cabo.
+    - **Pode escapar:** 5 a 35% com a arte quase parada, conforme o mar e a corrente; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
+    - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.
+    - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre não deixa a arte passar da boia.
+  - **Fecho duplo:** primeiro o perímetro, com a boia na mão; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
@@ -125,7 +130,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, as cubas que estão dentro apagam a luz, saem por cima das boias e esperam ao lado, sem se prenderem à arte. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, o cabo da boia, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -241,7 +246,8 @@
 - `js/sonar.js`: ecrã da sonda e quando ela marca peixe
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
 - `js/current.js`: vento do dia e corrente de cada sítio do mar
-- `js/closing.js`: erro de fecho: cabo da boia, quanto as pontas se afastam e o peixe que sai
+- `js/closing.js`: erro de fecho: cabo da boia (10 braças), quanto as pontas se afastam e o peixe que sai
+- `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
 - `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)

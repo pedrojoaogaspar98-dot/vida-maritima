@@ -427,7 +427,7 @@ button {
 #plan p, #deck p { left: 8px; font-size: 11px; }
 #plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
-#btn-launch, #btn-recall, #btn-cable, #btn-clear, #btn-cubas, #btn-free {
+#btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free {
   position: absolute;
   top: calc(190px + var(--safe-t));
   left: 50%;
@@ -444,7 +444,6 @@ button {
 }
 #btn-cubas, #btn-free { background: #b36b00; }
 #btn-recall { top: calc(256px + var(--safe-t)); background: #1767cf; }
-#btn-cable { top: calc(256px + var(--safe-t)); min-width: 130px; height: 40px; border-width: 2px; background: rgba(12, 44, 78, .85); font-size: 15px; }
 #btn-launch:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
 #phone {
   position: absolute;
@@ -515,14 +514,13 @@ button {
   .launching #order { font-size: 13px; }
   #plan p, #deck p { font-size: 10px; gap: 3px; }
   #plan p span, #deck p span { padding: 2px 4px; }
-  #btn-launch, #btn-recall, #btn-cable, #btn-clear, #btn-cubas, #btn-free { min-width: 150px; left: calc(50% - 26px); }
+  #btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free { min-width: 150px; left: calc(50% - 26px); }
 }
 @media (orientation: landscape) {
   #phone { top: calc(68px + var(--safe-t)); }
-  #btn-launch, #btn-recall, #btn-cable, #btn-clear, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
+  #btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   /* Na safa, as duas escolhas ficam uma por baixo da outra, para se ver a boia ao meio. */
   #btn-recall { top: calc(162px + var(--safe-t)); }
-  #btn-cable { top: calc(174px + var(--safe-t)); min-width: 110px; height: 38px; padding: 0 12px; font-size: 14px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   /* Longe da SAFA, que de noite pode aparecer ao mesmo tempo. */
   #btn-cubas, #btn-free { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
@@ -801,8 +799,8 @@ button {
 .deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-launch, #btn-recall, #btn-cable, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-launch, #btn-recall, #btn-cable, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-launch, #btn-recall, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-launch, #btn-recall, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1005,8 +1003,6 @@ body.inland :is(#btn-launch, #btn-recall, #btn-cable, #btn-cubas, #btn-end-day, 
   #btn-cubas, #btn-free { bottom: calc(136px + var(--safe-b)); height: 34px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
   #btn-recall { top: calc(157px + var(--safe-t)); }
-  body:has(#btn-cable:not([hidden])) #btn-launch { height: 34px; }
-  #btn-cable { top: calc(157px + var(--safe-t)); height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }
