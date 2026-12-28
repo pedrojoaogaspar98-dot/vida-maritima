@@ -191,16 +191,19 @@ function createRippleTexture(scene) {
     const freq = 2 + i * 0.75;
     const fx = Math.round(Math.cos(angle) * freq);
     const fz = Math.round(Math.sin(angle) * freq);
-    parts.push({ fx, fz, phase: i * 1.7, amp: 1 / (3 + i * 0.6) });
+    // A onda repete-se na textura, por isso bastam os valores de uma volta.
+    const amp = 1 / (3 + i * 0.6);
+    const wave = (f) => Float64Array.from({ length: size }, (_, n) => f((n / size) * 2 * Math.PI + i * 1.7) * amp);
+    parts.push({ fx, fz, sin: wave(Math.sin), cos: wave(Math.cos) });
   }
   const pixels = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let h = 0, sx = 0, sz = 0;
       for (const p of parts) {
-        const t = ((p.fx * x + p.fz * y) / size) * 2 * Math.PI + p.phase;
-        const c = Math.cos(t) * p.amp;
-        h += Math.sin(t) * p.amp;
+        const n = (p.fx * x + p.fz * y) & (size - 1); // size é potência de 2
+        const c = p.cos[n];
+        h += p.sin[n];
         sx += p.fx * c;
         sz += p.fz * c;
       }

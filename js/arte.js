@@ -80,14 +80,16 @@ export const railAt = (() => {
   };
 })();
 
-/** Linha suave que passa pelas secções; k vai de 0 (popa) a 1 (proa). */
+/** Uma medida das secções (0: z, 1: meia-largura, 2: quilha), em linha suave; k vai de 0 (popa) a 1 (proa). */
+function measureAt(k, n) {
+  const last = SECTIONS.length - 1;
+  const i = Math.min(last - 1, Math.floor(k * last));
+  const [a, b, c, d] = [SECTIONS[Math.max(0, i - 1)][n], SECTIONS[i][n], SECTIONS[i + 1][n], SECTIONS[Math.min(last, i + 2)][n]];
+  return BABYLON.Scalar.Hermite(b, (c - a) / 2, c, (d - b) / 2, k * last - i);
+}
+
 function sectionAt(k) {
-  const position = k * (SECTIONS.length - 1);
-  const i = Math.min(SECTIONS.length - 2, Math.floor(position));
-  const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map((n) => SECTIONS[Math.max(0, Math.min(SECTIONS.length - 1, n))]);
-  const t = position - i;
-  const [z, beam, keel] = a.map((_, n) => BABYLON.Scalar.Hermite(
-    b[n], (c[n] - a[n]) / 2, c[n], (d[n] - b[n]) / 2, t));
+  const [z, beam, keel] = [measureAt(k, 0), measureAt(k, 1), measureAt(k, 2)];
   return { z, beam: Math.max(0.03, beam), rail: railAt(z), keel };
 }
 
@@ -120,12 +122,23 @@ export function widthAt({ z, ...section }, y) {
   return Math.max(0, s.beam * (1 - (1 - t) ** 2.2) - 0.07);
 }
 
-/** Secção do casco exatamente em z (z cresce sempre da popa para a proa). */
+const known = new Map(); // secções já calculadas: os cascos pedem muitas vezes as mesmas
+
+/** Secção do casco exatamente em z (z cresce sempre da popa para a proa). Não se altera o que devolve. */
 export function closestSection(z) {
+  let section = known.get(z);
+  if (!section) {
+    if (known.size > 4000) known.clear();
+    known.set(z, section = findSection(z));
+  }
+  return section;
+}
+
+function findSection(z) {
   let [low, high] = [0, 1];
   for (let i = 0; i < 24; i++) {
     const middle = (low + high) / 2;
-    if (sectionAt(middle).z < z) low = middle;
+    if (measureAt(middle, 0) < z) low = middle;
     else high = middle;
   }
   return sectionAt((low + high) / 2);
@@ -1140,10 +1153,10 @@ function buildGear(shop, mats) {
   shop.ring(mats.orange, 0.58, 0.13, [s.beam + 0.07, s.rail - 0.36, -0.6], [0, 0, Math.PI / 2]);
 }
 
-const FUEL_INLET = v3(-0.15, 0.7, 0.1); // no motor, à frente da tampa
+const FUEL_INLET = [-0.15, 0.7, 0.1]; // no motor, à frente da tampa
 
 /** Eixo de viragem do motor, encostado ao painel de popa: assim vira todo sem bater no corte. */
-export const MOTOR_MOUNT = v3(0, 0.25, SECTIONS[0][0] - 0.02);
+export const MOTOR_MOUNT = [0, 0.25, SECTIONS[0][0] - 0.02];
 
 /** Mangueira do combustível: de dentro do bidão em uso até ao motor. */
 export function createFuelHose(scene, mats, root, { node, lift, raised }) {
@@ -1151,7 +1164,7 @@ export function createFuelHose(scene, mats, root, { node, lift, raised }) {
   const floor = DECK_Y + 0.042;
   const path = () => {
     const matrix = lift.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
-    const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(FUEL_INLET.add(v3(0, 0, dz)), matrix);
+    const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(v3(...FUEL_INLET).add(v3(0, 0, dz)), matrix);
     return BABYLON.Curve3.CreateCatmullRomSpline([
       v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x + 0.02, floor + 0.06, z - 0.1),
       v3(-0.27, floor, -3.72), v3(-0.24, floor, -3.98),
@@ -1266,7 +1279,7 @@ export function buildOutboard(scene, mats, { raised = false } = {}) {
   for (const half of [0.022, -0.022]) shop.surface(mats.motor, skeg(half));
 
   // Entrada do combustível, onde encaixa a mangueira.
-  shop.cylinder(mats.metal, [0.05, 0.05, 0.12], [FUEL_INLET.x, FUEL_INLET.y, FUEL_INLET.z - 0.03], [Math.PI / 2, 0, 0], 12);
+  shop.cylinder(mats.metal, [0.05, 0.05, 0.12], [v3(...FUEL_INLET).x, v3(...FUEL_INLET).y, v3(...FUEL_INLET).z - 0.03], [Math.PI / 2, 0, 0], 12);
   // Cana do leme, comprida, com punho de borracha.
   const tiller = createWorkshop(scene);
   tiller.tube(mats.motor, BABYLON.Curve3.CreateCatmullRomSpline([
@@ -1363,7 +1376,7 @@ export function createArte(scene, sun) {
   const outboard = buildOutboard(scene, mats);
   outboard.node.parent = root;
   // Encaixado no corte: o topo da tampa fica à altura da borda.
-  outboard.node.position.copyFrom(MOTOR_MOUNT);
+  outboard.node.position.set(...MOTOR_MOUNT);
   const hose = createFuelHose(scene, mats, root, outboard);
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;

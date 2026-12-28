@@ -18,7 +18,6 @@ const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const smooth = (t) => t * t * (3 - 2 * t);
 const between = (k, from, to) => smooth(clamp01((k - from) / (to - from)));
-const { Vector3 } = BABYLON;
 
 function plain(scene, name, hex) {
   const material = new BABYLON.StandardMaterial(`tool-${name}`, scene);
@@ -38,7 +37,7 @@ function createStick(scene, parent, material, length, diameter) {
     mesh,
     aim(from, along) {
       mesh.position.copyFrom(from.add(along.scale(length / 2)));
-      BABYLON.Quaternion.FromUnitVectorsToRef(Vector3.UpReadOnly, along, mesh.rotationQuaternion);
+      BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Vector3.UpReadOnly, along, mesh.rotationQuaternion);
     },
   };
 }
@@ -97,22 +96,22 @@ export function createUnloaders(scene, parent, size, pile) {
     const stowed = v3(1.05, 1.44, DUMP.z);
     const ready = v3(1.95, 1.2, DUMP.z);
     const over = v3(DUMP.x + 0.06, Math.max(1.42, pile.topAt(DUMP.x, DUMP.z) + 0.75), DUMP.z);
-    let at = Vector3.Lerp(stowed, ready, smooth(out));
+    let at = BABYLON.Vector3.Lerp(stowed, ready, smooth(out));
     if (k > 0) {
       const low = v3(cova.x, cova.y - 0.2, DUMP.z * 0.5 + cova.z * 0.5);
       const drag = low.add(v3(-0.35, 0, 0.1)); // arrasta pela cova, a encher
       const up = v3(1.75, 1.66, DUMP.z);
-      at = Vector3.Lerp(ready, low, between(k, 0, 0.14));
-      at = Vector3.Lerp(at, drag, between(k, 0.14, 0.26));
-      at = Vector3.Lerp(at, up, between(k, 0.26, 0.52));
-      at = Vector3.Lerp(at, over, between(k, 0.52, 0.64));
-      at = Vector3.Lerp(at, ready, between(k, 0.86, 1));
+      at = BABYLON.Vector3.Lerp(ready, low, between(k, 0, 0.14));
+      at = BABYLON.Vector3.Lerp(at, drag, between(k, 0.14, 0.26));
+      at = BABYLON.Vector3.Lerp(at, up, between(k, 0.26, 0.52));
+      at = BABYLON.Vector3.Lerp(at, over, between(k, 0.52, 0.64));
+      at = BABYLON.Vector3.Lerp(at, ready, between(k, 0.86, 1));
     }
     // Do lado de fora o cabo apoia-se na borda; dentro, sobe por trás dos homens.
     const inside = clamp01((1.75 - at.x) / 0.7);
     const leaning = v3(RAIL.x, RAIL.y, DUMP.z).subtract(at);
     if (at.x < RAIL.x + 0.2) leaning.set(-1, 0.1, 0);
-    const along = Vector3.Lerp(leaning.normalize(), v3(-0.86, k > 0 ? 0.5 : 0.02, 0).normalize(), smooth(inside)).normalize();
+    const along = BABYLON.Vector3.Lerp(leaning.normalize(), v3(-0.86, k > 0 ? 0.5 : 0.02, 0).normalize(), smooth(inside)).normalize();
     return { at, along };
   }
 
@@ -128,7 +127,7 @@ export function createUnloaders(scene, parent, size, pile) {
     // Cada um agarra o troço do cabo que lhe passa mais perto do peito, as mãos de um entre as do outro.
     const grip = (z, away) => {
       const chest = v3(MEN.x + 0.32, footing(MEN.x, z) + 1.2 * size, z);
-      const near = Vector3.Dot(chest.subtract(at), along) + away;
+      const near = BABYLON.Vector3.Dot(chest.subtract(at), along) + away;
       return at.add(along.scale(Math.max(HOOP + 0.06, Math.min(HOOP + POLE - 0.1, near))));
     };
     const effort = between(k, 0.24, 0.32) * (1 - between(k, 0.5, 0.6));
@@ -139,7 +138,7 @@ export function createUnloaders(scene, parent, size, pile) {
     aft.reach(grip(MEN.z[0], 0.02), grip(MEN.z[0], 0.3), lean);
     const turning = between(k, 0.58, 0.65) * (1 - between(k, 0.88, 0.96));
     const rim = (side) => at.add(v3(0.55 * HOOP * side, Math.sin(tip * 2.3) * HOOP * 0.8, Math.cos(tip * 2.3) * HOOP * 0.8));
-    fore.reach(Vector3.Lerp(grip(MEN.z[1], 0.16), rim(-1), turning), Vector3.Lerp(grip(MEN.z[1], -0.12), rim(1), turning), lean);
+    fore.reach(BABYLON.Vector3.Lerp(grip(MEN.z[1], 0.16), rim(-1), turning), BABYLON.Vector3.Lerp(grip(MEN.z[1], -0.12), rim(1), turning), lean);
   }
 
   /** A pá entra no cocuruto, puxa para a popa e volta. Parada, fica apoiada no fundo. */
@@ -159,11 +158,11 @@ export function createUnloaders(scene, parent, size, pile) {
     const reachZ = z + 0.72 + 0.42 * push;
     const digging = v3(x + 0.12, Math.max(HOLD_Y + 0.1, pile.topAt(x, reachZ) + 0.04) + 0.2 * lift, reachZ);
     const resting = v3(x + 0.38, foot + 0.18, z + 0.3);
-    const tipAt = Vector3.Lerp(resting, digging, busy);
-    const along = Vector3.Lerp(v3(0, 1, -0.05), v3(0.08, 0.78, -0.62 - 0.12 * push).normalize(), busy).normalize();
+    const tipAt = BABYLON.Vector3.Lerp(resting, digging, busy);
+    const along = BABYLON.Vector3.Lerp(v3(0, 1, -0.05), v3(0.08, 0.78, -0.62 - 0.12 * push).normalize(), busy).normalize();
     shaft.aim(tipAt, along);
     blade.position.copyFrom(tipAt.subtract(along.scale(0.1)));
-    BABYLON.Quaternion.FromUnitVectorsToRef(Vector3.UpReadOnly, along, blade.rotationQuaternion);
+    BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Vector3.UpReadOnly, along, blade.rotationQuaternion);
     digger.reach(tipAt.add(along.scale(1.32)), tipAt.add(along.scale(0.86)), 0.1 + 0.2 * busy);
   }
 

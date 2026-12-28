@@ -39,6 +39,28 @@ function crewMaterial(scene) {
   return materials.get(scene);
 }
 
+/**
+ * Peça igual a outra que já se fez: aproveita-se a forma, em vez de a construir de novo. key: tudo o que a define.
+ * Fica guardada só a forma; cada pessoa tem as suas malhas.
+ */
+const shapes = new WeakMap();
+function reuse(scene, key, parent, build) {
+  if (!shapes.has(scene)) shapes.set(scene, new Map());
+  const made = shapes.get(scene);
+  if (!made.has(key)) {
+    const first = build();
+    made.set(key, { name: first.name, data: BABYLON.VertexData.ExtractFromMesh(first) });
+    return first;
+  }
+  const { name, data } = made.get(key);
+  const mesh = new BABYLON.Mesh(name, scene);
+  data.applyToMesh(mesh);
+  mesh.material = crewMaterial(scene);
+  mesh.parent = parent;
+  mesh.isPickable = false;
+  return mesh;
+}
+
 /** Peças coloridas que no fim se fundem numa só malha. simple: menos pontos, para quem vai em grupo. */
 function createParts(scene, simple = false) {
   const around = simple ? 12 : 18;
@@ -79,7 +101,12 @@ function createParts(scene, simple = false) {
   };
 }
 
-function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib, simple }) {
+function buildTorso(scene, parent, outfit) {
+  const { skin, jacket, trousers, hat, bib, simple } = outfit;
+  return reuse(scene, ['torso', skin, jacket, trousers, hat, bib, simple].join(), parent, () => sewTorso(scene, parent, outfit));
+}
+
+function sewTorso(scene, parent, { skin, jacket, trousers, hat, bib, simple }) {
   const parts = createParts(scene, simple);
   parts.loft(trousers, [[-0.12, 0.05, 0.05], [-0.1, 0.15, 0.12], [0, 0.175, 0.13], [0.12, 0.16, 0.12]]);
   parts.loft(jacket, [
@@ -110,7 +137,11 @@ function buildTorso(scene, parent, { skin, jacket, trousers, hat, bib, simple })
 }
 
 /** Troço de um membro, direito ao longo de +y e com pontas redondas. */
-function buildSegment(scene, parent, hex, length, [from, to], hand = null, sleeve = null, simple = false) {
+function buildSegment(scene, parent, ...shape) {
+  return reuse(scene, ['limb', ...shape].join(), parent, () => sewSegment(scene, parent, ...shape));
+}
+
+function sewSegment(scene, parent, hex, length, [from, to], hand = null, sleeve = null, simple = false) {
   const parts = createParts(scene, simple);
   if (sleeve) {
     parts.tube(sleeve, [[0, 0, 0], [0, length * 0.3, 0], [0, length * 0.55, 0]], [from + 0.008, from + 0.008, from + 0.006]);
@@ -147,18 +178,22 @@ function aim(mesh, a, b, length) {
  * ou hanging (direções da coxa e da canela, com os pés no ar).
  */
 function buildLegs(scene, holder, outfit, { ankles, hanging, standing = false }) {
-  const pieces = [];
-  const knees = [-1, 1].map((side, i) => {
+  const joints = [-1, 1].map((side, i) => {
     const hip = v3(side * 0.095, -0.01, 0.02);
-    let knee;
-    let ankle;
     if (hanging) {
-      knee = hip.add(hanging[i].thigh.normalize().scale(THIGH));
-      ankle = knee.add(hanging[i].shin.normalize().scale(SHIN));
-    } else {
-      ankle = ankles[i];
-      knee = bend(hip, ankle, THIGH, SHIN, standing ? v3(side * 0.15, 0, 1) : v3(side * 0.12, 1, 0.25));
+      const knee = hip.add(hanging[i].thigh.normalize().scale(THIGH));
+      return { hip, knee, ankle: knee.add(hanging[i].shin.normalize().scale(SHIN)) };
     }
+    return { hip, knee: bend(hip, ankles[i], THIGH, SHIN, standing ? v3(side * 0.15, 0, 1) : v3(side * 0.12, 1, 0.25)), ankle: ankles[i] };
+  });
+  const place = joints.flatMap(({ knee, ankle }) => [...knee.asArray(), ...ankle.asArray()]).map((n) => n.toFixed(4));
+  const legs = reuse(scene, ['legs', outfit.trousers, outfit.simple, Boolean(hanging), ...place].join(), holder, () => sewLegs(scene, holder, outfit, joints, hanging));
+  return { knees: joints.map(({ knee }) => knee), legs };
+}
+
+function sewLegs(scene, holder, outfit, joints, hanging) {
+  const pieces = [];
+  for (const { hip, knee, ankle } of joints) {
     const thigh = buildSegment(scene, null, outfit.trousers, THIGH, [0.09, 0.068], null, null, outfit.simple);
     const shin = buildSegment(scene, null, outfit.trousers, SHIN, [0.066, 0.062], null, null, outfit.simple);
     aim(thigh, hip, knee, THIGH);
@@ -171,13 +206,12 @@ function buildLegs(scene, holder, outfit, { ankles, hanging, standing = false })
     sole.position.copyFrom(ankle);
     if (hanging) sole.rotation.x = 0.25; // sem apoio, a ponta do pé cai
     pieces.push(thigh, shin, sole);
-    return knee;
-  });
+  }
   const legs = BABYLON.Mesh.MergeMeshes(pieces, true, true);
   legs.name = 'crew-legs';
   legs.parent = holder;
   legs.isPickable = false;
-  return { knees, legs };
+  return legs;
 }
 
 /**

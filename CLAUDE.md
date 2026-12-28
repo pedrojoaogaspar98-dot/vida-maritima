@@ -6,7 +6,9 @@
 - **Proibido** em todo o jogo: cana, anzol, linha e arrasto.
 
 ## Técnica
-- Babylon.js por CDN oficial, a correr no Chrome do telemóvel.
+- Babylon.js dentro do jogo, em `lib/babylon.js` (cópia igual à do CDN oficial, v9.40.0; o GitHub Pages envia-a comprimida, 2 MB em vez de 9). Se falhar, vai-se buscar ao CDN oficial. Corre no Chrome do telemóvel.
+- Nenhum ficheiro de `js/` usa `BABYLON` ao ser lido, só dentro de funções: o motor pode chegar depois.
+- **A carregar:** o cais do menu, mais escuro, com A CARREGAR e os três pontos a contar, um a um. Animados só com opacidade, para não pararem enquanto o jogo se monta.
 - Sem Unity, sem build, sem npm.
 - Publicação: GitHub Pages, branch `main`, pasta raiz. Usar sempre caminhos relativos.
 - Mais tarde será empacotado em APK com Capacitor.
@@ -205,6 +207,7 @@
 ## Ficheiros
 - `index.html`, `css/frame.css`, `js/frame.js`: a moldura, que mostra o jogo sempre deitado
 - `jogo.html`, `css/style.css`: a página do jogo
+- `lib/babylon.js`: o motor 3D (não se edita)
 - `js/main.js`: arranque, câmara, ciclo do jogo
 - `js/sky.js`: céu, luz e neblina, de dia e de noite
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`

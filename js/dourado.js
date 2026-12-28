@@ -234,7 +234,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const [landed, sailing] = [true, false].map((raised) => {
     const outboard = buildOutboard(scene, mats, { raised });
     outboard.node.parent = root;
-    outboard.node.position.copyFrom(MOTOR_MOUNT);
+    outboard.node.position.set(...MOTOR_MOUNT);
     for (const mesh of outboard.submerged) mesh.setEnabled(false);
     const hose = createFuelHose(scene, mats, root, outboard);
     const man = raised ? createBoatman(scene, root, v3(-0.1, STERN_BEARING_Y, STERN_WALL), SCALE)

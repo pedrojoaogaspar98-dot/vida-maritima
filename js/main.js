@@ -182,7 +182,10 @@ function createQualityGuard(engine) {
   };
 }
 
-function start() {
+/** Deixa o telemóvel respirar entre as peças grandes, para os botões responderem enquanto o jogo se monta. */
+const breathe = () => new Promise((then) => { setTimeout(then); });
+
+async function start() {
   const canvas = document.getElementById('game');
   const engine = new BABYLON.Engine(canvas, true, { stencil: false, audioEngine: false });
   const checkQuality = createQualityGuard(engine);
@@ -192,10 +195,14 @@ function start() {
   const environment = createEnvironment(scene);
   const ocean = createOcean(scene, environment);
   const seine = SAILING ? null : createSeine(scene, ocean); // logo a seguir ao mar: ver seine.js
+  await breathe();
   const port = createPort(scene);
   const beach = createBeach(scene);
+  await breathe();
   const boat = createBoat(scene, BERTH, environment.sun);
+  await breathe();
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
+  await breathe();
   const colliders = [...port.colliders, beach.collider, dourado.collider];
   const zones = SAILING ? createZones(scene) : null;
   const chase = createChaseCamera(scene, engine, boat, canvas);
@@ -239,6 +246,7 @@ function start() {
     scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
+  await breathe();
   const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
@@ -449,9 +457,22 @@ function start() {
 }
 
 function fail(message) {
-  document.getElementById('loading').textContent = message;
+  const loading = document.getElementById('loading');
+  loading.classList.add('failed');
+  loading.textContent = message;
 }
 
+/** O motor 3D vem com o jogo (lib/). Se esse ficheiro falhar, vai-se buscar ao site oficial. */
+function fetchEngine() {
+  return new Promise((then) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.babylonjs.com/v9.40.0/babylon.js';
+    script.onload = script.onerror = then;
+    document.head.append(script);
+  });
+}
+
+if (!window.BABYLON) await fetchEngine();
 if (!window.BABYLON) {
   fail('Não foi possível carregar o motor 3D. Verifica a internet e recarrega a página.');
 } else if (!BABYLON.Engine.isSupported()) {

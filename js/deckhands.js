@@ -20,7 +20,7 @@ const MEN = [
 ].map(([post, outfit, hat], i, all) => ({ post, outfit, hat, nth: all.slice(0, i).filter((man) => man[0] === post).length }));
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
-const { Lerp } = BABYLON.Vector3;
+const Lerp = (a, b, k) => BABYLON.Vector3.Lerp(a, b, k);
 const mix = (a, b, k) => a + (b - a) * k;
 
 /** Ponto nas medidas de um homem (direita, altura, frente) levado para as do barco. */

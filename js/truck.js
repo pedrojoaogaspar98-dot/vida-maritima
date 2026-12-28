@@ -1,5 +1,4 @@
 // Carros de carga que vão à praia: cabina e caixa, sem marca. A frente é +z.
-const make = BABYLON.MeshBuilder;
 
 /** open: caixa aberta, de taipais baixos, para a rede; senão é a caixa branca fechada do carro do fresco. */
 export function buildTruck(scene, { open = false } = {}) {
@@ -12,7 +11,7 @@ export function buildTruck(scene, { open = false } = {}) {
     groups.get(hex).push(mesh);
     return mesh;
   };
-  const box = (hex, width, height, depth, x, y, z) => add(hex, make.CreateBox('truck', { width, height, depth }, scene), x, y, z);
+  const box = (hex, width, height, depth, x, y, z) => add(hex, BABYLON.MeshBuilder.CreateBox('truck', { width, height, depth }, scene), x, y, z);
   if (open) {
     box('#8a6a42', 2.05, 0.1, 3.7, 0, BED.floor - 0.05, BED.z);
     for (const side of [-1, 1]) {
@@ -33,8 +32,8 @@ export function buildTruck(scene, { open = false } = {}) {
     box('#1b262e', 0.04, 0.5, 0.8, side * 0.93, 2.16, 1.75);
     box('#f6eec2', 0.3, 0.2, 0.05, side * 0.7, 1.2, 2.66);
     for (const z of [1.75, -1.7]) {
-      add('#17181a', make.CreateCylinder('wheel', { diameter: 0.86, height: 0.28, tessellation: 18 }, scene), side * 0.86, 0.43, z).rotation.z = Math.PI / 2;
-      add('#a9b1b5', make.CreateCylinder('hub', { diameter: 0.4, height: 0.3, tessellation: 12 }, scene), side * 0.86, 0.43, z).rotation.z = Math.PI / 2;
+      add('#17181a', BABYLON.MeshBuilder.CreateCylinder('wheel', { diameter: 0.86, height: 0.28, tessellation: 18 }, scene), side * 0.86, 0.43, z).rotation.z = Math.PI / 2;
+      add('#a9b1b5', BABYLON.MeshBuilder.CreateCylinder('hub', { diameter: 0.4, height: 0.3, tessellation: 12 }, scene), side * 0.86, 0.43, z).rotation.z = Math.PI / 2;
     }
   }
   box('#30343c', 1.95, 0.2, 0.12, 0, 0.75, 2.68);

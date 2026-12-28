@@ -17,7 +17,7 @@ const OUTFITS = ['orange', 'bibBlue', 'blue', 'bibOrange'];
 // Homens no dourado, nas medidas dele: x, z e para onde se viram.
 const ABOARD = [[-0.5, 0.45, 2.7], [0.45, 0.5, -2.6], [-0.3, -1.9, 0.9], [0.45, -2.3, 0.4]];
 const { PI } = Math;
-const { Lerp } = BABYLON.Vector3;
+const Lerp = (a, b, k) => BABYLON.Vector3.Lerp(a, b, k);
 
 /** Cenas do caminho para a lobá; a volta é a mesma lista ao contrário. seconds: null, espera pelo dourado. */
 const SCENES = {

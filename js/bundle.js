@@ -5,7 +5,8 @@ const BLACK = ['#4a4d55', '#1d1f24'];
 const RED = ['#8a2f3c', '#471820'];
 const GREEN = ['#4f9a58', '#2c5c35'];
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
-const { Lerp, Cross } = BABYLON.Vector3;
+const Lerp = (a, b, k) => BABYLON.Vector3.Lerp(a, b, k);
+const Cross = (a, b) => BABYLON.Vector3.Cross(a, b);
 
 /** Duas camadas: o fundo escuro e, por cima, a malha. */
 function layers(scene) {

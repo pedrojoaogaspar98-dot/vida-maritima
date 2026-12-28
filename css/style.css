@@ -201,16 +201,27 @@ button {
   .value b { font-size: 15px; }
 }
 
+/* O cais do menu, mais escuro, com os três pontos a contar. */
 #loading {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #0d3b52;
+  background: linear-gradient(rgba(6, 26, 52, .55), rgba(6, 26, 52, .55)), #0d3b52 url("../assets/menu-bg.webp") center / cover;
   font-size: 18px;
   text-align: center;
 }
+#loading[hidden] { display: none; }
+#loading.failed { background: #0d3b52; }
+#loading p { margin: 0; font-size: clamp(26px, 10vh, 44px); font-weight: 900; line-height: 1; letter-spacing: .5px; white-space: nowrap; text-shadow: 0 0 6px #0b2f63, 0 2px 0 #0b2f63, 2px 0 0 #0b2f63, -2px 0 0 #0b2f63, 0 -2px 0 #0b2f63, 0 5px 0 #0b2f63; }
+/* Só com opacidade: assim contam mesmo quando o telemóvel está ocupado a montar o jogo. */
+#loading i { color: #ffc93c; font-size: 1.3em; font-style: normal; opacity: 0; animation: dot-1 1.6s linear infinite; will-change: opacity; }
+#loading i:nth-child(2) { animation-name: dot-2; }
+#loading i:nth-child(3) { animation-name: dot-3; }
+@keyframes dot-1 { 0%, 19% { opacity: 0; } 20%, 100% { opacity: 1; } }
+@keyframes dot-2 { 0%, 44% { opacity: 0; } 45%, 100% { opacity: 1; } }
+@keyframes dot-3 { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 
 @media (max-width: 340px) {
   #hud { gap: 4px; }
