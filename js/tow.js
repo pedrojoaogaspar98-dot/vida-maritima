@@ -1,5 +1,5 @@
 // As duas cubas. Não ficam na boia: esperam em terra, na areia, e quando a arte sai vão a reboque até ao destino da pesca. De dia vão
-// sem luz: ao ARREIA! soltam o cabo, esperam fora do cerco e voltam ao reboque no fim da alagem. De noite, no destino,
+// sem luz: ao arrear a rede soltam o cabo, esperam fora do cerco e voltam ao reboque no fim da alagem. De noite, no destino,
 // larga-se uma de cada vez, onde o jogador quiser, e cada uma fica fixa no seu lugar, com a luz acesa. Com o cerco fechado, a que
 // lá estava dentro apaga, sai por cima das boias e espera; com a rede arrumada, volta à ginga para o lugar dela. Só mudam de lugar
 // se o mestre as levar outra vez a reboque.

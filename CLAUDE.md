@@ -31,7 +31,7 @@
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só o SAFAR avisa e diz o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
-  - **ARREIA! sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. A volta é um círculo de 32 m de raio, a bombordo.
+  - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 32 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
@@ -44,7 +44,7 @@
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
-  - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREIA! as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
+  - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
   - **Melhor posição:** arte quase parada, com o cardume 13 a 27 m a bombordo.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
@@ -54,7 +54,12 @@
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.
   - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
-- **Lançamento e cerco (feito):** ARREIA! larga a boia de ponta laranja, a rede sai por bombordo e a arte dá a volta ao cardume.
+- **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem o SAFAR dos empachos.
+  - **Rede a bordo, seca.** A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo comprido com folga (18 m, umas 10 braças).
+  - **Ler a corrente:** a boia deriva com a corrente e o vento, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha. A boia deriva 3 vezes mais depressa do que a corrente, para se ler em segundos. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
+  - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
+  - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela; apanha-se a boia ou o rabicho e puxa-se a cabeça da rede.
+- **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
   - **Rede:** 200 m. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
@@ -108,7 +113,7 @@
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, arrasta-as a reboque até ao destino da pesca.
-  - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **O ARREIA! nunca acende a luz.**
+  - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, as cubas que estão dentro apagam a luz, saem por cima das boias e esperam ao lado, sem se prenderem à arte. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
@@ -227,8 +232,10 @@
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
 - `js/sonar.js`: ecrã da sonda e quando ela marca peixe
+- `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
+- `js/current.js`: corrente de cada sítio do mar
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
-- `js/seine.js`: rede na água: cortina, boias, argolas, boia de ponta e cabos (criada logo a seguir ao mar)
+- `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
 - `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar dentro do cerco

@@ -1,10 +1,12 @@
-// Fase do lançamento e do cerco: "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
+// Fase do lançamento e do cerco: safa (só a boia, ver safa.js), "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
+import { createCurrents } from './current.js';
 import { rollLance, sayBoxes } from './fish.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
 import { createPlan } from './plan.js';
+import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 
 const RADIUS = 32;             // m do cerco, para a volta gastar a rede quase toda
@@ -18,6 +20,8 @@ const BUOY_SIDE = 5;           // m: a arte passa por fora da boia
 const CLOSE_SPEED = 2.6;       // m/s
 const SCARE = 11.5;            // m do cardume
 const CUBA = 5;                // m: mais perto do que isto de uma cuba fixa, a rede embrulha-se nela
+const DRIFT = 3;               // a boia deriva este tanto mais depressa do que a corrente, para se ler em poucos segundos
+const BREEZE = 0.12;           // m/s que o vento, do largo para terra, lhe junta
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
 
@@ -34,20 +38,23 @@ function saveCount(count) {
 
 export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, onHaul }) {
   seine.attach(boat);
+  const safa = createSafa(scene, boat, ocean);
+  const currents = createCurrents();
   const plan = createPlan();
   const mishaps = createMishaps();
   const leaps = createLeaps(scene, ocean);
   const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
-  const [action, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
-  let stage = 'off';    // off, call, set, purse, done, lost, handed (já na alagem)
+  const [action, recall, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
+  let stage = 'off';    // off, safa (boia na água), recall (a recolhê-la), call, set, purse, done, lost, handed (já na alagem)
   let crew = roster.effects; // o que a tripulação contratada muda
   let count = loadCount();
   let time = 0;         // s nesta etapa
   let start = null;
   let aimed = false;    // há peixe no sítio à volta do qual a rede sai
   let enclosed = [];    // cubas que ficam dentro do cerco
-  let current = { x: 0, z: 0, knots: 0, speed: 0 };
+  const still = { x: 0, z: 0, knots: 0, speed: 0 };
+  let current = still;
   let hurry = 0;
   let deform = 0;       // 0 a 1: quanto a corrente entortou o cerco
   let kept = 1;         // parte do peixe que ainda não escapou
@@ -65,10 +72,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let input = { throttle: 0, steer: 0 };
 
   action.addEventListener('click', () => {
-    if (stage === 'off') begin();
+    if (stage === 'off') mark();
+    else if (stage === 'safa') begin();
     else if (stage === 'done') handOver();
     else reset();
   });
+  recall.addEventListener('click', () => { if (stage === 'safa') giveUp(); });
   clearButton.addEventListener('click', () => {
     if (stage !== 'set' && stage !== 'purse') return;
     if (mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean))) mishaps.clear();
@@ -79,6 +88,24 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function tell(words, sign, tone = '', left = 2.5) { notice = { words, sign, tone, left }; }
   function note(text, good = false) { log.push({ text, good }); }
   function lose(share) { kept *= 1 - share; }
+
+  /** Safa: só a boia vai à água. A procura continua e a arte aguenta-se com o motor, enquanto a boia deriva. */
+  function mark() {
+    if (!search.canLaunch(RADIUS)) return;
+    stage = 'safa';
+    notice = null;
+    current = currents.at(boat.position.x, boat.position.z, count);
+    ocean.setCurrent(current);
+    safa.drop();
+    tell('Boia na água', '✓', 'ok');
+  }
+
+  /** Recolhe a boia: a rede nem se molhou e o peixe não deu por nada. */
+  function giveUp() {
+    stage = 'recall';
+    safa.pull();
+    tell('A recolher a boia', '✓', 'ok', 60);
+  }
 
   function begin() {
     if (!search.canLaunch(RADIUS)) return;
@@ -96,28 +123,24 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     document.body.classList.add('launching');
     scope.hidden = viewButton.hidden = false;
     // As condições pioram com a experiência: no princípio, pouca corrente e mar manso.
-    const angle = Math.random() * 2 * Math.PI;
-    const speed = clamp(0.06 + Math.random() * 0.1 + 0.03 * count, 0, 0.4) * (count < 3 ? 1 : 0.6 + 0.6 * Math.random());
-    current = { x: Math.sin(angle) * speed, z: Math.cos(angle) * speed, speed, knots: speed * 1.944 };
     const sea = clamp(0.1 + 0.08 * count + 0.3 * Math.random(), 0, 1);
-    ocean.setCurrent(current);
     ocean.setSea(sea);
-    mishaps.begin({ level: count, sea, current: speed / 0.4, crew });
-    mark();
+    mishaps.begin({ level: count, sea, current: current.speed / 0.4, crew });
+    trace();
     count += 1;
     saveCount(count);
   }
 
   /** O arco começa aqui. */
-  function mark() {
+  function trace() {
     start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: RADIUS };
   }
 
   const middle = () => ({ x: start.x - Math.cos(start.heading) * RADIUS, z: start.z + Math.sin(start.heading) * RADIUS });
 
-  /** Boia de ponta à água: vê-se à volta de quê é que a rede vai sair. */
+  /** Cabeça da rede à água: vê-se à volta de quê é que ela vai sair. */
   function cast() {
-    mark();
+    trace();
     const center = middle();
     aimed = search.surround(center, RADIUS);
     enclosed = search.posts.filter((cuba) => Math.hypot(cuba.x - center.x, cuba.z - center.z) < RADIUS);
@@ -136,10 +159,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function reset() {
     stage = 'off';
     seine.clear();
+    safa.stow();
     boat.gear.pay(0);
     boat.winchOn = false;
     boat.order = null;
-    current = { x: 0, z: 0, knots: 0, speed: 0 };
+    current = still;
     ocean.setCurrent(current);
     ocean.setSea(0);
     document.body.classList.remove('launching', 'pursing');
@@ -148,14 +172,25 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     enclosed = [];
   }
 
-  const buoyDistance = () => Math.hypot(seine.buoy.x - boat.position.x, seine.buoy.z - boat.position.z);
+  /** Para onde a arte volta: a boia ou o ponto do rabicho que lhe fique mais perto, que serve na mesma para puxar a rede. */
+  function goal() {
+    const [{ x, z }, head] = [safa.buoy, seine.head];
+    const [dx, dz] = [head.x - x, head.z - z];
+    const k = clamp(((boat.position.x - x) * dx + (boat.position.z - z) * dz) / Math.max(0.01, dx * dx + dz * dz), 0, 1);
+    return { x: x + dx * k, z: z + dz * k };
+  }
+  const buoyDistance = () => {
+    const { x, z } = goal();
+    return Math.hypot(x - boat.position.x, z - boat.position.z);
+  };
 
   /** Curva que leva a arte à volta do cardume e de regresso à boia; ◀ aperta e ▶ abre. Nunca para estibordo. */
   function curve(steer) {
     let base = 1 / RADIUS;
     if (seine.paid > LENGTH * 0.35) {
       const side = { x: Math.cos(start.heading), z: -Math.sin(start.heading) };
-      const [dx, dz] = [seine.buoy.x + side.x * BUOY_SIDE - boat.position.x, seine.buoy.z + side.z * BUOY_SIDE - boat.position.z];
+      const at = goal();
+      const [dx, dz] = [at.x + side.x * BUOY_SIDE - boat.position.x, at.z + side.z * BUOY_SIDE - boat.position.z];
       const angle = wrap(Math.atan2(dx, dz) - boat.heading);
       base = angle > 0 && angle < 2 ? 0 : (2 * Math.abs(Math.sin(angle))) / Math.max(4, Math.hypot(dx, dz));
     }
@@ -164,7 +199,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** O que a tripulação faz com os comandos do jogador. */
   function drive(given) {
-    if (stage === 'off') return given;
+    if (stage === 'off' || stage === 'safa' || stage === 'recall') return given;
     if (stage !== 'set') return { throttle: Math.abs(boat.speed) > 0.15 ? -Math.sign(boat.speed) : 0, steer: 0, limit: 0.4 };
     let { throttle } = given;
     // Perto da boia o contramestre corta o motor.
@@ -214,7 +249,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     return undefined;
   }
 
+  /** Apanha-se a boia e puxa-se o rabicho, que traz a cabeça da rede. */
   function closeRing() {
+    safa.pull();
     stage = 'purse';
     time = 0;
     seine.closed = true;
@@ -335,6 +372,19 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     dialog.showModal();
   }
 
+  /** Boia na água e rede a bordo. */
+  function watch(dt) {
+    safa.update(dt, { x: current.x * DRIFT + BREEZE, z: current.z * DRIFT });
+    if (stage === 'safa' && !search.atSea) giveUp(); // de volta à boia de amarração ou à beira
+    if (!safa.out) {
+      stage = 'off';
+      notice = null;
+      current = still;
+      ocean.setCurrent(current);
+    } else if (notice) order.say(notice.words, notice.sign, notice.tone);
+    else if (safa.taut) order.say('Cabo esticado: a boia vem a reboque', '!');
+  }
+
   /** O que a tripulação diz agora. */
   function speak() {
     const { active } = mishaps;
@@ -344,7 +394,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       return order.say(time % 3 < 1.6 || !forcing ? (forcing ? active.warn : 'Agora: toca em SAFAR') : active.fix, '!', 'bad');
     }
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
-    if (stage === 'call') return time < 1.9 ? order.say('Safa... safa...', '!') : order.say('Arreia!', '⚓', 'ok');
+    if (stage === 'call') return order.say('Arreia!', '⚓', 'ok');
     if (stage === 'purse') {
       const [a, b] = seine.pulls;
       if (Math.abs(a - b) > crew.uneven && Math.min(a, b) < 1) return order.say('O fundo está a fechar torto', '!', 'bad');
@@ -367,6 +417,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     get enclosed() { return enclosed; },
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },
+    /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */
+    get marking() { return stage === 'safa' || stage === 'recall'; },
+    /** Outro dia: outras correntes. */
+    renew: currents.renew,
     drive(given) {
       input = given;
       return drive(given);
@@ -374,8 +428,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
     /** Donde a câmara vê o lanço; null: câmara normal. */
     view(portrait) {
-      if (stage === 'off' || stage === 'handed') return null;
       const { position } = boat;
+      if (stage === 'safa' && Math.abs(boat.speed) < 3) {
+        // Arte e boia no meio do ecrã, com o cabo entre as duas.
+        const [x, z] = [(position.x + safa.buoy.x) / 2, (position.z + safa.buoy.z) / 2];
+        const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+        const back = portrait ? 27 : 20;
+        return { eye: [x - sin * back, 15, z - cos * back], aim: [x + sin * 1.5, -2.5, z + cos * 1.5] };
+      }
+      if (['off', 'safa', 'recall', 'handed'].includes(stage)) return null;
       const at = (angle, back, up, ahead, drop) => ({
         eye: [position.x - Math.sin(angle) * back, up, position.z - Math.cos(angle) * back],
         aim: [position.x + Math.sin(angle) * ahead, drop, position.z + Math.cos(angle) * ahead],
@@ -395,9 +456,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
     update(dt) {
       if (stage === 'handed') return;
-      const offer = (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
+      const offer = stage === 'safa' || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;
-      const label = { off: 'ARREIA!', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
+      action.disabled = stage === 'safa' && !search.canLaunch(RADIUS);
+      recall.hidden = stage !== 'safa';
+      const label = { off: 'SAFA', safa: 'ARREAR REDE', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;
 
@@ -405,6 +468,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       time += dt;
       heading += wrap(boat.heading - heading) * (1 - Math.exp(-1.5 * dt));
       if (notice && (notice.left -= dt) <= 0) notice = null;
+      if (stage === 'safa' || stage === 'recall') {
+        watch(dt);
+        return;
+      }
       // Tudo o que está na água vai com a corrente.
       boat.position.x += current.x * dt;
       boat.position.z += current.z * dt;
@@ -413,7 +480,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       if (aimed) shoal.drift(current.x * dt, current.z * dt);
       boat.order = stage === 'set' ? -0.55 : 0;
 
-      if (stage === 'call' && time > 2.2) {
+      if (stage === 'call' && time > 1.2) {
         stage = 'set';
         time = 0;
         cast();
@@ -426,6 +493,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       } else if ((stage === 'done' && before < 4.5 && time >= 4.5) || (stage === 'lost' && before < 1.8 && time >= 1.8)) showSummary();
 
       seine.update(dt, current);
+      safa.update(dt, current, seine.out && !seine.closed ? seine.head : null);
       leaps.update(dt, stage === 'done' ? caught : 0, shoal);
 
       const { active } = mishaps;
@@ -437,7 +505,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       }
       purse.hidden = stage !== 'purse';
       speak();
-      plan.update(dt, { seine, shoal, boat, start, current, best: BEST });
+      plan.update(dt, { seine, safa, shoal, boat, start, current, best: BEST });
     },
   };
 }

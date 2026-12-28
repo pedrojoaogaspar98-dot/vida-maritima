@@ -13,9 +13,9 @@ export function createPlan() {
   const [netText, ringText, currentText] = ['plan-net', 'plan-rings', 'plan-current'].map($);
   let elapsed = 0;
 
-  /** state: { seine, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
+  /** state: { seine, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
   return {
-    update(dt, { seine, shoal, boat, start, current, best }) {
+    update(dt, { seine, safa, shoal, boat, start, current, best }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -66,7 +66,16 @@ export function createPlan() {
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
-      if (seine.out) dot(seine.buoy, 4.5, '#ff6a1f');
+      if (safa.out) {
+        // O rabicho, da cabeça da rede (ou da arte) à boia.
+        ctx.beginPath();
+        ctx.moveTo(...to(seine.out && !seine.closed ? seine.head : boat.position));
+        ctx.lineTo(...to(safa.buoy));
+        ctx.strokeStyle = 'rgba(255, 255, 255, .7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        dot(safa.buoy, 4.5, '#ff6a1f');
+      }
 
       ctx.save();
       ctx.translate(...to(boat.position));

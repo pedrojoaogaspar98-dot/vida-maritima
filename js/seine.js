@@ -1,6 +1,5 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
 import { boatMaterials, portRail } from './arte.js';
-import { play } from './effects.js';
 import { createStrands } from './gear.js';
 
 export const LENGTH = 200;       // m
@@ -14,7 +13,6 @@ const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é um
 const CORK_GAP = 1.25;           // m entre boias
 const RING_FALL = 0.9;           // s do varão à água
 const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
-const THROW = 1.4;               // s da boia de ponta, da mão à água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
 const EXIT_Z = -0.75;
 const WINCH_HEAD = [0.6, 1.42, 0.86];
@@ -146,16 +144,6 @@ export function createSeine(scene, ocean) {
   ringMesh.material = plain(scene, 'seine-ring', '#c9ced2', 0.2);
   const rings = createSwarm(ringMesh, RINGS);
 
-  // Boia de ponta: grande, laranja e revestida a malha.
-  const buoy = BABYLON.MeshBuilder.CreateSphere('seine-buoy', { diameter: 1, segments: 12 }, scene);
-  buoy.material = plain(scene, 'seine-buoy', '#f0641c', 0.3);
-  const cover = BABYLON.MeshBuilder.CreateSphere('seine-buoy-net', { diameter: 1.03, segments: 5 }, scene);
-  cover.material = plain(scene, 'seine-buoy-net', '#20262a');
-  cover.material.wireframe = true;
-  cover.parent = buoy;
-  for (const mesh of [buoy, cover]) mesh.isPickable = false;
-  buoy.setEnabled(false);
-
   const nodes = Array.from({ length: COUNT }, () => ({ x: 0, z: 0, age: -1 }));
   const drawn = Array.from({ length: COUNT }, () => ({ x: 0, z: 0 })); // já com o aperto do fecho
   const falls = new Array(RINGS).fill(-1); // s desde que a argola saiu do varão
@@ -182,7 +170,8 @@ export function createSeine(scene, ocean) {
     loop: { x: 0, z: 0, a: 0, b: 0, outer: 0 },
     closed: false,     // as duas extremidades estão juntas
     tow: false,        // a rede acabou e a ponta vai a reboque
-    get buoy() { return nodes[0]; },
+    /** Cabeça da rede: a ponta que saiu primeiro, presa à boia pelo rabicho. */
+    get head() { return nodes[0]; },
     get ringsOut() { return falls.filter((t) => t >= 0).length; },
     get out() { return thrown >= 0; },
 
@@ -197,7 +186,7 @@ export function createSeine(scene, ocean) {
       for (const s of [straps, lines, lines.hold]) s.mesh.setEnabled(false);
     },
 
-    /** "Arreia!": a boia de ponta vai à água, longe da hélice. */
+    /** "Arreia!": a cabeça da rede vai à água, longe da hélice. A boia já lá está (safa.js). */
     begin() {
       world = boat.root.computeWorldMatrix(true);
       thrown = 0;
@@ -209,8 +198,6 @@ export function createSeine(scene, ocean) {
       const at = local(-4.2, 0, EXIT_Z - 0.4);
       for (const node of nodes) Object.assign(node, { x: at.x, z: at.z, age: -1 });
       nodes[0].age = 0;
-      buoy.setEnabled(true);
-      play('plunge', 0.8, at, 45);
       for (const part of [curtain, stream, corks, rings, lines, lines.hold]) part.mesh.setEnabled(true);
     },
 
@@ -265,7 +252,6 @@ export function createSeine(scene, ocean) {
       seine.closed = seine.tow = false;
       seine.pulls = [0, 0];
       falls.fill(-1);
-      buoy.setEnabled(false);
       for (const part of [curtain, stream, corks, rings, straps, lines, lines.hold]) part.mesh.setEnabled(false);
     },
 
@@ -295,14 +281,12 @@ export function createSeine(scene, ocean) {
           }
         }
       }
-      drawBuoy();
       const pull = (seine.pulls[0] + seine.pulls[1]) / 2;
       nodes.forEach((node, i) => {
         drawn[i].x = mix(node.x, at.x, 0.22 * smooth(pull));
         drawn[i].z = mix(node.z, at.z, 0.22 * smooth(pull));
       });
       if (seine.haul > 0) shrink();
-      if (seine.haul > 0.03) buoy.setEnabled(false);
       drawCurtain(at, current);
       drawCorks();
       drawRings(dt, at);
@@ -332,16 +316,6 @@ export function createSeine(scene, ocean) {
   }
 
   const pullAt = (k) => smooth(clamp01(mix(seine.pulls[0], seine.pulls[1], k)));
-
-  function drawBuoy() {
-    const fly = clamp01(thrown / THROW);
-    const from = local(-1.0, 1.6, EXIT_Z - 0.4);
-    const { x, z } = nodes[0];
-    const float = ocean.heightAt(x, z) + 0.14;
-    // Depois de largada, a boia fica à tona, um pouco ao lado da ponta da rede.
-    buoy.position.set(mix(from.x, x, fly), mix(from.y, float, fly) + 1.3 * Math.sin(Math.PI * fly), mix(from.z, z, fly));
-    buoy.rotation.set(0.3 * Math.sin(thrown * 0.9), 0.4, 0.25 * Math.sin(thrown * 0.7));
-  }
 
   function drawCurtain(at, current) {
     const { positions, uvs } = curtain;

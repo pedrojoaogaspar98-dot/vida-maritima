@@ -245,6 +245,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   return {
     shoal,
     scare,
+    /** Ao largo, longe da boia de amarração e com fundo. */
+    get atSea() { return offshore(); },
     /** Há mar para largar a rede: a volta toda, a bombordo, tem fundo. Se há peixe ou não, é com o mestre. */
     canLaunch(radius) {
       const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];

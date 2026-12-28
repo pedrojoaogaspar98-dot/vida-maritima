@@ -297,6 +297,7 @@ async function start() {
     carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
+      launch.renew();
       mooring.moor();
       sailed = false;
       boat.fuel = boat.fuelCapacity; // os bidões enchem-se durante a noite
@@ -392,7 +393,7 @@ async function start() {
       haul?.update(dt);
     }
     if (tow && !selling) {
-      const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !launch.idle ? 'closed' : '';
+      const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
       tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
