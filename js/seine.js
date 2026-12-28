@@ -168,6 +168,7 @@ export function createSeine(scene, ocean) {
     cova: 0,           // 1: saco aberto entre os dois cascos
     /** O que resta do cerco: meio, meia-largura, meio comprimento e distância do meio da arte ao lado de fora. */
     loop: { x: 0, z: 0, a: 0, b: 0, outer: 0 },
+    gap: 0,            // m a que a corrente deixou as pontas uma da outra
     closed: false,     // as duas extremidades estão juntas
     tow: false,        // a rede acabou e a ponta vai a reboque
     /** Cabeça da rede: a ponta que saiu primeiro, presa à boia pelo rabicho. */
@@ -193,6 +194,7 @@ export function createSeine(scene, ocean) {
       seine.paid = 0;
       seine.pulls = [0, 0];
       seine.closed = seine.tow = false;
+      seine.gap = 0;
       seine.haul = seine.cova = 0;
       falls.fill(-1);
       const at = local(-4.2, 0, EXIT_Z - 0.4);
@@ -250,6 +252,7 @@ export function createSeine(scene, ocean) {
       thrown = -1;
       seine.paid = seine.haul = seine.cova = 0;
       seine.closed = seine.tow = false;
+      seine.gap = 0;
       seine.pulls = [0, 0];
       falls.fill(-1);
       for (const part of [curtain, stream, corks, rings, straps, lines, lines.hold]) part.mesh.setEnabled(false);
@@ -273,7 +276,7 @@ export function createSeine(scene, ocean) {
       if (seine.closed) {
         // As extremidades encostam à arte.
         for (let i = 0; i < 9; i++) {
-          const k = (1 - i / 9) * (1 - Math.exp(-0.8 * dt));
+          const k = (1 - i / 9) * (1 - Math.exp((-0.8 * dt) / (1 + 0.3 * seine.gap)));
           for (const node of [nodes[i], nodes[COUNT - 1 - i]]) {
             if (node.age < 0) continue;
             node.x += (at.x - node.x) * k;

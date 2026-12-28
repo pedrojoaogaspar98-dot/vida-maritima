@@ -4,7 +4,6 @@ import { boatMaterials, portRail } from './arte.js';
 import { play } from './effects.js';
 import { createRope } from './ropes.js';
 
-const RABICHO = 18;       // m, umas 10 braças
 const THROW = 1.4;        // s da mão à água
 const REEL = 4;           // m/s a recolher o cabo
 const ABOARD = 2.2;       // m de cabo com que a boia já se apanha à mão
@@ -43,7 +42,8 @@ export function createSafa(scene, boat, ocean) {
   const buoy = { x: 0, z: 0 };
   let state = '';     // '' (a bordo), out (na água) ou in (a recolher)
   let time = 0;
-  let length = RABICHO;
+  let cable = 0;      // m do rabicho, à escolha do mestre
+  let length = 0;     // m que estão fora
   let from = null;    // donde foi atirada
   let taut = false;
 
@@ -109,13 +109,16 @@ export function createSafa(scene, boat, ocean) {
     /** O cabo não dá mais: a boia vem atrás da arte. */
     get taut() { return taut; },
 
-    /** Boia à água, por bombordo. */
-    drop() {
+    get cable() { return cable; },
+
+    /** Boia à água, por bombordo, com este cabo. */
+    drop(metres) {
+      cable = metres;
       state = 'out';
       time = 0;
-      length = RABICHO;
+      length = cable;
       from = local(...HAND);
-      const { x, z } = local(...SPLASH);
+      const { x, z } = local(-Math.min(-SPLASH[0], 1.8 + 0.7 * cable), 0, SPLASH[2]);
       Object.assign(buoy, { x, z });
       mesh.setEnabled(true);
       rope.show(true);
@@ -127,7 +130,7 @@ export function createSafa(scene, boat, ocean) {
       if (state !== 'out') return;
       state = 'in';
       const { x, z } = local(-1.3, 0, HEAD_Z);
-      length = Math.min(RABICHO, Math.hypot(buoy.x - x, buoy.z - z) + 0.5);
+      length = Math.min(cable, Math.hypot(buoy.x - x, buoy.z - z) + 0.5);
     },
 
     stow,

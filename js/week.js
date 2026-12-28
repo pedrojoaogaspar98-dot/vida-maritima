@@ -1,4 +1,5 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
+import { windOf } from './current.js';
 import { DAYS, RENT } from './calendar.js';
 import { formatNumber } from './hud.js';
 
@@ -35,7 +36,8 @@ export function createWeek({ calendar, ledger, clock, roster, hours, hiring, dea
     }
     if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Trabalha-se até sábado.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
-    lines.unshift(`O peixe está a morrer ${clock.area.name}.`);
+    const wind = windOf(clock.sea);
+    lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`);
     return lines;
   }
 

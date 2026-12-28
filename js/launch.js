@@ -1,6 +1,7 @@
 // Fase do lançamento e do cerco: safa (só a boia, ver safa.js), "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
-import { createCurrents } from './current.js';
+import { CABLES, CLEAN, OPEN, closingError, lossAt } from './closing.js';
+import { currentAt, driftOf, windOf } from './current.js';
 import { rollLance, sayBoxes } from './fish.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
@@ -20,13 +21,15 @@ const BUOY_SIDE = 5;           // m: a arte passa por fora da boia
 const CLOSE_SPEED = 2.6;       // m/s
 const SCARE = 11.5;            // m do cardume
 const CUBA = 5;                // m: mais perto do que isto de uma cuba fixa, a rede embrulha-se nela
-const DRIFT = 3;               // a boia deriva este tanto mais depressa do que a corrente, para se ler em poucos segundos
-const BREEZE = 0.12;           // m/s que o vento, do largo para terra, lhe junta
+const HELD = 0.4;              // m/s: a rede na água segura a arte, que não deriva mais do que isto
+const STRONGEST = 1.03;        // m/s da corrente mais forte, 2 nós
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
+const CABLE_KEY = 'vida-maritima-cabo';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const sayKnots = ({ knots }) => `${knots.toFixed(1).replace('.', ',')} nós`;
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 function loadCount() {
@@ -36,16 +39,25 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, onHaul }) {
+function loadCable() {
+  try {
+    const metres = Number(localStorage.getItem(CABLE_KEY));
+    return CABLES.includes(metres) ? metres : 15;
+  } catch { return 15; }
+}
+function saveCable(metres) {
+  try { localStorage.setItem(CABLE_KEY, String(metres)); } catch { /* fica só para esta sessão */ }
+}
+
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
-  const currents = createCurrents();
   const plan = createPlan();
   const mishaps = createMishaps();
   const leaps = createLeaps(scene, ocean);
   const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
-  const [action, recall, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
+  const [action, recall, cableButton, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-cable', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
   let stage = 'off';    // off, safa (boia na água), recall (a recolhê-la), call, set, purse, done, lost, handed (já na alagem)
   let crew = roster.effects; // o que a tripulação contratada muda
   let count = loadCount();
@@ -54,7 +66,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let aimed = false;    // há peixe no sítio à volta do qual a rede sai
   let enclosed = [];    // cubas que ficam dentro do cerco
   const still = { x: 0, z: 0, knots: 0, speed: 0 };
-  let current = still;
+  let water = still;    // a corrente deste sítio
+  let current = still;  // com que anda tudo o que está na água
+  let cable = loadCable();
+  let lap = 0;          // s que a volta já leva
   let hurry = 0;
   let deform = 0;       // 0 a 1: quanto a corrente entortou o cerco
   let kept = 1;         // parte do peixe que ainda não escapou
@@ -77,6 +92,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     else if (stage === 'done') handOver();
     else reset();
   });
+  const showCable = () => { cableButton.textContent = `CABO ${cable} m`; };
+  showCable();
+  cableButton.addEventListener('click', () => {
+    cable = CABLES[(CABLES.indexOf(cable) + 1) % CABLES.length];
+    saveCable(cable);
+    showCable();
+  });
   recall.addEventListener('click', () => { if (stage === 'safa') giveUp(); });
   clearButton.addEventListener('click', () => {
     if (stage !== 'set' && stage !== 'purse') return;
@@ -94,9 +116,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!search.canLaunch(RADIUS)) return;
     stage = 'safa';
     notice = null;
-    current = currents.at(boat.position.x, boat.position.z, count);
+    current = water = currentAt(clock.sea, boat.position.x, boat.position.z, count);
     ocean.setCurrent(current);
-    safa.drop();
+    safa.drop(cable);
     tell('Boia na água', '✓', 'ok');
   }
 
@@ -111,7 +133,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!search.canLaunch(RADIUS)) return;
     stage = 'call';
     crew = roster.effects;
-    time = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
+    time = lap = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
     holds = faults.netHolds;
     winchBroken = above = aimed = false;
@@ -125,7 +147,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     // As condições pioram com a experiência: no princípio, pouca corrente e mar manso.
     const sea = clamp(0.1 + 0.08 * count + 0.3 * Math.random(), 0, 1);
     ocean.setSea(sea);
-    mishaps.begin({ level: count, sea, current: current.speed / 0.4, crew });
+    const carried = Math.min(1, HELD / Math.max(0.01, water.speed));
+    current = { x: water.x * carried, z: water.z * carried, speed: water.speed * carried, knots: water.knots };
+    ocean.setCurrent(current);
+    mishaps.begin({ level: count, sea, current: water.speed / STRONGEST, crew });
     trace();
     count += 1;
     saveCount(count);
@@ -163,7 +188,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.gear.pay(0);
     boat.winchOn = false;
     boat.order = null;
-    current = still;
+    current = water = still;
     ocean.setCurrent(current);
     ocean.setSea(0);
     document.body.classList.remove('launching', 'pursing');
@@ -209,6 +234,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   }
 
   function setNet(dt) {
+    lap += dt;
     const speed = Math.max(0, boat.speed);
     const progress = seine.paid / LENGTH;
     seine.pay(speed * dt * (mishaps.active ? 0.6 : 1));
@@ -282,6 +308,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       note('Largaste depressa contra a corrente: o cerco ficou torto e encolheu antes da hora.');
       lose(deform * 0.5);
     }
+    // A corrente que se leu na boia: afasta as pontas durante a volta.
+    seine.gap = closingError(water, lap, safa.cable, crew.grip);
+    const open = seine.gap / seine.paid;
+    lose(lossAt(open));
+    if (open > OPEN) note(`Corrente de ${sayKnots(water)}: as pontas não se encontraram e o cerco ficou aberto.`);
+    else if (open >= CLEAN) note(`Corrente de ${sayKnots(water)}: as pontas fecharam afastadas e saiu peixe pela abertura.`);
     if (towed > 4) note('A rede acabou antes de chegares à boia: o peixe saiu pela abertura.');
     tell('Perímetro fechado!', '✓', 'ok');
   }
@@ -374,15 +406,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** Boia na água e rede a bordo. */
   function watch(dt) {
-    safa.update(dt, { x: current.x * DRIFT + BREEZE, z: current.z * DRIFT });
+    safa.update(dt, driftOf(current, windOf(clock.sea)));
     if (stage === 'safa' && !search.atSea) giveUp(); // de volta à boia de amarração ou à beira
     if (!safa.out) {
       stage = 'off';
       notice = null;
-      current = still;
+      current = water = still;
       ocean.setCurrent(current);
     } else if (notice) order.say(notice.words, notice.sign, notice.tone);
-    else if (safa.taut) order.say('Cabo esticado: a boia vem a reboque', '!');
+    else if (safa.taut) order.say('Cabo esticado', '!');
   }
 
   /** O que a tripulação diz agora. */
@@ -419,8 +451,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     get open() { return stage === 'call' || stage === 'set'; },
     /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */
     get marking() { return stage === 'safa' || stage === 'recall'; },
-    /** Outro dia: outras correntes. */
-    renew: currents.renew,
     drive(given) {
       input = given;
       return drive(given);
@@ -460,6 +490,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       action.hidden = !offer;
       action.disabled = stage === 'safa' && !search.canLaunch(RADIUS);
       recall.hidden = stage !== 'safa';
+      cableButton.hidden = stage !== 'off' || !offer;
       const label = { off: 'SAFA', safa: 'ARREAR REDE', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;

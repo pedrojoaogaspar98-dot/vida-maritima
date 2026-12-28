@@ -243,7 +243,7 @@ async function start() {
   const clock = createClock(() => calendar.night, saved?.clock);
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, upgrades);
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, faults, roster, onHaul: (lance) => haul.begin(lance),
+    scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
   await breathe();
@@ -297,7 +297,6 @@ async function start() {
     carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
-      launch.renew();
       mooring.moor();
       sailed = false;
       boat.fuel = boat.fuelCapacity; // os bidões enchem-se durante a noite

@@ -38,19 +38,24 @@ export function createClock(night, saved) {
   let area = known ? saved.area : OPEN;
   let rolled = known && saved.rolled === true; // já se sabe onde está hoje o peixe
   let hour = safeNumber(saved?.hour, 0, 48, HALFWAY[kind()]);
+  let sea = safeNumber(saved?.sea, 0, 1, Math.random()); // de onde saem o vento e as correntes do dia (current.js)
   let way = safeNumber(saved?.way, 0, 1, 1);   // parte da viagem de ida já feita
   return {
     get area() { return AREAS[area]; },
+    get sea() { return sea; },
     get hour() { return hour; },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
     get home() { return HOME[kind()]; },
     /** Já passa da hora a que se costuma voltar. */
     get late() { return hour >= HOME[kind()]; },
-    get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100 }; },
-    /** De manhã sabe-se onde está a morrer o peixe; é o mesmo o dia todo. */
+    get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100, sea }; },
+    /** De manhã sabe-se onde está a morrer o peixe e que vento faz; são os mesmos o dia todo. */
     morning() {
-      if (!rolled) area = Math.floor(Math.random() * AREAS.length);
+      if (!rolled) {
+        area = Math.floor(Math.random() * AREAS.length);
+        sea = Math.random();
+      }
       rolled = true;
     },
     endDay() { rolled = false; },
