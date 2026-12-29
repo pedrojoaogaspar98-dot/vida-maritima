@@ -132,7 +132,10 @@
     - **Tripulação:** chega-se sozinha para estibordo, com um instante de atraso; mais gente na rede e nas argolas compensa mais.
     - **Entre 4 e 7 nós não entra água.** Acima de cerca de 5,5° avisa-se; de cerca de 7°, embarca água, que pesa e a faz adernar mais. Abrandando, os homens tiram-na.
     - **Com meia carga de água:** a rede começa a enrolar-se. Safa-se com SAFAR; forçar perde o lanço. **A arte nunca vira.**
-  - **Por fazer, só com pedido:** adernar a alar com a rede molhada e o peixe a puxar (hoje só o saco cheio a faz adernar).
+  - **Adernar a alar (feito, `js/tilt.js`):** a rede molhada a entrar (110 kg com mar manso, 183 com mar picado) e o peixe no saco (até 420 kg, que o resto segura-o a água) puxam para bombordo, mais com mais quilos.
+    - **Parar de alar endireita-a:** a rede deixa de puxar e os homens chegam-se todos para estibordo; a alar, só compensam 0,4 disso. Parada, nunca entra água.
+    - **Alar sem parar com muito peixe:** embarca água. Com meia carga, folgam a rede e foge 15% do peixe; cheia, só se volta a alar com metade da água tirada.
+    - **Com o dourado a segurar o saco** endireita-se.
 - **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
   - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
@@ -341,7 +344,7 @@
 - `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco
 - `js/beach.js`: praia, falésia e destino do jogador
 - `js/weight.js`: peso de cada barco: quanto afunda e aderna, e o que perde em andamento, leme e combustível
-- `js/tilt.js`: adernamento a arrear, compensação dos homens e água embarcada
+- `js/tilt.js`: adernamento a arrear e a alar, compensação dos homens e água embarcada
 - `js/bilge.js`: a água que se vê dentro da arte
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade

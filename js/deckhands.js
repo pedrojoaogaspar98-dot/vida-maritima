@@ -157,7 +157,8 @@ function netman(nth, task, t, top, left) {
 }
 
 /** A arrear, os de estibordo deitam o corpo para fora e os do monte chegam-se para lá. k: de 0 a 1. */
-function hike(nth, man, k) {
+function hike(nth, man, k, task) {
+  if (task === 'haul') return nth === 4 ? man : { ...man, x: man.x + 0.12 * k };
   if (nth <= 3) return { ...man, x: man.x + 0.12 * k, lean: man.lean - 0.5 * k };
   if (nth < 6) return man;
   const by = v3(0.35 * k, 0, 0);
@@ -197,7 +198,7 @@ export function createDeckhands(scene, parent) {
   function goalOf({ post, nth }, pair) {
     const top = FLOOR_Y + PILE * left;
     if (post === 'net' && nth === STERN_MAN && grabbing) return reaching(time);
-    if (post === 'net' && task === 'set' && nth && hiking > 0) return hike(nth, netman(nth, task, time, top, left), hiking);
+    if (post === 'net' && (task === 'set' || task === 'haul') && nth && hiking > 0) return hike(nth, netman(nth, task, time, top, left), hiking, task);
     if (post === 'net') return nth ? netman(nth, task, time, top, left) : { y: FLOOR_Y, ...pair[1] };
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
     if (post === 'winch') return winchman(task, time, going);

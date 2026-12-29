@@ -228,16 +228,22 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     tell('O serrador soltou-se!', '!', 'bad', 3);
   }
 
-  /** A rede a sair por bombordo puxa a arte para esse lado; a mais, entra água. */
-  function lean(dt) {
-    const out = stage === 'set' && seine.paid < LENGTH
-      ? { speed: Math.max(0, boat.speed), steer: input.steer, heaped: mishaps.active?.id === 'monte', sea, men: roster.haulers } : null;
-    const trouble = tilt.update(dt, out, boat.weight);
+  /** Aderna a arte com o que puxa por ela (ver tilt.js). */
+  function pullOver(dt, work) {
+    const trouble = tilt.update(dt, work, boat.weight);
     boat.water = tilt.litres;
     boat.bilge(tilt.water);
     boat.deckhands.hike(tilt.lean);
-    if (stage !== 'handed') boat.heel = tilt.heel; // na alagem, é o saco que manda
+    boat.heel = tilt.heel;
     if (tilt.flooding && Math.random() < 3 * dt) play('splash', 0.8, boat.position, 40);
+    return trouble;
+  }
+
+  /** A rede a sair por bombordo puxa a arte para esse lado; a mais, entra água. */
+  function lean(dt) {
+    if (stage === 'handed') return; // é a alagem que manda
+    const trouble = pullOver(dt, stage === 'set' && seine.paid < LENGTH
+      ? tilt.paying({ speed: Math.max(0, boat.speed), steer: input.steer, heaped: mishaps.active?.id === 'monte', sea, men: roster.haulers }) : null);
     if (trouble === 'enrola') mishaps.strike('enrola');
     else if (trouble === 'cheia') fail('A arte adernou de mais e encheu-se de água: a rede enrolou-se e a tripulação teve de parar.');
   }
@@ -247,7 +253,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'handed';
     action.hidden = scope.hidden = true;
     leaps.update(0, 0, shoal);
-    onHaul({ caught, current, mishaps, hurry, log, sea });
+    onHaul({ caught, current, mishaps, hurry, log, sea, tilt, pullOver });
   }
 
   /** Tudo outra vez a bordo e o cardume noutro sítio. */

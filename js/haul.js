@@ -4,7 +4,7 @@
 import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
 import { DUMP_AT } from './salabardo.js';
-import { countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
+import { BOX_KG, countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
 import { play } from './effects.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
@@ -26,7 +26,8 @@ const LADEN = { limit: 0.3, burden: 3 }; // força do motor e combustível com o
 const LADEN_LOSS = 0.3;   // parte do peixe que se perde se o saco rasgar no caminho
 const SURE = 3;           // s para confirmar que se solta o peixe
 const LAST_TIME = 3;      // s a meter o saco vazio dentro
-const HEEL = 0.09;        // rad que o peixe faz adernar a arte antes de o dourado segurar o saco
+const OVERBOARD = 0.15;   // parte do peixe que foge quando se folga a rede por causa da água a bordo
+const DRY = 0.5;          // com a arte cheia de água, só se volta a alar daqui para baixo
 const TIES = [[1.5, 1.6], [-2.7, -2.5], [0.4, 0.4], [-0.8, -0.8], [-1.9, -1.9]]; // z na arte e no dourado; as três últimas seguram o saco
 
 /** Arrumação do convés, por ordem; seconds com o botão premido. */
@@ -79,6 +80,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   let scoop = 0;       // volta do salabardo
   let crooked = 0;     // monte torto
   let strain = 0;      // de 0 a 1: quanto se força o saco; em 1 rasga
+  let swamped = false; // a arte encheu-se de água: não se ala até a tirarem
   let tense = false;   // já se avisou; só passa depois de aliviar bem
   let trips = 0;       // vezes que o dourado já saiu com peixe deste lanço, ficando mais no saco
   let sure = 0;        // s que faltam para confirmar que se solta o peixe
@@ -107,7 +109,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     work.drop();
   }
 
-  /** from: { caught, current, mishaps, hurry, log, sea } do cerco. */
+  /** from: { caught, current, mishaps, hurry, log, sea, tilt, pullOver } do cerco. */
   function begin(from) {
     given = from;
     crew = roster.effects;
@@ -117,7 +119,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     stamina.begin(whole, from.sea);
     landed = {};
     tidy = TIDY.map(() => 0);
-    deck = tense = false;
+    deck = tense = swamped = false;
     notice = null;
     home = { x: shoal.x, z: shoal.z, radius: shoal.radius };
     gear.unpack();
@@ -129,7 +131,6 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     stage = 'off';
     for (const part of [panel, buttons, clearButton]) part.hidden = true;
     fish.hideCova();
-    boat.heel = 0;
     boat.handsBusy = false;
     onEnd();
   }
@@ -187,6 +188,18 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       dourado.call(hail);
     }
     return undefined;
+  }
+
+  /** A rede molhada a entrar e o peixe no saco puxam a arte para bombordo, até o dourado o segurar. */
+  function lean(dt, pulling, packed) {
+    const { tilt } = given;
+    const trouble = given.pullOver(dt, tilt.hauling({ pulling, kg: bag * BOX_KG, packed, held: smooth(tied), sea: given.sea, men: roster.haulers }));
+    if (swamped && tilt.water < DRY) swamped = false;
+    if (trouble === 'enrola') {
+      bag *= 1 - OVERBOARD;
+      given.log.push({ text: `A arte adernou de mais a alar e meteu água: folgaram a rede${whole > 0 ? ' e fugiu peixe' : ''}.`, good: false });
+      tell(whole > 0 ? 'Folgaram a rede: fugiu peixe' : 'Folgaram a rede', '!', 'bad', 3);
+    } else if (trouble === 'cheia') swamped = true;
   }
 
   const hail = () => ({ position: boat.position, heading: boat.heading, side: seine.loop.outer });
@@ -312,8 +325,11 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (!work.read()[0]) return order.say('Agora: toca em SAFAR', '!', 'bad');
       return order.say(time % 3 < 1.6 ? active.warn : active.fix, '!', 'bad');
     }
+    if (stage === 'haul' && given.tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
     if (stage === 'haul' && tense) return order.say('Muito peso: o saco vai rasgar!', '!', 'bad');
+    if (stage === 'haul' && swamped) return order.say('Arte cheia de água: estão a tirá-la', '!', 'bad');
+    if (stage === 'haul' && given.tilt.steep) return order.say('A arte está a adernar muito', '!', 'bad');
     if (stage === 'haul' && stamina.weary && !stamina.tired) return order.say('Homens cansados', '!');
     if (stage === 'haul' && stamina.tired) return order.say(whole > 0 && work.read()[0] ? 'Homens exaustos: está a fugir peixe' : 'Homens exaustos', '!', 'bad');
     if (stage === 'haul' && whole >= HEAVY && share > 0.5) return order.say('Saco pesado', '⇊', 'ok');
@@ -430,7 +446,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       home.x += current.x * dt;
       home.z += current.z * dt;
       boat.order = stage === 'laden' ? null : 0;
-      const [main, side] = work.read();
+      const [held, side] = work.read();
+      const main = held && !swamped; // cheia de água, primeiro tira-se
 
       boat.winchOn = false;
       if (stage === 'haul') haulNet(dt, main);
@@ -478,7 +495,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       else fish.hideCova();
       const from = v3(loop.x, ocean.heightAt(loop.x, loop.z), loop.z);
       dourado.scoop(scoop, from);
-      boat.heel = HEEL * packed * (Math.min(1, bag / 27) + 0.5 * clamp01((bag - 45) / 90)) * (1 - smooth(tied));
+      lean(dt, stage === 'haul' && main && !given.mishaps.active, packed);
       drawTies();
 
       const { active } = given.mishaps;

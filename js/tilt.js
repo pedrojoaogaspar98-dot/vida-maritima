@@ -1,4 +1,5 @@
-// Adernamento a arrear: a rede que sai por bombordo puxa a arte para esse lado e os homens compensam com o corpo.
+// Adernamento a arrear e a alar: a rede que sai ou entra por bombordo, e o peixe no saco, puxam a arte para esse lado; os homens
+// compensam com o corpo.
 // Adernada de mais, embarca água, e a rede enrola-se. Nunca vira: o pior que acontece é perder-se o lanço.
 import { MAN, STIFF } from './weight.js';
 
@@ -11,6 +12,12 @@ const HELM = [130, 100]; // kg·m: ◀ aumenta, ▶ alivia
 const ROUGH = 130;       // kg·m que a vaga acrescenta, com mar picado
 const REACH = 0.2;       // m que cada homem livre se chega para estibordo, além do que se vê
 const DISPLACED = 3500;  // kg da arte com o normal a bordo
+const HAULED = 110;      // kg da rede molhada a entrar, com mar manso; com ele picado, mais (ver WET)
+const WET = [1.5, 2.5];  // peso da rede molhada, o mesmo de stamina.js
+const BAG = [420, 1500]; // kg que o saco puxa, no máximo (o resto segura-o a água), e o peixe com que isso se faz sentir
+const LIFT = 1.6;        // quanto puxa mais enquanto o levantam
+const DEEPER = 3;        // a alar, a borda está em baixo com o peso todo: a água entra mais depressa
+const BUSY = 0.4;        // o que sobra da compensação enquanto puxam a rede
 const SLOP = 0.06;       // rad que a água a bordo acrescenta, com a arte cheia dela
 const TELL = 0.095;      // rad: já se nota
 const DIP = 0.12;        // rad: daqui para cima, embarca água
@@ -44,32 +51,40 @@ export function createTilt() {
       most = water;
       armed = true;
     },
+    /** A arrear: a rede a sair. heaped: monte atravessado; men: quantos se podem chegar para estibordo. */
+    paying({ speed, steer, heaped, sea, men }) {
+      const run = clamp01(speed / 2);
+      return {
+        moment: (HANG * run + RUSH * Math.max(0, speed * 1.944 - EASY)) * ARM * (heaped ? HEAPED : 1)
+          + (steer < 0 ? HELM[0] : -HELM[1]) * Math.abs(steer) * run
+          + ROUGH * sea * run * (0.5 + 0.5 * Math.sin(time * 1.1)),
+        help: men * REACH * MAN,
+        open: 1,
+      };
+    },
+    /** A alar: open é a rapidez com que pode entrar água; parados, nenhuma. pulling: estão a puxar; kg: peixe no saco; packed: quanto dele já está encostado à arte; held: parte que o dourado segura. */
+    hauling({ pulling, kg, packed, held, sea, men }) {
+      const net = pulling ? (HAULED * (WET[0] + (WET[1] - WET[0]) * sea)) / WET[0] : 0;
+      const fish = BAG[0] * (1 - Math.exp(-kg / BAG[1])) * packed * (pulling ? LIFT : 1);
+      return { moment: (net + fish) * ARM * (1 - held), help: men * REACH * MAN * (pulling ? BUSY : 1), open: pulling ? DEEPER : 0 };
+    },
     /**
-     * out: a rede a sair { speed, steer, heaped, sea, men }, ou null. kg e sink: o que a arte leva a mais (ver weight.js).
+     * work: o que puxa por ela, de paying() ou hauling(), ou null. kg e sink: o que a arte leva a mais (ver weight.js).
      * Devolve 'enrola' quando a rede se começa a enrolar, 'cheia' se já não há nada a fazer, ou null.
      */
-    update(dt, out, { kg = 0, sink = 0 }) {
+    update(dt, work, { kg = 0, sink = 0 }) {
       time += dt;
-      let moment = 0;
-      let help = 0;
-      if (out) {
-        const knots = out.speed * 1.944;
-        const run = clamp01(out.speed / 2);
-        moment = (HANG * run + RUSH * Math.max(0, knots - EASY)) * ARM * (out.heaped ? HEAPED : 1)
-          + (out.steer < 0 ? HELM[0] : -HELM[1]) * Math.abs(out.steer) * run
-          + ROUGH * out.sea * run * (0.5 + 0.5 * Math.sin(time * 1.1));
-        help = out.men * REACH * MAN;
-      }
+      const { moment, help, open } = work ?? { moment: 0, help: 0, open: 0 };
       // Os homens levam um instante a chegar-se para o outro lado.
       lean = smooth(lean, help ? clamp01(moment / help) : 0, 0.9, dt);
       // Mais leve, segura-se pior; mas a rede que sai ia em baixo, e conta só metade.
       const stiff = (STIFF * (DISPLACED + kg / 2)) / DISPLACED;
       pull = smooth(pull, Math.max(0, moment - lean * help) / stiff, 1.5, dt);
-      const over = out ? tilt.heel - (DIP - LOW * Math.max(0, sink)) : 0;
+      const over = open ? tilt.heel - (DIP - LOW * Math.max(0, sink)) : 0;
       tilt.flooding = over > 0;
-      water = clamp01(water + (over > 0 ? FLOOD * over : -BAIL) * dt);
+      water = clamp01(water + (over > 0 ? FLOOD * open * over : -BAIL) * dt);
       most = Math.max(most, water);
-      if (!out) return null;
+      if (!open) return null;
       if (water === 1) return 'cheia';
       if (water < FOULED * 0.6) armed = true;
       if (water < FOULED || !armed) return null;
