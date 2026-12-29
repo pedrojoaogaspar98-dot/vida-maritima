@@ -308,6 +308,7 @@ function createMaterials(scene) {
     yellow: plain('yellow', '#f2b51d', 0.18),
     white: plain('white', '#e9e6dd', 0.1),
     blue: plain('blue', '#1f5c9c', 0.2),
+    tarp: plain('tarp', '#27386b', 0.12),
   };
 }
 
@@ -866,9 +867,13 @@ function buildBow(shop, mats) {
   return { stays, box };
 }
 
-// Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
+// Guincho: na proa, lateral direita, encostado à curva da borda. Em fila, para a ponta da proa: o que puxa, o
+// motor com a bateria e o depósito (fotografias reais do utilizador). As peças são
 // desenhadas à volta da origem e colocadas aqui.
-const WINCH = { x: 0.71, y: BOW_BEARING_Y + 0.038, z: 1.6, turn: -0.18, scale: 0.7, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
+const WINCH = { x: 0.71, y: BOW_BEARING_Y + 0.038, z: 1.6, turn: -0.18, scale: 0.7, axis: 0.44, drumZ: -0.76, headZ: -1.06 };
+const HEAD_AT = WINCH.drumZ - WINCH.headZ;  // do meio da caixa a cada cabeço
+const SMOKE = { x: 0.42, y: 0.72, z: 0.2 }; // a ponta do escape
+const TARP = { from: -0.36, to: 1.08 };     // a lona, ao comprido
 
 /** Madeiras do guincho: assentam diretas na divisão da proa e no piso da ponta, sem pernas. */
 function buildWinchFrame(shop, mats) {
@@ -885,72 +890,130 @@ function buildWinch(shop, mats) {
   buildWinchFrame(shop, mats);
   const y = WINCH.axis;
   const along = [Math.PI / 2, 0, 0];
+  const curve = (...points) => BABYLON.Curve3.CreateCatmullRomSpline(points, 6).getPoints();
 
-  // Chassis de ferro aparafusado às madeiras.
-  for (const dx of [-0.2, 0.2]) shop.box(mats.metal, [0.06, 0.06, 2.1], [dx, 0.02, -0.12]);
-  // Apoios do tambor (o tambor é uma peça à parte, que gira).
-  for (const z of [-0.87, -0.03]) {
-    for (const s of [-1, 1]) shop.box(mats.metal, [0.06, 0.36, 0.07], [s * 0.11, 0.17, z], [0, 0, s * 0.42]);
-    shop.cylinder(mats.metal, [0.15, 0.15, 0.1], [0, y, z], along, 16);
+  // O que puxa: pé de ferro de base larga, aparafusado às madeiras, e a caixa redonda e azul ao meio, entre os dois cabeços.
+  const at = WINCH.drumZ;
+  shop.box(mats.metal, [0.56, 0.035, 0.5], [0, 0.018, at]);
+  for (const x of [-0.23, 0.23]) for (const z of [-0.2, 0.2]) shop.cylinder(mats.motorTrim, [0.045, 0.045, 0.03], [x, 0.045, at + z], [0, 0, 0], 6);
+  shop.cylinder(mats.metal, [0.2, 0.4, 0.26], [0, 0.16, at], [0, 0, 0], 4);
+  shop.cylinder(mats.blue, [0.4, 0.4, 0.2], [0, y, at], along, 28);
+  for (const z of [-0.1, 0.1]) {
+    shop.cylinder(mats.blue, [0.45, 0.45, 0.03], [0, y, at + z], along, 28);
+    shop.cylinder(mats.motorTrim, [0.16, 0.16, 0.07], [0, y, at + 1.3 * z], along, 16);
+    for (let i = 0; i < 8; i++) shop.cylinder(mats.motorTrim, [0.03, 0.03, 0.045], [0.2 * Math.cos(i * Math.PI / 4), y + 0.2 * Math.sin(i * Math.PI / 4), at + z], along, 6);
+  }
+  // Em cima, a peça com a vareta que manda puxar e parar, e onde entram as mangueiras.
+  shop.box(mats.motorTrim, [0.17, 0.1, 0.17], [0, y + 0.25, at]);
+  shop.tube(mats.metal, [v3(-0.03, y + 0.28, at), v3(-0.12, y + 0.52, at)], 0.014);
+  shop.sphere(mats.red, 0.06, [-0.125, y + 0.54, at], 8);
+
+  // O motor, ao lado: baixo, assente entre as madeiras, com o volante.
+  const x = 0.1;
+  shop.box(mats.metal, [0.36, 0.05, 0.56], [x, 0.025, 0.12]);
+  shop.box(mats.engine, [0.28, 0.24, 0.38], [x, 0.17, 0.1]);
+  shop.box(mats.engine, [0.2, 0.13, 0.24], [x, 0.35, 0.12]);
+  for (let i = 0; i < 4; i++) shop.box(mats.metal, [0.24, 0.012, 0.28], [x, 0.31 + i * 0.034, 0.12]);
+  shop.cylinder(mats.metal, [0.38, 0.38, 0.06], [x, 0.23, 0.35], along, 28);
+  shop.cylinder(mats.motorTrim, [0.29, 0.29, 0.065], [x, 0.23, 0.35], along, 24);
+  shop.cylinder(mats.metal, [0.12, 0.12, 0.09], [x, 0.23, 0.35], along, 16);
+  // A peça azul e redonda, virada para o guincho, e as duas mangueiras grossas que o fazem rodar.
+  shop.cylinder(mats.blue, [0.22, 0.22, 0.14], [x, 0.2, -0.16], along, 20);
+  shop.cylinder(mats.motorTrim, [0.09, 0.09, 0.05], [x, 0.2, -0.25], along, 12);
+  for (const dx of [-0.05, 0.05]) {
+    shop.tube(mats.rubber, curve(v3(x + dx, 0.3, -0.16), v3(x + dx, 0.46, -0.2), v3(dx + 0.06, y + 0.22, -0.42), v3(dx, y + 0.3, at + 0.17), v3(dx, y + 0.25, at + 0.08)), 0.026);
+    for (const [px, py, pz] of [[x + dx, 0.3, -0.16], [dx, y + 0.25, at + 0.09]]) shop.cylinder(mats.motorTrim, [0.065, 0.065, 0.05], [px, py, pz], pz < -0.3 ? along : [0, 0, 0], 8);
+  }
+  // Escape curto, virado para fora do barco: é daqui que sai o fumo.
+  shop.tube(mats.metal, curve(v3(x + 0.08, 0.36, 0.2), v3(x + 0.19, 0.38, 0.2), v3(SMOKE.x - 0.06, 0.52, 0.2), v3(SMOKE.x - 0.05, 0.64, 0.2), v3(SMOKE.x, SMOKE.y - 0.02, 0.2)), 0.026);
+  shop.cylinder(mats.motorTrim, [0.09, 0.09, 0.15], [SMOKE.x - 0.055, 0.56, 0.2], [0, 0, 0], 14);
+
+  // Bateria encostada ao motor, com os dois cabos que lhe dão o arranque.
+  shop.box(mats.rubber, [0.16, 0.2, 0.3], [-0.19, 0.1, 0.1]);
+  shop.box(mats.motorTrim, [0.165, 0.025, 0.305], [-0.19, 0.19, 0.1]);
+  for (const [dz, material] of [[-0.09, mats.red], [0.09, mats.rubber]]) {
+    shop.cylinder(mats.lead, [0.035, 0.04, 0.05], [-0.19, 0.22, 0.1 + dz], [0, 0, 0], 10);
+    shop.tube(material, curve(v3(-0.19, 0.24, 0.1 + dz), v3(-0.14, 0.33, 0.1 + dz), v3(-0.07, 0.3, 0.1 + dz * 0.6), v3(-0.03, 0.2, 0.1 + dz * 0.5)), 0.014);
   }
 
-  // Motor: bloco, cabeça com alhetas, volante e correia.
-  shop.box(mats.engine, [0.4, 0.34, 0.46], [0, 0.22, 0.5]);
-  shop.box(mats.engine, [0.24, 0.2, 0.26], [0.05, 0.48, 0.42]);
-  for (let i = 0; i < 5; i++) shop.box(mats.metal, [0.29, 0.014, 0.31], [0.05, 0.42 + i * 0.036, 0.42]);
-  shop.cylinder(mats.rubber, [0.42, 0.42, 0.07], [0, y, 0.2], along, 24);
-  shop.cylinder(mats.metal, [0.2, 0.2, 0.09], [0, y, 0.2], along, 20);
-  shop.cylinder(mats.rubber, [0.15, 0.15, 0.12], [-0.26, 0.4, 0.42], [0, 0, 0], 16);
-  shop.tube(mats.rubber, [v3(-0.26, 0.36, 0.42), v3(-0.2, 0.3, 0.42)], 0.03);
-
-  // Depósito de gasóleo: caixa arredondada, como a de um gerador, com junta e tampa.
-  shop.rounded(mats.red, [0.54, 0.27, 0.42], [0, 0.73, 0.76], 0.36);
-  shop.rounded(mats.metal, [0.57, 0.03, 0.45], [0, 0.71, 0.76], 0.36);
-  for (const x of [-0.18, 0.18]) shop.box(mats.metal, [0.04, 0.6, 0.05], [x, 0.31, 0.8]);
-  shop.cylinder(mats.metal, [0.13, 0.13, 0.05], [-0.1, 0.88, 0.76]);
-  shop.cylinder(mats.rubber, [0.1, 0.1, 0.03], [-0.1, 0.915, 0.76]);
-  shop.tube(mats.rubber, [v3(-0.1, 0.57, 0.72), v3(-0.18, 0.45, 0.66), v3(-0.12, 0.36, 0.58)], 0.014);
-
-  // Bateria ao lado do motor, com bornes e cabos.
-  shop.box(mats.rubber, [0.36, 0.24, 0.24], [0, 0.17, 1.05]);
-  shop.box(mats.motorTrim, [0.37, 0.03, 0.25], [0, 0.27, 1.05]);
-  for (const [dx, material] of [[-0.11, mats.red], [0.11, mats.blue]]) {
-    shop.cylinder(material, [0.045, 0.05, 0.06], [dx, 0.31, 1.05], [0, 0, 0], 10);
-    shop.tube(material, [
-      v3(dx, 0.33, 1.05), v3(dx, 0.42, 0.98), v3(dx * 0.9, 0.36, 0.72),
-    ], 0.016);
-  }
-
-  // Escape com panela e ponta virada para fora do barco.
-  const ex = 0.24;
-  shop.tube(mats.rust, [v3(0.12, 0.5, 0.36), v3(ex, 0.5, 0.36), v3(ex, 0.62, 0.36)], 0.032);
-  shop.cylinder(mats.rust, [0.12, 0.12, 0.3], [ex, 0.76, 0.36]);
-  shop.tube(mats.metal, [v3(ex, 0.9, 0.36), v3(ex, 1.14, 0.36), v3(ex + 0.08, 1.24, 0.36)], 0.028);
-
-  // Alavancas do guincheiro, do lado de dentro.
-  shop.box(mats.metal, [0.12, 0.16, 0.24], [-0.3, 0.1, 0.12]);
-  for (const z of [0.06, 0.18]) {
-    shop.tube(mats.metal, [v3(-0.3, 0.16, z), v3(-0.37, 0.5, z)], 0.013);
-    shop.sphere(mats.red, 0.06, [-0.375, 0.52, z], 8);
-  }
+  // Depósito do gasóleo logo a seguir ao motor: caixa arredondada com junta e tampa, e o tubo fino que o alimenta.
+  shop.rounded(mats.red, [0.5, 0.29, 0.44], [0, 0.32, 0.72], 0.36);
+  shop.rounded(mats.metal, [0.53, 0.03, 0.47], [0, 0.32, 0.72], 0.36);
+  for (const s of [-0.16, 0.16]) shop.box(mats.metal, [0.05, 0.18, 0.38], [s, 0.09, 0.72]);
+  shop.cylinder(mats.metal, [0.13, 0.13, 0.05], [-0.1, 0.48, 0.74]);
+  shop.cylinder(mats.rubber, [0.1, 0.1, 0.03], [-0.1, 0.515, 0.74]);
+  shop.tube(mats.rubber, curve(v3(-0.12, 0.22, 0.54), v3(-0.13, 0.12, 0.45), v3(-0.1, 0.16, 0.34), v3(-0.03, 0.26, 0.22)), 0.012);
 }
 
-/** Tambor em caixa arredondada, como o depósito de um gerador, e cabrestante livre, sem cabo. */
+/** Os dois cabeços, um de cada lado da caixa e no mesmo eixo: é neles que se enrolam os cabos. Giram juntos. */
 function buildDrum(scene, mats) {
   const node = new BABYLON.TransformNode('winch-drum', scene);
   const shop = createWorkshop(scene);
   const along = [Math.PI / 2, 0, 0];
-  const box = (material, size, z, power) => shop.rounded(material, size, [0, 0, z], power);
-  box(mats.motorTrim, [0.4, 0.34, 0.66], 0, 0.42);
-  // Junta a meio e cintas, como na chapa de um depósito.
-  for (const z of [-0.17, 0, 0.17]) box(mats.metal, [0.425, 0.365, z ? 0.035 : 0.05], z, 0.42);
-  shop.cylinder(mats.metal, [0.07, 0.07, 1.34], [0, 0, -0.05], along);
-
-  // Cabrestante na ponta de ré, livre: só leva cabo quando se fecha ou se ala a rede.
-  const head = WINCH.headZ - WINCH.drumZ;
-  shop.cylinder(mats.metal, [0.15, 0.15, 0.22], [0, 0, head], along, 18);
-  for (const z of [-0.12, 0.12]) shop.cylinder(mats.motorTrim, [0.27, 0.27, 0.025], [0, 0, head + z], along, 20);
+  shop.cylinder(mats.metal, [0.07, 0.07, 2 * HEAD_AT], [0, 0, 0], along);
+  for (const z of [-HEAD_AT, HEAD_AT]) {
+    shop.cylinder(mats.motorTrim, [0.17, 0.17, 0.2], [0, 0, z], along, 20);
+    for (const s of [-1, 1]) {
+      shop.cylinder(mats.motorTrim, s > 0 ? [0.27, 0.17, 0.05] : [0.17, 0.27, 0.05], [0, 0, z + s * 0.095], along, 22);
+      shop.cylinder(mats.metal, [0.28, 0.28, 0.02], [0, 0, z + s * 0.13], along, 22);
+    }
+    // Porca e raios na face, para se ver que gira.
+    const face = z + Math.sign(z) * 0.145;
+    shop.cylinder(mats.metal, [0.08, 0.08, 0.03], [0, 0, face], along, 6);
+    for (const k of [0, 1, 2]) shop.box(mats.motorTrim, [0.22, 0.025, 0.012], [0, 0, face], [0, 0, (k * Math.PI) / 3]);
+  }
   return { node, meshes: shop.finish(node) };
+}
+
+/** As voltas de cabo nos dois cabeços, quando os cabos estão no guincho. */
+function buildTurns(scene, mats, parent) {
+  const shop = createWorkshop(scene);
+  for (const z of [-HEAD_AT, HEAD_AT]) {
+    shop.tube(mats.hawser, Array.from({ length: 65 }, (_, i) => {
+      const angle = (i / 64) * 8 * Math.PI;
+      return v3(0.105 * Math.cos(angle), WINCH.axis + 0.105 * Math.sin(angle), WINCH.drumZ + z - 0.065 + (0.13 * i) / 64);
+    }), 0.018, 6);
+  }
+  return shop.finish(parent);
+}
+
+/** A lona que tapa o motor, a bateria e o depósito quando o guincho não faz falta. */
+function buildTarp(scene, mats, parent) {
+  const node = new BABYLON.TransformNode('winch-tarp', scene);
+  node.parent = parent;
+  node.position.z = TARP.to; // recolhe-se para a ponta da proa
+  const shop = createWorkshop(scene);
+  // Alturas ao comprido: o bico no escape, a cova entre o motor e o depósito e o depósito.
+  const ridge = [[TARP.from, 0.08], [-0.22, 0.42], [0.16, 0.72], [0.45, 0.53], [0.72, 0.58], [0.95, 0.48], [TARP.to, 0.06]];
+  const height = (z) => {
+    const i = Math.max(1, ridge.findIndex(([at]) => at >= z));
+    const [[z0, y0], [z1, y1]] = [ridge[i - 1], ridge[i]];
+    return y0 + (y1 - y0) * ((z - z0) / (z1 - z0));
+  };
+  const rows = Array.from({ length: 29 }, (_, r) => {
+    const z = TARP.from + ((TARP.to - TARP.from) * r) / 28;
+    const top = height(z);
+    return Array.from({ length: 21 }, (_, c) => {
+      const u = c / 10 - 1; // de um lado ao outro
+      const out = Math.abs(u);
+      const fold = 0.022 * Math.sin(r * 1.7 + Math.sign(u) * 1.1) * Math.max(0, out - 0.35);
+      const x = Math.sign(u) * Math.min(1, out * 1.55) * 0.31 + Math.sign(u) * (Math.max(0, out - 0.6) * 0.07 + fold);
+      const drop = out < 0.6 ? 0.16 * (out / 0.6) ** 2 * top : 0.16 * top + ((out - 0.6) / 0.4) * (0.84 * top - 0.015);
+      return v3(x, top - drop, z - TARP.to);
+    });
+  });
+  shop.surface(mats.tarp, rows);
+  const meshes = shop.finish(node);
+  let off = 0; // 1: tirada
+  return {
+    meshes,
+    update(dt, bare) {
+      if (off === Number(bare)) return;
+      off = bare ? Math.min(1, off + dt / 1.2) : Math.max(0, off - dt / 1.2);
+      node.scaling.set(1, 1 - 0.5 * off, Math.max(0.02, 1 - off));
+      node.setEnabled(off < 1);
+    },
+  };
 }
 
 /** Guincho completo fora do barco, para o conserto na lobá. */
@@ -978,7 +1041,7 @@ function createSmoke(scene, parent) {
   texture.hasAlpha = true;
   const outlet = new BABYLON.Mesh('exhaust', scene);
   outlet.parent = parent;
-  outlet.position.set(0.33, 1.27, 0.36);
+  outlet.position.set(SMOKE.x, SMOKE.y, SMOKE.z);
 
   const smoke = new BABYLON.ParticleSystem('smoke', 70, scene);
   smoke.particleTexture = texture;
@@ -1377,11 +1440,13 @@ export function createArte(scene, sun) {
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
+  const turns = buildTurns(scene, mats, winch);
+  const tarp = buildTarp(scene, mats, winch);
   const smoke = createSmoke(scene, winch);
   const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), footAt: bowDeckY(BENCH_Z + 0.42), standAt: bowDeckY(3.17) });
   const mate = createMate(scene, root, outboard.node, FOOTREST);
   const deckhands = createDeckhands(scene, root);
-  createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
+  createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, ...tarp.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
   let drumSpeed = 0;
   let engine = 'off'; // o motor do guincho no instante anterior
 
@@ -1391,7 +1456,7 @@ export function createArte(scene, sun) {
     deckhands,
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
-    animate(dt, { rudder, power, order, winchOn, winch, chief }) {
+    animate(dt, { rudder, power, order, winchOn, winch, roped, chief }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
       master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
@@ -1408,6 +1473,8 @@ export function createArte(scene, sun) {
       // O guincho arranca e para aos poucos.
       drumSpeed += ((winchOn ? 5 : 0) - drumSpeed) * (1 - Math.exp(-3 * dt));
       drum.node.rotation.z += dt * drumSpeed;
+      for (const mesh of turns) mesh.setEnabled(roped);
+      tarp.update(dt, roped || winch !== 'off');
       // Uma baforada ao pegar; ao ralenti, quase nada.
       if (winch === 'running' && engine !== 'running') smoke.manualEmitCount = 18;
       else if (smoke.manualEmitCount === 0) smoke.manualEmitCount = -1;

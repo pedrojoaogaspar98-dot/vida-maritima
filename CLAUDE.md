@@ -263,17 +263,20 @@
 - **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (4,4 m), mais fino do que a artinida. **Por preparar, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, mas nunca desligadas da rede. Preparadas, vão todas para a pistola, a bombordo, com a artinida por dentro, e nenhuma fica em cima da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
 - **Retenida (o utilizador também lhe chama artinida):** é um cabo verde só, separado da rede.
   - **Arte preparada:** o cabo fica enrolado na caixa e a ponta, com a manilha, corre por dentro da borda, passa pela barra da pistola e por dentro das 39 argolas, esticada, e acaba logo a seguir a elas. Nunca enterrada no monte. Ainda não está ligada ao guincho.
-  - **Lançamento:** já vem enfiada, por isso corre livre pelas argolas; liga-se ao guincho com as cubas a bordo. Caminho: caixa → argolas → manilha e destorcedor → espia → passa-cabos → cabrestante. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.
+  - **Lançamento:** já vem enfiada, por isso corre livre pelas argolas; liga-se ao guincho com as cubas a bordo. Caminho: caixa → argolas → manilha e destorcedor → espia → passa-cabos → cabeços. Puxada, junta as argolas e fecha a rede por baixo, como o cordão de um saco.
   - Nunca com molhos deste cabo em cima da rede.
 - **Saco:** malha mais apertada e forte, na ponta da rede do lado da proa, junto à zona de trabalho.
 - **Pontas da rede:** saem de baixo do monte, onde estão as cubas. Juntam-se em cabrestos e ligam, por manilhas e destorcedores, a cabos curtos cor de corda, para não se confundirem com a retenida, a espia e os cabos das argolas, que são verdes. A da frente fica segura pelo guincho e a de trás na divisão da popa, onde liga ao rabicho da boia de safa.
-- **Uso do guincho (para quando se fizer o lançamento e a alagem):** quase nunca enrola a rede toda. Segura a ponta antes de lançar, trava e controla a saída das espias, puxa a retenida para fechar a rede e puxa os cabos na volta, com 3 a 5 voltas no cabrestante. A tripulação arruma a rede no meio.
-- O **guincho** fica na proa, na lateral direita, no sentido frente-trás, sobre madeiras azuis, sem pernas, assentes na divisão da proa e no piso da proa. Não entra no meio, que é só da rede.
+- **Uso do guincho (para quando se fizer o lançamento e a alagem):** quase nunca enrola a rede toda. Segura a ponta antes de lançar, trava e controla a saída das espias, puxa a retenida para fechar a rede e puxa os cabos na volta, com 3 a 5 voltas em cada cabeço. A tripulação arruma a rede no meio.
+- O **guincho** fica na proa, na lateral direita, sobre madeiras azuis, sem pernas, assentes na divisão da proa e no piso da proa. Não entra no meio, que é só da rede. As peças vão em fila, para a ponta da proa (fotografias reais do utilizador):
+  - **O que puxa:** pé de ferro de base larga, aparafusado; caixa redonda e azul ao meio; **dois cabeços**, um de cada lado, no mesmo eixo, ao comprido da borda, um para cada cabo; em cima, a peça com a vareta e as mangueiras grossas.
+  - **Motor ao lado:** baixo, entre as madeiras, com volante, uma peça azul e redonda e a bateria encostada, com os dois cabos do arranque. É dele que sai o fumo.
+  - **Depósito do gasóleo:** vermelho, em caixa arredondada, logo a seguir ao motor, com um tubo fino até ele.
+  - **Lona azul-escura:** tapa o motor, a bateria e o depósito, e tira-se quando os cabos vão ao guincho.
 - Os pisos da proa e da popa são do mesmo turquesa do barco.
-- O guincho é uma máquina: tambor em forma de caixa arredondada (como o depósito de um gerador, mais pequeno), cabrestante, tanque de gasóleo, bateria e escape que deita fumo quando trabalha. Gira sozinho, controlado pelo guincheiro.
-- O depósito do gasóleo é vermelho, em caixa arredondada como o de um gerador, mais pequeno. O tambor é de metal.
+- O guincho é uma máquina a gasóleo, controlada pelo guincheiro, com a mão na vareta. Só trabalha quando puxa (ver Guincho a trabalhar).
 - **Caixa dos cabos:** no piso da proa, do lado esquerdo, ao pé da base do poste principal, separada da pistola. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada e organizada. Tem no rebordo uma guia de metal, por onde o cabo corre no lançamento. Serve só para arrumar o cabo enquanto as argolas não estão na água: cheia com a embarcação parada, vazia ou quase com a rede largada, e volta a encher quando um tripulante arruma o cabo.
-- **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabrestante, para a espia não roçar no casco. Com a embarcação parada, ele e o cabrestante estão sem cabo.
+- **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabeço de ré, para a espia não roçar no casco. Com a embarcação parada, ele e os cabeços estão sem cabo.
 - **Motor (igual nos dois barcos):** fora de borda de 40 cavalos, ao centro da popa. Tampa grande, arredondada e azul-escura, com faixa vermelha e o 40 branco dos dois lados, entrada de ar atrás, veio estreito, placa por cima do hélice, hélice branco de 3 pás e ponta afiada por baixo. **Sem marca** (nomes registados).
 - **Governo:** é com a cana do leme, comprida e virada para a frente, que se governa. O motor vira inteiro com ela.
 - Sem cabine.
@@ -309,7 +312,7 @@
   - **Rede (6 a 8):** um na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
   - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, resolver um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
-  - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com as mãos nas alavancas.
+  - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com a mão na vareta.
   - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
 - **No jogo, agora:** 11 a 16 pessoas na arte, conforme a contratação, e 4 no dourado. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.

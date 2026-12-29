@@ -18,7 +18,7 @@ const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
 const EXIT_Z = -0.75;            // zona de trabalho: por aqui se fecha e se ala
 const RUN_Z = -1.95;             // por aqui sai a rede, encostada ao cunho
-const WINCH_HEAD = [0.6, 1.42, 0.86];
+const WINCH_HEADS = [[0.76, 1.57, 0.87], [0.68, 1.57, 1.28]]; // os dois cabeços do guincho, um para cada cabo
 const WINCH_HOLD = [0.44, 1.23, 0.56];
 
 // O molho das argolas a bordo: em cima da divisão da proa, a bombordo, enfiadas na artinida.
@@ -279,6 +279,7 @@ export function createSeine(scene, ocean) {
 
     clear() {
       thrown = -1;
+      boat.winch.roped = false;
       seine.paid = seine.haul = seine.cova = 0;
       seine.closed = seine.tow = false;
       seine.gap = seine.heads = reeled = 0;
@@ -493,23 +494,24 @@ export function createSeine(scene, ocean) {
   function drawLines() {
     // Enquanto a rede sai, a artinida vai com as argolas; só depois fica à borda.
     lines.mesh.setEnabled(seine.stowed > 0 ? seine.bunch > 0 : seine.haul === 0 && (seine.closed || seine.paid >= LENGTH));
+    boat.winch.roped = seine.closed && lines.mesh.isEnabled();
     lines.hold.mesh.setEnabled(seine.haul < 1);
     const gun = portRail(0); // logo à ré da ponta da pistola
     const hauling = seine.heads >= 1; // a artinida só vai ao guincho com as cubas a bordo
     const through = [gun.x, gun.y + 0.07, 0];
     const outside = [gun.x - 0.4, hauling ? 1.02 : 0.1, hauling ? -0.45 : -0.5];
-    const toWinch = [WINCH_HEAD, [0.1, 1.42, 0.6], [-0.8, 1.44, 0.42], through, [gun.x - 0.1, gun.y + 0.06, -0.16], outside];
-    const second = [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] - 0.05], [0.1, 1.44, 0.65], [-0.7, 1.45, 0.5], [gun.x, gun.y + 0.06, 0.32], [gun.x - 0.42, 1.0, 0.4]];
+    const toWinch = [WINCH_HEADS[0], [0.1, 1.46, 0.6], [-0.8, 1.44, 0.42], through, [gun.x - 0.1, gun.y + 0.06, -0.16], outside];
+    const second = [WINCH_HEADS[1], [0.12, 1.48, 0.9], [-0.7, 1.45, 0.5], [gun.x, gun.y + 0.06, 0.32], [gun.x - 0.42, 1.0, 0.4]];
     const slack = [through, [gun.x - 0.12, gun.y + 0.05, -0.16], [gun.x - 0.3, 0.9, -0.3], [gun.x - 0.38, 0.4, -0.42], outside];
-    // Amarrada: do guincho ao molho, com pouca folga, um cabo por cada ponta dele.
+    // Amarrada: de cada cabeço (side: 0 ou 1) a uma ponta do molho, com pouca folga.
     const tie = clamp01(seine.stowed * 2 - 1);
-    const tied = (end, side) => [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] + side], [0.1, 1.36, 0.8 + side], [-0.4, 1.3, BUNCH.z + side], [BUNCH.from, BUNCH.y, BUNCH.z], [end, BUNCH.y - 0.01, BUNCH.z]];
+    const tied = (end, side) => [WINCH_HEADS[side], [0.1, 1.4, side ? 0.92 : 0.8], [-0.4, 1.3, BUNCH.z + 0.05 * side], [BUNCH.from, BUNCH.y, BUNCH.z], [end, BUNCH.y - 0.01, BUNCH.z]];
     const lay = (points, end, side) => {
       const before = path(points, 14);
       return tie ? path(tied(end, side), 14).map((p, i) => BABYLON.Vector3.Lerp(before[i], p, smooth(tie))) : before;
     };
     lines.set(0, lay(hauling ? toWinch : slack, BUNCH.to, 0));
-    lines.set(1, lay(hauling ? second : slack, BUNCH.from - 0.1, -0.05));
+    lines.set(1, lay(hauling ? second : slack, BUNCH.from - 0.1, 1));
     lines.flush();
     const end = seine.closed ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
     if (seine.closed && seine.heads < 1) {
@@ -517,7 +519,7 @@ export function createSeine(scene, ocean) {
       const { x, y, z } = BABYLON.Vector3.TransformCoordinates(v3(drawn[0].x, ocean.heightAt(drawn[0].x, drawn[0].z) + 0.05, drawn[0].z), world.clone().invert());
       if (x < -2) end.splice(2, 1, [mix(-1.6, x, 0.3), mix(1.2, y, 0.75), mix(doorZ, z, 0.3)], [x, y, z]);
     }
-    lines.hold.set(0, path([WINCH_HOLD, ...end], 14));
+    lines.hold.set(0, path([seine.closed && seine.heads < 1 ? WINCH_HEADS[0] : WINCH_HOLD, ...end], 14));
     lines.hold.flush();
   }
 

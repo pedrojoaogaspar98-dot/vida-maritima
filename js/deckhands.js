@@ -117,7 +117,7 @@ function createFront() {
         { x: 0.5, z: 0, turn: Math.PI, lean: 0.35, ...handOver(v3(0.72, 1.04, -0.55), v3(0.45, 1.06, -0.75), t * 0.6) },
       ];
     },
-    /** Guincho a trabalhar: um guia o cabo por cima da borracha, o outro ao pé do cabrestante. */
+    /** Guincho a trabalhar: um guia o cabo por cima da borracha, o outro ao pé do guincho. */
     purse: (t) => [
       { x: -0.45, z: 0.42, turn: -2.3, lean: 0.12, ...handOver(v3(-1.02, 1.46, 0.07), v3(-0.62, 1.46, 0.14), t) },
       { x: 0.25, z: 0.02, turn: -0.35, lean: 0.12, ...handOver(v3(-0.15, 1.45, 0.42), v3(0.12, 1.45, 0.5), t) },
@@ -215,9 +215,10 @@ function atBow(t) {
 }
 
 function winchman(task, t, going) {
-  const [x, z] = [0.12, 1.16];
-  const pulling = going && (task === 'purse' || task === 'haul') ? 0.09 * Math.sin(t * 3) : 0;
-  return { x, y: HOLD_Y, z, turn: 1.2, lean: 0.12, left: v3(0.52, 1.42 + pulling, 1.36), right: v3(0.5, 1.36 - pulling, 1.02) };
+  // À frente dos cabos, com a mão na vareta de cima do guincho; a outra no motor.
+  const working = going && task === 'purse';
+  const right = working ? v3(0.61 + 0.04 * Math.sin(t * 3), 1.84, 1.09) : v3(0.52, 1.48, 1.22);
+  return { x: 0.2, y: HOLD_Y, z: 1.38, turn: 1.75, lean: 0.12, left: v3(0.46, 1.5, 1.62), right };
 }
 
 export function createDeckhands(scene, parent) {

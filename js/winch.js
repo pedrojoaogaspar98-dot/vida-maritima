@@ -6,6 +6,7 @@ export function createWinch() {
   let state = 'off'; // off, cranking (a bateria a dar arranque) ou running
   let left = 0;
   return {
+    roped: false, // tem os cabos nos cabeços (só aparência)
     get state() { return state; },
     /** Pede-lhe que puxe; se estava parado, primeiro arranca. Devolve true se está mesmo a puxar. */
     pull(on) {

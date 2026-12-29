@@ -51,7 +51,7 @@ const KINDS = [
   },
   {
     id: 'guincho', stage: 'purse', at: 0.62,
-    good: 'Cabo encavalitado no cabrestante: paraste e enrolaste direito.',
+    good: 'Cabo encavalitado no cabeço do guincho: paraste e enrolaste direito.',
     fail: () => ({ loss: 0.2, broken: 'winch', text: 'Insististe com o cabo encavalitado: o guincho avariou. Conserto em terra: 5.000 Kz.' }),
   },
   {
