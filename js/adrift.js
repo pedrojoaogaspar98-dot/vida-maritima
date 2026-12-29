@@ -125,7 +125,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
         hud.showMessage(`Passou outra arte e deixou um bidão: mais ${DRUM} L`, true);
         return;
       }
-      if (called && dourado.moored) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));
+      if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));
       if (called && dourado.beside) {
         const hours = clock.back;
         home(hours, `O dourado rebocou a arte até à boia: ${sayHours(hours)}`);

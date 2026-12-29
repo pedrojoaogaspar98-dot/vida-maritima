@@ -196,7 +196,8 @@
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
-  - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, arrasta-as a reboque até ao destino da pesca.
+  - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, leva-as o dourado, a reboque.
+  - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em 💡 LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
   - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
@@ -268,7 +269,7 @@
 - **Cabo da popa:** grosso e comprido. Na popa há dois cabeços de madeira bem curtos, um de cada lado, onde ele é amarrado às voltas. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
 - **Fim das vendas (por fazer, só com pedido):** o cabo é puxado, enrolado e arrumado no lado direito da popa, que fica livre para isso.
 - Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
-- Feito: o modelo, na beira e seguro pelo cabo, e a viagem até à arte para receber o peixe (sozinho, com o lancheiro). A descarga e a venda também estão feitas. Por fazer, só com pedido: conduzi-lo.
+- Feito: o modelo, na beira e seguro pelo cabo, a ida ao mar atrás da arte, com as cubas a reboque, e o encostar para receber o peixe (sozinho, com o lancheiro). A descarga e a venda também estão feitas. Por fazer, só com pedido: conduzi-lo.
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.

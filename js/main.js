@@ -254,7 +254,7 @@ async function start() {
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
-  const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
+  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -417,6 +417,10 @@ async function start() {
     if (adrift && !waiting && !preparation) adrift.update(dt, input);
     if (tow && !selling) {
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
+      // O dourado vai com a arte e leva as cubas. Com peixe a bordo, fica na beira até à venda.
+      if (mooring.tied && dourado.escorting) dourado.land();
+      if (!mooring.tied && dourado.moored && hold.fish === 0 && free() && !waiting) dourado.follow(() => boat, moored);
+      dourado.lance = lance;
       tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
@@ -449,7 +453,7 @@ async function start() {
       boat: position,
       motor: !ashore && !preparation && boat.fuel > 0 && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
       winch: boat.winchOn && !ashore,
-      dourado: dourado.moored ? null : dourado.root.position,
+      dourado: dourado.moored || dourado.still ? null : dourado.root.position,
       truck: netway.truck,
       lamps: calendar.night && tow ? tow.posts.filter(tow.shining) : [],
       flocks: search?.flocks ?? [],

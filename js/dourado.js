@@ -44,9 +44,17 @@ const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
 const GONE = 170;        // m da arte: já se perdeu de vista
+const BEHIND = [7, -14]; // m, da arte: por onde a segue, à popa e um pouco a estibordo
+const APART = { open: [36, -30], closed: [30, -30] }; // onde espera durante o lanço, a estibordo e fora do cerco
+const CATCH_UP = 12;     // m/s, no máximo, a apanhar a arte
+const WHEEL = 0.8;       // rad/s, a segui-la
+const SLACK = 3;         // m do lugar dele: mais perto do que isto, pára
+const ROOM = 8;          // m, no mínimo, entre os dois barcos
+const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
+const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 
 /** Casco com a pintura da arte, ainda sem nome. As cubas usam a mesma. */
@@ -270,9 +278,12 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const speed = { x: 0, z: 0 };
   let heading = seaward;
   let [pitch, roll] = [0, 0];
-  let mode = 'moored';  // moored, coming, beside, leaving
+  let mode = 'moored';  // moored, escort (a seguir a arte), coming, beside, leaving
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
+  let from = START;     // de onde vem encostar, visto da arte
+  let spot = null;      // onde espera, durante o lanço
+  let lance = '';       // '', 'open' ou 'closed': como está a rede da arte
   let pace = 0;         // m/s
   let settled = 0;
   let weight = weighDourado({ boxes: 0, net: 0 });
@@ -294,16 +305,53 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     const x = -(arte.side + HALF_WIDTH);
     const along = (k) => {
       const u = 1 - k;
-      return [u * u * (x + START[0]) + 2 * u * k * x + k * k * x, u * u * START[1] + 2 * u * k * -36 + k * k * -0.3];
+      return [u * u * from[0] + 2 * u * k * x + k * k * x, u * u * from[1] + 2 * u * k * -36 + k * k * -0.3];
     };
     const [here, next] = [along(t), along(Math.min(1, t + 0.01))];
     const [sin, cos] = [Math.sin(arte.heading), Math.cos(arte.heading)];
     position.x = arte.position.x + here[0] * cos + here[1] * sin;
     position.z = arte.position.z - here[0] * sin + here[1] * cos;
     const bend = t < 0.99 ? Math.atan2(next[0] - here[0], next[1] - here[1]) : 0;
-    heading = arte.heading + bend;
+    heading += wrap(arte.heading + bend - heading) * (from.close ? 1 - Math.exp(-2.5 * dt) : 1);
     sailing.steer(Math.max(-1, Math.min(1, -bend * 2)));
     if (trip === 1) mode = 'beside';
+  }
+
+  /** Um ponto visto da arte: side para estibordo, ahead para a proa. */
+  function byArte([side, ahead]) {
+    const arte = host();
+    const [sin, cos] = [Math.sin(arte.heading), Math.cos(arte.heading)];
+    return { x: arte.position.x + side * cos + ahead * sin, z: arte.position.z - side * sin + ahead * cos };
+  }
+
+  /** Segue a arte pela popa; com a rede na água, espera afastado, ao sabor da corrente. */
+  function escort(dt) {
+    if (!lance) spot = null;
+    else if (lance === 'open') {
+      spot ??= byArte(APART.open);
+      spot.x += ocean.current.x * dt;
+      spot.z += ocean.current.z * dt;
+    } else spot = byArte(APART.closed);
+    const to = spot ?? byArte(BEHIND);
+    const arte = host();
+    const [dx, dz] = [to.x - position.x, to.z - position.z];
+    const far = Math.hypot(dx, dz);
+    const turn = far > SLACK ? wrap(Math.atan2(dx, dz) - heading) : spot ? 0 : wrap(arte.heading - heading) * Math.min(1, pace / 2);
+    const rudder = Math.max(-1, Math.min(1, turn * 1.5));
+    const want = far > SLACK ? Math.min(CATCH_UP * weight.pace, (far - SLACK) * 0.7 + (spot ? 0 : Math.max(0, arte.speed ?? 0) * 0.8)) * Math.max(0.15, Math.cos(turn)) : 0;
+    pace += (want - pace) * (1 - Math.exp(-1.2 * dt));
+    heading += rudder * WHEEL * weight.turn * Math.min(1, 0.2 + pace / 4) * dt;
+    sailing.steer(rudder);
+    position.x += Math.sin(heading) * pace * dt;
+    position.z += Math.cos(heading) * pace * dt;
+    // Nunca em cima da arte, mesmo que ela venha de marcha atrás.
+    const [ax, az] = [position.x - arte.position.x, position.z - arte.position.z];
+    const gap = Math.max(0.01, Math.hypot(ax, az));
+    if (gap < ROOM) {
+      const push = (ROOM - gap) * (1 - Math.exp(-3 * dt));
+      position.x += (ax / gap) * push;
+      position.z += (az / gap) * push;
+    }
   }
 
   /** Afasta-se a direito e depois dá a volta para a beira. */
@@ -348,19 +396,45 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
 
   return {
     root,
+    position,
     get called() { return mode === 'coming' || mode === 'beside'; },
     get moored() { return mode === 'moored'; },
     get beside() { return mode === 'beside'; },
+    /** Anda no mar com a arte. */
+    get escorting() { return mode === 'escort'; },
+    /** Pode ser chamado: está na beira ou a seguir a arte. */
+    get ready() { return mode === 'moored' || mode === 'escort'; },
+    /** Parado no mar, com o motor ao ralenti. */
+    get still() { return mode === 'escort' && pace < 0.3; },
+    get heading() { return heading; },
+    /** Vai com a arte. close: já ao pé dela, à saída da boia; senão, sai da beira e vai ter com ela. */
+    follow(arte, close) {
+      host = arte;
+      spot = null;
+      pace = 0;
+      sail('escort');
+      if (!close) return;
+      Object.assign(position, byArte(BEHIND));
+      heading = host().heading;
+    },
+    /** Como está a rede da arte: ver escort. */
+    set lance(state) { lance = state; },
     /** Homens do salabardo a bordo; não vão quando ele leva a rede. */
     unloaders: true,
     /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele; done: parte da viagem já feita. */
     call(arte, done = 0) {
       host = arte;
+      const { position: at, heading: way } = host();
+      const [dx, dz] = [position.x - at.x, position.z - at.z];
+      const close = mode === 'escort' && Math.hypot(dx, dz) < NEAR;
+      from = close ? [dx * Math.cos(way) - dz * Math.sin(way), dx * Math.sin(way) + dz * Math.cos(way)] : [START[0] - host().side - HALF_WIDTH, START[1]];
+      from.close = close;
       trip = done;
       sail('coming');
     },
     leave() {
       if (mode !== 'coming' && mode !== 'beside') return;
+      if (from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte
       trip = pace = 0;
       mode = 'leaving';
     },
@@ -389,6 +463,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     update(dt) {
       if (mode === 'moored') drift(dt);
       else if (mode === 'leaving') depart(dt);
+      else if (mode === 'escort') escort(dt);
       else approach(dt);
       settled += (weight.sink - settled) * (1 - Math.exp(-dt));
       const rest = restOnWaves(support, position, heading, HALF_LENGTH, HALF_BEAM);
