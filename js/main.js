@@ -378,6 +378,7 @@ async function start() {
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = haul?.laden ? haul.drive(given) : launch ? launch.drive(given) : given;
+    boat.helm = given.steer;
     if (!selling) {
       boat.update(dt, input, ocean, colliders);
       ledger.burn(boat.burnt);

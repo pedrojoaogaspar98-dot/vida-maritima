@@ -42,6 +42,11 @@
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
   - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume dá 10 a 45. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
+  - **Alarme (feito, `js/alarm.js`):** o cardume vai de 0 (calmo) a 1 (assustado). O perigo maior é ele sair pela abertura antes de a volta fechar.
+    - **Sobe:** a menos de 65 m, com o motor a fundo, a mais de 7 nós ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
+    - **Desce:** devagar, deixado em paz (cerca de 80 s de 1 a 0); com a rede a sair, muito menos.
+    - **Sinais, sem barra nem palavras:** a água deixa de ferver, as aves mergulham menos e, na sonda, o cimo da mancha afunda e ela abre-se.
+    - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à fuga por baixo, à da corrente e à dos atrasos. O resumo diz o que o assustou e quanto saiu.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
@@ -257,6 +262,7 @@
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
+- `js/alarm.js`: alarme do cardume: o que o assusta, como acalma e quanto sai pela abertura
 - `js/shoal.js`: cardume escondido e fundura do mar
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)

@@ -21,6 +21,7 @@ const FLOORS = [
   { rough: 1.8, thick: 5.5, color: '#ff5a2e' },
 ];
 const SECOND = 1.22;    // fundura do segundo eco, comparada com a do primeiro
+const LOOSE = 2;         // quanto o cardume se abre quando está assustado
 const FADE = 8;         // s sem eco até deixar de marcar
 
 const $ = (id) => document.getElementById(id);
@@ -69,7 +70,7 @@ export function createSonar(upgrades) {
       // Vai do cimo até onde o peixe desce: vê-se se a rede lhe chega.
       const [top, belly] = [Math.max(1.5, fish.scattered ? 2 : fish.top - 1.5), Math.max(fish.top + 1, fish.belly)];
       // Alta ou baixa, a mancha é igualmente junta; a do cardume grande é cerrada.
-      const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * (fish.big ? 0.4 : 1);
+      const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * (fish.big ? 0.4 : 1) * (1 + LOOSE * (fish.alarm ?? 0));
       nextEcho = ((fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2) * packed * SLOW;
       echoes.push({
         time,
@@ -187,7 +188,7 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, top, belly, scattered, big, circled }; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
+    /** fish: o que está mais perto, { distance, top, belly, scattered, big, alarm, circled }; alarm: quanto está assustado; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
       const depth = record(dt, position, fish, passing);
       const sliding = elapsed < SLIDE;

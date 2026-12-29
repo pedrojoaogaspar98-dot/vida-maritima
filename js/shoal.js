@@ -6,6 +6,7 @@ const FLIGHT = [100, 160];  // m que foge quando se assusta
 const SEA = { maxX: -110, minZ: -600, maxZ: 150 }; // para não fugir para a praia nem para o porto
 const WANDER = 4;           // m que o cardume se mexe à volta do seu sítio
 const DEPTH = [2, 7];       // m a que anda o cimo do cardume, do mais perto da superfície ao mais fundo
+const SHY = 0.6;            // parte do cardume, do cimo para baixo, que o susto faz afundar
 const BELLY = [0.3, 0.85];  // até onde desce o cardume, em parte da fundura do sítio
 const SHALLOWEST = 8;       // m: nunca menos do que isto, nem quando sobe à luz
 const HUGE = [0.9, 24];     // o cardume grande é alto e cerrado, mas a rede quase sempre lhe chega
@@ -69,6 +70,7 @@ export function createShoal(from, range) {
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
+    alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
     /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. */
@@ -170,9 +172,10 @@ export function createShoal(from, range) {
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
       shoal.depth = DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow;
-      // Debaixo da luz, sobe todo.
+      // Debaixo da luz, sobe todo; assustado, o cimo afunda.
       const belly = bellyAt(shoal);
       shoal.belly = lured ? belly + (Math.min(belly, SHALLOWEST) - belly) * rising : belly;
+      shoal.depth += SHY * shoal.alarm * Math.max(0, shoal.belly - shoal.depth);
     },
   };
   return shoal;

@@ -332,6 +332,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       note('A luz estava longe do cardume ou as cubas muito juntas: veio pouco peixe.');
       kept *= search.drawn;
     }
+    // O perigo maior: o peixe assustado sai pela abertura antes de a volta fechar.
+    if (aimed && share > 0) {
+      const { lost, reason } = search.alarm;
+      if (reason) note(`Peixe assustado com ${reason}: ${Math.round(lost * 100)}% saiu pela abertura antes de fechares a volta.`);
+      lose(lost);
+    }
+    search.alarm.close();
     if (deform > 0.15) {
       note('Largaste depressa contra a corrente: o cerco ficou torto e encolheu antes da hora.');
       lose(deform * 0.5);

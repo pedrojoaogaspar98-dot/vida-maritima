@@ -7,6 +7,7 @@ import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
 import { createGulls } from './gulls.js';
 import { createSonar } from './sonar.js';
+import { createAlarm } from './alarm.js';
 import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
@@ -53,6 +54,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   const [fishing, ...decoys] = flocks;
   const boil = createBoil(scene, ocean);
   const sonar = createSonar(upgrades);
+  const alarm = createAlarm();
   const phone = createPhone();
   const [panel, dropButton] = [$('sonar'), $('btn-cubas')];
   const { say } = order;
@@ -67,6 +69,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let hidden = [];     // peixe sem sinais no mar, que só a sonda encontra: { x, z, scattered, big }; de noite, um deles é cardume
   let elsewhere = null; // o que deles a arte está a pescar
   let left = null;     // o que ficou para trás entretanto: { x, z, light, gather }
+  let heading = 0;     // da arte, para se saber quanto guina
   let near = null;     // o que a sonda apanha agora: { spot, distance }; spot null: é o cardume dos sinais
   const start = { x: boat.position.x, z: boat.position.z };
   let gather = 0;      // peixe junto na luz, de 0 a 1
@@ -79,6 +82,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     scared = think = gather = blinking = 0;
     light = elsewhere = left = near = null;
     phone.hangUp();
+    alarm.reset();
     sonar.forget();
     shoal.move({ x: boat.position.x, z: boat.position.z });
     shoal.big = Math.random() < BIG;
@@ -173,6 +177,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   function turnTo(spot) {
     left = { x: shoal.x, z: shoal.z, big: shoal.big, dig: shoal.dig, light, gather };
     shoal.settle(spot);
+    alarm.reset();
     phone.hangUp();
     light = null;
     elsewhere = spot;
@@ -182,6 +187,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   /** A arte foi-se embora, ou assustou esse peixe: volta tudo ao que estava. */
   function turnBack() {
     shoal.settle(left);
+    alarm.reset();
     ({ light, gather } = left);
     if (light) shoal.lure(light, gather);
     elsewhere = left = null;
@@ -210,6 +216,16 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     else phone.call('Mestre, subiu muito peixe na nossa luz. Pode vir!');
   }
 
+  /** O que o cardume ouve e vê da arte e da luz. */
+  function listen(dt, distance) {
+    const turn = dt > 0 && boat.helm ? wrap(boat.heading - heading) / dt : 0; // só o que o jogador vira
+    heading = boat.heading;
+    if (mooring.tied || shoal.fleeing) alarm.reset();
+    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, ringed: paused });
+    shoal.alarm = alarm.level;
+    if (alarm.full && !paused) scare();
+  }
+
   /** O que se passa na arte e nas luzes. São factos: o que fazer com eles, decide-o o jogador. */
   function speak() {
     boat.order = 0;
@@ -225,6 +241,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   /** Assustou-se: foge, e as aves vão atrás. */
   function scare() {
+    alarm.reset();
     sunk = light !== null;
     if (elsewhere && !paused) { // esse foi-se de vez
       hidden = hidden.filter((spot) => spot !== elsewhere);
@@ -255,6 +272,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       const away = (side) => distanceTo({ position: { x: boat.position.x + side * cos, z: boat.position.z - side * sin } }, mooring.mapMarker);
       return !faults.stopper && offshore() && away(-radius) > radius + BUOY_ROOM && deep(-radius, radius) && deep(-radius, -radius) && deep(-2 * radius, 0);
     },
+    alarm,
     /** Quanto do peixe a luz trouxe, de 0 a 1; sem luz, 1. */
     get drawn() { return light ? drawn : 1; },
     /** As cubas que estão no mar sem irem a reboque. */
@@ -280,7 +298,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     /** Pára a procura durante o lanço. moved: ao voltar, o cardume está noutro sítio; num lanço longe do peixe, fica onde estava. */
     pause(on, moved = true) {
       paused = on;
-      if (!on) panel.hidden = false;
+      if (!on) {
+        panel.hidden = false;
+        alarm.reset();
+      }
       phone.hangUp();
       dropButton.hidden = true;
       think = 0;
@@ -334,11 +355,12 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       if (!paused && !shoal.fleeing && shoal.surface > 0.3 && distance < OVER && Math.abs(boat.speed) > SCARE_SPEED) {
         scare();
       }
+      listen(dt, distance);
       scared = Math.max(0, scared - dt);
 
       if (clock.dark) for (const flock of flocks) flock.hide();
       else {
-        fishing.update(dt, elsewhere || shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow) : 0, eye, ocean);
+        fishing.update(dt, elsewhere || shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow * (1 - shoal.alarm)) : 0, eye, ocean);
         for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
       }
       boil.update(dt, shoal, eye, boat.position);
@@ -349,7 +371,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       }
       near = nearest(distance);
       const fish = near.spot ?? shoal;
-      sonar.update(dt, boat.position, { distance: near.distance, top: shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, big: fish.big, circled: paused }, Boolean(light));
+      sonar.update(dt, boat.position, { distance: near.distance, top: shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, big: fish.big, alarm: near.spot ? 0 : shoal.alarm, circled: paused }, Boolean(light));
       if (paused) return;
       if (sonar.marks && near.spot && near.distance < upgrades.reach) {
         turnTo(near.spot);
