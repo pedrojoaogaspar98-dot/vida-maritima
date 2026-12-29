@@ -1,5 +1,7 @@
 // Cardume escondido: onde está, a que fundura anda, quando foge e como é o fundo do mar. Muda de sítio em cada saída.
 
+import { weigh } from './fish.js';
+
 const SPREAD = 1.3;         // rad para cada lado do largo (oeste)
 const APART = 120;          // m, no mínimo, entre dois sítios
 const FLIGHT = [100, 160];  // m que foge quando se assusta
@@ -11,7 +13,9 @@ const BELLY = [0.3, 0.85];  // até onde desce o cardume, em parte da fundura do
 const SHALLOWEST = 8;       // m: nunca menos do que isto, nem quando sobe à luz
 const HUGE = [0.9, 24];     // o cardume grande é alto e cerrado, mas a rede quase sempre lhe chega
 const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
-const RADIUS = 9;           // m do cardume à solta
+const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
+const COMPACT = [0.6, 0.95]; // quanto anda junto um cardume, de 0 a 1
+const LOOSE = [0.1, 0.3];   // e o peixe espalhado
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const SHORE_X = 46;
@@ -26,8 +30,15 @@ export function seabedAt(x, z) {
   return Math.max(1.5, Math.min(DEEPEST, slope + bumps * Math.min(1, slope / 12)));
 }
 
-/** Quanto um cardume desce, de 0 a 1: mais vezes pouco do que muito. */
-export const rollDig = () => Math.random() ** 1.4;
+const between = ([from, to]) => from + (to - from) * Math.random();
+
+/** Um cardume novo: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito). */
+export function rollFish({ scattered = false, big = false } = {}) {
+  const boxes = weigh({ scattered, big });
+  const compact = scattered ? between(LOOSE) : big ? COMPACT[1] : between(COMPACT);
+  const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
+  return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4 };
+}
 
 /** Até que fundura vai o peixe neste sítio, em m. */
 export function bellyAt({ x, z, dig = 0.5, big = false }) {
@@ -43,6 +54,7 @@ export function createShoal(from, range) {
   let time = 0;
   let calm = false;
   let lured = null;  // de onde vem, enquanto há uma luz a chamá-lo
+  let held = false;  // preso na rede
   let rising = 1;    // quanto sobe à superfície
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
@@ -62,7 +74,10 @@ export function createShoal(from, range) {
   const shoal = {
     x: 0,
     z: 0,
-    radius: RADIUS, // m
+    radius: RADIUS[0], // m, agora: menos do que spread quando está apertado no saco
+    spread: RADIUS[0], // m à solta
+    boxes: 0,       // peso, em caixas de 20 kg
+    compact: 0.8,   // quanto anda junto, de 0 a 1
     depth: DEPTH[1], // m a que anda o cimo
     dig: 0.5,       // quanto desce (ver bellyAt)
     belly: SHALLOWEST, // m até onde vai
@@ -73,6 +88,11 @@ export function createShoal(from, range) {
     alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
+    /** O que este peixe é, onde quer que esteja. */
+    get traits() {
+      const { scattered, big, boxes, compact, spread, dig } = shoal;
+      return { scattered, big, boxes, compact, spread, dig };
+    },
     /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. */
     spotNear({ x, z }, [from, to], fits) {
       for (let i = 0; i < 40; i++) {
@@ -84,32 +104,30 @@ export function createShoal(from, range) {
     },
     get fleeing() { return refuge !== null; },
 
-    /** Vai para outro sítio, longe do anterior. */
-    move(...others) {
+    /** Outro cardume, noutro sítio, longe do anterior. big: é grande. */
+    move(big, ...others) {
       home = pickSpot([home, ...others]);
-      shoal.scattered = false;
-      shoal.big = false;
-      shoal.dig = rollDig();
+      Object.assign(shoal, rollFish({ big }));
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;
       rising = 1;
-      shoal.radius = RADIUS;
+      shoal.radius = shoal.spread;
+      held = false;
       shoal.surface = 1;
       shoal.update(0);
     },
 
-    /** Outro peixe, já parado neste sítio, que vem à superfície: um cardume ou, com scattered, espalhado. */
-    settle({ x, z, scattered = false, big = false, dig = 0.5 }) {
-      shoal.dig = dig;
+    /** Outro peixe, já parado neste sítio, que vem à superfície: { x, z } e o que ele é (ver traits). */
+    settle({ x, z, scattered, big, boxes, compact, spread, dig }) {
+      Object.assign(shoal, { scattered, big, boxes, compact, spread, dig });
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
-      shoal.scattered = scattered;
-      shoal.big = big;
       home = { x, z };
       refuge = lured = null;
       calm = false;
       rising = 1;
-      shoal.radius = RADIUS;
+      shoal.radius = shoal.spread;
+      held = false;
       shoal.surface = 0;
       shoal.update(0);
     },
@@ -117,6 +135,7 @@ export function createShoal(from, range) {
     /** Preso na rede: fica neste sítio, neste raio. */
     keepIn({ x, z }, radius) {
       home = { x, z };
+      held = true;
       shoal.radius = radius;
     },
 
@@ -167,7 +186,7 @@ export function createShoal(from, range) {
         }
       } else if (calm || shoal.surface > rising) shoal.surface = Math.max(calm ? 0 : rising, shoal.surface - dt / SINK);
       else shoal.surface = Math.min(rising, shoal.surface + dt / RISE);
-      const wander = shoal.radius < RADIUS || lured ? 0 : WANDER;
+      const wander = held || lured ? 0 : WANDER;
       shoal.x = home.x + wander * Math.sin(time * 0.05);
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);

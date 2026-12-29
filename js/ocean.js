@@ -56,7 +56,7 @@ uniform vec4 moored;      // dourado, na beira: x, z, sin(rumo), cos(rumo)
 uniform vec4 mooredFit;
 uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escura (0 a 1)
 uniform float shoalTime;
-uniform float shoalSize;   // 1 à solta, menos quando está apertado no saco
+uniform float shoalSize;   // raio do cardume, em vezes 9 m
 uniform float night;       // 0 de dia, 1 de noite
 uniform vec4 lamps[2];     // luz das cubas na água: x, z e força
 uniform sampler2D ripples;
@@ -115,8 +115,8 @@ void main() {
     vec3 e = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.013, 0.0)).xyz - 0.5;
     float inside = smoothstep(11.0, 5.5, fromShoal + e.z * 9.0);
     color = mix(color, vec3(0.03, 0.10, 0.14) * day, inside * shoal.w * 0.62);
-    vec3 g = texture2D(ripples, vPos.zx * 0.37 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
-    vec3 q = texture2D(ripples, vPos.xz * 0.29 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
+    vec3 g = texture2D(ripples, vPos.zx * 0.37 + e.xy * 2.5 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
+    vec3 q = texture2D(ripples, vPos.xz * 0.29 + e.zy * 2.5 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
     color += day * vec3(0.75, 0.88, 0.95) * smoothstep(0.66, 0.74, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
     float bubbles = smoothstep(0.53, 0.68, g.z * 0.55 + q.z * 0.45);
     color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);

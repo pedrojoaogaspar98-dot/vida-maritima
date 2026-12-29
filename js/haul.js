@@ -119,7 +119,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     tidy = TIDY.map(() => 0);
     deck = tense = false;
     notice = null;
-    home = { x: shoal.x, z: shoal.z };
+    home = { x: shoal.x, z: shoal.z, radius: shoal.radius };
     gear.unpack();
     document.body.classList.add('launching', 'pursing');
     for (const part of [panel, buttons, viewButton]) part.hidden = false;
@@ -469,7 +469,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       const { loop } = seine;
       const k = smooth(clamp01(share / 0.35));
       const left = whole ? bag / whole : 0;
-      if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(9, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
+      if (bag > 0) shoal.keepIn({ x: mix(home.x, loop.x, k), z: mix(home.z, loop.z, k) }, mix(home.radius, Math.max(1.4, Math.min(loop.a, loop.b) * 0.95), k));
       else if (whole > 0) search.keep(false); // num lanço vazio, longe do cardume, ele continua onde estava
       const packed = smooth(clamp01((share - 0.5) / 0.35));
       if (packed > 0 && Math.random() < 5 * left * dt) play('splash', 0.7, loop, 30); // o peixe bate-se no saco

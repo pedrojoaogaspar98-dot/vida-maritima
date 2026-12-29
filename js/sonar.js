@@ -11,7 +11,7 @@ const SLOW = SPAN / 13; // quanto se alargam os ecos e o recorte do fundo, para 
 const SCALES = [30, 60]; // m no fundo do ecrã, conforme a fundura
 const CHANGE = [25, 28]; // m a que muda para a escala menor e para a maior
 const MARGIN = 24;      // px para a escala
-const LAP_REACH = 62;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
+const LAP_REACH = 50;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 // Como se vê cada fundo, do lodo à pedra: aspereza em m, traço e cor. A pedra devolve um segundo eco, mais abaixo.
 const FLOORS = [
@@ -31,6 +31,8 @@ const setText = (element, text) => { if (element.textContent !== text) element.t
 const colorOf = (strength) => (strength < 0.3 ? '#46e05a' : strength < 0.6 ? '#ffa52e' : '#ff3b22');
 
 /** Força do eco: 0 longe do peixe, 1 em cima dele. reach: m a que a sonda ainda apanha peixe. */
+/** Tempo entre ecos: menos com muito peixe e bem junto, mais com pouco e aberto. */
+const crowd = ({ boxes, compact }) => Math.max(0.6, 1.7 - boxes / 60) * (1.6 - 0.75 * compact);
 const echoAt = (distance, reach) => Math.max(0, Math.min(1, 1 - (distance - 8) / (reach - 8)));
 
 /** upgrades.reach: só apanha o que está quase por baixo da arte. */
@@ -69,8 +71,8 @@ export function createSonar(upgrades) {
       // O cardume faz uma mancha cerrada; o peixe espalhado, ecos soltos em várias funduras.
       // Vai do cimo até onde o peixe desce: vê-se se a rede lhe chega.
       const [top, belly] = [Math.max(1.5, fish.scattered ? 2 : fish.top - 1.5), Math.max(fish.top + 1, fish.belly)];
-      // Alta ou baixa, a mancha é igualmente junta; a do cardume grande é cerrada.
-      const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * (fish.big ? 0.4 : 1) * (1 + LOOSE * (fish.alarm ?? 0));
+      // Alta ou baixa, a mancha é igualmente junta; quanto mais peixe e mais unido, mais cerrada.
+      const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * crowd(fish) * (1 + LOOSE * (fish.alarm ?? 0));
       nextEcho = ((fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2) * packed * SLOW;
       echoes.push({
         time,
@@ -188,7 +190,7 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, top, belly, scattered, big, alarm, circled }; alarm: quanto está assustado; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
+    /** fish: o que está mais perto, { distance, top, belly, scattered, boxes, compact, alarm, circled }; alarm: quanto está assustado; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
       const depth = record(dt, position, fish, passing);
       const sliding = elapsed < SLIDE;

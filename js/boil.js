@@ -1,9 +1,10 @@
 // Água a ferver por cima do cardume: salpicos à superfície e, de perto, a mancha escura com brilhos.
 
-const DROPS = 36;
+const DROPS = 72;
 const FULL_SIZE = 55;     // m: mais longe os salpicos crescem, para se verem
 const MAX_SIZE = 4;
 const STAIN = [80, 35];   // m: a mancha começa a ver-se e vê-se toda
+// Pouco peixe, ou mais aberto, mexe menos a água.
 const SPARSE = 0.35;      // peixe espalhado: quase não mexe a água
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -26,8 +27,8 @@ export function createBoil(scene, ocean) {
   return {
     update(dt, shoal, eye, from) {
       const distance = Math.hypot(shoal.x - eye.x, shoal.z - eye.z);
-      const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE)) * Math.max(0.35, shoal.radius / 9); // apertado no saco, salpica menos
-      const thin = (shoal.scattered ? SPARSE : 1) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
+      const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE)) * Math.max(0.35, Math.min(1, shoal.radius / 9)); // apertado no saco, salpica menos
+      const thin = (shoal.scattered ? SPARSE : Math.min(1, 0.4 + 0.4 * shoal.compact + shoal.boxes / 200)) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
       const strength = thin * shoal.surface * (0.55 + 0.45 * shoal.shallow);
       const near = Math.hypot(shoal.x - from.x, shoal.z - from.z); // da arte, não da câmara
       ocean.showShoal(shoal, strength, thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])));
@@ -41,7 +42,7 @@ export function createBoil(scene, ocean) {
           drop.x = Math.cos(angle) * away;
           drop.z = Math.sin(angle) * away;
           drop.tall = 0.4 + 0.6 * Math.random();
-          drop.on = i / DROPS < strength;
+          drop.on = i / DROPS < strength * Math.min(1, Math.max(0.5, shoal.radius / 15));
         }
         drop.mesh.setEnabled(Boolean(drop.on));
         if (!drop.on) return;

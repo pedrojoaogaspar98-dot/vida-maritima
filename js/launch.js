@@ -2,7 +2,7 @@
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
 import { currentAt, driftOf, windOf } from './current.js';
-import { rollLance, sayBoxes } from './fish.js';
+import { sayBoxes } from './fish.js';
 import { snagRisk } from './ground.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
@@ -24,7 +24,7 @@ const BEST = [4, 7];           // nós certos para largar
 const HURRY = BEST[1] / 1.944; // m/s: mais depressa do que isto é pressa
 const HOME = 14;               // m da boia: mais longe, com a rede toda fora, o cerco está aberto
 const BUOY_SIDE = 5;           // m: a arte passa por fora da boia
-const SCARE = 11.5;            // m do cardume
+const SCARE = 0.6;             // do raio do cardume
 const CUBA = 5;                // m: mais perto do que isto de uma cuba fixa, a rede embrulha-se nela
 const HELD = 0.4;              // m/s: a rede na água segura a arte, que não deriva mais do que isto
 const STRONGEST = 1.03;        // m/s da corrente mais forte, 2 nós
@@ -277,7 +277,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     starboard = input.steer > 0 && curve(1) === 0 ? starboard + dt : 0;
 
     const toShoal = Math.hypot(shoal.x - boat.position.x, shoal.z - boat.position.z);
-    if (toShoal < SCARE && speed > 3) {
+    if (toShoal < SCARE * shoal.radius && speed > 3) {
       search.scare();
       return fail('Passaste depressa por cima do cardume: assustou-se e fugiu.');
     }
@@ -439,7 +439,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'done';
     time = 0;
     boat.winchOn = false;
-    caught = Math.round(rollLance(shoal) * kept * holds);
+    caught = Math.round(shoal.boxes * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
     if (aimed) search.keep(caught > 0);
   }

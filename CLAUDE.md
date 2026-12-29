@@ -40,7 +40,7 @@
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
   - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
-  - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume dá 10 a 45. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
+  - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 10 a 70. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Alarme (feito, `js/alarm.js`):** o cardume vai de 0 (calmo) a 1 (assustado). O perigo maior é ele sair pela abertura antes de a volta fechar.
     - **Sobe:** a menos de 65 m, com o motor a fundo, a mais de 7 nós ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
@@ -51,7 +51,7 @@
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
-  - **Melhor posição:** arte quase parada, com o cardume 15 a 60 m a bombordo.
+  - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
   - **Onde está a morrer o peixe:** sabe-se de manhã e muda todos os dias: perto (1 h de viagem), ao largo (2 h) ou longe (4 h). Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível.
   - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 min 40 s das 6 às 18 (o dia inteiro, 20 minutos) e 2 min 30 s das 18 às 6 (a noite inteira, 30 minutos), porque a noite é o tempo principal de pesca. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
@@ -108,7 +108,11 @@
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
-- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 (no peixe espalhado, 5 a 15; num cardume grande, 100 a 220), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 e, num cardume bom, 1 em cada 5, 45 a 70 (no peixe espalhado, 5 a 15; num cardume grande, 100 a 220), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (60 caixas) e união 0,8.
+  - **União:** de 0,6 a 0,95; no peixe espalhado, 0,1 a 0,3.
+  - **Raio:** 15 a 25 m, maior com mais peixe e com menos união.
+  - **Vê-se, sem palavras:** na sonda, quanto mais peixe e mais unido, mais cerrada a mancha; no mar, a mancha tem o tamanho do cardume e a água ferve mais. O que passar para fora do cerco fica de fora.
 - **Lanço grande (feito):** raro, 100 a 220 caixas: 1 em cada 12 cardumes e, na luz das cubas, 1 em cada 8. Pode encher o dourado e ainda sobrar.
   - **Na sonda:** uma mancha alta e muito cerrada, que em água baixa a enche quase toda. Ninguém diz por palavras que é grande.
   - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
@@ -263,7 +267,7 @@
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
 - `js/alarm.js`: alarme do cardume: o que o assusta, como acalma e quanto sai pela abertura
-- `js/shoal.js`: cardume escondido e fundura do mar
+- `js/shoal.js`: cardume escondido (peso, união, raio e fundura) e fundura do mar
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
 - `js/sonar.js`: ecrã da sonda e quando ela marca peixe
@@ -283,7 +287,7 @@
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
-- `js/fish.js`: espécies, preços, o que vem em cada lanço e as caixas que estão no dourado
+- `js/fish.js`: espécies, preços, peso de cada cardume, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente
 - `js/yard.js`: a beira durante a venda: gente, carro do fresco, caixas e descarga em cadeia
