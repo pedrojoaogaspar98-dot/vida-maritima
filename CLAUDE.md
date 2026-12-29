@@ -248,8 +248,11 @@
 
 ## Visual
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
-- São o esqueleto do jogo: seguir esse visual, ou mais realista. Não inventar outro estilo.
-- Objetivo: simulador 3D realista.
+- São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
+- **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
+  - **Lotes, um de cada vez:** 1, luz, sombras e cores (feito); por fazer, só com pedido: 2, pessoas; 3, praia, falésia e cenário de cada base; 4, peixe, rede e salpicos.
+  - **Luz (feita, `js/sky.js`):** sol quente e forte, céu azul que clareia para o horizonte, nuvens com lado de luz e lado de sombra; pôr do sol laranja e lilás.
+  - **Sombras (feitas):** a da arte nela própria (`js/arte.js`); a da arte e a do dourado na água, com o reflexo do casco (`js/ocean.js`); as da praia (`js/shade.js`), paradas enquanto se está no mar, para não pesarem.
 - Fase atual da carreira: Mestre de Rapa, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
 ## A arte (barco artesanal), como é na realidade
@@ -334,7 +337,7 @@
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
-- Mar cinzento-azulado e claro, céu pálido com neblina.
+- Mar azul, turquesa e claro junto à areia, com espuma na beira e no alto das ondas; céu azul com pouca neblina.
 - Atrás da praia há falésia. A cidade fica só junto ao porto.
 
 ## Ficheiros
@@ -343,6 +346,7 @@
 - `lib/babylon.js`: o motor 3D (não se edita)
 - `js/main.js`: arranque, câmara, ciclo do jogo
 - `js/sky.js`: céu, luz e neblina, de dia e de noite
+- `js/shade.js`: sombras da praia, da lobá e de quem está em terra
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
 - `js/career.js`: ecrã da carreira, entre o menu e o jogo: cartões, continuar e novo jogo

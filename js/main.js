@@ -1,4 +1,5 @@
 // Arranque: motor, céu e luz, câmara e ciclo do jogo.
+import { createShade } from './shade.js';
 import { createEnvironment } from './sky.js';
 import { createOcean } from './ocean.js';
 import { createBoat } from './boat.js';
@@ -300,6 +301,7 @@ async function start() {
   };
 
   const loba = createLoba(scene, beach.groundAt);
+  const shade = createShade(scene, environment.sun);
   const store = createStore(scene, loba);
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
@@ -436,6 +438,7 @@ async function start() {
       ocean.setNight(dusk, light);
       seine?.setNight(dusk);
     }
+    shade.update(dt, ashore !== null);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = haul?.laden ? haul.drive(given) : launch ? launch.drive(given) : given;

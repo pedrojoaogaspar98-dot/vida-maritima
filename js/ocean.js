@@ -3,6 +3,7 @@ import { here } from './bases.js';
 import { LINE, PLUME } from './waters.js';
 
 const FAR = 8000; // m: fora de vista
+const SHORE = { x: 46.5, north: -88 }; // m: onde a água acaba na areia (wanderAt, em beach.js) e onde a praia dá lugar ao cais
 
 const GRAVITY = 9.81;
 const CELL = 2;            // tamanho da célula perto do barco (m)
@@ -73,6 +74,25 @@ uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
 uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do fundo
 uniform sampler2D ripples;
 
+// Um raio que sai da água nesta direção bate no casco? Devolve quanto (x) e a que altura, da água à borda (y).
+vec2 meetsHull(vec3 way, vec4 place, vec4 fit) {
+  vec2 o = (vPos.xz - place.xy) / fit.x;
+  if (dot(o, o) > 400.0) return vec2(0.0);
+  vec2 size = vec2(1.3, 4.1);
+  vec2 p = vec2(o.x * place.w - o.y * place.z, o.x * place.z + o.y * place.w) / size;
+  vec2 d = vec2(way.x * place.w - way.z * place.z, way.x * place.z + way.z * place.w) / size;
+  float a = max(dot(d, d), 1e-5);
+  float b = dot(p, d);
+  float c = dot(p, p) - 1.0;
+  float room = b * b - a * c;
+  float met = step(0.0, room) * step(min(b, c), 0.0);
+  float t = max(0.0, (-b - sqrt(max(room, 0.0))) / a);
+  vec2 at = p + d * t;
+  float rail = fit.y + 1.16 + 0.45 * max(at.y, 0.0) * max(at.y, 0.0);
+  float high = vPos.y / fit.x + way.y * t;
+  return vec2(met * smoothstep(0.0, 0.12, room / a) * (1.0 - smoothstep(rail - 0.12, rail + 0.12, high)), clamp(high / rail, 0.0, 1.0));
+}
+
 // Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
 bool insideHull(vec4 place, vec4 fit) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
@@ -115,7 +135,7 @@ void main() {
   R.y = abs(R.y);
   float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
-  vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
+  vec3 water = mix(vec3(0.07, 0.27, 0.38), vec3(0.20, 0.52, 0.60), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   // Água barrenta da foz e linha de corrente, nos mesmos sítios de waters.js.
   vec2 fromMouth = (vPos.xz - mouth.xy) / mouth.zw;
   float mud = 1.0 - smoothstep(${glsl(PLUME.edge)}, 1.0, length(fromMouth) + (texture2D(ripples, vPos.xz * 0.006).z - 0.5) * 0.35);
@@ -123,10 +143,31 @@ void main() {
   float fromLine = vPos.x - line - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
   float stream = 1.0 - smoothstep(${glsl(LINE.half[0])}, ${glsl(LINE.half[1])}, abs(fromLine));
   water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
+  // Junto à areia a água é baixa e clara, com a espuma a ir e a vir.
+  float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
+  float edge = (${glsl(SHORE.x)} + sin(vPos.z * 0.045) * 1.6 + sin(vPos.z * 0.11 + 1.0) * 0.7) - vPos.x; // m até à areia
+  water = mix(water, vec3(0.33, 0.66, 0.64), beach * (1.0 - smoothstep(2.0, 34.0, edge)) * 0.65);
+  // A luz atravessa a crista da onda virada contra o sol.
+  float through = pow(max(dot(-V, sunDir), 0.0), 3.0) * clamp(vPos.y + 0.25, 0.0, 1.0);
+  water += vec3(0.05, 0.22, 0.18) * through;
+  // Sombra e reflexo dos dois barcos.
+  float shadow = max(meetsHull(sunDir, boat, boatFit).x, meetsHull(sunDir, moored, mooredFit).x);
+  water *= 1.0 - 0.38 * shadow;
+  vec2 mirror = meetsHull(R, boat, boatFit);
+  vec2 other = meetsHull(R, moored, mooredFit);
+  if (other.x > mirror.x) mirror = other;
+  sky = mix(sky, mix(vec3(0.42, 0.10, 0.08), vec3(0.06, 0.40, 0.45), smoothstep(0.02, 0.16, mirror.y)) * mix(1.0, 0.25, night), mirror.x * 0.7);
+  fresnel = mix(fresnel, max(fresnel, 0.3), mirror.x);
   vec3 color;
   float day = mix(1.0, 0.3, night);
   color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight), night), sky, fresnel);
-  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * (pow(max(dot(R, sunDir), 0.0), 220.0) + 0.22 * pow(max(dot(R, sunDir), 0.0), 28.0)) * 0.9 * (1.0 - shadow);
+
+  // Carneirinhos no alto das ondas e a rebentação na beira.
+  float crest = smoothstep(0.42, 0.66, vPos.y) * smoothstep(0.05, 0.2, a.z + b.z) * exp(-dist * 0.012);
+  float swash = 2.2 + 1.6 * sin(shoalTime * 0.55 + vPos.z * 0.05) + a.z * 5.0;
+  float surf = 1.0 - smoothstep(swash, swash + 1.4, edge) + 0.7 - 0.7 * smoothstep(0.2, 1.1, abs(edge - swash - 5.0 - b.z * 5.0));
+  color = mix(color, vec3(0.93, 0.97, 0.97) * day, clamp(max(crest * 0.7, beach * surf * (0.55 + (a.z + b.z) * 1.2)), 0.0, 0.85));
 
   // A espuma que a corrente junta, em fios ao comprido.
   if (stream > 0.0) {

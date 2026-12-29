@@ -1,10 +1,10 @@
 // Céu, luz e neblina, de dia e de noite.
 
-const DAY = { horizon: '#d0dadd', zenith: '#7ba3c2', fog: 0.0018, sky: 0.62, skyLight: '#ffffff', ground: '#6f8288', sun: 0.85, sunLight: '#fff0d2' };
+const DAY = { horizon: '#d3e4ea', zenith: '#4a90c8', fog: 0.0016, sky: 0.6, skyLight: '#dcecff', ground: '#87908a', sun: 1.15, sunLight: '#ffe9bf' };
 // De noite há lua, para se ver o barco e a rede; o resto do mar fica escuro.
 const NIGHT = { horizon: '#2a3b50', zenith: '#101d33', sky: 0.62, skyLight: '#8fa9d0', ground: '#2c3d52', sun: 0.75, sunLight: '#a9bfe6' };
 const MOON = { sky: [0.85, 1.15], beam: [0.6, 1.3], air: [0.75, 1.3] }; // vezes a luz da noite, da Lua Nova à Cheia
-const DUSK = { horizon: '#e2a274', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
+const DUSK = { horizon: '#f0a070', zenith: '#6d6192', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
 
 /** Céu, luz e neblina. setNight(k): 0 de dia, 1 de noite; pelo meio, o pôr e o nascer do sol. */
@@ -108,10 +108,13 @@ function createSky(scene, environment) {
         vec3 color = mix(horizonColor, zenithColor, pow(up, 0.55));
         vec2 p = d.xz / (up + 0.12) * 1.6 + 40.0;
         float n = noise(p) * 0.55 + noise(p * 2.3) * 0.3 + noise(p * 5.1) * 0.15;
-        float cloud = smoothstep(0.52, 0.85, n) * smoothstep(0.04, 0.3, up);
-        color = mix(color, mix(vec3(0.97, 0.97, 0.95), horizonColor * 1.25, night), cloud * 0.6);
+        float cloud = smoothstep(0.54, 0.68, n) * smoothstep(0.03, 0.25, up);
+        // Do lado do sol a nuvem é clara; do outro tem sombra.
+        float shaded = smoothstep(-0.02, 0.16, noise(p + sunDir.xz * 0.35) * 0.55 + noise((p + sunDir.xz * 0.35) * 2.3) * 0.3 + 0.075 - n + 0.06);
+        vec3 lit = mix(vec3(1.0, 0.99, 0.95), horizonColor * 1.3, max(night, clamp(1.6 * (horizonColor.r - horizonColor.b), 0.0, 1.0)));
+        color = mix(color, mix(lit, mix(horizonColor, zenithColor, 0.4), shaded * 0.65), cloud * 0.8);
         float s = max(dot(d, sunDir), 0.0);
-        color += mix(vec3(1.0, 0.85, 0.6), vec3(0.45, 0.58, 0.8) * (0.05 + 1.1 * moonlight), night) * (pow(s, 12.0) * 0.16 + pow(s, 180.0) * 0.35);
+        color += mix(vec3(1.0, 0.85, 0.6), vec3(0.45, 0.58, 0.8) * (0.05 + 1.1 * moonlight), night) * (pow(s, 10.0) * 0.2 + pow(s, 180.0) * 0.4);
         if (night > 0.5 && up > 0.05) {
           vec3 cell = floor(d * 170.0);
           float star = hash(cell.xy + cell.z * 7.31);
