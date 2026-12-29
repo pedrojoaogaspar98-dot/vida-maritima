@@ -42,10 +42,14 @@
   - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
-  - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
+  - **Sonda:** (maquete 10) só apanha o que está perto, até 42 m. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
+  - **Dias de sonda e dias de luz (feito, pedido do utilizador; `FOUND` em `js/clock.js` e `js/search.js`):** cada dia tem a sua maneira de se encontrar o peixe, e nunca se diz ao jogador.
+    - **De dia:** 65% dos dias é mais à sonda, 25% mais às aves e 10% as duas coisas. **De noite:** 45% mais à sonda, 45% mais à luz e 10% as duas. Nestes 10%, troca a cada 3 horas do jogo.
+    - **Mais à sonda:** 3 cardumes sem sinal no mar em cada saída, além do principal, que em 70% das vezes também não o dá; 85% dos cardumes novos ficam no caminho da arte, também de dia; sinais 40% mais depressa. A luz demora mais 30% e chama 0,7 do peixe.
+    - **Mais às aves ou à luz:** só 1 cardume sem sinal; de dia, 25% dos novos são só da sonda; de noite, os sinais demoram mais, e a luz junta em menos 30% do tempo. A sonda nunca fica a zero.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
   - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 8 a 160. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
-  - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
+  - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Num dia de sonda, 40% mais depressa. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
     - **O que são:** 40% falsos ou fracos (aves sem peixe, peixe espalhado ou peixe fundo de mais para a rede), 45% um cardume normal e 15% um bom, junto e entre 4 e 15 m. Com as cubas bem postas, o bom sobe a 25%.
     - **De dia:** as aves e a água a ferver mudam-se para o cardume novo se o anterior ficou a mais de 150 m; ele continua lá, sem sinais. **No escuro:** fica no caminho da arte e só a sonda o apanha.
     - **Peixe fundo de mais:** só com 33 m de fundo ou mais. Vê-se na sonda, cá em baixo, e fogem-lhe 40% ou mais por baixo da rede.
@@ -187,7 +191,7 @@
   - Peças do guincho (45.000 Kz): fecha a rede 20% mais depressa e o cabo encrava metade das vezes.
   - Revisão do motor (60.000 Kz): gasta menos 30% de combustível.
   - Luzes mais fortes (75.000 Kz): de noite, o peixe junta-se em menos 35% do tempo.
-  - Sonda melhor (90.000 Kz): apanha o peixe a 46 m, em vez de 34 m.
+  - Sonda melhor (90.000 Kz): apanha o peixe a 55 m, em vez de 42 m.
   - Luz do fundo (150.000 Kz): ver Luz do fundo, nas Cubas.
   - Pano reforçado (120.000 Kz): metade das falhas que rasgam a rede.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.

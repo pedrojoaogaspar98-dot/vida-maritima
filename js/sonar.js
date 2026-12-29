@@ -62,7 +62,7 @@ export function createSonar(upgrades) {
       const rough = FLOORS[kind].rough * (0.55 * Math.sin((time * 9) / SLOW) + 0.45 * Math.sin((time * 23) / SLOW));
       floor.push({ time, depth: depth + rough, kind });
     }
-    const strength = echoAt(fish.distance, fish.circled ? Math.max(LAP_REACH, upgrades.reach) : upgrades.reach);
+    const strength = echoAt(fish.distance, fish.circled ? LAP_REACH : upgrades.reach);
     certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
     if (certain >= 1) marks = true;
     else if (certain === 0) marks = false;

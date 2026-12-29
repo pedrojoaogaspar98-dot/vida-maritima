@@ -16,6 +16,9 @@ const HOUR = { day: 100, night: 150 };       // s por hora, já no mar: 20 min o
 const DUSK = [17.5, 18.75];                  // horas entre o pôr do sol e o escuro
 const DAWN = [5, 6.25];
 const LUCK = [0.2, 0.8];                     // 1 em cada 5 saídas é fraca e 1 em cada 5 é boa
+// Como se encontra hoje o peixe: parte dos dias em que é mais à sonda e em que é mais à vista (aves de dia, luz de noite); no resto, as duas coisas.
+const FOUND = { day: [0.65, 0.25], night: [0.45, 0.45] };
+const TURN = 3;                              // horas até trocar, nos dias das duas coisas
 const DARK = 0.6;                            // escuridão a partir da qual já é noite
 
 const smooth = ([from, to], x) => {
@@ -46,25 +49,35 @@ export function createClock(night, saved) {
   let hour = safeNumber(saved?.hour, 0, 48, HALFWAY[kind()]);
   let sea = safeNumber(saved?.sea, 0, 1, Math.random()); // de onde saem o vento e as correntes do dia (current.js)
   let fortune = safeNumber(saved?.fortune, 0, 1, 0.5); // de onde sai a sorte do dia
+  let lean = safeNumber(saved?.lean, 0, 1, Math.random()); // de onde sai como hoje se encontra o peixe
   let way = safeNumber(saved?.way, 0, 1, 1);   // parte da viagem de ida já feita
   return {
     get area() { return AREAS[area]; },
     get sea() { return sea; },
     /** Como está hoje o mar de peixe: não se diz, nota-se. */
     get luck() { return fortune < LUCK[0] ? 'fraca' : fortune < LUCK[1] ? 'normal' : 'boa'; },
+    /** Como se encontra o peixe agora: 'sonda' ou 'vista'. Também não se diz. */
+    get found() {
+      const [sonar, sight] = FOUND[kind()];
+      if (lean < sonar) return 'sonda';
+      if (lean < sonar + sight) return 'vista';
+      const swapped = lean > (1 + sonar + sight) / 2;
+      return (Math.floor(hour / TURN) % 2 === 1) !== swapped ? 'sonda' : 'vista';
+    },
     get hour() { return hour; },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
     get home() { return HOME[kind()]; },
     /** Já passa da hora a que se costuma voltar. */
     get late() { return hour >= HOME[kind()]; },
-    get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune }; },
+    get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune, lean }; },
     /** De manhã sabe-se onde está a morrer o peixe e que vento faz; são os mesmos o dia todo. */
     morning() {
       if (!rolled) {
         area = Math.floor(Math.random() * AREAS.length);
         sea = Math.random();
         fortune = Math.random();
+        lean = Math.random();
       }
       rolled = true;
     },

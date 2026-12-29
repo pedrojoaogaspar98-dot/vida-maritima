@@ -38,11 +38,11 @@ const between = ([from, to]) => from + (to - from) * Math.random();
 
 /** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito).
  * zone: o que muda neste sítio (ver waters.js) e com o luar; sink: de 0 a 1, quanto o faz descer. layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
-export function rollFish({ scattered = false, luck = 'normal', layer = '', zone = PLAIN } = {}) {
+export function rollFish({ scattered = false, quiet = false, luck = 'normal', layer = '', zone = PLAIN } = {}) {
   const { boxes, big } = weigh({ scattered, luck, zone });
   const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : Math.max(COMPACT[0], Math.min(COMPACT[1], between(COMPACT) + zone.compact));
   const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.125 * boxes + 12 * (1 - compact)));
-  return { scattered, big, boxes, compact, spread, dig: Math.min(1, Math.random() ** 1.4 + SUNKEN * (zone.sink ?? 0)), layer };
+  return { scattered, quiet, big, boxes, compact, spread, dig: Math.min(1, Math.random() ** 1.4 + SUNKEN * (zone.sink ?? 0)), layer };
 }
 
 /** Até que fundura vai o peixe neste sítio, em m. */
@@ -98,14 +98,15 @@ export function createShoal(from, range) {
     layer: '',      // fundura fora do costume: 'certo' ou 'fundo' (ver rollFish)
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
+    quiet: false,   // sem aves nem água a ferver: só a sonda o encontra
     alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
     lift: 0,        // m a mais que a luz do fundo o faz subir
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
     /** O que este peixe é, onde quer que esteja. */
     get traits() {
-      const { scattered, big, boxes, dig, layer } = shoal;
-      return { scattered, big, boxes, ...loose, dig, layer };
+      const { scattered, quiet, big, boxes, dig, layer } = shoal;
+      return { scattered, quiet, big, boxes, ...loose, dig, layer };
     },
     /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. aim: { heading, width }, só para esse lado. */
     spotNear({ x, z }, [from, to], fits, { heading, width } = { heading: 0, width: Math.PI }) {
@@ -116,6 +117,8 @@ export function createShoal(from, range) {
       }
       return null;
     },
+    /** Não dá sinal nenhum no mar, enquanto não está preso na rede nem vem à luz. */
+    get hushed() { return shoal.quiet && !held && !lured; },
     get fleeing() { return refuge !== null; },
 
     /** Outro cardume, noutro sítio, longe do anterior. fishAt({ x, z }): o que ele é nesse sítio (ver rollFish). */
@@ -134,8 +137,8 @@ export function createShoal(from, range) {
     },
 
     /** Outro peixe, já parado neste sítio, que vem à superfície: { x, z } e o que ele é (ver traits). */
-    settle({ x, z, scattered, big, boxes, compact, spread, dig, layer = '' }) {
-      Object.assign(shoal, { scattered, big, boxes, compact, spread, dig, layer });
+    settle({ x, z, scattered, quiet = false, big, boxes, compact, spread, dig, layer = '' }) {
+      Object.assign(shoal, { scattered, quiet, big, boxes, compact, spread, dig, layer });
       loose = { compact, spread };
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       home = { x, z };

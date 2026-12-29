@@ -26,7 +26,7 @@ export function createUpgrades(saved) {
     /** Quanto se gasta de combustível, comparado com o normal. */
     get thirst() { return pick('engine', 0.7, 1); },
     /** m a que a sonda apanha o peixe. */
-    get reach() { return pick('sonar', 46, 34); },
+    get reach() { return pick('sonar', 55, 42); },
     /** Quanto demora a luz a juntar o peixe, comparado com o normal. */
     get luring() { return pick('lights', 0.65, 1); },
     /** Junta aos efeitos da tripulação (ver roster.js) os do guincho e do pano. */

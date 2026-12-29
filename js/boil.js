@@ -30,7 +30,7 @@ export function createBoil(scene, ocean) {
     update(dt, shoal, eye, from, clear = 1) {
       const distance = Math.hypot(shoal.x - eye.x, shoal.z - eye.z);
       const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE)) * Math.max(0.35, Math.min(1, shoal.radius / 9)); // apertado no saco, salpica menos
-      const thin = (shoal.layer === 'fundo' ? 0 : shoal.scattered ? SPARSE : Math.min(1, 0.4 + 0.4 * shoal.compact + shoal.boxes / 160)) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
+      const thin = (shoal.layer === 'fundo' || shoal.hushed ? 0 : shoal.scattered ? SPARSE : Math.min(1, 0.4 + 0.4 * shoal.compact + shoal.boxes / 160)) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
       const strength = thin * shoal.surface * (0.55 + 0.45 * shoal.shallow);
       const near = Math.hypot(shoal.x - from.x, shoal.z - from.z); // da arte, não da câmara
       ocean.showShoal(shoal, strength, clear * thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])), shoal.compact * clamp01((shoal.shallow - SILVER) / (1 - SILVER)));
