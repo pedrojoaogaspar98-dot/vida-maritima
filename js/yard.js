@@ -13,12 +13,12 @@ const { PI } = Math;
 
 /** Onde está cada um, a partir da popa do dourado: m para terra e m para norte. */
 const PEOPLE = [
-  { id: 'gerente', at: [12, -1.7], turn: -PI * 0.5, outfit: 'bibBlue', wear: { jacket: '#f0ece0', trousers: '#2b3145', hat: '#d8b36a', bib: false } },
-  { id: 'fresco', at: [8.9, 2.5], turn: -PI * 0.88, outfit: 'orange', wear: { jacket: '#c8327a', trousers: '#2f6f4e', hat: '#e9a21f' } },
-  { id: 'nacional', at: [7.5, 2.9], turn: PI * 0.98, outfit: 'blue', wear: { jacket: '#262b38', trousers: '#262b38', hat: '#14161c' } },
-  { id: 'estrangeiro', at: [10.2, 3.2], turn: -PI * 0.8, outfit: 'blue', wear: { skin: '#c99a78', jacket: '#d9cfb4', trousers: '#8a7a5c', hat: '#f1ead6' } },
+  { id: 'gerente', at: [12, -1.7], turn: -PI * 0.5, outfit: 'bibBlue', wear: { jacket: '#f0ece0', trousers: '#2b3145', hat: '#d8b36a', bib: false, brim: true } },
+  { id: 'fresco', at: [8.9, 2.5], turn: -PI * 0.88, outfit: 'orange', wear: { jacket: '#c8327a', trousers: '#2f6f4e', hat: '#e9a21f', hood: false } },
+  { id: 'nacional', at: [7.5, 2.9], turn: PI * 0.98, outfit: 'blue', wear: { jacket: '#262b38', trousers: '#262b38', hat: '#14161c', hood: false } },
+  { id: 'estrangeiro', at: [10.2, 3.2], turn: -PI * 0.8, outfit: 'blue', wear: { skin: '#c99a78', jacket: '#d9cfb4', trousers: '#8a7a5c', hat: '#f1ead6', hood: false, brim: true } },
   { id: 'carros', at: [12.4, 2.4], turn: -PI * 0.7, outfit: 'bibOrange', wear: { jacket: '#2f7fb8', trousers: '#30343c', hat: '#c23a22', bib: false } },
-  { id: 'seca', at: [13, -0.1], turn: -PI * 0.6, outfit: 'orange', wear: { jacket: '#e2b63c', trousers: '#7b3f8c', hat: '#3f7fc0' } },
+  { id: 'seca', at: [13, -0.1], turn: -PI * 0.6, outfit: 'orange', wear: { jacket: '#e2b63c', trousers: '#7b3f8c', hat: '#3f7fc0', hood: false } },
 ];
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);

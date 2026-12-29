@@ -413,7 +413,7 @@ export function createWorkshop(scene) {
 }
 
 // Salto da proa: onde a borracha acaba, a borda sobe o dobro da grossura dela, numa rampa curta, e segue assim até à ponta.
-const BULWARK = { height: 0.27, ramp: 0.21 };
+export const BULWARK = { height: 0.27, ramp: 0.21 };
 // Roda de proa vista de lado, em z e y: ponta, trás do topo, trás do pé e pé.
 const STEM = { tip: [4.64, 2.07], top: [4.42, 2.07], heel: [3.09, 0.38], foot: [3.15, 0.26] };
 

@@ -250,8 +250,9 @@
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
-  - **Lotes, um de cada vez:** 1, luz, sombras e cores (feito); por fazer, só com pedido: 2, pessoas; 3, praia, falésia e cenário de cada base; 4, peixe, rede e salpicos.
+  - **Lotes, um de cada vez:** 1, luz, sombras e cores (feito); 2, pessoas (feito); por fazer, só com pedido: 3, praia, falésia e cenário de cada base; 4, peixe, rede e salpicos.
   - **Luz (feita, `js/sky.js`):** sol quente e forte, céu azul que clareia para o horizonte, nuvens com lado de luz e lado de sombra; pôr do sol laranja e lilás.
+  - **Pessoas (feitas, `js/figure.js`):** cara com olhos, nariz, boca e orelhas, mãos com dedos, roupa com dobras, jardineiras com alças, impermeável com capuz e calça metida na galocha. Tom de pele, corpo e barba mudam um pouco de homem para homem, sempre iguais para a mesma roupa. Quem vai em grupo tem menos pontos, para não pesar.
   - **Sombras (feitas):** a da arte nela própria (`js/arte.js`); a da arte e a do dourado na água, com o reflexo do casco (`js/ocean.js`); as da praia (`js/shade.js`), paradas enquanto se está no mar, para não pesarem.
 - Fase atual da carreira: Mestre de Rapa, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
 
@@ -332,7 +333,7 @@
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
   - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, resolver um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
   - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com a mão na vareta.
-  - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.
+  - **Proa e vigia (1 a 2):** o primeiro na ponta da proa, sentado em cima da borda alta, com os pés no piso, nunca através do casco; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
 - **No jogo, agora:** 11 a 16 pessoas na arte, conforme a contratação, e 4 no dourado. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
@@ -431,6 +432,7 @@
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: pessoas: as sentadas nos seus postos (contramestre e lancheiro) e o molde de quem trabalha de pé
+- `js/figure.js`: o corpo e a roupa das pessoas: cabeça, tronco, braços, mãos, pernas e botas
 - `js/master.js`: o mestre: sentado a dar o rumo e, no lanço, de pé, com um gesto para cada passo
 - `js/deckhands.js`: gente do convés da arte: onde está cada homem e o gesto de cada tarefa
 - `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco

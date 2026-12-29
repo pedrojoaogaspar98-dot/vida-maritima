@@ -1,7 +1,7 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { BOW_BEARING_Y, bowDeckY, FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
+import { BOW_BEARING_Y, BULWARK, bowDeckY, FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
@@ -9,6 +9,7 @@ const EASE = 7;      // rapidez com que mudam de posição
 const EXIT = -0.7;   // z do meio do pano que entra pela borda (ver seine.js)
 const STERN_MAN = 5; // dos da rede, o que trabalha junto à popa
 const PILE = 0.6;    // m do monte inteiro, onde se põem os pés
+const BOW_SEAT = 3.4; // z do homem da proa, sentado em cima da borda alta, com os pés no piso
 
 // Cada homem do convés, por posto. Os primeiros de cada posto são os que vão sempre.
 const MEN = [
@@ -224,7 +225,7 @@ function winchman(task, t, going) {
 export function createDeckhands(scene, parent) {
   const frame = new BABYLON.TransformNode('deck-crew', scene); // parado na origem: as medidas são as do barco
   const front = createFront();
-  const bowRail = portRail(3.45);
+  const bowRail = portRail(BOW_SEAT);
   const crew = MEN.map((man) => ({
     ...man, aboard: true, still: false, now: null,
     body: createWorker(scene, frame, man.outfit, { wear: { hat: man.hat, simple: true } }),
@@ -249,7 +250,7 @@ export function createDeckhands(scene, parent) {
     if (post === 'bow') {
       if (task === 'bow' && !nth) return atBow(time);
       // O primeiro vai na ponta da proa; o vigia senta-se na divisão da popa, virado para a hélice.
-      return nth ? seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1) : seated(-bowRail.x - 0.03, bowRail.y, 3.45, -0.95);
+      return nth ? seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1) : seated(-bowRail.x - 0.03, bowRail.y + BULWARK.height, BOW_SEAT, -0.95);
     }
     return seated(-0.55, 0.905, -4.05, 0.45); // segundo do motor, a descansar ao lado
   }
