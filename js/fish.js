@@ -3,11 +3,21 @@ import { safeNumber } from './save.js';
 
 export const BOX_KG = 20;      // kg de uma caixa
 export const FULL_BOXES = 135; // caixas do dourado cheio
-const LANCE = [10, 45];        // caixas de um cardume, antes das perdas
-const GOOD = [45, 70];         // e de um cardume bom, menos frequente
-const OFTEN_GOOD = 0.2;        // um em cada cinco
-const SCATTERED = [5, 15];     // e o peixe espalhado, que só a sonda apanha
-const HUGE = [100, 220];       // e o cardume grande, raro: pode encher o dourado e sobrar
+const SCATTERED = [5, 15];     // caixas do peixe espalhado, que só a sonda apanha
+
+/** Tamanhos de cardume, tabela do utilizador. kg: antes das perdas; big: alto e cerrado, pesa a alar. */
+const SIZES = [
+  { id: 'pequeno', kg: [200, 600] },
+  { id: 'normal', kg: [600, 1500] },
+  { id: 'grande', kg: [1500, 2500], big: true },
+  { id: 'pejado', kg: [2500, 4000], big: true },
+];
+/** Quantos calham de cada tamanho, conforme a saída (ver luck em clock.js). */
+const ODDS = {
+  fraca: [0.9, 0.1, 0, 0],
+  normal: [0.35, 0.45, 0.15, 0.05],
+  boa: [0.3, 0.45, 0.15, 0.1],
+};
 
 /**
  * price: Kz por caixa, do pior ao melhor dia. perKg: vende-se ao quilo, com negociação, e price é Kz por kg.
@@ -31,10 +41,13 @@ export const countBoxes = (boxes) => Object.values(boxes).reduce((sum, n) => sum
 /** 1 → "1 caixa"; 12 → "12 caixas" */
 export const sayBoxes = (n) => `${n} ${n === 1 ? 'caixa' : 'caixas'}`;
 
-/** Peso deste peixe, em caixas: { scattered, big } (ver shoal.js). */
-export function weigh({ scattered, big }) {
-  const [least, most] = big ? HUGE : scattered ? SCATTERED : Math.random() < OFTEN_GOOD ? GOOD : LANCE;
-  return least + Math.random() * (most - least);
+/** O peso de um cardume novo, em caixas, ou de peixe espalhado: { boxes, big }. */
+export function weigh({ scattered, luck }) {
+  const pick = ([least, most]) => least + Math.random() * (most - least);
+  if (scattered) return { boxes: pick(SCATTERED), big: false };
+  let ticket = Math.random();
+  const { kg, big = false } = SIZES[Math.max(0, ODDS[luck].findIndex((odds) => (ticket -= odds) < 0))];
+  return { boxes: pick(kg) / BOX_KG, big };
 }
 
 function pickMain(except) {

@@ -33,8 +33,7 @@ const OTHER = [90, 130];       // m da luz a que pode andar outro cardume, que s
 const LEFT = 60;               // m: a arte foi-se embora do peixe que a sonda encontrou
 const PATCHES = [3, 5];        // sítios com peixe espalhado, em cada saída
 const AROUND = [-90, -10];      // m a mais do que a distância a que está o cardume, da mais curta e da mais longa
-const BIG = 1 / 12;            // cardumes que são grandes
-const BIG_LIT = 1 / 22;        // e os que a luz ainda faz crescer: na luz, ao todo, 1 em cada 8
+const SOME = 30;               // caixas: menos do que isto não é muito peixe
 const LIT = 90;                // m: mais perto do que isto, a luz de uma cuba já levou o peixe espalhado
 const SUNK = 0.55;             // quanto peixe fica junto quando se assusta debaixo da luz
 
@@ -85,7 +84,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     phone.hangUp();
     alarm.reset();
     sonar.forget();
-    shoal.move(Math.random() < BIG, { x: boat.position.x, z: boat.position.z });
+    shoal.move(rollFish({ luck: clock.luck }), { x: boat.position.x, z: boat.position.z });
     fishing.place(shoal);
     const taken = [{ x: shoal.x, z: shoal.z }];
     for (const decoy of decoys) {
@@ -154,11 +153,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
     setWait();
     gather = think = 0;
-    if (!shoal.big && Math.random() < BIG_LIT) shoal.settle({ x: shoal.x, z: shoal.z, ...rollFish({ big: true }) });
     const spot = shoal.spotNear(light, OTHER, (at) => seabedAt(at.x, at.z) > DEEP && distanceTo(boat, at) > AWAY
       && cubas.posts.every((post) => Math.hypot(post.x - at.x, post.z - at.z) >= OTHER[0]));
     hidden = hidden.filter(({ scattered }) => scattered);
-    if (spot) hidden.push({ ...spot, ...rollFish({ big: Math.random() < BIG }) });
+    if (spot) hidden.push({ ...spot, ...rollFish({ luck: clock.luck }) });
   }
 
   /** Da arte à beira do cardume, em m, para a sonda: um cardume largo apanha-se de mais longe. */
@@ -216,7 +214,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     if (gather < 1) return;
     think = 0;
     if (distance < IN_SIGHT) blinking = BLINK;
-    else phone.call('Mestre, subiu muito peixe na nossa luz. Pode vir!');
+    else phone.call(`Mestre, subiu ${shoal.boxes * drawn < SOME ? 'algum' : 'muito'} peixe na nossa luz. Pode vir!`);
   }
 
   /** O que o cardume ouve e vê da arte e da luz. */

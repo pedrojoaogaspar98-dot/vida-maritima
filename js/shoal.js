@@ -32,9 +32,9 @@ export function seabedAt(x, z) {
 
 const between = ([from, to]) => from + (to - from) * Math.random();
 
-/** Um cardume novo: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito). */
-export function rollFish({ scattered = false, big = false } = {}) {
-  const boxes = weigh({ scattered, big });
+/** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito). */
+export function rollFish({ scattered = false, luck = 'normal' } = {}) {
+  const { boxes, big } = weigh({ scattered, luck });
   const compact = scattered ? between(LOOSE) : big ? COMPACT[1] : between(COMPACT);
   const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
   return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4 };
@@ -104,10 +104,10 @@ export function createShoal(from, range) {
     },
     get fleeing() { return refuge !== null; },
 
-    /** Outro cardume, noutro sítio, longe do anterior. big: é grande. */
-    move(big, ...others) {
+    /** Outro cardume, noutro sítio, longe do anterior. fish: o que ele é (ver rollFish). */
+    move(fish, ...others) {
       home = pickSpot([home, ...others]);
-      Object.assign(shoal, rollFish({ big }));
+      Object.assign(shoal, fish);
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;

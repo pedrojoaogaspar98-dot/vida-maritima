@@ -40,7 +40,7 @@
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
   - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
-  - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 10 a 70. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
+  - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 10 a 200. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Alarme (feito, `js/alarm.js`):** o cardume vai de 0 (calmo) a 1 (assustado). O perigo maior é ele sair pela abertura antes de a volta fechar.
     - **Sobe:** a menos de 65 m, com o motor a fundo, a mais de 7 nós ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
@@ -112,12 +112,15 @@
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
-- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e cada lanço num cardume dá 10 a 45 e, num cardume bom, 1 em cada 5, 45 a 70 (no peixe espalhado, 5 a 15; num cardume grande, 100 a 220), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
+  - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
+  - **Por fazer, só com pedido:** a frequência dos sinais (um a cada 45 a 100 s, 40% falsos ou fracos) e as zonas boas.
 - **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (60 caixas) e união 0,8.
   - **União:** de 0,6 a 0,95; no peixe espalhado, 0,1 a 0,3.
   - **Raio:** 15 a 25 m, maior com mais peixe e com menos união.
   - **Vê-se, sem palavras:** na sonda, quanto mais peixe e mais unido, mais cerrada a mancha; no mar, a mancha tem o tamanho do cardume e a água ferve mais. O que passar para fora do cerco fica de fora.
-- **Lanço grande (feito):** raro, 100 a 220 caixas: 1 em cada 12 cardumes e, na luz das cubas, 1 em cada 8. Pode encher o dourado e ainda sobrar.
+- **Lanço grande (feito):** os cardumes grandes e pejados, 75 a 200 caixas: 1 em cada 5 num dia normal. O pejado pode encher o dourado e ainda sobrar.
   - **Na sonda:** uma mancha alta e muito cerrada, que em água baixa a enche quase toda. Ninguém diz por palavras que é grande.
   - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
   - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
@@ -306,14 +309,14 @@
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
-- `js/fish.js`: espécies, preços, peso de cada cardume, o que vem em cada lanço e as caixas que estão no dourado
+- `js/fish.js`: espécies, preços, tamanhos dos cardumes, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente
 - `js/yard.js`: a beira durante a venda: gente, carro do fresco, caixas e descarga em cadeia
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
-- `js/clock.js`: relógio: hora de embarque, distância do peixe, escuridão e hora de voltar
+- `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
 - `js/hours.js`: ecrã da hora de embarque
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
