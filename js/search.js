@@ -12,7 +12,6 @@ import { createSonar } from './sonar.js';
 import { createAlarm } from './alarm.js';
 import { createSigns } from './signs.js';
 import { zoneAt } from './waters.js';
-import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
 const OVER = 0.6;              // do raio do cardume: a arte está por cima do peixe
@@ -91,7 +90,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let think = 0;
   let wasTied = false;
   let cubas = null;    // o reboque, que as leva e as deixa
-  let light = null;    // a cuba onde o peixe se junta, depois de largadas as duas
+  let light = null;    // a cuba onde o peixe se junta, depois de largadas todas
   let hidden = [];     // peixe sem sinais no mar, que só a sonda encontra: { x, z } e o que ele é (ver shoal.js)
   let elsewhere = null; // o que deles a arte está a pescar
   let left = null;     // o que ficou para trás entretanto: { x, z, light, gather }
@@ -217,7 +216,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     dropButton.hidden = !taking && !canDrop();
   }
 
-  /** Com as duas no mar, o peixe vai para a que lhe fica mais perto. */
+  /** Com todas as que vieram no mar, o peixe vai para a que lhe fica mais perto. */
   function chooseLight() {
     const far = (post) => Math.hypot(shoal.x - post.x, shoal.z - post.z);
     light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
@@ -269,7 +268,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   function setWait() {
     const far = Math.hypot(shoal.x - light.x, shoal.z - light.z);
     const [a, b] = cubas.posts;
-    const close = Math.max(0, 1 - Math.hypot(a.x - b.x, a.z - b.z) / APART);
+    const close = b ? Math.max(0, 1 - Math.hypot(a.x - b.x, a.z - b.z) / APART) : 0; // com uma só, nada lhe tira peixe
     wait = upgrades.luring * Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0)) * (1 + close) * (1 + SLOWER * moon.today.glare);
     drawn = Math.max(0.35, 1 - Math.max(0, far - POOR) / FADING) * (1 - 0.4 * close);
   }
@@ -371,7 +370,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
-    /** A cuba onde o peixe se junta; null enquanto não estão as duas no mar. */
+    /** A cuba onde o peixe se junta; null enquanto não estão no mar todas as que vieram. */
     get light() { return light; },
     /** Já subiu muito peixe nessa luz. */
     get full() { return full(); },
@@ -430,7 +429,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       if (wasTied !== mooring.tied) begin(); // amarrada outra vez, as cubas vão para terra
       wasTied = mooring.tied;
       if (elsewhere && !paused && edgeOf(shoal) > LEFT) turnBack();
-      if (night() && clock.dark && !light && !elsewhere && !paused && !mooring.tied && scared === 0 && cubas?.posts.length === CUBAS && !sonar.marks) chooseLight();
+      if (night() && clock.dark && !light && !elsewhere && !paused && !mooring.tied && scared === 0 && cubas && cubas.posts.length === cubas.count && !sonar.marks) chooseLight();
       if (light && !paused) lure(dt);
       phone.update(dt);
       shoal.update(dt);

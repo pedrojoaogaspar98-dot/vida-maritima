@@ -435,7 +435,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       kept *= shoal.surface;
     }
     if (share > 0 && search.drawn < 0.9) {
-      note('A luz estava longe do cardume ou as cubas muito juntas: veio pouco peixe.');
+      note(`A luz estava longe do cardume${search.posts.length > 1 ? ' ou as cubas muito juntas' : ''}: veio pouco peixe.`);
       kept *= search.drawn;
     }
     // O perigo maior: o peixe assustado sai pela abertura antes de a volta fechar.

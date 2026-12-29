@@ -35,8 +35,8 @@ const BEACHED = 0.29;                // m da origem à quilha: pousada na areia
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-/** arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
-export function createTow(scene, arte, dourado, ocean, ashore) {
+/** fleet(): quantas vão hoje ao mar; com uma só, a de terra leva os homens e volta à areia. arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
+export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUBAS) {
   const mats = boatMaterials(scene);
   // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'ferry' (a levar os homens, embark.js), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
@@ -44,6 +44,8 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, leg: 0, stroke: i, time: 0, load: 0,
     side: i ? -1 : 1, trail: 0, tied: false, sets: 0, // a reboque: lado, rumo atrasado e se já lá chegou; e os geradores que leva
   }));
+  /** As que vão ao mar: com uma só, é a que está presa à arte. */
+  const going = () => cubas.slice(CUBAS - fleet());
   const colliders = cubas.map(() => ({ minX: FAR, maxX: FAR, minZ: FAR, maxZ: FAR }));
   const last = { x: Infinity, z: 0 };
   const at = { x: 0, z: 0 }; // e onde estava o barco que as leva
@@ -157,7 +159,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   /** Na boia, o material das duas fica na que está presa à arte; a de terra vai vazia, para levar os homens. */
   function share(cuba, night) {
     const parked = cuba.state === 'shore' || cuba.state === 'berth' || cuba.state === 'ferry';
-    const sets = night ? (parked ? 2 * cuba.index : 1) : 0;
+    const sets = night ? (parked ? fleet() * cuba.index : 1) : 0;
     if (sets === cuba.sets) return;
     cuba.sets = sets;
     cuba.rig(sets);
@@ -265,6 +267,8 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   }
   return {
     colliders,
+    /** Quantas vão hoje ao mar. */
+    get count() { return fleet(); },
     /** As que estão fixas no mar: { x, z }. */
     get posts() { return cubas.filter(({ state }) => state === 'post'); },
     /** Os lugares das que estão fixas ou a caminho de lá: { cuba, x, z }. */
@@ -289,10 +293,12 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       enter(cubas[0], 'ferry');
       return cubas[0];
     },
-    /** Já com todos embarcados, a de terra fica do outro lado da arte, presa a ela. */
+    /** Já com todos embarcados, a de terra fica do outro lado da arte, presa a ela; se não vai ao mar, volta à areia. */
     gather() {
       boat = arte;
-      train = [cubas[1], cubas[0]];
+      train = [];
+      if (fleet() < CUBAS) beach(cubas[0]);
+      train = going().reverse();
       for (const cuba of train) {
         cuba.side = cuba.index ? -1 : 1;
         enter(cuba, 'berth');
@@ -331,15 +337,15 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
           second.rope.show(true);
           line();
         } else if (jumped) line();
-      } else if (cubas.some(({ state }) => state === 'shore' || state === 'berth')) {
+      } else if (going().some(({ state }) => state === 'shore' || state === 'berth')) {
         // A arte saiu da boia: já as leva a reboque.
-        for (const cuba of cubas) {
+        for (const cuba of going()) {
           cuba.side = cuba.index ? -1 : 1;
           enter(cuba, 'tow');
           cuba.rope.show(true);
         }
         boat = dourado.escorting ? dourado : arte;
-        train = [...cubas];
+        train = going();
         line();
       } else if (jumped) line();
       if (lance === 'open') for (const cuba of [...train]) wait(cuba);

@@ -9,6 +9,7 @@ import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
 import { createHaul } from './haul.js';
 import { createHiring } from './hiring.js';
+import { createKit } from './kit.js';
 import { createHud } from './hud.js';
 import { isPaused } from './pause.js';
 import { createMinimap } from './minimap.js';
@@ -250,13 +251,14 @@ async function start() {
   calendar.night ||= PREPARED_NIGHT;
   const clock = createClock(() => calendar.night, saved?.clock);
   const moon = createMoon(calendar);
+  const kit = createKit(saved?.kit);
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
-  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
+  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, () => kit.cubas);
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -315,6 +317,7 @@ async function start() {
     stamina,
     hours: createHours(clock, anchorage),
     anchorage,
+    kit,
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
     embark: (then) => embark.start(then),
@@ -364,7 +367,7 @@ async function start() {
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
     money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state,
-    crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, stage, sailed,
+    crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
   let ashore = null; // yard ou loba, quando se está em terra

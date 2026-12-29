@@ -851,6 +851,15 @@ button {
 #hours-back { width: 100%; height: 44px; border: 0; border-radius: 12px; background: #1767cf; color: #fff; font-size: 16px; font-weight: 800; }
 
 /* Valor a combinar com os homens das cubas e do guincho */
+#kit { width: min(620px, calc(100vw - 16px)); }
+#kit h3 { margin: 8px 0 6px; font-size: 15px; }
+.kit-row { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 8px; }
+.kit-row button { min-height: 58px; padding: 6px 8px; border: 3px solid #cdbf9c; border-radius: 12px; background: #fffaf0; color: #22303a; font-size: 16px; font-weight: 800; }
+.kit-row button[aria-pressed="true"] { border-color: #2e9e44; background: #e4f6e2; }
+.kit-row button:disabled { opacity: .5; }
+.kit-row small { display: block; font-size: 12px; font-weight: 600; }
+#kit .two { margin-top: 10px; }
+
 #deal { width: min(640px, calc(100vw - 16px)); }
 #deal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 #deal p { margin: 8px 0; font-size: 14px; text-align: center; }

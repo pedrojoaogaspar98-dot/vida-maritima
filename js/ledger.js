@@ -9,10 +9,10 @@ const DOURADO = 5;                       // % da venda para os homens do dourado
 export const MASTER = 10;                // % da venda para o mestre, antes da divisão
 export const CREW_SHARE = 40;            // % do que resta, para todos os que foram ao mar, com o mestre
 const DEBT = { each: 500000, pays: 50000 }; // por cada meio milhão que fica, abate-se isto na dívida
-const OTHERS = 8;                        // homens que não se contratam: 4 do dourado e 4 das cubas
+const DOURADO_MEN = 4;                   // homens que não se contratam, com os das cubas
 
 const between = ([low, high], step = 1) => low + Math.floor(Math.random() * ((high - low) / step + 1)) * step;
-const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubas: 0, winch: 0, sold: false };
+const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubas: 0, cubaMen: 4, winch: 0, sold: false };
 
 export function createLedger(roster, saved) {
   let debt = safeNumber(saved?.debt, 0, 1e12, 0); // Kz que o dono adiantou
@@ -29,10 +29,10 @@ export function createLedger(roster, saved) {
     /** Paga o dono, do dinheiro dele: conserto, material e renda nunca saem da conta do mestre. */
     ownerPays(cost) { cash = Math.max(0, cash - cost); },
 
-    /** cubas, winch: Kz combinados com esses homens antes de sair. */
-    openDay(night, { cubas, winch }) {
+    /** cubas, winch: Kz combinados com esses homens antes de sair; cubaMen: quantos vão nas cubas. */
+    openDay(night, { cubas, winch, cubaMen }) {
       const boxes = Math.random() < BROKEN.chance ? between(BROKEN.boxes) : 0;
-      Object.assign(bill, { cubas, winch, boxes, lanterns: night ? between(LANTERNS, 500) : 0, sold: false });
+      Object.assign(bill, { cubas, winch, cubaMen, boxes, lanterns: night ? between(LANTERNS, 500) : 0, sold: false });
     },
     /** Sem venda nesse dia, o dono adianta as despesas e fica dívida. Se se vendeu, o combustível da volta passa para as contas seguintes. */
     closeDay() {
@@ -63,7 +63,7 @@ export function createLedger(roster, saved) {
       const repaid = pay(Math.min(debt, Math.floor(clear / DEBT.each) * DEBT.pays));
       debt += short - repaid;
       const crew = Math.round((left * CREW_SHARE) / 100);
-      const men = roster.total + OTHERS;
+      const men = roster.total + DOURADO_MEN + bill.cubaMen;
       const each = Math.floor(crew / men);
       const owner = left - crew;
       cash += owner;

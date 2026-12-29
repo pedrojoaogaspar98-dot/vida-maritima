@@ -4,8 +4,9 @@ import { formatNumber } from './hud.js';
 const STEP = 500;       // Kz
 const REFUSALS = 2;     // depois disto já não baixam
 const FLOOR = [0.7, 0.92]; // parte do que pedem que ainda aceitam, sem o dizer
+export const CUBA_MEN = 2;     // em cada cuba
 const GROUPS = [        // asks: Kz que cada homem pede, de dia e de noite
-  { id: 'cubas', icon: '💡', name: 'Homens das cubas', men: 4, asks: [[6000, 9000], [9000, 13000]] },
+  { id: 'cubas', icon: '💡', name: 'Homens das cubas', men: 2 * CUBA_MEN, asks: [[6000, 9000], [9000, 13000]] },
   { id: 'winch', icon: '🪢', name: 'Homem do guincho', men: 1, asks: [[10000, 15000], [14000, 20000]] },
 ];
 
@@ -24,7 +25,7 @@ export function createDeal() {
   let next = null;
 
   const cards = GROUPS.map((group) => {
-    const card = { group, ask: 0, floor: 0, offer: 0, refusals: 0, done: false };
+    const card = { group, men: group.men, ask: 0, floor: 0, offer: 0, refusals: 0, done: false };
     const button = (className, text, label, act) => {
       const node = element('button', className, text);
       node.type = 'button';
@@ -56,11 +57,11 @@ export function createDeal() {
   }
 
   function draw(card) {
-    const { group, ask, offer, refusals, done } = card;
-    const per = group.men > 1 ? ' cada um' : '';
+    const { men, ask, offer, refusals, done } = card;
+    const per = men > 1 ? ' cada um' : '';
     card.price.textContent = formatNumber(offer);
     card.says.textContent = done ? (refusals >= REFUSALS ? 'Não baixam: fica o que pediram' : 'Combinado')
-      : refusals ? 'É pouco. Sobe a oferta' : `${group.men > 1 ? 'Pedem' : 'Pede'} ${formatNumber(ask)} Kz${per}`;
+      : refusals ? 'É pouco. Sobe a oferta' : `${men > 1 ? 'Pedem' : 'Pede'} ${formatNumber(ask)} Kz${per}`;
     card.less.disabled = done || offer <= STEP;
     card.more.disabled = done || offer >= ask;
     card.agree.disabled = done;
@@ -72,14 +73,15 @@ export function createDeal() {
   $('deal-go').addEventListener('click', () => {
     dialog.close();
     // Sem combinar, paga-se o que pediram.
-    next(Object.fromEntries(cards.map(({ group, done, offer, ask }) => [group.id, (done ? offer : ask) * group.men])));
+    next(Object.fromEntries(cards.map(({ group, men, done, offer, ask }) => [group.id, (done ? offer : ask) * men])));
   });
 
   return {
-    /** pay: quanto mais pedem, conforme a distância. then({ cubas, winch }): Kz combinados com cada grupo. */
-    open(night, pay, then) {
+    /** pay: quanto mais pedem, conforme a distância; cubas: quantas vão. then({ cubas, winch }): Kz combinados com cada grupo. */
+    open({ night, pay, cubas }, then) {
       next = then;
       for (const card of cards) {
+        card.men = card.group.id === 'cubas' ? cubas * CUBA_MEN : card.group.men;
         card.ask = card.offer = round(between(...card.group.asks[night ? 1 : 0]) * pay);
         card.floor = card.ask * between(...FLOOR);
         card.refusals = 0;

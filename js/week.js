@@ -1,6 +1,7 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
 import { windOf } from './current.js';
 import { DAYS, RENT } from './calendar.js';
+import { CUBA_MEN } from './deal.js';
 import { formatNumber } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,11 +11,12 @@ const $ = (id) => document.getElementById(id);
  * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * hours: a hora de embarque, antes da contratação.
+ * kit: quantas cubas vão ao mar.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -73,11 +75,12 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
     $(id).addEventListener('click', () => {
       calendar.night = night;
       card.close();
-      const crew = () => hiring.open(() => deal.open(night, clock.area.pay, (agreed) => {
-        ledger.openDay(night, agreed);
+      const crew = () => hiring.open(() => deal.open({ night, pay: clock.area.pay, cubas: kit.cubas }, (agreed) => {
+        ledger.openDay(night, { ...agreed, cubaMen: kit.cubas * CUBA_MEN });
         sail();
       }));
-      hours.open(night, crew, () => card.showModal());
+      const when = () => hours.open(night, () => kit.open(crew, when), () => card.showModal());
+      when();
     });
   }
   card.addEventListener('cancel', (event) => event.preventDefault());
