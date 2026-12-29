@@ -13,6 +13,8 @@ export function createCalendar() {
     /** Hoje pesca-se de noite. Escolhe-se todas as manhãs. */
     night: false,
     get worked() { return worked; },
+    /** Dias passados desde o princípio, com os domingos. */
+    get date() { return worked + Math.floor(worked / WORKDAYS); },
     get day() { return worked % WORKDAYS; },
     get week() { return Math.floor(worked / WORKDAYS) + 1; },
     get name() { return DAYS[calendar.day]; },

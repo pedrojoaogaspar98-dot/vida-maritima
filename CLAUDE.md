@@ -37,7 +37,7 @@
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
-  - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
+  - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
   - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
   - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 10 a 200. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
@@ -63,6 +63,12 @@
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.
   - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
+- **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão da manhã, como facto. Tudo muda aos poucos, sem corte.
+  - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
+  - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
+  - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
+  - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
+  - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem o SAFAR dos empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 2 nós, e até 0,8 nos três primeiros lanços. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
@@ -329,6 +335,7 @@
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
 - `js/hours.js`: ecrã da hora de embarque
+- `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
 - `js/upgrades.js`: material à venda: preços e o que muda na faina

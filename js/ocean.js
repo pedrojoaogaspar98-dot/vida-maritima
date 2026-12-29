@@ -61,6 +61,9 @@ uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escu
 uniform float shoalTime;
 uniform float shoalSize;   // raio do cardume, em vezes 9 m
 uniform float night;       // 0 de dia, 1 de noite
+uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
+uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
+uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
 uniform vec4 lamps[2];     // luz das cubas na água: x, z e força
 uniform sampler2D ripples;
 
@@ -116,8 +119,8 @@ void main() {
   water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
   vec3 color;
   float day = mix(1.0, 0.3, night);
-  color = mix(water * mix(1.0, 0.24, night), sky, fresnel);
-  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50), night) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+  color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight), night), sky, fresnel);
+  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
 
   // A espuma que a corrente junta, em fios ao comprido.
   if (stream > 0.0) {
@@ -153,6 +156,18 @@ void main() {
   float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed);
   float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
   color = mix(color, vec3(0.90, 0.95, 0.96) * day, foam);
+
+  // O fogo: a água revolta brilha, à volta do casco, na esteira e por cima do cardume.
+  if (glow > 0.0) {
+    color += vec3(0.10, 0.62, 0.55) * foam * glow * night * 0.8;
+    float burning = distance(vPos.xz, fire.xy) / max(fire.z, 1.0);
+    if (fire.w > 0.0 && burning < 1.8) {
+      vec3 f = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.02, shoalTime * -0.013)).xyz;
+      vec3 k = texture2D(ripples, vPos.zx * 0.31 + f.xy + vec2(shoalTime * 0.08, shoalTime * 0.05)).xyz;
+      float school = smoothstep(1.25, 0.45, burning + (f.z - 0.5) * 1.1);
+      color += vec3(0.08, 0.60, 0.55) * school * fire.w * (0.3 + 2.4 * smoothstep(0.5, 0.78, k.z * 0.6 + f.x * 0.4));
+    }
+  }
 
   // A luz das cubas entra na água à volta delas e faz brilhar a ondulação.
   if (night > 0.0) {
@@ -259,7 +274,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'fire'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -269,6 +284,10 @@ export function createOcean(scene, environment) {
   material.setColor3('zenithColor', environment.zenithColor);
   material.setFloat('fogDensity', environment.fogDensity);
   material.setFloat('night', 0);
+  material.setFloat('moonlight', 0.5);
+  material.setFloat('glow', 0);
+  const fireData = new BABYLON.Vector4(0, 0, 1, 0);
+  material.setVector4('fire', fireData);
   const lampData = new Array(8).fill(0);
   material.setArray4('lamps', lampData);
   mesh.material = material;
@@ -317,7 +336,16 @@ export function createOcean(scene, environment) {
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
-    setNight(k) { material.setFloat('night', k); },
+    /** moonlight: 0 na Lua Nova, 1 na Cheia. */
+    setNight(k, moonlight = 0.5) {
+      material.setFloat('night', k);
+      material.setFloat('moonlight', moonlight);
+    },
+    /** Fogo na água. glow: quanto há hoje; strength: quanto brilha este cardume. */
+    setFire(glow, { x, z, radius }, strength) {
+      material.setFloat('glow', glow);
+      material.setVector4('fire', fireData.set(x, z, radius, strength));
+    },
     /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa. */
     setLamp(i, x, z, strength) {
       lampData.splice(i * 4, 3, x, z, strength);

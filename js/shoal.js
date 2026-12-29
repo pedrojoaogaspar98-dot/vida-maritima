@@ -17,8 +17,9 @@ const LOW = 0.55;           // o peixe fundo começa a esta parte da fundura do 
 const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
 const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
 const COMPACT = [0.6, 0.95]; // quanto anda junto um cardume, de 0 a 1
-const PLAIN = { fish: 1, compact: 0, loaded: 0 }; // mar aberto
+const PLAIN = { fish: 1, compact: 0, loaded: 0, sink: 0 }; // mar aberto
 const LOOSE = [0.1, 0.3];   // e o peixe espalhado
+const SUNKEN = 0.5;         // quanto mais desce com a Lua Cheia (soma-se a dig)
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const SHORE_X = 46;
@@ -36,12 +37,12 @@ export function seabedAt(x, z) {
 const between = ([from, to]) => from + (to - from) * Math.random();
 
 /** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito).
- * zone: o que muda neste sítio (ver waters.js). layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
+ * zone: o que muda neste sítio (ver waters.js) e com o luar; sink: de 0 a 1, quanto o faz descer. layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
 export function rollFish({ scattered = false, luck = 'normal', layer = '', zone = PLAIN } = {}) {
   const { boxes, big } = weigh({ scattered, luck, zone });
   const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : Math.max(COMPACT[0], Math.min(COMPACT[1], between(COMPACT) + zone.compact));
   const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
-  return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4, layer };
+  return { scattered, big, boxes, compact, spread, dig: Math.min(1, Math.random() ** 1.4 + SUNKEN * (zone.sink ?? 0)), layer };
 }
 
 /** Até que fundura vai o peixe neste sítio, em m. */
@@ -164,6 +165,13 @@ export function createShoal(from, range) {
     sink() {
       lured = { ...home };
       rising = 0;
+    },
+
+    /** Junta-se mais, debaixo da luz. more: quanto se soma à união. */
+    tighten(more) {
+      shoal.compact = Math.min(0.98, shoal.compact + more);
+      shoal.spread = Math.max(RADIUS[0], shoal.spread - 12 * more);
+      if (!held) shoal.radius = shoal.spread;
     },
 
     /** Já não há peixe: a água acalma até o cardume mudar de sítio. */

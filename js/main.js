@@ -22,6 +22,7 @@ import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
+import { createMoon } from './moon.js';
 import { createLoba } from './loba.js';
 import { createFaults } from './faults.js';
 import { createMending } from './mending.js';
@@ -244,9 +245,10 @@ async function start() {
   if (saved) calendar.restore(saved.calendar);
   calendar.night ||= PREPARED_NIGHT;
   const clock = createClock(() => calendar.night, saved?.clock);
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, upgrades);
+  const moon = createMoon(calendar);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades);
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul: (lance) => haul.begin(lance),
+    scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
@@ -289,7 +291,7 @@ async function start() {
   });
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
-  const week = SAILING ? null : createWeek({
+  const week = SAILING ? null : createWeek({ moon,
     calendar,
     ledger,
     clock,
@@ -373,8 +375,9 @@ async function start() {
     if (darkness !== dusk) {
       if (Math.abs(darkness - dusk) > 0.3) fade();
       dusk = darkness;
-      environment.setNight(dusk);
-      ocean.setNight(dusk);
+      const { light, phase } = moon.today;
+      environment.setNight(dusk, light, phase);
+      ocean.setNight(dusk, light);
       seine?.setNight(dusk);
     }
     const waiting = selling || netway.open || Boolean(week?.open);

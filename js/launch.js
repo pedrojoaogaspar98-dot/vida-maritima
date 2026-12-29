@@ -57,7 +57,7 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
@@ -135,7 +135,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!search.canLaunch(RADIUS)) return;
     stage = 'safa';
     notice = null;
-    current = water = currentAt(clock.sea, boat.position.x, boat.position.z, count);
+    current = water = currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide);
     ocean.setCurrent(current);
     safa.drop(CABLE);
     tell('Boia na água', '✓', 'ok');

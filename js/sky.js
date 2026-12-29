@@ -3,6 +3,7 @@
 const DAY = { horizon: '#d0dadd', zenith: '#7ba3c2', fog: 0.0018, sky: 0.62, skyLight: '#ffffff', ground: '#6f8288', sun: 0.85, sunLight: '#fff0d2' };
 // De noite há lua, para se ver o barco e a rede; o resto do mar fica escuro.
 const NIGHT = { horizon: '#2a3b50', zenith: '#101d33', sky: 0.62, skyLight: '#8fa9d0', ground: '#2c3d52', sun: 0.75, sunLight: '#a9bfe6' };
+const MOON = { sky: [0.85, 1.15], beam: [0.6, 1.3], air: [0.75, 1.3] }; // vezes a luz da noite, da Lua Nova à Cheia
 const DUSK = { horizon: '#e2a274', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
 
@@ -24,6 +25,7 @@ export function createEnvironment(scene) {
   const sun = new BABYLON.DirectionalLight('sun', environment.sunDirection.scale(-1), scene);
 
   environment.sun = sun;
+  let [light, phase] = [0.5, 0.25]; // a lua de hoje
   const dome = createSky(scene, environment);
   const glowing = new Map(); // o que brilha um pouco de dia, de noite brilha menos: material → brilho de dia
 
@@ -37,16 +39,26 @@ export function createEnvironment(scene) {
     const level = (key) => DAY[key] + (NIGHT[key] - DAY[key]) * k;
     environment.horizonColor.copyFrom(color('horizon'));
     environment.zenithColor.copyFrom(color('zenith'));
-    scene.clearColor = environment.horizonColor.toColor4(1);
     skyLight.intensity = level('sky');
     skyLight.diffuse = color('skyLight');
     skyLight.groundColor = color('ground');
     sun.intensity = level('sun');
     sun.diffuse = color('sunLight');
+    // Com Lua Cheia vê-se bem; na Lua Nova só há as estrelas.
+    const lit = (from, to) => 1 + (from + (to - from) * light - 1) * k;
+    skyLight.intensity *= lit(...MOON.sky);
+    sun.intensity *= lit(...MOON.beam);
+    environment.horizonColor.scaleToRef(lit(...MOON.air), environment.horizonColor);
+    environment.zenithColor.scaleToRef(lit(...MOON.air), environment.zenithColor);
+    scene.clearColor = environment.horizonColor.toColor4(1);
     dome.setFloat('night', k);
+    dome.setFloat('moonlight', light);
+    dome.setFloat('phase', phase);
   }
 
-  environment.setNight = (k) => {
+  /** moonlight: de 0, Lua Nova, a 1, Cheia; age: parte do ciclo já passada. */
+  environment.setNight = (k, moonlight = light, age = phase) => {
+    [light, phase] = [moonlight, age];
     paint(k);
     for (const material of scene.materials) {
       const glow = material.emissiveColor;
@@ -77,6 +89,8 @@ function createSky(scene, environment) {
       uniform vec3 horizonColor;
       uniform vec3 zenithColor;
       uniform float night;
+      uniform float moonlight;
+      uniform float phase;
       float hash(vec2 p) {
         p = fract(p * vec2(0.1031, 0.1030));
         p += dot(p, p.yx + 33.33);
@@ -97,16 +111,25 @@ function createSky(scene, environment) {
         float cloud = smoothstep(0.52, 0.85, n) * smoothstep(0.04, 0.3, up);
         color = mix(color, mix(vec3(0.97, 0.97, 0.95), horizonColor * 1.25, night), cloud * 0.6);
         float s = max(dot(d, sunDir), 0.0);
-        color += mix(vec3(1.0, 0.85, 0.6), vec3(0.45, 0.58, 0.8) * 0.6, night) * (pow(s, 12.0) * 0.16 + pow(s, 180.0) * 0.35);
+        color += mix(vec3(1.0, 0.85, 0.6), vec3(0.45, 0.58, 0.8) * (0.05 + 1.1 * moonlight), night) * (pow(s, 12.0) * 0.16 + pow(s, 180.0) * 0.35);
         if (night > 0.5 && up > 0.05) {
           vec3 cell = floor(d * 170.0);
           float star = hash(cell.xy + cell.z * 7.31);
           color += vec3(0.75, 0.82, 0.95) * smoothstep(0.9965, 1.0, star) * smoothstep(0.05, 0.35, up) * (1.0 - cloud) * smoothstep(0.5, 0.95, night);
         }
-        color = mix(color, vec3(1.0, 0.98, 0.9), smoothstep(0.9992, 0.9996, s));
+        float disc = smoothstep(0.9992, 0.9996, s);
+        if (night > 0.5 && disc > 0.0) {
+          // Só a parte da lua que o sol alumia: cresce da direita e mingua para a esquerda.
+          vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir));
+          vec2 at = vec2(dot(d, right), dot(d, cross(sunDir, right))) / 0.034;
+          float side = phase < 0.5 ? at.x : -at.x;
+          float edge = cos(6.28318 * phase) * sqrt(max(0.0, 1.0 - at.y * at.y));
+          disc *= smoothstep(-0.12, 0.12, side - edge);
+        }
+        color = mix(color, vec3(1.0, 0.98, 0.9), disc);
         gl_FragColor = vec4(color, 1.0);
       }`,
-  }, { attributes: ['position'], uniforms: ['worldViewProjection', 'sunDir', 'horizonColor', 'zenithColor', 'night'] });
+  }, { attributes: ['position'], uniforms: ['worldViewProjection', 'sunDir', 'horizonColor', 'zenithColor', 'night', 'moonlight', 'phase'] });
   material.setVector3('sunDir', environment.sunDirection);
   material.setColor3('horizonColor', environment.horizonColor);
   material.setColor3('zenithColor', environment.zenithColor);
