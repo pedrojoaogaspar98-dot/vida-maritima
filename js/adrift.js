@@ -10,6 +10,7 @@ const TURN = 0.35;                 // rad/s, no máximo, a virar a proa à corre
 const HELP = [50, 120];            // s fundeada até passar outra arte
 const DRUM = 60;                   // L do bidão que ela deixa
 const HULL = 40000;                // Kz do conserto do casco, por conta do dono
+const HANDS = 4;                   // s a arrear ou a levantar a âncora, à vista
 const STUCK = 3;                   // h perdidas num encalhe
 const TOUCH = 1.8;                 // m da terra ou do cais: já bateu
 const SIDE = 1.9;                  // m do meio da arte ao casco do dourado, quando encosta
@@ -41,6 +42,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
   const { node, cable } = buildAnchor(scene, boat.root);
   let down = false;
   let called = false;
+  let working = 0; // s em que o homem da proa mexe no cabo
   let help = 0; // s que faltam para passar outra arte
 
   anchorButton.addEventListener('click', () => (down ? lift() : drop()));
@@ -50,10 +52,12 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
     down = true;
     help = HELP[0] + (HELP[1] - HELP[0]) * Math.random();
     cable.show(true);
+    working = HANDS;
     hud.showMessage('Âncora no fundo: a arte está segura', true);
   }
   function lift() {
     down = false;
+    working = HANDS;
     cable.show(false);
   }
 
@@ -90,7 +94,9 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
 
   return {
     get anchored() { return down; },
+    get working() { return working > 0; },
     update(dt, { throttle }) {
+      working = Math.max(0, working - dt);
       const empty = boat.fuel <= 0 && !mooring.tied;
       if (down && (mooring.tied || (throttle !== 0 && !empty))) lift(); // com motor outra vez, levanta-se ao arrancar
       if (!empty) called = false;

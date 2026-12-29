@@ -1,7 +1,7 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { BOW_BEARING_Y, FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
+import { BOW_BEARING_Y, bowDeckY, FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
@@ -41,6 +41,11 @@ const stooped = (x, y, z, turn, t) => {
   const up = Math.sin(t * 2.2) ** 2;
   return { x, y, z, turn, lean: 0.55 - 0.3 * up, ...hands(x, z, turn, 0.17, y + 0.64 + 0.3 * up, 0.42) };
 };
+/** A coser: uma mão segura a malha, a outra passa a agulha e puxa o fio. */
+const stitching = (x, y, z, turn, t) => {
+  const pull = Math.max(0, Math.sin(t * 3.4));
+  return { x, y, z, turn, lean: 0.5, left: beside(x, z, turn, -0.14, y + 0.72, 0.42), right: beside(x, z, turn, 0.04 + 0.26 * pull, y + 0.74 + 0.3 * pull, 0.42 - 0.05 * pull) };
+};
 /** Mãos a puxar à vez por um cabo ou pano, de a para b. */
 const handOver = (a, b, t) => {
   const pull = (phase) => 0.5 + 0.5 * Math.sin(t * 5 + phase);
@@ -64,6 +69,19 @@ function createFront() {
     rest,
     mast: stand,
     set: stand,
+    ready: stand,
+    bow: rest,
+    throw: stand,
+    reel: stand,
+    /** Seguram o rasgo aberto para os outros coserem. */
+    sew: () => [-1, 1].map((side) => ({
+      x: side * 0.5, z: 0.1, turn: Math.PI - side * 0.12, lean: 0.3, left: v3(side * 0.5 + 0.17, 1.2, -0.42), right: v3(side * 0.5 - 0.17, 1.2, -0.42),
+    })),
+    /** A safar: os dois a puxar o pano encravado para fora. */
+    clear: (t) => [
+      { x: -0.55, z: 0.1, turn: -2.4, lean: 0.35, ...handOver(v3(-1.05, 1.42, -0.42), v3(-0.5, 1.15, -0.3), t * 1.4) },
+      { x: 0.3, z: 0.1, turn: -2.8, lean: 0.35, ...handOver(v3(-0.2, 1.05, -0.55), v3(0.4, 1.12, -0.4), t * 1.4 + 0.6) },
+    ],
     /** Puxam o pano para dentro: um pela tralha do chumbo, o outro leva as boias para a popa. */
     haul: (t) => [
       { x: -0.4, z: 0.1, turn: -2.5, lean: 0.25 + 0.1 * Math.sin(t * 5), ...handOver(v3(-1.02, 1.34, EXIT + 0.42), v3(-0.45, 1.08, EXIT + 0.4), t) },
@@ -127,9 +145,20 @@ function atPost(t) {
   };
 }
 
+/** O homem da popa com a boia da safa: larga-a por bombordo, ou recolhe o cabo mão sobre mão. */
+function atBuoy(task, t) {
+  const stand = { x: -0.7, y: FLOOR_Y + 0.12, z: -2.4, turn: -1.65 };
+  if (task === 'reel') return { ...stand, lean: 0.3 + 0.08 * Math.sin(t * 5), ...handOver(v3(-1.5, 1.3, -2.45), v3(-0.95, 1.5, -2.42), t) };
+  const swing = Math.min(1, t / 0.8);
+  const out = mix(-0.95, -1.5, swing);
+  const up = 1.35 + 0.45 * Math.sin(Math.PI * swing);
+  return { ...stand, lean: 0.1 + 0.35 * swing, left: v3(out, up, -2.62), right: v3(out, up, -2.22) };
+}
+
 /** Os outros da rede, do 1 ao 7. top: altura do monte; left: parte da rede a bordo. */
 function netman(nth, task, t, top, left) {
-  if (task === 'set' && nth === STERN_MAN) return atPost(t);
+  if ((task === 'set' || task === 'clear') && nth === STERN_MAN) return atPost(t);
+  if ((task === 'throw' || task === 'reel') && nth === STERN_MAN) return atBuoy(task, t);
   if (task === 'set' && nth === 4) return { x: -0.42, y: FLOOR_Y, z: -0.72, turn: -2.35, lean: 0.25, ...handOver(v3(-0.5, 1.12, -1.35), v3(-1, 1.38, -1.4), t) };
   const starboard = nth <= 3;
   const phase = t + nth * 1.3;
@@ -145,7 +174,11 @@ function netman(nth, task, t, top, left) {
       return { x: x + 0.02, y, z, turn: 0.25, lean: 0.4 + 0.12 * Math.sin(phase * 5), ...handOver(v3(x - 0.12, y + 0.62, z + 0.42), v3(x + 0.35, y + 0.75, z + 0.4), phase) };
     }
   }
-  const working = task === 'net' || task === 'haul' || (task === 'set' && nth >= 6)
+  if (task === 'sew') {
+    if (nth >= 6) return stitching(0.05, top, nth === 6 ? -1.2 : -2.1, nth === 6 ? Math.PI : 0.3, phase);
+    if (nth !== STERN_MAN) return stitching(starboard ? 0.72 : -0.72, top, starboard ? -0.05 - 0.72 * nth : -1.65 - 0.75 * (nth - 4), starboard ? -Math.PI / 2 : Math.PI / 2, phase);
+  }
+  const working = task === 'net' || task === 'clear' || task === 'haul' || (task === 'set' && nth >= 6)
     || (['rings', 'line', 'coil', 'rail'].includes(task) && nth % 3 === 0);
   if (working) {
     if (nth >= 6) return stooped(task === 'set' ? 0.35 : 0.05, top, nth === 6 ? -1.2 : -2.1, nth === 6 ? Math.PI : 0.3, phase);
@@ -173,6 +206,12 @@ function hike(nth, man, k, task) {
 function reaching(t) {
   const stretch = 0.12 * Math.sin(t * 6);
   return { x: -0.78, y: FLOOR_Y + 0.12, z: -2.35, turn: -Math.PI / 2, lean: 0.6, left: v3(-1.6 - stretch, 1.05, -2.52), right: v3(-1.62 + stretch, 1, -2.18) };
+}
+
+/** Na ponta da proa, a meter mão ao cabo da âncora ou da boia de amarração. */
+function atBow(t) {
+  const y = bowDeckY(3.62);
+  return { x: 0.22, y, z: 3.62, turn: -0.12, lean: 0.35, ...handOver(v3(0.08, y + 0.62, 4.2), v3(0.2, y + 0.95, 3.95), t) };
 }
 
 function winchman(task, t, going) {
@@ -207,6 +246,7 @@ export function createDeckhands(scene, parent) {
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
     if (post === 'winch') return winchman(task, time, going);
     if (post === 'bow') {
+      if (task === 'bow' && !nth) return atBow(time);
       // O primeiro vai na ponta da proa; o vigia senta-se na divisão da popa, virado para a hélice.
       return nth ? seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1) : seated(-bowRail.x - 0.03, bowRail.y, 3.45, -0.95);
     }
@@ -252,6 +292,7 @@ export function createDeckhands(scene, parent) {
     },
     /** Tarefa deste instante; moving: a mexer, ou parados nela. */
     work(name, moving = true) {
+      if (name === 'throw' && task !== name) time = 0; // o gesto começa do princípio
       task = name;
       going = moving;
     },

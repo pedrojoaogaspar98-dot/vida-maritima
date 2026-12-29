@@ -37,6 +37,8 @@ export function createStuck() {
     get grave() { return Boolean(held?.grave); },
     /** O guincho está a puxar. */
     get winch() { return way === 'force'; },
+    /** Os homens estão a alar à mão. */
+    get byHand() { return way === 'hand'; },
     get trying() { return way !== null; },
     /** Quanto a rede puxa a arte para bombordo, em rad: grave, nem mexe; leve, range e balança. */
     get heel() { return held.grave ? 0.07 : 0.045 + 0.012 * Math.sin(6 * creak); },

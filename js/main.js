@@ -415,6 +415,8 @@ async function start() {
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
       if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
+      // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
+      if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
       boat.update(dt, input, ocean, colliders);
       ledger.burn(boat.burnt);
       mooring.update(dt, input, ocean);

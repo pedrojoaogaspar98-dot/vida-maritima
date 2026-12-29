@@ -1,6 +1,6 @@
-// Tripulação: pessoas sentadas nos seus postos. O mestre vai à proa da arte e dá a direção; o contramestre
+// Tripulação: pessoas sentadas nos seus postos. O mestre está em master.js; o contramestre
 // leva o motor, com a mão na cana do leme; o lancheiro está no dourado, à espera da venda. Quem trabalha de pé
-// (createWorker) é mexido por quem o usa: ver salabardo.js e deckhands.js.
+// (createWorker) é mexido por quem o usa: ver master.js, salabardo.js e deckhands.js.
 
 const THIGH = 0.44;
 const SHIN = 0.42;
@@ -10,7 +10,7 @@ const SHOULDER = { x: 0.19, y: 0.45 };
 const GRIP = [0, 0.975, 0.76];  // onde a mão agarra a cana, nas medidas do motor
 const MAX_LEAN = 0.5;           // rad, até onde o corpo se inclina para chegar à cana
 
-const OUTFITS = {
+export const OUTFITS = {
   // Fato impermeável laranja completo.
   master: { skin: '#5a3a28', jacket: '#e4571f', trousers: '#e4571f', hat: '#1d2b45', bib: false },
   // Camisola verde-clara de manga curta e calças impermeáveis azuis.
@@ -218,7 +218,7 @@ function sewLegs(scene, holder, outfit, joints, hanging) {
  * Pessoa sentada, nas medidas do barco. seat: ancas; turn: para onde estão viradas.
  * Pernas, esquerda e direita: ou feet (tornozelos pousados), ou hanging (direções da coxa e da canela, com os pés no ar).
  */
-function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, standing = false, size = 1 }) {
+export function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, standing = false, size = 1 }) {
   const holder = new BABYLON.TransformNode('crew', scene);
   holder.parent = parent;
   holder.position.copyFrom(seat);
@@ -339,7 +339,7 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear =
   };
 }
 
-const onKnee = (knee) => knee.add(v3(0, 0.085, -0.05));
+export const onKnee = (knee) => knee.add(v3(0, 0.085, -0.05));
 
 /**
  * Quem leva o motor: sentado na ponta do piso da popa, sempre a estibordo da cana, com a mão esquerda nela
@@ -396,31 +396,4 @@ export function createBoatman(scene, parent, bench, scale) {
 /** O mesmo lancheiro a conduzir o dourado: a estibordo, com a mão na cana. */
 export function createBoatmanAtHelm(scene, parent, outboard, scale, footrest) {
   return createHelmsman(scene, parent, outboard, OUTFITS.boatman, 1 / scale, footrest);
-}
-
-/** Mestre da arte: sentado no seu banco, à proa, virado para a frente. */
-export function createMaster(scene, parent, { bench, floor }) {
-  const person = createPerson(scene, parent, OUTFITS.master, {
-    seat: bench.add(v3(0, 0.1, 0)),
-    feet: [-0.27, 0.27].map((x) => v3(x, floor + 0.085, bench.z + 0.42)),
-  });
-  let drawn = null;
-  return {
-    meshes: person.meshes,
-    /** Aponta com o braço para o lado para onde manda virar; a direito, tem as mãos nos joelhos. */
-    direct(rudder) {
-      if (rudder === drawn) return;
-      drawn = rudder;
-      const rotation = [0.08, rudder * 0.35, 0];
-      const amount = clamp01((Math.abs(rudder) - 0.08) / 0.5);
-      const pointing = amount * amount * (3 - 2 * amount);
-      const hands = person.knees.map((knee, i) => {
-        const side = i ? 1 : -1;
-        if (side * rudder <= 0) return onKnee(knee);
-        const out = person.shoulderAt(i, rotation).add(v3(side * 0.42, 0.06, 0.36));
-        return BABYLON.Vector3.Lerp(onKnee(knee), out, pointing);
-      });
-      person.pose(rotation, hands);
-    },
-  };
 }

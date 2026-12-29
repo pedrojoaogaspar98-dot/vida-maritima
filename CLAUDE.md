@@ -282,6 +282,7 @@
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
+  - **Acompanha o lanço de pé (feito, `js/master.js`):** a navegar vai sentado e aponta o rumo com o braço. Da safa ao fim da alagem levanta-se, à frente do banco: manda largar, mostra a curva da volta e olha para a rede a sair, aponta a boia, manda puxar com a mão à roda, manda parar com os dois braços num empacho, marca o ritmo da alagem e conta as salabardadas. Senta-se com a rede arrumada.
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
@@ -292,6 +293,7 @@
 - **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se todos, menos o guincheiro. **Peso equilibrado (feito, em todos os barcos):** uns nos bancos ou nas divisões e outros nas bordas, dos dois lados.
   - **Rede (6 a 8):** um na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
+  - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, safar um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
   - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com as mãos nas alavancas.
   - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
@@ -384,7 +386,8 @@
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
-- `js/crew.js`: pessoas: as sentadas nos seus postos (mestre, contramestre e lancheiro) e o molde de quem trabalha de pé
+- `js/crew.js`: pessoas: as sentadas nos seus postos (contramestre e lancheiro) e o molde de quem trabalha de pé
+- `js/master.js`: o mestre: sentado a dar o rumo e, no lanço, de pé, com um gesto para cada passo
 - `js/deckhands.js`: gente do convés da arte: onde está cada homem e o gesto de cada tarefa
 - `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco
 - `js/beach.js`: praia, falésia e destino do jogador

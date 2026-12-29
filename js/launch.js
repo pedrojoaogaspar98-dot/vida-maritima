@@ -46,6 +46,7 @@ const WIDEST = 60;             // m: daqui para cima já não sai mais depressa
 const LOOSE_LEAK = 0.006;      // parte do peixe que sai por segundo com a ponta da rede à deriva
 const FREE_LIMIT = 0.4;        // força do motor para ir buscar essa ponta
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
+const THROWING = 1.8;   // s do gesto de largar a boia da safa
 const KEY = 'vida-maritima-lancos';
 
 const $ = (id) => document.getElementById(id);
@@ -109,6 +110,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let heading = 0;      // rumo suavizado, para a câmara
   let notice = null;    // { words, sign, tone, left }
   let input = { throttle: 0, steer: 0 };
+  let throwing = 0;     // s que falta à boia para ir à água
 
   action.addEventListener('click', () => {
     if (stage === 'off') mark();
@@ -141,6 +143,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     current = water = currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide);
     ocean.setCurrent(current);
     safa.drop(CABLE);
+    throwing = THROWING;
     tell('Boia na água', '✓', 'ok');
   }
 
@@ -252,9 +255,29 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     else if (trouble === 'cheia') fail('A arte adernou de mais e encheu-se de água: a rede enrolou-se e a tripulação teve de parar.');
   }
 
+  /** O que a tripulação e o mestre estão a fazer com as mãos, neste passo. */
+  function gestures(dt) {
+    throwing = Math.max(0, throwing - dt);
+    const trouble = (stage === 'set' || stage === 'purse') && (mishaps.active || stuck.active);
+    const [hands, chief] = trouble ? [
+      stuck.byHand ? 'haul' : stuck.trying || mishaps.active?.stage === 'purse' ? 'purse' : mishaps.active?.clearing > 0 ? 'clear' : stage === 'set' ? 'set' : 'ready',
+      stuck.trying ? 'purse' : 'stop',
+    ] : {
+      off: [null, null],
+      safa: throwing > 0 ? ['throw', 'signal'] : ['ready', 'watch'],
+      recall: ['reel', 'watch'],
+      call: ['set', 'signal'],
+      set: [seine.paid < LENGTH ? 'set' : 'ready', pickup.trying ? 'grab' : 'set'],
+      purse: boat.winchOn ? ['purse', 'purse'] : ['ready', 'watch'],
+    }[stage] ?? ['ready', 'watch'];
+    boat.hands = hands;
+    boat.chief = chief;
+  }
+
   /** O cerco está fechado: segue-se a alagem. */
   function handOver() {
     stage = 'handed';
+    boat.hands = null;
     action.hidden = scope.hidden = true;
     leaps.update(0, 0, shoal);
     onHaul({ caught, current, mishaps, hurry, log, sea, tilt, pullOver });
@@ -270,7 +293,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     free = false;
     boat.gear.pay(0);
     boat.winchOn = false;
-    boat.order = null;
+    boat.order = boat.hands = boat.chief = null;
     current = water = still;
     ocean.setCurrent(current);
     ocean.setSea(0);
@@ -706,6 +729,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         hold(dt); // na alagem, só alivia
         return;
       }
+      gestures(dt);
       const troubled = Boolean(mishaps.active || stuck.active) && (stage === 'set' || stage === 'purse');
       const offer = stage === 'safa' || (stage === 'set' && (homing() || serrador.loose) && !troubled) || (stage === 'purse' && nearly() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;

@@ -119,6 +119,8 @@ export function createMooring(scene, boat, hud) {
   return {
     mapMarker: SPOT,
     get tied() { return tied; },
+    /** O homem da proa está a largar ou a apanhar a boia. */
+    get working() { return Math.abs(held - (tied ? 1 : 0)) > 0.02; },
 
     /** De um dia para o outro: a arte está outra vez amarrada à boia. */
     moor() {

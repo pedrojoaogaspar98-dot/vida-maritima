@@ -2,7 +2,8 @@
 // popa (motor, combustível), meio (rede) e proa (guincho, poste, mestre, peixe).
 // Só aparência; a condução está em boat.js.
 import { createDeckhands } from './deckhands.js';
-import { createMaster, createMate } from './crew.js';
+import { createMaster } from './master.js';
+import { createMate } from './crew.js';
 import { createGear } from './gear.js';
 
 const NAME = 'Estrela do Mar';
@@ -1377,7 +1378,7 @@ export function createArte(scene, sun) {
   drum.node.parent = winch;
   drum.node.position.set(0, WINCH.axis, WINCH.drumZ);
   const smoke = createSmoke(scene, winch);
-  const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), floor: bowDeckY(BENCH_Z + 0.42) });
+  const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), footAt: bowDeckY(BENCH_Z + 0.42), standAt: bowDeckY(3.17) });
   const mate = createMate(scene, root, outboard.node, FOOTREST);
   const deckhands = createDeckhands(scene, root);
   createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
@@ -1389,10 +1390,10 @@ export function createArte(scene, sun) {
     deckhands,
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
-    animate(dt, { rudder, power, order, winchOn }) {
+    animate(dt, { rudder, power, order, winchOn, chief }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
-      master.direct(order); // o mestre manda a direção e o contramestre segue-a com a cana
+      master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
       mate.follow();
       deckhands.update(dt, 1 - gear.paid);
       outboard.propeller.rotation.z += dt * power * 40;

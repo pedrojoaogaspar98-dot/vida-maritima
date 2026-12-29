@@ -47,6 +47,8 @@ export function createBoat(scene, { position, heading }, sun) {
     heel: 0, // rad que o peso a bombordo a faz adernar
     weight: { sink: 0, list: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     water: 0, // litros de água embarcada: ver tilt.js
+    chief: null, // o gesto do mestre, de pé (ver master.js); null: sentado no banco
+    hands: null, // o que os camaradas estão a fazer, se não for o que se vê logo (ver deckhands.js)
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winchOn: false, // o guincho está a trabalhar (só aparência)
@@ -64,8 +66,8 @@ export function createBoat(scene, { position, heading }, sun) {
       float(dt, ocean);
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
       // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
-      if (!boat.handsBusy) boat.deckhands.work(boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
-      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn });
+      if (!boat.handsBusy) boat.deckhands.work(boat.hands ?? boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
+      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, chief: boat.chief });
     },
   };
 

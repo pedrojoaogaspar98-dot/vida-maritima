@@ -132,6 +132,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     for (const part of [panel, buttons, clearButton]) part.hidden = true;
     fish.hideCova();
     boat.handsBusy = false;
+    boat.chief = null;
     onEnd();
   }
 
@@ -157,6 +158,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     freeButton.hidden = false;
     boat.order = null;
     boat.handsBusy = false;
+    boat.chief = null;
     document.body.classList.remove('launching', 'pursing');
   }
 
@@ -286,10 +288,20 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     for (const id of TIDY[step].ids) gear.set(id, tidy[step]);
   }
 
+  /** O mestre acompanha a alagem de pé e só se senta com a rede arrumada. */
+  function gesture(main, side) {
+    if (stage === 'off' || stage === 'laden' || stage === 'done') return null;
+    if (given.mishaps.active || swamped) return 'stop';
+    if (stage === 'haul' || stage === 'last') return main ? 'haul' : 'watch';
+    if (main && dourado.beside) return 'side';
+    return side ? 'tidy' : 'watch';
+  }
+
   /** Os dois camaradas da arte fazem com as mãos o que está mandado. */
   function direct(main, side) {
     boat.handsBusy = stage !== 'off' && stage !== 'laden';
     const { deckhands } = boat;
+    boat.chief = gesture(main, side);
     if (stage === 'laden') return undefined;
     const step = TIDY[tidy.findIndex((t) => t < 1)];
     const { active } = given.mishaps;
