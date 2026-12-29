@@ -1,5 +1,5 @@
 // Materiais da arte que se preparam antes de sair: rede, argolas, artinida, cabo da caixa, sujidade da
-// borracha e cabos do poste. Cada um tem dois estados, desarrumado (0) e pronto (1), e passa de um ao outro.
+// borracha e cabos do mastro. Cada um tem dois estados, desarrumado (0) e pronto (1), e passa de um ao outro.
 import {
   FLOOR_Y, HOSE, NET, NET_HOLDS, GUN, SEINE, WORK_RAIL, buildShackle, createWorkshop, gunBar, netTop, portRail,
 } from './arte.js';
@@ -379,7 +379,7 @@ function createCoil(scene, root, mats, box) {
     let x = centerX + u * size * 0.3;
     let z = centerZ + v * size * 0.24;
     let y = box.top + 0.03 + 0.04 * s + 0.05 * Math.sin(a * 1.7);
-    // Umas voltas caem da caixa para o piso, do lado do poste e para trás.
+    // Umas voltas caem da caixa para o piso, do lado do mastro e para trás.
     const spill = smooth(clamp01((Math.sin(a * 0.23 + s * 2) - 0.45) / 0.3));
     x += spill * 0.16;
     z -= spill * 0.3;
@@ -392,13 +392,13 @@ function createCoil(scene, root, mats, box) {
   return { meshes: [strands.mesh], set: createMorph(strands, messy, neat, 0.12) };
 }
 
-/** Cabos do poste: bambos ou esticados. */
+/** Cabos do mastro: bambos ou esticados. */
 function createStays(scene, root, mats, stays) {
   const lay = (t) => stays.map(([from, to], s) => Array.from({ length: 17 }, (_, i) => {
     const k = i / 16;
     const slack = 4 * k * (1 - k) * (1 - t);
     const at = BABYLON.Vector3.Lerp(from, to, k);
-    // O da frente faz barriga; os dos lados encostam-se ao poste e abanam.
+    // O da frente faz barriga; os dos lados encostam-se ao mastro e abanam.
     return s ? at.add(v3((s === 1 ? -1 : 1) * 0.16 * slack, 0, 0.18 * slack * Math.sin(k * 7 + s))) : at.add(v3(0.1 * slack, -0.45 * slack, 0));
   }));
   const strands = createStrands(scene, root, mats.rope, 0.014, lay(1), 7);

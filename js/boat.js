@@ -54,6 +54,7 @@ export function createBoat(scene, { position, heading }, sun) {
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winch: createWinch(), // o motor do guincho
     winchOn: false, // o guincho está a puxar (só aparência)
+    night: false, // está escuro: o pilo-pilo do mastro pisca
     motorOff: false, // o motor da arte está desligado: do cerco fechado até a rede estar arrumada
     thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js)
     fuel: FUEL_CAPACITY,
@@ -71,7 +72,7 @@ export function createBoat(scene, { position, heading }, sun) {
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
       // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
       if (!boat.handsBusy) boat.deckhands.work(boat.hands ?? boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
-      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, roped: boat.winch.roped, chief: boat.chief });
+      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, roped: boat.winch.roped, night: boat.night, chief: boat.chief });
     },
   };
 

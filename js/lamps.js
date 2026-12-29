@@ -45,7 +45,7 @@ export function buildDeepLamp(shop, mats, bulb) {
 }
 
 let shine = null; // o mesmo clarão para todas
-function glowMaterial(scene) {
+export function glowMaterial(scene) {
   if (shine) return shine;
   const texture = new BABYLON.DynamicTexture('lamp-glow', { width: 64, height: 64 }, scene, false);
   const ctx = texture.getContext();

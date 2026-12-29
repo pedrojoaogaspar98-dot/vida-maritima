@@ -31,7 +31,7 @@
 - **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha.
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
   - **Com uma só:** 2 homens a pagar em vez de 4, também nos 40%. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
-- **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
+- **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
   - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
@@ -248,16 +248,17 @@
 - **Borda de trabalho:** é a de **bombordo** (lado esquerdo, a olhar para a proa), até onde a proa começa a subir. Da popa para a proa: cunho, borda livre por onde sai a rede, pistola com as argolas, um troço livre e a caixa dos cabos.
   - **Mangueira da borda:** grossa, cortada, preta, lisa e arredondada, pregada por cima da madeira, só em bombordo. Começa na popa e acaba aos 70% do comprimento, onde a proa começa a subir: não continua pela parte subida. Estibordo fica de madeira, com uma régua escura por cima da borda. **Função:** a rede desliza por cima sem se danificar nem prender em farpas ou pregos, e o chumbo e as argolas não cortam a madeira.
   - **Pneus de defesa:** só a estibordo. Nunca em bombordo, porque tapam a borda de trabalho.
-  - **Cunho:** pau grosso e curto, em pé na borracha, junto à popa. **Função:** proteger: a rede sai encostada a ele e não chega ao motor nem à hélice. Não serve para amarrar. Não é o poste principal, da proa.
+  - **Cunho:** pau grosso e curto, em pé na borracha, junto à popa. **Função:** proteger: a rede sai encostada a ele e não chega ao motor nem à hélice. Não serve para amarrar. Não é o mastro, da proa.
   - **Pistola (desenho do utilizador):** barra de metal ao comprido da borda, fixa por dois pés metidos em dois buracos da borracha, a bombordo, à frente e longe da saída da rede. Passa do segundo pé e acaba numa ponta solta, virada para a popa. **Função:** é nela que se arrumam as 39 argolas, enfiadas pela ponta solta, juntas e por ordem; ocupam pouco espaço e saem uma a uma pela mesma ponta. Daí até ao cunho a borda fica livre, porque é por lá que se arreia a rede. Não há varão nem calha.
   - **Por preparar:** a pistola está vazia. **Preparada:** tem as argolas enfiadas, e a artinida vem da caixa, passa por baixo da barra e por dentro delas, e acaba logo a seguir.
 - Três partes com divisões: **popa** (a mais apertada), **meio** (rede; a maior, zona principal de trabalho) e **proa** (reduzida, mais alta do que as outras). A borda é mais alta do que os bidões.
-- **Proa:** é um estrado elevado, visivelmente mais alto do que o meio, onde o mestre se senta. O piso é só na ponta, do pico até logo atrás do poste. O poste é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do poste, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
+- **Proa:** é um estrado elevado, visivelmente mais alto do que o meio, onde o mestre se senta. O piso é só na ponta, do pico até logo atrás do mastro. O mastro é fixo em cima dele, não o atravessa. O banco do mestre é uma tábua larga atravessada, à frente do mastro, sem madeiras à vista por baixo. Entre o fim do piso e a divisão do meio fica o espaço fundo e aberto do peixe.
 - **Popa:** piso curto, do motor um pouco para a frente, onde se senta quem leva o motor. O resto fica aberto, para estar de pé ao meio, com os bidões dos lados.
 - **Combustível:** 6 bidões de 60 litros (360 L, o máximo do contador) atrás, encostados ao lado do motor, três de cada lado. Uma mangueira entra dentro de um deles, a bombordo para não passar nas pernas de quem leva o motor, e liga direto ao motor: é daí que ele puxa o combustível.
 - **Sacos de areia (igual nos dois barcos):** só dois, sempre dentro da popa, um de cada lado. Nunca no meio nem na proa.
 - **Painel de popa:** tem um corte quadrado ao meio, uma espécie de caixa, onde o motor encaixa. O topo do motor fica à altura da borda, não acima.
-- **Poste:** o fio da frente prende numa argola no meio da proa, logo atrás da ponta. Os outros dois prendem no piso da proa, um de cada lado, perto do poste. Segura-se só por estes cabos: não há poste branco de apoio na popa.
+- **Mastro (feito, `js/mast.js`, fotografias reais do utilizador):** dois tubos de ferro pintados, em escada, mais juntos em cima, com duas travessas, uma travessa comprida com dois cestos de arame e a verga no topo, amarrada com cabo. Por cima, numa vara fina, o **pilo-pilo**: uma luzinha de corpo verde que pisca de noite.
+  - **Cabos:** o fio da frente prende numa argola no meio da proa, logo atrás da ponta. Os outros dois prendem no piso da proa, um de cada lado, perto do mastro. Segura-se só por estes cabos: não há poste branco de apoio na popa.
 - **Rede no meio (arrumação dita pelo utilizador, substitui qualquer outra):** é uma **rede de cerco**, num monte de camadas atravessadas, entre as divisões. Sem lógica industrial nem colunas de rede. Enche o meio todo, de uma divisão à outra, sem espaço vazio, sempre abaixo da borda e mais baixa à proa, onde os homens trabalham com os pés metidos na rede. Nunca enrolada num novelo nem pendurada. As **boias** vão em faixa atravessada do lado da **popa** do monte, porque são as primeiras a sair; os **chumbos**, em faixa atravessada do lado da **proa**, saem depois do pano. As **cubas** (cabeças da rede) vão em baixo, debaixo do monte.
 - **Escala da rede:** a rede modelo do utilizador tem **334 metros** de comprimento, **26 de altura** e **39 argolas**, uma a cada 4 braças (8,8 m). É rede grande, não de mão: precisa do guincho a motor para fechar o fundo e para alar. No barco vai toda dobrada, por isso só se vê o monte, com as boias e o chumbo em cima e as argolas na pistola. No lançamento, usar estas medidas.
 - **Argolas:** cada argola de metal é presa à rede, na linha do chumbo, por um cabo verde de **duas braças** (4,4 m), mais fino do que a artinida. **Por preparar, as argolas estão fora da artinida:** ficam pousadas soltas em cima do monte, mas nunca desligadas da rede. Preparadas, vão todas para a pistola, a bombordo, com a artinida por dentro, e nenhuma fica em cima da rede. A folga dos cabos fica largada ao acaso por cima do monte, estendida e a cair entre as dobras, umas por cima das outras, nunca colhida em voltas arrumadas. No fecho, a artinida junta as argolas e esses cabos puxam o fundo da rede para o centro.
@@ -275,14 +276,14 @@
   - **Lona azul-escura:** tapa o motor, a bateria e o depósito, e tira-se quando os cabos vão ao guincho.
 - Os pisos da proa e da popa são do mesmo turquesa do barco.
 - O guincho é uma máquina a gasóleo, controlada pelo guincheiro, com a mão na vareta. Só trabalha quando puxa (ver Guincho a trabalhar).
-- **Caixa dos cabos:** no piso da proa, do lado esquerdo, ao pé da base do poste principal, separada da pistola. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada e organizada. Tem no rebordo uma guia de metal, por onde o cabo corre no lançamento. Serve só para arrumar o cabo enquanto as argolas não estão na água: cheia com a embarcação parada, vazia ou quase com a rede largada, e volta a encher quando um tripulante arruma o cabo.
+- **Caixa dos cabos:** no piso da proa, do lado esquerdo, ao pé da base do mastro, separada da pistola. Grande, azul, aberta em cima e cheia, de parede a parede, com a retenida enrolada e organizada. Tem no rebordo uma guia de metal, por onde o cabo corre no lançamento. Serve só para arrumar o cabo enquanto as argolas não estão na água: cheia com a embarcação parada, vazia ou quase com a rede largada, e volta a encher quando um tripulante arruma o cabo.
 - **Passa-cabos:** rolos de metal em cima da borda direita, no enfiamento do cabeço de ré, para a espia não roçar no casco. Com a embarcação parada, ele e os cabeços estão sem cabo.
 - **Motor (igual nos dois barcos):** fora de borda de 40 cavalos, ao centro da popa. Tampa grande, arredondada e azul-escura, com faixa vermelha e o 40 branco dos dois lados, entrada de ar atrás, veio estreito, placa por cima do hélice, hélice branco de 3 pás e ponta afiada por baixo. **Sem marca** (nomes registados).
 - **Governo:** é com a cana do leme, comprida e virada para a frente, que se governa. O motor vira inteiro com ela.
 - Sem cabine.
 
 ## O dourado (barco de transporte do peixe)
-- Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, poste, banco do mestre, rede nem caixa dos cabos.
+- Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, mastro, banco do mestre, rede nem caixa dos cabos.
 - Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
 - **Proa:** um piso em cima, na ponta, mais curto do que o da arte. Tem o mesmo salto da borda que a arte, mas sem a borracha da mangueira.
 - **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
@@ -336,9 +337,10 @@
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
+- `js/mast.js`: o mastro da arte e o pilo-pilo que pisca de noite
 - `js/roster.js`: tripulação contratada: postos, intervalos e efeitos na faina
 - `js/hiring.js`: ecrã de contratação
-- `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, poste)
+- `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, mastro)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
 - `js/signs.js`: ritmo dos sinais novos e quantos são falsos, normais ou bons

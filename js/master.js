@@ -3,7 +3,7 @@
 import { createPerson, createWorker, onKnee, OUTFITS } from './crew.js';
 import { fuseParts } from './puppets.js';
 
-const SPOT = { x: -0.3, z: 3.17 }; // m: onde fica de pé, ao lado do cabo do poste
+const SPOT = { x: -0.3, z: 3.17 }; // m: onde fica de pé, ao lado do cabo do mastro
 const EASE = 6;                    // rapidez com que muda de gesto
 const GLANCE = [6, 2.4];           // s: de quanto em quanto tempo olha para a rede a sair, e durante quanto
 

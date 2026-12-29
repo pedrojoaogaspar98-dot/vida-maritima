@@ -7,7 +7,7 @@ const STATIONS = [
   { id: 'line', icon: '➰', name: 'Artinida', place: 'por dentro das argolas', done: 'Artinida enfiada nas argolas, esticada e pronta a correr', after: 'rings', early: 'As argolas ainda não estão na pistola' },
   { id: 'coil', icon: '🌀', name: 'Cabos', place: 'na caixa dos cabos', done: 'Cabos enrolados dentro da caixa' },
   { id: 'rail', icon: '🧽', name: 'Borracha', done: 'Borracha limpa e livre para a rede deslizar' },
-  { id: 'mast', icon: '🚩', name: 'Poste', done: 'Cabos do poste esticados e presos' },
+  { id: 'mast', icon: '🚩', name: 'Mastro', done: 'Cabos do mastro esticados e presos' },
 ];
 const PLACES = [
   { id: 'net', name: 'Meio' }, { id: 'rings', name: 'Pistola' }, { id: 'line', name: 'Argolas' }, { id: 'coil', name: 'Caixa' },

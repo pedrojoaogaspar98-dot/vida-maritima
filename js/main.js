@@ -406,6 +406,7 @@ async function start() {
     if (darkness !== dusk) {
       if (Math.abs(darkness - dusk) > 0.3) fade();
       dusk = darkness;
+      boat.night = dusk > 0.4;
       const { light, phase } = moon.today;
       environment.setNight(dusk, light, phase);
       ocean.setNight(dusk, light);

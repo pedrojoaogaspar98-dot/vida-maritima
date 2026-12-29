@@ -1,10 +1,11 @@
 // Modelo 3D da arte: barco aberto da pesca artesanal, todo pintado e dividido em
-// popa (motor, combustível), meio (rede) e proa (guincho, poste, mestre, peixe).
+// popa (motor, combustível), meio (rede) e proa (guincho, mastro, mestre, peixe).
 // Só aparência; a condução está em boat.js.
 import { createDeckhands } from './deckhands.js';
 import { createMaster } from './master.js';
 import { createMate } from './crew.js';
 import { createGear } from './gear.js';
+import { buildMast, createPiloPilo } from './mast.js';
 
 const NAME = 'Estrela do Mar';
 export const FLOOR_Y = 0.3;       // fundo do meio, onde está a rede
@@ -145,7 +146,7 @@ function findSection(z) {
   return sectionAt((low + high) / 2);
 }
 
-/** Altura do piso da ponta da proa: raso debaixo do guincho e do poste, e daí a subir com a borda. */
+/** Altura do piso da ponta da proa: raso debaixo do guincho e do mastro, e daí a subir com a borda. */
 export function bowDeckY(z) {
   return Math.max(BOW_BEARING_Y, closestSection(z).rail - 0.2);
 }
@@ -308,6 +309,8 @@ function createMaterials(scene) {
     yellow: plain('yellow', '#f2b51d', 0.18),
     white: plain('white', '#e9e6dd', 0.1),
     blue: plain('blue', '#1f5c9c', 0.2),
+    mast: plain('mast', '#a4513c', 0.2), // ferro pintado
+    green: plain('green', '#1f9a5b', 0.3),
     tarp: plain('tarp', '#27386b', 0.12),
   };
 }
@@ -835,34 +838,28 @@ export function buildBowFloor(shop, mats, from) {
   crossPlank(shop, mats.trim, mats, from, bowDeckY(from) - 0.045, 0.07, 0.11);
 }
 
+const MAST_Z = 2.05;
 const BENCH_Z = 2.73; // banco do mestre
 const benchY = () => closestSection(BENCH_Z).rail;
 
-/** Proa: piso só na ponta, com o poste em cima e o banco do mestre à frente dele. */
+/** Proa: piso só na ponta, com o mastro em cima e o banco do mestre à frente dele. */
 function buildBow(shop, mats) {
-  const mastZ = 2.05;
+  buildBowFloor(shop, mats, BOW_DECK_Z); // do pico até logo atrás do mastro
 
-  buildBowFloor(shop, mats, BOW_DECK_Z); // do pico até logo atrás do poste
-
-  // Poste, pregado em cima do piso por uma base; não o atravessa.
-  const deck = bowDeckY(mastZ);
-  shop.box(mats.trim, [0.4, 0.08, 0.4], [0, deck + 0.04, mastZ]);
-  const mastTop = 3.95;
-  shop.cylinder(mats.trim, [0.09, 0.14, mastTop - deck - 0.05], [0, (mastTop + deck + 0.05) / 2, mastZ], [0, 0, 0], 12);
-  // Fios: um da frente, atado ao pico, e um de cada lado, presos ao piso junto ao poste.
-  const top = v3(0, mastTop - 0.1, mastZ);
-  const stays = [[top, v3(0, 1.76, 4.11)]];
+  const { front, sides } = buildMast(shop, mats, MAST_Z, bowDeckY(MAST_Z));
+  // Cabos: um da frente, atado ao pico, e um de cada lado, presos ao piso junto ao mastro.
+  const stays = [[front, v3(0, 1.76, 4.11)]];
   shop.ring(mats.metal, 0.07, 0.018, [0, 1.74, 4.13], [0, 0, Math.PI / 2], 12);
-  for (const x of [-0.255, 0.28]) { // entre o poste e a caixa dos cabos, e entre o poste e o guincho
-    const z = mastZ + 0.18;
+  for (const [i, x] of [-0.255, 0.28].entries()) { // entre o mastro e a caixa dos cabos, e entre o mastro e o guincho
+    const z = MAST_Z + 0.18;
     const deckY = bowDeckY(z);
-    stays.push([top, v3(x, deckY + 0.06, z)]);
+    stays.push([sides[i], v3(x, deckY + 0.06, z)]);
     shop.ring(mats.metal, 0.07, 0.018, [x, deckY + 0.035, z], [Math.PI / 2, 0, 0], 12);
   }
 
   const box = buildCableBox(shop, mats);
 
-  // Banco do mestre, à frente do poste: tábua larga pregada de borda a borda.
+  // Banco do mestre, à frente do mastro: tábua larga pregada de borda a borda.
   crossPlank(shop, mats.trim, mats, BENCH_Z, benchY(), 0.44, 0.06);
   return { stays, box };
 }
@@ -1423,6 +1420,7 @@ export function createArte(scene, sun) {
   buildGun(shop, mats);
   buildCleat(shop, mats);
   buildGear(shop, mats);
+  const piloPilo = createPiloPilo(scene, shop, mats, root, MAST_Z);
   const meshes = shop.finish(root);
   // A rede vira-se para o lado certo: os cabos das argolas ficam a bombordo.
   const flip = new BABYLON.TransformNode('net-flip', scene);
@@ -1456,7 +1454,7 @@ export function createArte(scene, sun) {
     deckhands,
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
-    animate(dt, { rudder, power, order, winchOn, winch, roped, chief }) {
+    animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
       master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
@@ -1474,6 +1472,7 @@ export function createArte(scene, sun) {
       drumSpeed += ((winchOn ? 5 : 0) - drumSpeed) * (1 - Math.exp(-3 * dt));
       drum.node.rotation.z += dt * drumSpeed;
       for (const mesh of turns) mesh.setEnabled(roped);
+      piloPilo.update(dt, night);
       tarp.update(dt, roped || winch !== 'off');
       // Uma baforada ao pegar; ao ralenti, quase nada.
       if (winch === 'running' && engine !== 'running') smoke.manualEmitCount = 18;
