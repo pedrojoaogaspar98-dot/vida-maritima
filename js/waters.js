@@ -1,11 +1,12 @@
-// As zonas boas de pesca, sempre nos mesmos sítios: a foz, de água turva; a linha de corrente, ao largo; e as pedras.
+// As zonas boas de pesca, sempre nos mesmos sítios em cada praia: a foz, de água turva; a linha de corrente, ao largo; e as pedras.
 // Não se dizem nem se marcam no mapa: a foz e a linha de corrente veem-se na água (ver ocean.js) e a pedra na sonda.
+import { here } from './bases.js';
 import { MIXED, groundAt } from './ground.js';
 
-/** Água barrenta da foz: uma mancha oval, da praia para fora. */
-export const PLUME = { x: -70, z: -470, out: 240, along: 130, edge: 0.7 };
-/** Linha de corrente: uma faixa às curvas, de norte a sul. half: m do meio à beira, e onde acaba de todo. */
-export const LINE = { x: -390, sway: 22, bend: 95, half: [30, 45] };
+/** Água barrenta da foz (onde está, em bases.js): edge, onde começa a clarear. */
+export const PLUME = { edge: 0.7 };
+/** Linha de corrente (onde está, em bases.js): uma faixa às curvas, de norte a sul. half: m do meio à beira, e onde acaba de todo. */
+export const LINE = { sway: 22, bend: 95, half: [30, 45] };
 const NEAR_ROCK = 25; // m: o peixe anda à volta das pedras, não só por cima
 
 const fade = (from, to, x) => {
@@ -25,10 +26,10 @@ const ZONES = {
 };
 
 /** Quanto a água é da foz, de 0 a 1. */
-export const plumeAt = (x, z) => fade(PLUME.edge, 1, Math.hypot((x - PLUME.x) / PLUME.out, (z - PLUME.z) / PLUME.along));
+export const plumeAt = (x, z) => (here.mouth ? fade(PLUME.edge, 1, Math.hypot((x - here.mouth.x) / here.mouth.out, (z - here.mouth.z) / here.mouth.along)) : 0);
 
 /** Quanto se está na linha de corrente, de 0 a 1. */
-export const lineAt = (x, z) => fade(...LINE.half, Math.abs(x - LINE.x - LINE.sway * Math.sin(z / LINE.bend)));
+export const lineAt = (x, z) => (here.line === null ? 0 : fade(...LINE.half, Math.abs(x - here.line - LINE.sway * Math.sin(z / LINE.bend))));
 
 /** A zona deste sítio. */
 export function zoneAt(x, z) {

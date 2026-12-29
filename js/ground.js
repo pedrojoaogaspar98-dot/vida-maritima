@@ -1,12 +1,12 @@
 // De que é feito o fundo do mar e o risco de a rede lá engatar. Areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo.
 // O fundo é sempre o mesmo: quem o conhece sabe onde não deve arrear. Lê-se na sonda.
+import { here } from './bases.js';
 import { NET_HEIGHT } from './reach.js';
 import { seabedAt } from './shoal.js';
 
 export const [MUD, SAND, MIXED, ROCK] = [0, 1, 2, 3];
 const BEACH = -215;   // x: daqui para a praia é só areia
 const MUDDY = 42;     // m de fundura: daqui para baixo, sem pedra, é lodo
-const PATCH = 0.62;    // de -1 a 1: quanto mais baixo, mais pedra
 const EDGE = 0.13;    // largura da faixa de areia com pedra à volta de cada mancha
 
 // Risco por cerco: m dos chumbos ao fundo (até este valor) e, para lodo ou areia, misto e pedra, de quanto a quanto.
@@ -24,9 +24,10 @@ const HASTE = 1;      // vezes a mais, largada com toda a pressa
 /** Dureza do fundo neste sítio: MUD, SAND, MIXED ou ROCK. */
 export function groundAt(x, z) {
   if (x < BEACH) {
-    const bumps = (Math.sin(x / 31 + 1.7 * Math.sin(z / 83)) + Math.sin(z / 36 + 1.3 * Math.sin(x / 64 + 2))) / 2;
-    if (bumps > PATCH + EDGE) return ROCK;
-    if (bumps > PATCH) return MIXED;
+    const along = z + here.shift;
+    const bumps = (Math.sin(x / 31 + 1.7 * Math.sin(along / 83)) + Math.sin(along / 36 + 1.3 * Math.sin(x / 64 + 2))) / 2;
+    if (bumps > here.rock + EDGE) return ROCK;
+    if (bumps > here.rock) return MIXED;
   }
   return seabedAt(x, z) > MUDDY ? MUD : SAND;
 }

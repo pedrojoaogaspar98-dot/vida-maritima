@@ -1,4 +1,5 @@
 // O tempo no mar: o vento e o mar do dia, e a corrente de cada sítio, que é a mesma se lá se voltar no mesmo dia.
+import { here } from './bases.js';
 import { lineAt } from './waters.js';
 
 const KNOT = 1.944;                  // nós por m/s
@@ -45,7 +46,7 @@ export function currentAt(seed, x, z, level, tide = 1) {
   const strength = 0.5 + 0.25 * Math.sin(x / 60 - z / 95 + c) + 0.25 * Math.sin(z / 50 + a);
   const day = pick(seed, 7);
   const hard = level >= LEARNED && day < HARD_DAYS;
-  const strongest = Math.min(hard ? STRONGEST : LEARNING, tide * (hard ? mix(HARD, day / HARD_DAYS) : mix(CALM, Math.max(0, day - HARD_DAYS) / (1 - HARD_DAYS))));
+  const strongest = Math.min(hard ? STRONGEST : LEARNING, tide * here.current * (hard ? mix(HARD, day / HARD_DAYS) : mix(CALM, Math.max(0, day - HARD_DAYS) / (1 - HARD_DAYS))));
   const knots = mix([strongest * mix([0.3, 1], strength), level < LEARNED ? LEARNING : LINE], line);
   const angle = along + Math.atan2(Math.sin(loose - along), Math.cos(loose - along)) * (1 - line);
   const speed = knots / KNOT;

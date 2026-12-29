@@ -1,10 +1,11 @@
 // Ecrã da hora de embarque: é o mestre que a dá, conforme a distância a que está a morrer o peixe.
+import { PROVINCES } from './bases.js';
 import { EMBARK, isDark, sayHour } from './clock.js';
 
 const $ = (id) => document.getElementById(id);
 
-/** anchorage: onde ficou o dourado, que pode atrasar o embarque. */
-export function createHours(clock, anchorage) {
+/** anchorage: onde ficou o dourado, que pode atrasar o embarque. bases: se hoje se muda de praia. */
+export function createHours(clock, anchorage, bases) {
   const dialog = $('hours');
   const list = $('hours-list');
   let back = null;
@@ -22,7 +23,9 @@ export function createHours(clock, anchorage) {
       const { name, travel } = clock.area;
       const late = anchorage.delay;
       $('hours-where').textContent = `O peixe está a morrer ${name}: ${travel} hora${travel > 1 ? 's' : ''} de viagem. ${anchorage.reason}`.trim();
-      $('hours-until').textContent = night ? 'Escurece pelas 18:30. Costuma-se voltar às 7 da manhã.' : 'Costuma-se voltar às 17 horas.';
+      const { to } = bases;
+      const until = night ? 'às 7 da manhã' : 'às 17 horas';
+      $('hours-until').textContent = to ? `Hoje é viagem: chega-se a ${to.name}, ${PROVINCES[to.province]}, ${until}.` : night ? 'Escurece pelas 18:30. Costuma-se voltar às 7 da manhã.' : 'Costuma-se voltar às 17 horas.';
       list.replaceChildren(...EMBARK[night ? 'night' : 'day'].map((hour) => {
         const button = document.createElement('button');
         button.type = 'button';

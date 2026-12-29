@@ -21,6 +21,7 @@ import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
+import { createBases, here } from './bases.js';
 import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
 import { createMoon } from './moon.js';
@@ -249,6 +250,11 @@ async function start() {
   const calendar = createCalendar();
   if (saved) calendar.restore(saved.calendar);
   calendar.night ||= PREPARED_NIGHT;
+  const bases = createBases(() => calendar.week, saved?.base, () => {
+    ocean.settle();
+    port.showCity(here.city);
+  });
+  dourado.journey = bases.travelling;
   const clock = createClock(() => calendar.night, saved?.clock);
   const moon = createMoon(calendar);
   const kit = createKit(upgrades, saved?.kit);
@@ -263,6 +269,23 @@ async function start() {
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
   let preparation = null;
+  /** Largada a boia num dia de mudança, o mar já é o da outra praia. */
+  const depart = () => {
+    const litres = mooring.tied ? 0 : bases.depart();
+    if (!litres) return;
+    ledger.burn(litres);
+    dourado.journey = true;
+    fade();
+    hud.showMessage(`A caminho de ${here.name}: um dia de viagem`, true);
+  };
+  /** Amarrada na boia da praia nova: a viagem levou o dia todo, com peixe ou sem ele. */
+  const arrive = () => {
+    bases.arrive();
+    dourado.journey = false;
+    clock.pass(Math.max(0, clock.home - clock.hour));
+    fade();
+    hud.showMessage(`Chegaste a ${here.name}`, true);
+  };
   const prepare = () => {
     stage = 'prep';
     search.rest();
@@ -271,6 +294,7 @@ async function start() {
       stage = 'sea';
       chase.glide();
       mooring.release();
+      depart();
       search.start();
     });
   };
@@ -309,19 +333,19 @@ async function start() {
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ ledger, tide: () => moon.today.tide, saved: saved?.anchorage });
   const embark = SAILING ? null : createEmbark({ scene, boat, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
-  const week = SAILING ? null : createWeek({ moon,
+  const week = SAILING ? null : createWeek({ moon, bases,
     calendar,
     ledger,
     clock,
     roster,
     stamina,
-    hours: createHours(clock, anchorage),
+    hours: createHours(clock, anchorage, bases),
     anchorage,
     kit,
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
     embark: (then) => embark.start(then),
-    carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
+    carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       mooring.moor();
@@ -366,7 +390,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
@@ -424,6 +448,8 @@ async function start() {
       boat.update(dt, input, ocean, colliders);
       ledger.burn(boat.burnt);
       mooring.update(dt, input, ocean);
+      if (stage === 'sea' && bases.to) depart();
+      else if (bases.travelling && mooring.tied) arrive();
     }
     dourado.update(dt);
     if (!netway.open) countTrip(); // a rede vai a consertar por conta do dono

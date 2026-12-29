@@ -906,9 +906,27 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 #day { width: min(560px, calc(100vw - 16px)); }
 #day .go small { display: block; font-size: 12px; font-weight: 600; }
 #day-night { background: linear-gradient(#2b4a86, #14264d); }
-.day-end { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.day-end { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-end .go { font-size: 18px; white-space: nowrap; }
 #day-shop { background: linear-gradient(#b8620c, #8a4504); }
+#day-move { background: linear-gradient(#1f7f86, #0f5359); }
+
+/* Mudar de base: uma coluna por província. */
+#moving { width: min(700px, calc(100vw - 16px)); }
+#moving p { margin: 4px 0 8px; font-size: 14px; font-weight: 700; text-align: center; }
+#moving-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#moving-list h3 { margin: 0 0 4px; font-size: 15px; text-align: center; }
+#moving-list small { display: block; font-size: 11px; font-weight: 600; }
+#moving-list button { width: 100%; min-height: 46px; margin-bottom: 5px; padding: 3px 4px; border: 3px solid #cdbf9c; border-radius: 12px; background: #fffaf0; color: #22303a; font-size: 13px; font-weight: 800; }
+#moving-list button[aria-pressed="true"] { border-color: #2e9e44; background: #e4f6e2; }
+#moving-back { width: 100%; height: 44px; border: 0; border-radius: 12px; background: #1767cf; color: #fff; font-size: 16px; font-weight: 800; }
+@media (max-height: 340px) {
+  #moving h2 { margin-bottom: 0; }
+  #moving p { margin: 0 0 3px; font-size: 12px; }
+  #moving-list h3 { margin-bottom: 2px; font-size: 13px; line-height: 1.15; }
+  #moving-list button { min-height: 44px; margin-bottom: 3px; padding: 1px 3px; line-height: 1.15; }
+  #moving-back { height: 40px; }
+}
 #shop { width: min(720px, calc(100vw - 16px)); }
 #shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
 .shop-buy {

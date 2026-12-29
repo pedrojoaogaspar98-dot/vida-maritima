@@ -11,6 +11,7 @@ import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
 import { restOnWaves } from './ocean.js';
 import { weighDourado } from './weight.js';
+import { FULL_BOXES } from './fish.js';
 import { createPile } from './pile.js';
 import { createRope, sagOf } from './ropes.js';
 import { createUnloaders } from './salabardo.js';
@@ -565,9 +566,11 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       trip = done;
       sail('coming');
     },
+    /** Em viagem para outra praia: o peixe segue com a arte. */
+    journey: false,
     leave() {
       if (mode !== 'coming' && mode !== 'beside') return;
-      if (from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte
+      if (this.journey ? cargo.boxes < FULL_BOXES : from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte; em viagem também com ele, enquanto couber mais
       trip = pace = 0;
       mode = 'leaving';
     },

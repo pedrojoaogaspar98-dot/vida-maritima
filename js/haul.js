@@ -316,7 +316,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     stamina.lance(moved);
     setText($('lance-title'), '✓ Rede arrumada');
     setText($('lance-fish'), moved > 0
-      ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
+      ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : dourado.escorting ? 'no dourado, que segue com a arte' : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
       : 'Não veio peixe no saco, mas a arte está arrumada e pronta para outro lanço.');
     const log = $('lance-log');
     log.textContent = '';

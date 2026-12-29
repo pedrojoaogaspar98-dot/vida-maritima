@@ -144,7 +144,7 @@
 - **Peixe e caixas (feito):** uma caixa são 25 kg, o dourado leva 135 (3.375 kg) e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
   - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
-- **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios, sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
+- **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios em cada praia (nem todas têm as três), sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
   - **Foz:** água barrenta, encostada à praia, a sul. 25% mais peixe e mais sinais, união +0,08, mais 5% de pejados (menos numa saída fraca) e o peixe assusta-se 40% menos. A mancha do cardume não se vê na água. Fundo de 11 a 27 m: a rede arrasta em areia.
   - **Pedra:** vê-se na sonda (ver Dureza do fundo) e conta até 25 m à volta. 30% mais peixe e mais sinais, união +0,1, e o risco de engate da pedra.
   - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós (0,8 nos três primeiros lanços): quem demora a volta fica com o cerco aberto.
@@ -200,6 +200,14 @@
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: 40.000 Kz pagos pelo dono e 2 h de atraso.
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
+- **Mudar de base (feito, pedido do utilizador; `js/bases.js`, `js/moving.js`):** de manhã, em 🧭 MUDAR, escolhe-se outra praia. São 12: Zaire (Ponta do Padrão, Soyo, N'Zeto), Luanda (Ilha de Luanda, Mussulo, Cabo Ledo), Cuanza Sul (Porto Amboim, Quicombo, Sumbe) e Benguela (Praia Morena, Baía Azul, Caotinha). Começa-se na Ilha de Luanda.
+  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 7 da manhã).
+  - **Peixe:** em viagem fica no dourado, que segue com a arte, e vende-se à chegada. Só com o dourado cheio é que ele vai à frente vender.
+  - **Combustível:** mais 20 L, e mais 40 L por cada província que se passa. Nesse dia sai tudo da lobá, também as luzes.
+  - **Cada praia** tem a sua fundura, pedra, foz, linha de corrente, corrente e espécies que mais calham.
+  - **Meses (4 semanas):** o peixe anda de província em província: Luanda, Cuanza Sul, Benguela, Cuanza Sul, Luanda, Zaire. Onde está, 1,15 vezes o peixe; ao lado, 1; mais longe, 0,9 e 0,8. O ecrã diz "muito peixe", "peixe normal" ou "pouco peixe".
+  - **Cenário:** areia, falésia, cais e lobá são iguais em todas. Contentores, grua e cidade só na Ilha de Luanda, no Soyo, em Porto Amboim e na Praia Morena.
+  - **Por fazer, só com pedido:** cenário próprio de cada praia, conhecimento da praia e contactos que dão dicas.
 - **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
   - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. O lancheiro vai no banco e os outros nas bordas, dois de cada lado. Dura cerca de 25 s e PASSAR salta-a.
   - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
@@ -382,6 +390,8 @@
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
+- `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
+- `js/moving.js`: ecrã de mudar de base
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
 - `js/hours.js`: ecrã da hora de embarque
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
@@ -424,7 +434,7 @@
 - `js/tilt.js`: adernamento a arrear e a alar, compensação dos homens e água embarcada
 - `js/bilge.js`: a água que se vê dentro da arte
 - `js/boat.js`: condução, combustível, flutuação, colisões
-- `js/port.js`: cais, contentores, grua, cidade
+- `js/port.js`: cais e, nas praias que a têm, a cidade com contentores e grua
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
 - `js/minimap.js`: mini-mapa (áreas do porto e da praia, destino Praia)

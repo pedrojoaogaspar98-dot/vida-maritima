@@ -1,4 +1,4 @@
-// Porto de Luanda: cais, contentores, grua e cidade ao fundo.
+// O porto: cais e terra, iguais em todas as praias; contentores, grua e cidade ao fundo, só nas que os têm (ver bases.js).
 // O mar fica a oeste (x negativo) e a terra a leste (x positivo).
 
 const QUAY = { minX: 14, maxX: 70, minZ: -90, maxZ: 170, top: 2.2 };
@@ -8,6 +8,7 @@ const CONTAINER = { width: 2.44, height: 2.6, length: 12.2 };
 /** Junta formas por material, para o porto custar poucas chamadas de desenho. */
 function createBatcher(scene) {
   const groups = new Map();
+  const parts = [];
   const add = (mesh, material) => {
     if (!groups.has(material)) groups.set(material, []);
     groups.get(material).push(mesh);
@@ -32,6 +33,7 @@ function createBatcher(scene) {
       return add(mesh, material);
     },
     add,
+    show(on) { for (const part of parts) part.setEnabled(on); },
     finish() {
       for (const [material, meshes] of groups) {
         const merged = BABYLON.Mesh.MergeMeshes(meshes, true, true);
@@ -40,6 +42,7 @@ function createBatcher(scene) {
         merged.isPickable = false;
         merged.freezeWorldMatrix();
         material.freeze();
+        parts.push(merged);
       }
     },
   };
@@ -180,18 +183,6 @@ function buildBackdrop(batch, mats) {
   const { minX, maxX, minZ, maxZ, top } = LAND;
   batch.box(mats.earth, [maxX - minX, 6, maxZ - minZ], [(minX + maxX) / 2, top - 3, (minZ + maxZ) / 2]);
 
-  // Armazéns junto ao cais.
-  for (const z of [-60, 0, 110]) {
-    batch.box(mats.concrete, [16, 8, 36], [84, top + 4, z]);
-    batch.box(mats.roof, [18, 0.6, 38], [84, top + 8.3, z]);
-  }
-  // Prédios de Luanda, só atrás do porto, com variação fixa para o porto ser sempre igual.
-  for (let i = 0; i < 26; i++) {
-    const vary = (n) => (Math.sin(i * n) + 1) / 2;
-    const height = 14 + vary(12.9) * 58;
-    batch.box(mats.buildings[i % 3], [16 + vary(7.3) * 12, height, 16 + vary(4.1) * 14],
-      [150 + vary(5.7) * 130, top + height / 2, -50 + i * 34]);
-  }
   // Palmeiras simples na margem, fora do cais e da lobá (loba.js).
   for (let i = 0; i < 16; i++) {
     if (i === 3) continue;
@@ -203,16 +194,36 @@ function buildBackdrop(batch, mats) {
   }
 }
 
+/** Armazéns junto ao cais e prédios, só atrás do porto, com variação fixa para serem sempre iguais. */
+function buildCity(batch, mats) {
+  const { top } = LAND;
+  for (const z of [-60, 0, 110]) {
+    batch.box(mats.concrete, [16, 8, 36], [84, top + 4, z]);
+    batch.box(mats.roof, [18, 0.6, 38], [84, top + 8.3, z]);
+  }
+  for (let i = 0; i < 26; i++) {
+    const vary = (n) => (Math.sin(i * n) + 1) / 2;
+    const height = 14 + vary(12.9) * 58;
+    batch.box(mats.buildings[i % 3], [16 + vary(7.3) * 12, height, 16 + vary(4.1) * 14],
+      [150 + vary(5.7) * 130, top + height / 2, -50 + i * 34]);
+  }
+}
+
 export function createPort(scene) {
   const mats = createMaterials(scene);
   const batch = createBatcher(scene);
   buildQuay(batch, mats);
-  buildContainers(batch, mats);
-  buildCrane(batch, mats);
   buildBackdrop(batch, mats);
   batch.finish();
+  const city = createBatcher(scene);
+  buildContainers(city, mats);
+  buildCrane(city, mats);
+  buildCity(city, mats);
+  city.finish();
 
   return {
+    /** Esta praia tem cidade à vista? */
+    showCity(on) { city.show(on); },
     colliders: [QUAY, LAND],
     refuelArea: QUAY,
     /** Áreas a desenhar no mini-mapa, de baixo para cima. */

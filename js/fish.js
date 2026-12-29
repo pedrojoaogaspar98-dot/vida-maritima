@@ -1,4 +1,5 @@
 // O peixe: espécies, preço de cada uma, o que vem em cada lanço e o que está no dourado. Tudo se conta em caixas.
+import { here } from './bases.js';
 import { safeNumber } from './save.js';
 
 export const BOX_KG = 25;      // kg de uma caixa
@@ -54,7 +55,7 @@ export function weigh({ scattered, luck, zone }) {
 }
 
 function pickMain(except) {
-  const common = SPECIES.filter(({ often, id }) => often && id !== except);
+  const common = SPECIES.filter(({ often, id }) => often && id !== except).map((fish) => ({ ...fish, often: fish.often * (here.taste[fish.id] ?? 1) })); // cada praia tem o seu peixe
   let ticket = Math.random() * common.reduce((sum, { often }) => sum + often, 0);
   return common.find(({ often }) => (ticket -= often) < 0) ?? common[0];
 }

@@ -1,5 +1,6 @@
 // Cardume escondido: onde está, a que fundura anda, quando foge e como é o fundo do mar. Muda de sítio em cada saída.
 
+import { here } from './bases.js';
 import { weigh } from './fish.js';
 
 const SPREAD = 1.3;         // rad para cada lado do largo (oeste)
@@ -29,7 +30,8 @@ const DEEPEST = 55;         // m
 /** Fundura do mar em metros: cresce para o largo, cada vez mais depressa, com pedras e covas. */
 export function seabedAt(x, z) {
   const out = Math.max(0, SHORE_X - x);
-  const slope = 2 + out * 0.065 + out * out * 0.00004;
+  const slope = 2 + (out * 0.065 + out * out * 0.00004) * here.slope;
+  z += here.shift;
   const bumps = 1.3 * Math.sin(x * 0.045 + z * 0.02) + 0.8 * Math.sin(z * 0.09 - x * 0.03) + 0.35 * Math.sin(x * 0.41 + z * 0.33);
   return Math.max(1.5, Math.min(DEEPEST, slope + bumps * Math.min(1, slope / 12)));
 }

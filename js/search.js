@@ -11,6 +11,7 @@ import { createGulls } from './gulls.js';
 import { createSonar } from './sonar.js';
 import { createAlarm } from './alarm.js';
 import { createSigns } from './signs.js';
+import { here } from './bases.js';
 import { zoneAt } from './waters.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
@@ -126,7 +127,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   const born = ({ x, z }, kind) => {
     const zone = zoneAt(x, z);
     const glare = night() ? moon.today.glare : 0; // o luar espalha-o e fá-lo descer
-    return { x, z, ...rollFish({ luck: clock.luck, zone: { ...zone, compact: zone.compact - LOOSENED * glare, sink: glare }, ...kind }) };
+    return { x, z, ...rollFish({ luck: clock.luck, zone: { ...zone, fish: zone.fish * here.fish * here.season, compact: zone.compact - LOOSENED * glare, sink: glare }, ...kind }) };
   };
 
   /** Nova saída: o peixe já não está onde estava, e há bandos que não têm nada por baixo. */

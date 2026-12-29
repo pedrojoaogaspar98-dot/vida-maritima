@@ -1,5 +1,8 @@
 // Oceano: ondas partilhadas entre a GPU (malha) e a CPU (flutuação do barco).
+import { here } from './bases.js';
 import { LINE, PLUME } from './waters.js';
+
+const FAR = 8000; // m: fora de vista
 
 const GRAVITY = 9.81;
 const CELL = 2;            // tamanho da célula perto do barco (m)
@@ -60,6 +63,8 @@ uniform vec4 mooredFit;
 uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escura (0 a 1)
 uniform float shoalTime;
 uniform float shoalSize;   // raio do cardume, em vezes 9 m
+uniform vec4 mouth;        // foz: x e z do meio, m para fora e ao comprido
+uniform float line;        // x da linha de corrente
 uniform float night;       // 0 de dia, 1 de noite
 uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
 uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
@@ -112,10 +117,10 @@ void main() {
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
   vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   // Água barrenta da foz e linha de corrente, nos mesmos sítios de waters.js.
-  vec2 fromMouth = (vPos.xz - vec2(${glsl(PLUME.x)}, ${glsl(PLUME.z)})) / vec2(${glsl(PLUME.out)}, ${glsl(PLUME.along)});
+  vec2 fromMouth = (vPos.xz - mouth.xy) / mouth.zw;
   float mud = 1.0 - smoothstep(${glsl(PLUME.edge)}, 1.0, length(fromMouth) + (texture2D(ripples, vPos.xz * 0.006).z - 0.5) * 0.35);
   water = mix(water, vec3(0.42, 0.38, 0.24) * (0.8 + 0.4 * a.z + vPos.y * 0.15), mud * 0.8);
-  float fromLine = vPos.x - (${glsl(LINE.x)}) - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
+  float fromLine = vPos.x - line - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
   float stream = 1.0 - smoothstep(${glsl(LINE.half[0])}, ${glsl(LINE.half[1])}, abs(fromLine));
   water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
   vec3 color;
@@ -275,7 +280,7 @@ export function createOcean(scene, environment) {
     vertexSource: VERTEX, fragmentSource: FRAGMENT,
   }, {
     attributes: ['position'],
-    uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
+    uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
       'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire'],
     samplers: ['ripples'],
@@ -287,6 +292,13 @@ export function createOcean(scene, environment) {
   material.setColor3('zenithColor', environment.zenithColor);
   material.setFloat('fogDensity', environment.fogDensity);
   material.setFloat('night', 0);
+  /** A foz e a linha de corrente desta praia (ver bases.js); onde não há, ficam fora de vista. */
+  const settle = () => {
+    const { x, z, out, along } = here.mouth ?? { x: FAR, z: FAR, out: 1, along: 1 };
+    material.setVector4('mouth', new BABYLON.Vector4(x, z, out, along));
+    material.setFloat('line', here.line ?? FAR);
+  };
+  settle();
   material.setFloat('moonlight', 0.5);
   material.setFloat('glow', 0);
   material.setFloat('silver', 0);
@@ -314,6 +326,7 @@ export function createOcean(scene, environment) {
       return h;
     },
 
+    settle,
     animate(dt) {
       // As fases dão a volta para não perderem precisão em sessões longas.
       sea += (seaTarget - sea) * (1 - Math.exp(-0.4 * dt));

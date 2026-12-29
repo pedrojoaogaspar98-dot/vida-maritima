@@ -1,4 +1,6 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
+import { PROVINCES, here } from './bases.js';
+import { createMoving } from './moving.js';
 import { windOf } from './current.js';
 import { DAYS, RENT } from './calendar.js';
 import { CUBA_MEN } from './deal.js';
@@ -14,11 +16,13 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
+ * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
+  const moving = createMoving(bases, () => calendar.week, () => show());
   let back = []; // quem acabou o castigo esta manhã
 
   $('day-week').replaceChildren(...DAYS.map((name) => {
@@ -27,6 +31,8 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
     cell.setAttribute('aria-hidden', 'true');
     return cell;
   }));
+
+  let headlines = []; // as notícias desta manhã, que se fazem uma vez só
 
   function news() {
     const lines = [];
@@ -50,12 +56,19 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
   function morning() {
     open = true;
     clock.morning();
+    bases.morning();
+    headlines = news();
+    show();
+  }
+
+  function show() {
+    const { to } = bases;
     $('day-title').textContent = calendar.name.toUpperCase();
-    $('day-number').textContent = `Semana ${calendar.week}`;
+    $('day-number').textContent = `Semana ${calendar.week} · ${here.name}, ${PROVINCES[here.province]}`;
     [...$('day-week').children].forEach((cell, i) => {
       cell.className = i === calendar.day ? 'today' : i < calendar.day ? 'past' : i === DAYS.length - 1 ? 'off' : '';
     });
-    $('day-news').replaceChildren(...news().map((text) => {
+    $('day-news').replaceChildren(...[...(to ? [`Viagem para ${to.name}, ${PROVINCES[to.province]}: o dia todo e mais ${bases.litresTo(to)} L. Pesca-se pelo caminho.`] : []), ...headlines].map((text) => {
       const item = document.createElement('li');
       item.textContent = text;
       return item;
@@ -83,6 +96,10 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
       when();
     });
   }
+  $('day-move').addEventListener('click', () => {
+    card.close();
+    moving.open();
+  });
   card.addEventListener('cancel', (event) => event.preventDefault());
 
   function endDay() {
