@@ -43,6 +43,8 @@ const ARRIVAL = 13;      // s
 const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
+const BOW = { y: 1.95, z: 4.3 }; // por onde sai o cabo da âncora
+const SCOPE = 13;         // m à frente da proa a que o cabo se perde de vista
 const GONE = 170;        // m da arte: já se perdeu de vista
 const BEHIND = [7, -14]; // m, da arte: por onde a segue, à popa e um pouco a estibordo
 const APART = { open: [36, -30], closed: [30, -30] }; // onde espera durante o lanço, a estibordo e fora do cerco
@@ -232,10 +234,17 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildStern(shop, mats);
   buildBattens(shop, mats);
   buildWoodwork(shop, mats);
-  buildAnchor(shop, mats);
   buildBallast(shop, mats, BALLAST);
   buildBitts(shop, mats);
   shop.finish(root);
+  // A âncora e o cabo dela só estão no piso da proa enquanto não está fundeado.
+  const stowed = new BABYLON.TransformNode('dourado-anchor', scene);
+  stowed.parent = root;
+  const bower = createWorkshop(scene);
+  buildAnchor(bower, mats);
+  bower.finish(stowed);
+  const chain = createRope(scene, mats.rope, 0.034);
+  chain.show(false);
 
   // Na beira tem o motor levantado e o lancheiro virado para terra; em viagem, o motor na água e a mão na cana.
   const [landed, sailing] = [true, false].map((raised) => {
@@ -252,9 +261,11 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
         hose.follow();
         man.follow();
       },
-      show(on) {
+      /** manned: com o lancheiro lá. */
+      show(on, manned = true) {
         outboard.node.setEnabled(on);
-        for (const mesh of [hose.mesh, ...man.meshes]) mesh.setEnabled(on);
+        hose.mesh.setEnabled(on);
+        for (const mesh of man.meshes) mesh.setEnabled(on && manned);
       },
     };
   });
@@ -278,13 +289,15 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const speed = { x: 0, z: 0 };
   let heading = seaward;
   let [pitch, roll] = [0, 0];
-  let mode = 'moored';  // moored, escort (a seguir a arte), coming, beside, leaving
+  let mode = 'moored';  // moored, anchored (fundeado ao largo, sem ninguém), escort (a seguir a arte), coming, beside, leaving
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
   let from = START;     // de onde vem encostar, visto da arte
   let spot = null;      // onde espera, durante o lanço
   let lance = '';       // '', 'open' ou 'closed': como está a rede da arte
   let pace = 0;         // m/s
+  let berth = null;     // onde está fundeado: { x, z }
+  let time = 0;
   let settled = 0;
   let weight = weighDourado({ boxes: 0, net: 0 });
   const cargo = { boxes: 0, net: 0 };
@@ -292,8 +305,11 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   function sail(next) {
     mode = next;
     const away = next !== 'moored';
-    landed.show(!away);
-    sailing.show(away);
+    const idle = next === 'anchored';
+    landed.show(!away || idle, !idle);
+    sailing.show(away && !idle);
+    stowed.setEnabled(!idle);
+    chain.show(idle);
     cable.show(!away);
   }
 
@@ -376,6 +392,21 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     sail('moored');
   }
 
+  /** Fundeado, com a proa à vaga e a rondar devagar à volta da âncora. */
+  function swing(dt) {
+    time += dt;
+    heading = -Math.PI / 2 + 0.2 * Math.sin(time * 0.11) + 0.05 * Math.sin(time * 0.37);
+    position.x = berth.x - Math.sin(heading) * 6;
+    position.z = berth.z - Math.cos(heading) * 6;
+    const bow = BABYLON.Vector3.TransformCoordinates(v3(0, BOW.y, BOW.z), root.computeWorldMatrix(true));
+    const deep = v3(bow.x + Math.sin(heading) * SCOPE, -6, bow.z + Math.cos(heading) * SCOPE);
+    chain.draw(Array.from({ length: 13 }, (_, i) => {
+      const point = BABYLON.Vector3.Lerp(bow, deep, i / 12);
+      point.y -= 1.2 * Math.sin((Math.PI * i) / 12);
+      return point;
+    }));
+  }
+
   /** A vaga leva-o e trá-lo, menos junto à areia; o cabo só puxa quando estica. */
   function drift(dt) {
     const slope = (dx, dz) => (ocean.heightAt(position.x + dx, position.z + dz) - ocean.heightAt(position.x - dx, position.z - dz)) / 6;
@@ -402,8 +433,17 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     get beside() { return mode === 'beside'; },
     /** Anda no mar com a arte. */
     get escorting() { return mode === 'escort'; },
-    /** Pode ser chamado: está na beira ou a seguir a arte. */
-    get ready() { return mode === 'moored' || mode === 'escort'; },
+    get anchored() { return mode === 'anchored'; },
+    /** Parado, sem nada para fazer: na beira ou fundeado ao largo. */
+    get resting() { return mode === 'moored' || mode === 'anchored'; },
+    /** Pode ser chamado: está parado ou a seguir a arte. */
+    get ready() { return this.resting || mode === 'escort'; },
+    /** Fica fundeado aqui, até ao embarque. */
+    anchor(spot) {
+      berth = spot;
+      sail('anchored');
+      swing(0);
+    },
     /** Parado no mar, com o motor ao ralenti. */
     get still() { return mode === 'escort' && pace < 0.3; },
     get heading() { return heading; },
@@ -462,6 +502,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** A flutuar: sobe, desce, balança e anda preso ao cabo. */
     update(dt) {
       if (mode === 'moored') drift(dt);
+      else if (mode === 'anchored') swing(dt);
       else if (mode === 'leaving') depart(dt);
       else if (mode === 'escort') escort(dt);
       else approach(dt);
@@ -473,7 +514,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
       pile.update(dt);
-      const near = this.unloaders && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
+      const near = this.unloaders && mode !== 'anchored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
       men.show(near);
       if (near) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;

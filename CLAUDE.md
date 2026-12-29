@@ -179,6 +179,10 @@
   - Pano reforçado (120.000 Kz): metade das falhas que rasgam a rede.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
+- **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
+  - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: 40.000 Kz pagos pelo dono e 2 h de atraso.
+  - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
+  - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
@@ -196,13 +200,13 @@
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
-  - **Na boia, nunca:** enquanto a arte está amarrada, as cubas ficam em terra, na areia. Quando a arte sai, leva-as o dourado, a reboque.
+  - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra bem presa à popa da arte, sem ninguém. Quando a arte sai, leva-as o dourado, a reboque.
   - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em 💡 LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
   - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, as cubas que estão dentro apagam a luz, saem por cima das boias e esperam ao lado, sem se prenderem à arte. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
-  - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
+  - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
@@ -355,6 +359,7 @@
 - `js/faults.js`: o que está por consertar e os graus de rasgo da rede
 - `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
 - `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
+- `js/anchorage.js`: onde o dourado passa a noite: perto ou longe, o que custa e o que pode correr mal
 - `js/sewing.js`: coser a rede a bordo, entre lanços
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
 - `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara

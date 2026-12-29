@@ -9,10 +9,11 @@ const $ = (id) => document.getElementById(id);
  * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * hours: a hora de embarque, antes da contratação.
+ * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, hiring, deal, carry, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, hiring, deal, anchorage, carry, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -39,6 +40,7 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
     if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
     const wind = windOf(clock.sea);
     lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
+    if (anchorage.news) lines.unshift(anchorage.news);
     return lines;
   }
 
@@ -91,8 +93,7 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
       onMoor();
       morning();
     };
-    if (calendar.saturday) carry(false, sleep);
-    else sleep();
+    anchorage.choose(() => (calendar.saturday ? carry(false, sleep) : sleep()));
   }
   end.addEventListener('click', () => { if (!end.hidden) endDay(); });
 

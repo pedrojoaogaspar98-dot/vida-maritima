@@ -32,7 +32,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 /** arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
 export function createTow(scene, arte, dourado, ocean, ashore) {
   const mats = boatMaterials(scene);
-  // state: 'shore' (na areia), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
+  // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
     ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, line: 0, leg: 0, stroke: i, time: 0,
@@ -56,10 +56,10 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   function enter(cuba, state) {
     cuba.state = state;
     cuba.time = cuba.leg = 0;
-    if (state !== 'tow') train = train.filter((other) => other !== cuba);
-    if (state === 'shore' || state === 'tow' || state === 'post') cuba.scull(null);
-    cuba.man(state !== 'shore');
-    if (state !== 'tow') cuba.rope.show(false);
+    if (state !== 'tow' && state !== 'berth') train = train.filter((other) => other !== cuba);
+    if (state === 'shore' || state === 'berth' || state === 'tow' || state === 'post') cuba.scull(null);
+    cuba.man(state !== 'shore' && state !== 'berth');
+    if (state !== 'tow' && state !== 'berth') cuba.rope.show(false);
   }
 
   /** Atrás de quem as leva, a direito. */
@@ -240,7 +240,15 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       const jumped = Math.hypot(arte.position.x - last.x, arte.position.z - last.z) > JUMP;
       Object.assign(last, { x: arte.position.x, z: arte.position.z });
       if (moored) {
-        for (const cuba of cubas) if (cuba.state !== 'shore') beach(cuba);
+        const [first, second] = cubas; // uma em terra, a outra bem presa à popa da arte
+        if (first.state !== 'shore') beach(first);
+        if (second.state !== 'berth') {
+          boat = arte;
+          train = [second];
+          enter(second, 'berth');
+          second.rope.show(true);
+          line();
+        } else if (jumped) line();
       } else if (cubas.some(({ state }) => state === 'shore')) {
         // A arte saiu da boia: já as leva a reboque.
         for (const cuba of cubas) {

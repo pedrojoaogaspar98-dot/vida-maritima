@@ -3,7 +3,8 @@ import { EMBARK, isDark, sayHour } from './clock.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function createHours(clock) {
+/** anchorage: onde ficou o dourado, que pode atrasar o embarque. */
+export function createHours(clock, anchorage) {
   const dialog = $('hours');
   const list = $('hours-list');
   let back = null;
@@ -19,18 +20,19 @@ export function createHours(clock) {
     open(night, then, onBack) {
       back = onBack;
       const { name, travel } = clock.area;
-      $('hours-where').textContent = `O peixe está a morrer ${name}: ${travel} hora${travel > 1 ? 's' : ''} de viagem.`;
+      const late = anchorage.delay;
+      $('hours-where').textContent = `O peixe está a morrer ${name}: ${travel} hora${travel > 1 ? 's' : ''} de viagem. ${anchorage.reason}`.trim();
       $('hours-until').textContent = night ? 'Escurece pelas 18:30. Costuma-se voltar às 7 da manhã.' : 'Costuma-se voltar às 17 horas.';
       list.replaceChildren(...EMBARK[night ? 'night' : 'day'].map((hour) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'go';
         const small = document.createElement('small');
-        small.textContent = `chegas às ${sayHour(hour + travel)}${night ? (isDark(hour + travel) ? ', já escuro' : ', ainda claro') : ''}`;
+        small.textContent = `chegas às ${sayHour(hour + late + travel)}${night ? (isDark(hour + late + travel) ? ', já escuro' : ', ainda claro') : ''}`;
         button.append(`${hour} HORAS `, small);
         button.addEventListener('click', () => {
           dialog.close();
-          clock.embark(hour);
+          clock.embark(hour + late);
           then();
         });
         return button;
