@@ -184,8 +184,8 @@
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
 - **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
-  - **Cenas:** os homens empurram a cuba da areia para a água; o chateiro leva-a à ginga, primeiro com o lancheiro ao dourado e depois com os outros à arte. Dura cerca de 25 s e PASSAR salta-a.
-  - **No fim:** essa cuba fica presa atrás da outra, à popa da arte, até à saída.
+  - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. Dura cerca de 25 s e PASSAR salta-a.
+  - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
@@ -201,9 +201,10 @@
   - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
   - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco fica danificado (40.000 Kz, pagos pelo dono) e perdem-se 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
-  - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
+  - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
-  - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra bem presa à popa da arte, sem ninguém. Quando a arte sai, leva-as o dourado, a reboque.
+  - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
+  - **A reboque, nunca em fila:** uma de cada lado, à esquerda e à direita, um pouco atrás da popa, cada uma com o seu cabo, em folga.
   - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em 💡 LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
   - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
   - **Espera:** com as duas no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
@@ -375,7 +376,7 @@
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta no ecrã: factos e avisos de SAFAR, nunca ordens
-- `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, gerador, ginga e os dois homens
+- `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, e a caixa delas na lobá
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/phone.js`: telefonema dos homens da luz

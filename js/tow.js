@@ -1,4 +1,5 @@
-// As duas cubas. Não ficam na boia: esperam em terra, na areia, e quando a arte sai vão a reboque até ao destino da pesca. De dia vão
+// As duas cubas. Paradas, uma espera na areia e a outra presa à arte, na boia, com o material das duas. No mar
+// vão a reboque, uma de cada lado, cada uma com o seu cabo, em folga. De dia vão
 // sem luz: ao arrear a rede soltam o cabo, esperam fora do cerco e voltam ao reboque no fim da alagem. De noite, no destino,
 // larga-se uma de cada vez, onde o jogador quiser, e cada uma fica fixa no seu lugar, com a luz acesa. Com o cerco fechado, a que
 // lá estava dentro apaga, sai por cima das boias e espera; com a rede arrumada, volta à ginga para o lugar dela. Só mudam de lugar
@@ -10,11 +11,15 @@ import { createRope, hang } from './ropes.js';
 import { weighCuba } from './weight.js';
 
 export const CUBAS = 2;
-const LINE = [4.6, 2.8];             // m de cabo: da arte à primeira, e desta à segunda
-const HITCH = [0.62, 1.2, -4.25];    // na popa da arte, a estibordo do motor
+const HITCH = { arte: [0.9, 1.25, -4.15], dourado: [0.81, 1.26, -3.92] }; // onde o cabo prende, em cada canto da popa: ao lado, em cima e à frente
+const APART = 2;                     // m do meio do barco a cada uma
+const GAP = 2.6;                     // m da popa à proa delas
+const SLACK = 1.16;                  // vezes a distância: o cabo vai em folga
+const SWAY = [1.1, 0.5];             // nas curvas vêm atrasadas: por segundo, e rad no máximo
+const CLEAR = 2.8;                   // m: por onde passam ao lado do barco, a caminho do lugar
 const PACE = 1.9;                    // m/s à ginga
 const TURN = 0.7;                    // rad/s
-const REEL = 2.6;                    // m/s, a encurtar o cabo quando voltam a ser rebocadas
+const REEL = 2.6;                    // m/s, a chegarem-se quando voltam a ser rebocadas
 const JUMP = 8;                      // m numa só imagem: a arte mudou de sítio, não navegou
 const SETTLING = 3;                  // s até acender, depois de largada
 const LOST = 70;                     // m da arte: o reboque já não a vai buscar, volta por si
@@ -35,14 +40,16 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'ferry' (a levar os homens, embark.js), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
-    ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, line: 0, leg: 0, stroke: i, time: 0, load: 0,
+    ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, leg: 0, stroke: i, time: 0, load: 0,
+    side: i ? -1 : 1, trail: 0, tied: false, sets: 0, // a reboque: lado, rumo atrasado e se já lá chegou; e os geradores que leva
   }));
   const colliders = cubas.map(() => ({ minX: FAR, maxX: FAR, minZ: FAR, maxZ: FAR }));
   const last = { x: Infinity, z: 0 };
+  const at = { x: 0, z: 0 }; // e onde estava o barco que as leva
+  let puller = null;
   let boat = arte;    // de quem vai o reboque preso
   let train = [];     // as que vão a reboque, por ordem a partir da arte
   let time = 0;
-  let rigged = false; // levam o gerador e as luzes
   let dark = false;   // já escureceu: só então se acendem
 
   const seenFrom = ({ position, heading }, side, ahead) => {
@@ -50,8 +57,18 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     return { x: position.x + side * cos + ahead * sin, z: position.z - side * sin + ahead * cos };
   };
   const ofArte = (side, ahead) => seenFrom(arte, side, ahead);
-  const hitchOf = (place) => (place ? BABYLON.Vector3.TransformCoordinates(train[place - 1].stern, train[place - 1].root.computeWorldMatrix(true))
-    : BABYLON.Vector3.TransformCoordinates(v3(...HITCH), boat.root.computeWorldMatrix(true)));
+  const corner = () => (boat === arte ? HITCH.arte : HITCH.dourado);
+  /** O sítio dela a reboque: atrás do canto da popa, para o lado de fora. */
+  const berthOf = (cuba) => {
+    const [side, , ahead] = corner();
+    const from = seenFrom(boat, cuba.side * side, ahead);
+    return seenFrom({ position: from, heading: cuba.trail }, cuba.side * (APART - side), -GAP - cuba.half);
+  };
+  /** Onde está, vista do barco que a leva: { side, ahead }. */
+  const fromBoat = ({ x, z }) => {
+    const [dx, dz, sin, cos] = [x - boat.position.x, z - boat.position.z, Math.sin(boat.heading), Math.cos(boat.heading)];
+    return { side: dx * cos - dz * sin, ahead: dx * sin + dz * cos };
+  };
 
   function enter(cuba, state) {
     cuba.state = state;
@@ -62,15 +79,13 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     if (state !== 'tow' && state !== 'berth') cuba.rope.show(false);
   }
 
-  /** Atrás de quem as leva, a direito. */
+  /** Já no lugar delas, uma de cada lado. */
   function line() {
-    let ahead = HITCH[2];
-    train.forEach((cuba, place) => {
-      ahead -= LINE[place] + cuba.half;
-      Object.assign(cuba, seenFrom(boat, 0.5, ahead), { heading: boat.heading, line: LINE[place] });
-      ahead -= cuba.half;
+    for (const cuba of train) {
+      cuba.trail = boat.heading;
+      Object.assign(cuba, berthOf(cuba), { heading: boat.heading, tied: true });
       float(cuba);
-    });
+    }
   }
 
   function beach(cuba) {
@@ -83,43 +98,63 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     cuba.root.rotation.set(Math.atan2(at(-1.4) - at(1.4), 2.8), heading, 0.07);
   }
 
-  /** Volta para o reboque, atrás das que já lá vão. */
+  /** Volta para o reboque, para o lado que está livre. */
   function join(cuba) {
     if (!train.length) boat = dourado.escorting ? dourado : arte;
     enter(cuba, 'tow');
+    if (train.length) cuba.side = -train[0].side;
+    else cuba.side = fromBoat(cuba).side < 0 ? -1 : 1;
     train.push(cuba);
-    const hitch = hitchOf(train.length - 1);
-    cuba.line = Math.max(LINE[train.length - 1], Math.hypot(hitch.x - cuba.x, hitch.z - cuba.z) - cuba.half);
+    Object.assign(cuba, { tied: false, trail: boat.heading });
     cuba.rope.show(true);
   }
 
   /** O dourado foi-se embora: a arte fica com as que ele levava. */
   function handOver() {
     boat = arte;
-    if (!train.length) return;
-    const hitch = hitchOf(0);
-    train[0].line = Math.max(LINE[0], Math.hypot(hitch.x - train[0].x, hitch.z - train[0].z) - train[0].half);
+    for (const cuba of train) Object.assign(cuba, { tied: false, trail: arte.heading });
   }
 
-  /** O cabo puxa-as; com folga, ficam a cair devagar para trás de quem as leva. */
-  function follow(cuba, place, dt) {
-    const hitch = hitchOf(place);
-    const lead = place ? train[place - 1].heading : boat.heading;
-    cuba.line = Math.max(LINE[place], cuba.line - REEL * dt);
-    const reach = cuba.line + cuba.half;
-    const behind = { x: hitch.x - Math.sin(lead) * reach, z: hitch.z - Math.cos(lead) * reach };
-    const [bx, bz] = [behind.x - cuba.x, behind.z - cuba.z];
-    const off = Math.hypot(bx, bz);
-    const ease = Math.min(0.35, off * 0.2) * dt / Math.max(0.01, off);
-    cuba.x += bx * ease;
-    cuba.z += bz * ease;
-    const [dx, dz] = [hitch.x - cuba.x, hitch.z - cuba.z];
-    const far = Math.max(0.01, Math.hypot(dx, dz));
-    const near = cuba.half + 0.9;
-    const wanted = Math.max(near, Math.min(reach, far));
-    cuba.x = hitch.x - (dx / far) * wanted;
-    cuba.z = hitch.z - (dz / far) * wanted;
-    cuba.heading += wrap(Math.atan2(dx, dz) - cuba.heading) * (1 - Math.exp(-2.5 * dt));
+  /** Por onde passa até ao lugar dela: nunca por cima do barco nem da outra. */
+  function wayTo(cuba) {
+    const { side, ahead } = fromBoat(cuba);
+    const back = corner()[2] - GAP - cuba.half;
+    const way = side < 0 ? -1 : 1;
+    if (ahead > back + 1.5) {
+      if (Math.abs(side) < CLEAR) return seenFrom(boat, way * (CLEAR + 1.2), ahead);
+      return way === cuba.side ? seenFrom(boat, way * (CLEAR + 0.4), back) : seenFrom(boat, way * 5, back - 4); // para o outro lado, por fora da outra
+    }
+    if (side * cuba.side >= 0.8) return berthOf(cuba);
+    return ahead > back - 4 ? seenFrom(boat, side, back - 6) : seenFrom(boat, cuba.side * APART, back - 6);
+  }
+
+  /** A reboque. moved: m que o barco andou nesta imagem. */
+  function follow(cuba, moved, dt) {
+    const late = wrap(cuba.trail - boat.heading) * Math.exp(-SWAY[0] * dt);
+    cuba.trail = boat.heading + Math.max(-SWAY[1], Math.min(SWAY[1], late));
+    const to = cuba.tied ? berthOf(cuba) : wayTo(cuba);
+    const [dx, dz] = [to.x - cuba.x, to.z - cuba.z];
+    const far = Math.hypot(dx, dz);
+    const step = REEL * dt + moved;
+    if (cuba.tied || far <= step) {
+      const berth = berthOf(cuba);
+      cuba.tied ||= Math.hypot(berth.x - cuba.x, berth.z - cuba.z) <= step;
+      Object.assign(cuba, to);
+    } else {
+      cuba.x += (dx / far) * step;
+      cuba.z += (dz / far) * step;
+    }
+    const aim = cuba.tied || far < 0.5 ? cuba.trail : Math.atan2(dx, dz);
+    cuba.heading += wrap(aim - cuba.heading) * (1 - Math.exp(-3 * dt));
+  }
+
+  /** Na boia, o material das duas fica na que está presa à arte; a de terra vai vazia, para levar os homens. */
+  function share(cuba, night) {
+    const parked = cuba.state === 'shore' || cuba.state === 'berth' || cuba.state === 'ferry';
+    const sets = night ? (parked ? 2 * cuba.index : 1) : 0;
+    if (sets === cuba.sets) return;
+    cuba.sets = sets;
+    cuba.rig(sets);
   }
 
   /** À ginga até este sítio. Devolve true quando lá está. */
@@ -133,7 +168,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     }
     const turn = wrap(Math.atan2(dx, dz) - cuba.heading);
     cuba.heading += Math.max(-TURN * dt, Math.min(TURN * dt, turn));
-    const speed = PACE * weighCuba(rigged).pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
+    const speed = PACE * weighCuba(cuba.sets).pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
     cuba.x += Math.sin(cuba.heading) * speed * dt;
     cuba.z += Math.cos(cuba.heading) * speed * dt;
     cuba.stroke += dt * 4.4;
@@ -189,7 +224,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
 
   function float(cuba) {
     const [sin, cos] = [Math.sin(cuba.heading), Math.cos(cuba.heading)];
-    const sink = weighCuba(rigged, cuba.load).sink;
+    const sink = weighCuba(cuba.sets, cuba.load).sink;
     const at = (side, ahead) => {
       const [x, z] = [cuba.x + side * cos + ahead * sin, cuba.z - side * sin + ahead * cos];
       const water = ocean.heightAt(x, z);
@@ -201,7 +236,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   }
 
   for (const cuba of cubas) {
-    cuba.rig(false);
+    cuba.rig(0);
     beach(cuba);
   }
   return {
@@ -230,11 +265,12 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       enter(cubas[0], 'ferry');
       return cubas[0];
     },
-    /** Já com todos embarcados, a de terra fica atrás da outra, presa à arte. */
+    /** Já com todos embarcados, a de terra fica do outro lado da arte, presa a ela. */
     gather() {
       boat = arte;
       train = [cubas[1], cubas[0]];
       for (const cuba of train) {
+        cuba.side = cuba.index ? -1 : 1;
         enter(cuba, 'berth');
         cuba.rope.show(true);
       }
@@ -255,10 +291,9 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       dark = isDark;
       if (boat === dourado && !dourado.escorting) handOver();
       time += dt;
-      if (rigged !== night) {
-        rigged = night;
-        for (const cuba of cubas) cuba.rig(night);
-      }
+      const moved = puller === boat ? Math.hypot(boat.position.x - at.x, boat.position.z - at.z) : 0;
+      puller = boat;
+      Object.assign(at, { x: boat.position.x, z: boat.position.z });
       const jumped = Math.hypot(arte.position.x - last.x, arte.position.z - last.z) > JUMP;
       Object.assign(last, { x: arte.position.x, z: arte.position.z });
       if (moored) {
@@ -267,6 +302,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
         if (second.state !== 'berth') {
           boat = arte;
           train = [second];
+          second.side = -1;
           enter(second, 'berth');
           second.rope.show(true);
           line();
@@ -274,6 +310,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       } else if (cubas.some(({ state }) => state === 'shore' || state === 'berth')) {
         // A arte saiu da boia: já as leva a reboque.
         for (const cuba of cubas) {
+          cuba.side = cuba.index ? -1 : 1;
           enter(cuba, 'tow');
           cuba.rope.show(true);
         }
@@ -292,6 +329,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
         }
       }
       for (const cuba of cubas) {
+        share(cuba, night);
         cuba.time += dt;
         if (lance === 'open' && enclosed.includes(cuba)) { // dentro do cerco, vai com a corrente, como o peixe
           cuba.x += ocean.current.x * dt;
@@ -304,7 +342,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
         else if (cuba.state === 'back') goBack(cuba, dt);
         else if (cuba.state === 'aside') standBy(cuba, lance, dt);
       }
-      train.forEach((cuba, place) => follow(cuba, place, dt));
+      for (const cuba of train) follow(cuba, moved, dt);
       for (const cuba of cubas) {
         if (cuba.state !== 'shore') float(cuba);
         block(cuba);
@@ -313,11 +351,12 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
         cuba.lamps.update(lit, eye);
         ocean.setLamp(cuba.index, cuba.x, cuba.z, lit ? 1 : 0);
       }
-      train.forEach((cuba, place) => {
+      const [side, up, ahead] = corner();
+      for (const cuba of train) {
         const bow = BABYLON.Vector3.TransformCoordinates(cuba.bow, cuba.root.computeWorldMatrix(true));
-        const hitch = hitchOf(place);
-        cuba.rope.draw(hang(hitch, bow, Math.max(cuba.line, BABYLON.Vector3.Distance(hitch, bow)) * 1.03, ocean.heightAt));
-      });
+        const hitch = BABYLON.Vector3.TransformCoordinates(v3(cuba.side * side, up, ahead), boat.root.computeWorldMatrix(true));
+        cuba.rope.draw(hang(hitch, bow, BABYLON.Vector3.Distance(hitch, bow) * SLACK, ocean.heightAt));
+      }
     },
   };
 }
