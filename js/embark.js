@@ -12,7 +12,8 @@ const OUTFITS = ['orange', 'bibBlue', 'blue', 'bibOrange', 'orange'];
 const HATS = ['#e9e3d2', '#d9a322', '#2f8f4a', '#b3261e', '#22242a'];
 // Nas medidas da cuba: x e z de cada homem a empurrar e, depois, a bordo. O primeiro é o lancheiro.
 const PUSHING = [[-0.98, -0.75], [0.98, -0.75], [-1.02, 0.1], [1.02, 0.1], [0.98, 0.95]];
-const ABOARD = [[-0.24, 0.12], [0.24, -0.08], [-0.24, -0.48], [0.24, -0.66], [0.0, 1.44]];
+// O lancheiro ao meio do banco e os outros nas bordas, dois de cada lado, para ela ir direita.
+const ABOARD = [['bench', 0], [-0.59, -0.12], [0.59, -0.12], [-0.59, -0.64], [0.59, -0.64]];
 
 const SCENES = {
   push: { seconds: 4.5, words: 'Os homens empurram a cuba para a água.' },
@@ -68,23 +69,24 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
     men.forEach((man, i) => {
       const [x, z] = PUSHING[i];
       const at = seenFrom({ position: cuba, heading: cuba.heading }, x, z);
+      man.sit(false);
       man.walk(run > 0.05 && run < reach - 0.3 ? run + i * 0.17 : null);
       const hands = [0.12, 0.5].map((on) => BABYLON.Vector3.TransformCoordinates(v3(Math.sign(x) * 0.6, 0.66, z + on), matrix));
       place(man, { ...at, y: groundAt(at.x, at.z) }, cuba.heading - Math.sign(x) * 0.35, x < 0 ? hands.reverse() : hands, 0.3);
     });
   }
 
-  /** De pé na cuba, com as mãos caídas. from: o primeiro que ainda lá vai. */
+  /** Sentados na cuba, virados para dentro. from: o primeiro que ainda lá vai. */
   function drawAboard(from) {
     const matrix = cuba.root.computeWorldMatrix(true);
     men.forEach((man, i) => {
       if (i < from) return hide(man);
+      const { bench, benchZ, rail } = cuba.seats;
       const [x, z] = ABOARD[i];
-      const turn = cuba.heading + [0.3, -0.4, 0.15, -0.2, 0.05][i];
-      const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
-      const feet = BABYLON.Vector3.TransformCoordinates(v3(x, cuba.floorAt(z), z), matrix);
-      man.walk(null);
-      place(man, feet, turn, [-0.27, 0.27].map((side) => v3(feet.x + side * cos + 0.1 * sin, feet.y + 0.84, feet.z + 0.1 * cos - side * sin)), 0.03);
+      const [at, turn] = x === 'bench' ? [v3(z, bench, benchZ), Math.PI] : [v3(x, rail, z), x < 0 ? Math.PI / 2 : -Math.PI / 2];
+      const seat = BABYLON.Vector3.TransformCoordinates(at, matrix);
+      man.holder.scaling.setAll(1);
+      man.rest(seat.x, seat.y, seat.z, cuba.heading + turn);
     });
   }
 

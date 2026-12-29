@@ -267,7 +267,7 @@ function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hanging, st
 /**
  * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
  * walks: também anda, com walk(). wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
- * a dobrar e a rodar o corpo só o preciso.
+ * a dobrar e a rodar o corpo só o preciso. rest(x, y, z, rumo) senta-o a esta altura, com as mãos nos joelhos.
  */
 export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {}, walks = false }) {
   const HIP = 0.9; // das solas às ancas, com os joelhos um pouco dobrados
@@ -313,6 +313,13 @@ export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear =
       sitting = on;
       person.legs.scaling.setAll(on ? 0 : 1);
       seatedLegs.scaling.setAll(on ? 1 : 0);
+      for (const legs of strides) legs.scaling.setAll(0);
+    },
+    rest(x, y, z, angle) {
+      this.sit(true);
+      this.face(angle);
+      this.stand(x, y, z);
+      person.pose([0.12, 0, 0], [-0.12, 0.12].map((side) => v3(side, 0.07, 0.36)));
     },
     reach(left, right, lean = 0) {
       const hands = [local(left), local(right)];

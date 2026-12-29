@@ -184,7 +184,7 @@
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
 - **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
-  - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. Dura cerca de 25 s e PASSAR salta-a.
+  - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. O lancheiro vai no banco e os outros nas bordas, dois de cada lado. Dura cerca de 25 s e PASSAR salta-a.
   - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras dos motores são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
@@ -204,6 +204,7 @@
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
+  - **Os dois homens:** a reboque vão sentados no banco, lado a lado. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
   - **A reboque, nunca em fila:** uma de cada lado, à esquerda e à direita, um pouco atrás da popa, cada uma com o seu cabo, em folga.
   - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em 💡 LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
   - **Longe uma da outra:** largam-se uma de cada vez, em 💡 LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
@@ -284,12 +285,12 @@
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
-- **Dourado, 4 pessoas:** o lancheiro, 2 no salabardo e 1 com a pá. Os três trabalham de pé, no meio do peixe.
+- **Dourado, 4 pessoas:** o lancheiro, 2 no salabardo e 1 com a pá. Os três trabalham de pé, no meio do peixe; em viagem vão sentados nos dois bancos, com o salabardo deitado ao lado.
   - **A levantar da cova:** puxam os dois juntos no cabo do salabardo, porque o arco pesa.
   - **No despejo:** só um vira o aro no monte; o outro segura o cabo.
   - **Pá:** entre despejos, espalha o cocuruto que o salabardo deixou.
-- **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se.
-  - **Rede (6 a 8):** um de pé na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
+- **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se todos, menos o guincheiro. **Peso equilibrado (feito, em todos os barcos):** uns nos bancos ou nas divisões e outros nas bordas, dos dois lados.
+  - **Rede (6 a 8):** um na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
   - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com as mãos nas alavancas.
   - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.

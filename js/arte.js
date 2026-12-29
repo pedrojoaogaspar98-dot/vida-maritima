@@ -21,7 +21,7 @@ const BOW_WALL_Z = 0.75;
 // Fim do piso da ponta da proa; daqui à divisão fica o espaço aberto do peixe.
 const BOW_DECK_Z = 1.55;
 // Topo da divisão e do piso da proa: a madeira do guincho assenta direta nos dois.
-const BEARING_Y = BOW_STRUCTURE_Y + 0.065;
+export const BOW_BEARING_Y = BOW_STRUCTURE_Y + 0.065;
 
 // Onde a proa começa a subir: a 70% do comprimento.
 export const RISE_Z = 1.59;
@@ -146,7 +146,7 @@ function findSection(z) {
 
 /** Altura do piso da ponta da proa: raso debaixo do guincho e do poste, e daí a subir com a borda. */
 export function bowDeckY(z) {
-  return Math.max(BEARING_Y, closestSection(z).rail - 0.2);
+  return Math.max(BOW_BEARING_Y, closestSection(z).rail - 0.2);
 }
 
 /* ---------- Texturas ---------- */
@@ -749,7 +749,7 @@ function buildChain(shop, mats, from, to) {
 export const mirror = (p) => new BABYLON.Vector3(-p.x, p.y, p.z);
 /** Onde ficam presas as pontas da rede: junto ao guincho e na divisão da popa. */
 export const NET_HOLDS = [
-  { x: 0.44, y: BEARING_Y + 0.07, z: BOW_WALL_Z - 0.19 },
+  { x: 0.44, y: BOW_BEARING_Y + 0.07, z: BOW_WALL_Z - 0.19 },
   { x: 0.34, y: STRUCTURE_Y + 0.085, z: STERN_WALL_Z + 0.06 },
 ];
 
@@ -867,7 +867,7 @@ function buildBow(shop, mats) {
 
 // Guincho: na proa, lateral direita, encostado à curva da borda. As peças são
 // desenhadas à volta da origem e colocadas aqui.
-const WINCH = { x: 0.71, y: BEARING_Y + 0.038, z: 1.6, turn: -0.18, scale: 0.7, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
+const WINCH = { x: 0.71, y: BOW_BEARING_Y + 0.038, z: 1.6, turn: -0.18, scale: 0.7, axis: 0.3, drumZ: -0.45, headZ: -1.04 };
 
 /** Madeiras do guincho: assentam diretas na divisão da proa e no piso da ponta, sem pernas. */
 function buildWinchFrame(shop, mats) {

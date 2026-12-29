@@ -1,7 +1,7 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
+import { BOW_BEARING_Y, FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
@@ -51,7 +51,10 @@ const handOver = (a, b, t) => {
 function createFront() {
   const gun = portRail(0);
   const bar = gunBar(0.2);
-  const rest = () => [standing(-0.5, FLOOR_Y, 0.25, -0.25), standing(0.74, FLOOR_Y, 0.22, 0.1)];
+  const stand = () => [standing(-0.5, FLOOR_Y, 0.25, -0.25), standing(0.74, FLOOR_Y, 0.22, 0.1)];
+  // De folga, um em cada borda.
+  const [port, starboard] = [portRail(-0.5), portRail(0.02)];
+  const rest = () => [seated(port.x + 0.02, port.y, -0.5, Math.PI / 2), seated(-starboard.x - 0.02, starboard.y, 0.02, -Math.PI / 2)];
   const alongRail = (z) => portRail(z).add(v3(0.04, 0.09, 0));
   const line = (t) => [
     { x: -0.55, z: 0.32, turn: -0.75, lean: 0.12, ...handOver(v3(gun.x + 0.15, gun.y + 0.1, 0.08), v3(-0.62, 1.32, 0.78), t) },
@@ -59,8 +62,8 @@ function createFront() {
   ];
   return {
     rest,
-    mast: rest,
-    set: rest,
+    mast: stand,
+    set: stand,
     /** Puxam o pano para dentro: um pela tralha do chumbo, o outro leva as boias para a popa. */
     haul: (t) => [
       { x: -0.4, z: 0.1, turn: -2.5, lean: 0.25 + 0.1 * Math.sin(t * 5), ...handOver(v3(-1.02, 1.34, EXIT + 0.42), v3(-0.45, 1.08, EXIT + 0.4), t) },
@@ -111,6 +114,7 @@ function secondRings(task, t) {
   if (task === 'haul') return stand(-0.92, 0.32, -2.95, v3(-1.12, 1.38, -0.18), v3(-0.92, 1.18, -0.1));
   if (task === 'purse') return stand(-0.82, -0.05, -1.75, v3(-1.25, 1.46, -0.02), v3(-0.95, 1.46, 0.04));
   if (task === 'line' || task === 'coil') return stand(-0.12, 0.5, -0.3, v3(-0.4, 1.28, 0.72), v3(-0.2, 1.34, 0.98));
+  if (task === 'rest') return seated(-0.4, BOW_BEARING_Y, 0.75, Math.PI); // na divisão da proa
   return standing(0.1, FLOOR_Y, 0.48, -0.1);
 }
 

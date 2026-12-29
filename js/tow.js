@@ -70,9 +70,13 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     return { side: dx * cos - dz * sin, ahead: dx * sin + dz * cos };
   };
 
+  /** Os homens dela, conforme o que ela anda a fazer. */
+  const posture = (cuba) => cuba.pose(cuba.state === 'tow' || cuba.state === 'post' || cuba.state === 'ferry' ? cuba.state : 'row');
+
   function enter(cuba, state) {
     cuba.state = state;
     cuba.time = cuba.leg = 0;
+    posture(cuba);
     if (state !== 'tow' && state !== 'berth') train = train.filter((other) => other !== cuba);
     if (state === 'shore' || state === 'berth' || state === 'tow' || state === 'post') cuba.scull(null);
     cuba.man(state !== 'shore' && state !== 'berth');
@@ -155,6 +159,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     if (sets === cuba.sets) return;
     cuba.sets = sets;
     cuba.rig(sets);
+    posture(cuba);
   }
 
   /** À ginga até este sítio. Devolve true quando lá está. */

@@ -8,6 +8,9 @@ import { DUMP } from './pile.js';
 export const DUMP_AT = 0.74;   // parte da volta em que o peixe cai no monte
 const POLE = 2.9;              // m do cabo do salabardo
 const HOOP = 0.32;             // m, raio do arco
+// Em viagem vão sentados, dois no banco do meio e um no da proa, com o salabardo deitado em cima dos bancos.
+const SEATS = [[-0.4, 1.15, -0.5], [0.22, 1.15, -0.5], [0.1, 1.2, 1.1]];
+const LAID = [-0.84, 1.26, 1.65];
 const RAIL = { x: 1.36, y: 1.27 }; // o cabo corre por cima da borda
 const MEN = { x: 0.27, z: [DUMP.z - 0.4, DUMP.z + 0.4] };
 const DEEP = [0.2, 0.5];       // m: quanto se enterram no peixe e até onde sobem com ele
@@ -83,10 +86,24 @@ export function createUnloaders(scene, parent, size, pile) {
     ...aft.meshes, ...fore.meshes, ...digger.meshes, ...scoop.meshes, scoop.pole.mesh, shaft.mesh, blade,
   ];
   let time = 0;
+  let up = 0;       // 0: sentados, em viagem; 1: de pé, no trabalho
   let out = 0;      // 0: salabardo metido dentro; 1: pronto a trabalhar
   let dig = 0;      // golpe da pá
   let busy = 0;     // quanto o homem da pá está a trabalhar
   let place = -1.4; // z do homem da pá
+
+  /** De pé neste sítio ou, em viagem, sentado no seu lugar. Devolve true se está de pé. */
+  function settle(man, i, x, y, z) {
+    const standing = up > 0.5;
+    const [sx, sy, sz] = SEATS[i];
+    const k = smooth(up);
+    if (standing) {
+      man.sit(false);
+      man.face(i === 2 ? 0 : Math.PI / 2);
+      man.stand(x + (sx - x) * (1 - k), y, z + (sz - z) * (1 - k));
+    } else man.rest(sx + (x - sx) * k, sy, sz + (z - sz) * k, Math.PI);
+    return standing;
+  }
 
   /** Pés em cima do fundo ou metidos no peixe. */
   const footing = (x, z) => Math.max(HOLD_Y, Math.min(DEEP[1], pile.topAt(x, z) - DEEP[0]));
@@ -112,6 +129,10 @@ export function createUnloaders(scene, parent, size, pile) {
     const leaning = v3(RAIL.x, RAIL.y, DUMP.z).subtract(at);
     if (at.x < RAIL.x + 0.2) leaning.set(-1, 0.1, 0);
     const along = BABYLON.Vector3.Lerp(leaning.normalize(), v3(-0.86, k > 0 ? 0.5 : 0.02, 0).normalize(), smooth(inside)).normalize();
+    if (up < 1) {
+      at = BABYLON.Vector3.Lerp(v3(...LAID), at, smooth(up));
+      along.copyFrom(BABYLON.Vector3.Lerp(v3(0, -0.01, -1), along, smooth(up)).normalize());
+    }
     return { at, along };
   }
 
@@ -133,8 +154,8 @@ export function createUnloaders(scene, parent, size, pile) {
     const effort = between(k, 0.24, 0.32) * (1 - between(k, 0.5, 0.6));
     const heave = effort * (0.03 * Math.sin(time * 9));
     const lean = 0.12 - 0.3 * effort + heave;
-    aft.stand(MEN.x, footing(MEN.x, MEN.z[0]), MEN.z[0]);
-    fore.stand(MEN.x, footing(MEN.x, MEN.z[1]), MEN.z[1]);
+    const working = [aft, fore].map((man, i) => settle(man, i, MEN.x, footing(MEN.x, MEN.z[i]), MEN.z[i]));
+    if (!working[0]) return;
     aft.reach(grip(MEN.z[0], 0.02), grip(MEN.z[0], 0.3), lean);
     const turning = between(k, 0.58, 0.65) * (1 - between(k, 0.88, 0.96));
     const rim = (side) => at.add(v3(0.55 * HOOP * side, Math.sin(tip * 2.3) * HOOP * 0.8, Math.cos(tip * 2.3) * HOOP * 0.8));
@@ -151,7 +172,7 @@ export function createUnloaders(scene, parent, size, pile) {
     place += (Math.max(-2.35, Math.min(-1.25, pile.aft - 0.35)) - place) * (1 - Math.exp(-dt));
     const [x, z] = [-0.3, place];
     const foot = footing(x, z);
-    digger.stand(x, foot, z);
+    const working = settle(digger, 2, x, foot, z);
     const swing = dig % 1;
     const push = between(swing, 0, 0.35) - between(swing, 0.45, 0.8); // vai à frente e puxa
     const lift = between(swing, 0.72, 0.84) * (1 - between(swing, 0.86, 1));
@@ -163,7 +184,7 @@ export function createUnloaders(scene, parent, size, pile) {
     shaft.aim(tipAt, along);
     blade.position.copyFrom(tipAt.subtract(along.scale(0.1)));
     BABYLON.Quaternion.FromUnitVectorsToRef(BABYLON.Vector3.UpReadOnly, along, blade.rotationQuaternion);
-    digger.reach(tipAt.add(along.scale(1.32)), tipAt.add(along.scale(0.86)), 0.1 + 0.2 * busy);
+    if (working) digger.reach(tipAt.add(along.scale(1.32)), tipAt.add(along.scale(0.86)), 0.1 + 0.2 * busy);
   }
 
   return {
@@ -175,6 +196,8 @@ export function createUnloaders(scene, parent, size, pile) {
     /** k: volta do salabardo, de 0 a 1; cova: o meio dela, nas medidas do barco; ready: encostado à arte. */
     update(dt, k, cova, ready) {
       time += dt;
+      const wanted = ready || cova || pile.bump > 0.02 ? 1 : 0;
+      up = Math.max(0, Math.min(1, up + (wanted ? 1 : -1) * dt * 1.2));
       out += ((ready ? 1 : 0) - out) * (1 - Math.exp(-1.5 * dt));
       drawScoop(cova ? k : 0, cova);
       drawShovel(dt, k);

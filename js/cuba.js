@@ -133,28 +133,54 @@ export function createCuba(scene, index) {
   const rower = createWorker(scene, frame, ['bibBlue', 'orange'][index], { turn: PI, wear: { simple: true, hat: ['#d9a322', '#2f8f4a'][index] } });
   const lighter = createWorker(scene, frame, ['bibOrange', 'blue'][index], { turn: 0, wear: { simple: true } });
   const men = fuseParts(scene, `cuba-men-${index}`, [...rower.meshes, ...lighter.meshes], root);
-  lighter.stand(0.02, floor, 0.8);
-  lighter.face(-0.35);
-  rower.stand(0.13, deck, -1.28);
-  rower.face(PI + 0.25);
+  const everyone = rower.meshes.length + lighter.meshes.length;
+  const seats = { bench: (BENCH.y + 0.03) * CUBA_SCALE, benchZ: BENCH.z * CUBA_SCALE, rail }; // m: onde se sentam
+
+  /** O chateiro de pé no piso da popa, com o remo. */
+  function standUp() {
+    rower.sit(false);
+    rower.stand(0.13, deck, -1.28);
+    rower.face(PI + 0.25);
+  }
 
   let drawn = '';
+  let mode = '';
+  let lit = false; // leva as suas luzes
   return {
     root,
     lamps,
     half: 2.05, // m, da ponta ao meio
     /** Olhal do cabo de reboque, à proa. */
     bow: v3(0, 0.61, 1.65),
-    /** Altura do que há debaixo dos pés, em z, dentro da cuba. */
-    floorAt: (z) => (z < DECKS.stern[1] * CUBA_SCALE || z > DECKS.bow[0] * CUBA_SCALE ? deck : floor),
     /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. */
     rig(sets) {
       const on = sets > 0;
       rig.setEnabled(on);
       spare.setEnabled(sets > 1);
-      if (on) lighter.reach(v3(-0.3, floor + 0.95, 1.12), v3(0.1, floor + 0.95, 1.24), 0.12);
-      else lighter.reach(v3(-0.26, floor + 0.72, 0.98), v3(0.3, floor + 0.72, 1.08), 0.04); // de folga
-      men.sync(rower.meshes.length, rower.meshes.length + lighter.meshes.length);
+      lit = on;
+    },
+    seats,
+    /**
+     * Onde vai cada um dos dois, com o peso ao meio. 'tow': a reboque, os dois no banco, lado a lado. 'post': fixa, um no banco
+     * e o outro nas luzes. 'row': o chateiro à ginga e o outro no banco. 'ferry': o outro na ponta da proa, a dar lugar.
+     */
+    pose(next) {
+      const working = next === 'post' && lit;
+      const key = `${next}${working}`;
+      if (key === mode) return;
+      mode = key;
+      drawn = '';
+      if (next === 'tow' || next === 'post') rower.rest(-0.23, seats.bench, seats.benchZ, 0.5);
+      else standUp();
+      if (working) {
+        lighter.sit(false);
+        lighter.stand(0.22, floor, 0.84);
+        lighter.face(0.1);
+        lighter.reach(v3(0.02, floor + 0.95, 1.18), v3(0.36, floor + 0.95, 1.16), 0.12);
+      } else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);
+      else if (next === 'row') lighter.rest(0, seats.bench, seats.benchZ, 0);
+      else lighter.rest(0.23, seats.bench, seats.benchZ, -0.5);
+      men.sync(0, everyone);
     },
     /** Os homens só lá estão no mar. */
     man(on) { men.mesh.setEnabled(on); },
@@ -167,6 +193,7 @@ export function createCuba(scene, index) {
       const twist = stroke === null ? 0 : 0.7 * Math.cos(stroke);
       oar.rotation.set(stroke === null ? 0.02 : -DIP, swing, twist);
       const hand = (along) => BABYLON.Vector3.TransformCoordinates(v3(0, 0, along), BABYLON.Matrix.RotationYawPitchRoll(swing, oar.rotation.x, 0)).add(v3(...NOTCH));
+      if (stroke === null && /^(tow|post)/.test(mode)) return; // sentado
       if (stroke === null) rower.reach(v3(0.4, deck + 0.8, -1.38), v3(-0.14, deck + 0.8, -1.42), 0.04); // de folga
       else rower.reach(hand(0.8), hand(0.54), 0.1);
       men.sync(0, rower.meshes.length);
