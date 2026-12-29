@@ -80,6 +80,10 @@
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
   - **Rede:** 334 m por 26 de altura, com 39 argolas. O cerco tem 50 m de raio; nunca pode passar dos 53, porque a rede não chega. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
+  - **Serrador (feito, `js/serrador.js`):** cabo de **12 braças** (26,4 m), cor de corda, que a tripulação deixa amarrado à borda de **estibordo**, junto à popa. Prende a ponta final da rede e passa por trás da popa, longe da hélice. Trabalha sozinho: o jogador não o prende nem confirma nada.
+    - **Estados:** `em_espera` enquanto há rede no convés; `ativo_sob_tensao` quando ela sai toda; alivia aos poucos no fecho e na alagem; no fim volta a `em_espera`.
+    - **Solta-se só com o cerco aberto e o cabo esticado:** depressa de mais, com corrente forte ou muito tempo assim. Avisa antes, e abrandar dá-lhe folga.
+    - **Solto:** a ponta fica à deriva, sai 0,6% do peixe por segundo e o jogador escolhe: RECUPERAR PONTA (arte a menos de 8 m e quase parada, a governar para os dois lados) ou ABANDONAR LANÇO (dois toques, sem estragar a rede).
   - **Pegar a boia (feito, `js/pickup.js`):** o botão PEGAR BOIA está à mão desde meio da volta; só resulta a menos de 9 m da boia ou do cabo. O homem da popa (um dos da rede, a bombordo) apanha-a à mão e o guincho puxa o cabo.
     - **Pode escapar:** 5 a 35% com a arte quase parada, conforme o mar e a corrente; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
     - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.
@@ -271,6 +275,7 @@
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
 - `js/sonar.js`: ecrã da sonda e quando ela marca peixe
+- `js/serrador.js`: o serrador: cabo a estibordo que segura a ponta final da rede, esforço e quando se solta
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
 - `js/current.js`: vento do dia e corrente de cada sítio do mar
 - `js/closing.js`: erro de fecho: cabo da boia (10 braças), quanto as pontas se afastam e o peixe que sai

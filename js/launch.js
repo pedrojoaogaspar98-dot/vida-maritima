@@ -15,6 +15,7 @@ import { createRingman } from './ringman.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
+import { createSerrador } from './serrador.js';
 
 const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sobra alguma para a corrente
 const TIGHTEST = 1 / 14;       // 1/m, curva mais apertada
@@ -35,6 +36,10 @@ const JOLTS = [0, 1.4, 0.1, 0.9]; // saída aos soluços, com o monte atravessad
 const SNAG_AT = 0.12;          // parte da artinida que já entrou quando se dá pela rede engatada
 const UNSNAG_LEAK = 0.08;      // parte do peixe que sai enquanto se solta
 const ROCK_TEAR = 0.35;        // risco de a pedra rasgar o pano, mesmo safando
+const GAP_LEAK = 0.0004;       // parte do peixe que sai por segundo, por cada metro de cerco aberto com a rede toda fora
+const WIDEST = 60;             // m: daqui para cima já não sai mais depressa
+const LOOSE_LEAK = 0.006;      // parte do peixe que sai por segundo com a ponta da rede à deriva
+const FREE_LIMIT = 0.4;        // força do motor para ir buscar essa ponta
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
 
@@ -53,6 +58,7 @@ function saveCount(count) {
 export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
+  const serrador = createSerrador(scene, boat, ocean, seine);
   const plan = createPlan();
   const mishaps = createMishaps();
   const pickup = createPickup();
@@ -85,6 +91,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let leaked = 0;
   let towed = 0;
   let starboard = 0;    // s a pedir curva para estibordo
+  let free = false;     // o serrador soltou-se: com a rede toda fora, a arte governa-se à vontade até ao fim da volta
+  let adrift = 0;       // parte do peixe que saiu com a ponta à deriva
+  let sure = 0;         // s em que um segundo toque confirma o abandono
   let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { rock }
   let onRock = false;   // foi pedra que a prendeu
   let winchBroken = false;
@@ -98,12 +107,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   action.addEventListener('click', () => {
     if (stage === 'off') mark();
     else if (stage === 'safa') begin();
-    else if (stage === 'set') grab();
+    else if (stage === 'set') { if (serrador.loose) recover(); else grab(); }
     else if (stage === 'purse') { if (nearly() && !mishaps.active) finish(); }
     else if (stage === 'done') handOver();
     else reset();
   });
-  recall.addEventListener('click', () => { if (stage === 'safa') giveUp(); });
+  recall.addEventListener('click', () => {
+    if (stage === 'safa') giveUp();
+    else if (stage === 'set' && serrador.loose) abandon();
+  });
   clearButton.addEventListener('click', () => {
     if (stage !== 'set' && stage !== 'purse') return;
     if (mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean))) mishaps.clear();
@@ -140,7 +152,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     time = lap = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
     holds = faults.netHolds;
-    winchBroken = above = aimed = onRock = false;
+    winchBroken = above = aimed = onRock = free = false;
+    adrift = sure = 0;
+    serrador.reset();
     snag = null;
     pickup.reset();
     enclosed = [];
@@ -186,6 +200,30 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     else tell('A boia está longe', '!', '', 1.2);
   }
 
+  /** A ponta da rede volta a bordo e amarra-se outra vez. Falta acabar a volta. */
+  function recover() {
+    if (!serrador.ready) return;
+    serrador.recover();
+    note(`O serrador soltou-se e foste buscar a ponta da rede: entretanto saiu ${Math.round(adrift * 100)}% do peixe.`);
+    tell('Ponta da rede a bordo!', '✓', 'ok');
+  }
+
+  /** Dois toques: deixa-se o lanço e a tripulação recolhe a rede. */
+  function abandon() {
+    if (sure > 0) return fail('O serrador soltou-se e abandonaste o lanço: a tripulação recolheu a rede.');
+    sure = 3;
+    return undefined;
+  }
+
+  /** O serrador trabalha sozinho: segura a ponta com a rede toda fora e alivia à medida que ela fecha e volta a bordo. */
+  function hold(dt) {
+    const pulled = (seine.pulls[0] + seine.pulls[1]) / 2;
+    const easing = seine.haul > 0 ? 0.2 * clamp(1 - seine.haul / 0.35, 0, 1) : seine.closed ? 1 - 0.4 * seine.heads - 0.4 * pulled : 1;
+    if (!serrador.update(dt, { open: stage === 'set', easing, current, pull: water.speed / STRONGEST })) return;
+    free = true;
+    tell('O serrador soltou-se!', '!', 'bad', 3);
+  }
+
   /** O cerco está fechado: segue-se a alagem. */
   function handOver() {
     stage = 'handed';
@@ -199,6 +237,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'off';
     seine.clear();
     safa.stow();
+    serrador.reset();
+    free = false;
     boat.gear.pay(0);
     boat.winchOn = false;
     boat.order = null;
@@ -244,10 +284,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'off' || stage === 'safa' || stage === 'recall') return given;
     if (stage !== 'set') return { throttle: Math.abs(boat.speed) > 0.15 ? -Math.sign(boat.speed) : 0, steer: 0, limit: 0.4 };
     let { throttle } = given;
+    if (serrador.loose) {
+      if (serrador.near && boat.speed > 1) throttle = -1; // o contramestre pára ao pé da ponta
+      return { throttle, steer: given.steer, limit: FREE_LIMIT };
+    }
     // Perto da boia o contramestre corta o motor.
     if (seine.paid > LENGTH * 0.6 && buoyDistance() < 24 && boat.speed > 2.2) throttle = -1;
     if (homing() && pickup.arrived(buoyDistance())) throttle = -1; // e pára ao pé dela, para não ir para cima da rede
     if (throttle < 0 && boat.speed < 0.15) throttle = 0;
+    if (free) return { throttle, steer: given.steer, limit: FREE_LIMIT };
     return { throttle, steer: 0, curve: -curve(given.steer), limit: LIMIT };
   }
 
@@ -274,7 +319,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
 
     mishaps.check('set', progress, hurry);
-    starboard = input.steer > 0 && curve(1) === 0 ? starboard + dt : 0;
+    starboard = seine.paid < LENGTH && input.steer > 0 && curve(1) === 0 ? starboard + dt : 0;
 
     const toShoal = Math.hypot(shoal.x - boat.position.x, shoal.z - boat.position.z);
     if (toShoal < SCARE * shoal.radius && speed > 3) {
@@ -293,7 +338,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (seine.paid >= LENGTH && distance > HOME) {
       seine.tow = true;
       towed += dt;
-      lose(dt * 0.0012 * distance);
+      lose(dt * GAP_LEAK * Math.min(WIDEST, distance));
+    }
+    if (serrador.loose) {
+      const lost = LOOSE_LEAK * dt;
+      adrift += (1 - adrift) * lost;
+      lose(lost);
+      return undefined;
     }
     if (!homing()) return undefined;
     const result = pickup.update(dt, distance, { sea, current: water.speed / STRONGEST, speed, clumsy: crew.clumsy });
@@ -527,11 +578,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
     if (stage === 'done') return order.say('Cerco fechado', '✓', 'ok');
     if (stage === 'lost') return order.say('Lanço perdido', '✕', 'bad');
+    if (serrador.loose) return order.say('A ponta da rede está à deriva', '!', 'bad');
+    if (serrador.taut) return serrador.giving ? order.say('O serrador está a ceder', '!', 'bad') : order.say('Serrador esticado', '!', 'bad');
     const speed = Math.max(0, boat.speed);
     if (starboard > 0.8) return order.say('A rede só sai por bombordo', '!', 'bad');
     if (speed > HURRY && current.speed > 0.13) return order.say('Corrente forte: o cerco entorta', '!', 'bad');
     if (speed > HURRY) return order.say('A rede sai depressa de mais', '!', 'bad');
-    if (seine.tow) return order.say('Rede toda fora: o cerco está aberto', '!', 'bad');
+    if (seine.tow) return order.say('O cerco está aberto', '!', 'bad');
     if (!runout.held) return order.say('O pano saltou do cunho', '!', 'bad');
     if (runout.slack) return order.say('Rede frouxa junto à popa', '!', 'bad');
     return ringman.counted && speed > 0.5 ? order.say(`Argola ${ringman.counted}!`, '◉', 'ok') : order.quiet();
@@ -572,6 +625,17 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         const [high, shift] = portrait ? [184, 27] : [172, 20];
         return { eye: [c.x - sin * (shift + 22), high, c.z - cos * (shift + 22)], aim: [c.x - sin * shift, 0, c.z - cos * shift] };
       }
+      if (stage === 'set' && (serrador.taut || serrador.loose)) {
+        // Arte e ponta da rede, com o serrador entre as duas.
+        const { tip } = serrador;
+        const away = Math.min(60, Math.hypot(tip.x - position.x, tip.z - position.z));
+        const k = 0.5 * Math.min(1, away / 40);
+        const [x, z] = [position.x + (tip.x - position.x) * k, position.z + (tip.z - position.z) * k];
+        const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+        const back = (portrait ? 26 : 20) + 0.9 * away;
+        const low = 2 + 0.2 * away; // sobem no ecrã, para os botões não taparem a ponta
+        return { eye: [x - sin * back, 18 + 1.2 * away, z - cos * back], aim: [x - sin * low, -3, z - cos * low] };
+      }
       // As argolas a chegar ao bordo veem-se de dentro do cerco.
       if ((stage === 'purse' && seine.pulls[0] + seine.pulls[1] > 1.6) || (stage === 'done' && time < 3)) return portrait ? at(heading + 1.25, 8, 6.5, 1, -1.6) : at(heading + 1.25, 8, 5.5, 1, -0.4);
       if (stage === 'purse') return portrait ? at(heading - 0.95, 12, 15, 3.5, -3) : at(heading - 0.95, 13, 15, 4, -1);
@@ -580,14 +644,21 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     },
 
     update(dt) {
-      if (stage === 'handed') return;
+      if (stage === 'handed') {
+        hold(dt); // na alagem, só alivia
+        return;
+      }
       const troubled = Boolean(mishaps.active) && (stage === 'set' || stage === 'purse');
-      const offer = stage === 'safa' || (stage === 'set' && homing() && !troubled) || (stage === 'purse' && nearly() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
+      const offer = stage === 'safa' || (stage === 'set' && (homing() || serrador.loose) && !troubled) || (stage === 'purse' && nearly() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;
-      action.disabled = (stage === 'safa' && !search.canLaunch(RADIUS)) || (stage === 'set' && !pickup.ready);
+      action.disabled = (stage === 'safa' && !search.canLaunch(RADIUS)) || (stage === 'set' && !(serrador.loose ? serrador.ready : pickup.ready));
       boat.deckhands.grab(stage === 'set' && pickup.trying);
-      recall.hidden = stage !== 'safa';
-      const label = { off: 'SAFA', safa: 'ARREAR REDE', set: 'PEGAR BOIA', purse: 'ALAR JÁ', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
+      const choosing = stage === 'set' && serrador.loose && !troubled;
+      sure = choosing ? Math.max(0, sure - dt) : 0;
+      recall.hidden = stage !== 'safa' && !choosing;
+      const back = !choosing ? 'RECOLHER BOIA' : sure > 0 ? 'ABANDONAR MESMO?' : 'ABANDONAR LANÇO';
+      if (recall.textContent !== back) recall.textContent = back;
+      const label = choosing ? 'RECUPERAR PONTA' : { off: 'SAFA', safa: 'ARREAR REDE', set: 'PEGAR BOIA', purse: 'ALAR JÁ', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;
       if (search.paused) search.sound(stage === 'call' || stage === 'set' || stage === 'purse');
@@ -622,6 +693,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
       seine.update(dt, current);
       safa.update(dt, current, seine.out && !seine.closed ? seine.head : null);
+      hold(dt);
       leaps.update(dt, stage === 'done' ? caught : 0, shoal);
 
       const { active } = mishaps;
@@ -637,7 +709,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         firstPull.lastElementChild.textContent = heads.ready ? 'artinida, 1.ª ponta' : 'cabo da safa';
       }
       speak();
-      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, current, best: BEST });
+      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, current, best: BEST, adrift: serrador.loose ? serrador.tip : null });
     },
   };
 }

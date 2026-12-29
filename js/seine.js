@@ -182,6 +182,19 @@ export function createSeine(scene, ocean) {
     tow: false,        // a rede acabou e a ponta vai a reboque
     /** Cabeça da rede: a ponta que saiu primeiro, presa à boia pelo rabicho. */
     get head() { return nodes[0]; },
+    /** A outra ponta, a última a sair, presa ao serrador (serrador.js). */
+    get tail() { return nodes[COUNT - 1]; },
+    /** Leva essa ponta para aqui; a rede que está ao pé vai atrás dela. */
+    pullTail(x, z) {
+      Object.assign(nodes[COUNT - 1], { x, z });
+      for (let i = COUNT - 2; i > 0; i--) {
+        const [node, next] = [nodes[i], nodes[i + 1]];
+        const apart = Math.hypot(node.x - next.x, node.z - next.z);
+        if (apart <= STEP) break;
+        node.x = next.x + ((node.x - next.x) * STEP) / apart;
+        node.z = next.z + ((node.z - next.z) * STEP) / apart;
+      }
+    },
     get ringsOut() { return falls.filter((t) => t >= 0).length; },
     get out() { return thrown >= 0; },
 
@@ -467,7 +480,7 @@ export function createSeine(scene, ocean) {
     lines.set(0, path(hauling ? toWinch : slack, 14));
     lines.set(1, path(hauling ? second : slack, 14));
     lines.flush();
-    const end = seine.closed || seine.tow || seine.paid >= LENGTH ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
+    const end = seine.closed ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
     if (seine.closed && seine.heads < 1) {
       // O cabo da safa, do guincho à cuba que ainda vem na água.
       const { x, y, z } = BABYLON.Vector3.TransformCoordinates(v3(drawn[0].x, ocean.heightAt(drawn[0].x, drawn[0].z) + 0.05, drawn[0].z), world.clone().invert());

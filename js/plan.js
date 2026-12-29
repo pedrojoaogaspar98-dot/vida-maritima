@@ -17,7 +17,7 @@ export function createPlan() {
   // Rede e argolas são as que o arguleiro conta.
   /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
   return {
-    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, best }) {
+    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, best, adrift = null }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -78,6 +78,8 @@ export function createPlan() {
         ctx.stroke();
         dot(safa.buoy, 4.5, '#ff6a1f');
       }
+
+      if (adrift) dot(adrift, 4.5, '#ff4d3a'); // a ponta da rede que se soltou
 
       ctx.save();
       ctx.translate(...to(boat.position));
