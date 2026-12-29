@@ -35,17 +35,17 @@ const BEACHED = 0.29;                // m da origem à quilha: pousada na areia
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-/** fleet(): quantas vão hoje ao mar; com uma só, a de terra leva os homens e volta à areia. arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
-export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUBAS) {
+/** kit: quantas vão hoje ao mar e com que luz (ver kit.js); com uma só, a de terra leva os homens e volta à areia. arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
+export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CUBAS, lights: 'leds' }) {
   const mats = boatMaterials(scene);
   // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'ferry' (a levar os homens, embark.js), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
     ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, leg: 0, stroke: i, time: 0, load: 0,
-    side: i ? -1 : 1, trail: 0, tied: false, sets: 0, // a reboque: lado, rumo atrasado e se já lá chegou; e os geradores que leva
+    side: i ? -1 : 1, trail: 0, tied: false, sets: 0, leds: true, deep: false, // a reboque: lado, rumo atrasado e se já lá chegou; os geradores que leva, e que luz: na borda ou do fundo
   }));
   /** As que vão ao mar: com uma só, é a que está presa à arte. */
-  const going = () => cubas.slice(CUBAS - fleet());
+  const going = () => cubas.slice(CUBAS - kit.cubas);
   const colliders = cubas.map(() => ({ minX: FAR, maxX: FAR, minZ: FAR, maxZ: FAR }));
   const last = { x: Infinity, z: 0 };
   const at = { x: 0, z: 0 }; // e onde estava o barco que as leva
@@ -159,10 +159,13 @@ export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUB
   /** Na boia, o material das duas fica na que está presa à arte; a de terra vai vazia, para levar os homens. */
   function share(cuba, night) {
     const parked = cuba.state === 'shore' || cuba.state === 'berth' || cuba.state === 'ferry';
-    const sets = night ? (parked ? fleet() * cuba.index : 1) : 0;
-    if (sets === cuba.sets) return;
-    cuba.sets = sets;
-    cuba.rig(sets);
+    const sure = cuba.index === CUBAS - 1; // esta vai sempre ao mar: é ela que leva a luz do fundo
+    const leds = kit.lights !== 'deep';
+    const sets = !night ? 0 : !leds ? Number(sure) : parked ? kit.cubas * cuba.index : 1;
+    cuba.deep = night && sure && kit.lights !== 'leds';
+    if (sets === cuba.sets && leds === cuba.leds) return;
+    Object.assign(cuba, { sets, leds });
+    cuba.rig(sets, leds);
     posture(cuba);
   }
 
@@ -267,8 +270,8 @@ export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUB
   }
   return {
     colliders,
-    /** Quantas vão hoje ao mar. */
-    get count() { return fleet(); },
+    /** Quantas levam luz hoje. */
+    get lamps() { return going().filter(({ sets }) => sets).length; },
     /** As que estão fixas no mar: { x, z }. */
     get posts() { return cubas.filter(({ state }) => state === 'post'); },
     /** Os lugares das que estão fixas ou a caminho de lá: { cuba, x, z }. */
@@ -278,7 +281,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUB
       const cuba = cubas.find(({ state }) => state === 'back');
       return cuba ? { blocked: Math.hypot(cuba.place.x - arte.position.x, cuba.place.z - arte.position.z) < AROUND } : null;
     },
-    shining: (cuba) => dark && cuba.state === 'post' && cuba.time > SETTLING,
+    shining: (cuba) => dark && cuba.sets > 0 && cuba.state === 'post' && cuba.time > SETTLING,
     /** A última do reboque, que é a primeira a largar-se. */
     get next() { return train.at(-1) ?? null; },
     /** Larga a última do reboque, que fica fixa onde está. */
@@ -297,7 +300,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUB
     gather() {
       boat = arte;
       train = [];
-      if (fleet() < CUBAS) beach(cubas[0]);
+      if (kit.cubas < CUBAS) beach(cubas[0]);
       train = going().reverse();
       for (const cuba of train) {
         cuba.side = cuba.index ? -1 : 1;
@@ -379,9 +382,10 @@ export function createTow(scene, arte, dourado, ocean, ashore, fleet = () => CUB
         if (cuba.state !== 'shore') float(cuba);
         block(cuba);
         const calling = blinking && cuba === light;
-        const lit = dark && cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
-        cuba.lamps.update(lit, eye);
-        ocean.setLamp(cuba.index, cuba.x, cuba.z, lit ? 1 : 0);
+        const lit = dark && cuba.sets > 0 && cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
+        cuba.lamps.update(lit && cuba.leds, eye);
+        cuba.sink(!cuba.deep ? '' : cuba.state === 'post' && cuba.time > SETTLING ? 'sunk' : 'stowed', lit);
+        ocean.setLamp(cuba.index, cuba.x, cuba.z, lit && cuba.leds ? 1 : 0, lit && cuba.deep ? 1 : 0);
       }
       const [side, up, ahead] = corner();
       for (const cuba of train) {

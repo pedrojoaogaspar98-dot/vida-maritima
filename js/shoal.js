@@ -67,6 +67,7 @@ export function createShoal(from, range) {
   let lured = null;  // de onde vem, enquanto há uma luz a chamá-lo
   let held = false;  // preso na rede
   let rising = 1;    // quanto sobe à superfície
+  let loose = { compact: 0.8, spread: RADIUS[0] }; // como anda sem luz nenhuma
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
   function pickSpot(others) {
@@ -98,12 +99,13 @@ export function createShoal(from, range) {
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
     alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
+    lift: 0,        // m a mais que a luz do fundo o faz subir
     surface: 1,     // quanto se nota à superfície; 0 enquanto foge
     pickSpot,
     /** O que este peixe é, onde quer que esteja. */
     get traits() {
-      const { scattered, big, boxes, compact, spread, dig, layer } = shoal;
-      return { scattered, big, boxes, compact, spread, dig, layer };
+      const { scattered, big, boxes, dig, layer } = shoal;
+      return { scattered, big, boxes, ...loose, dig, layer };
     },
     /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. aim: { heading, width }, só para esse lado. */
     spotNear({ x, z }, [from, to], fits, { heading, width } = { heading: 0, width: Math.PI }) {
@@ -120,6 +122,7 @@ export function createShoal(from, range) {
     move(fishAt, ...others) {
       home = pickSpot([home, ...others]);
       Object.assign(shoal, fishAt(home));
+      loose = { compact: shoal.compact, spread: shoal.spread };
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;
@@ -133,6 +136,7 @@ export function createShoal(from, range) {
     /** Outro peixe, já parado neste sítio, que vem à superfície: { x, z } e o que ele é (ver traits). */
     settle({ x, z, scattered, big, boxes, compact, spread, dig, layer = '' }) {
       Object.assign(shoal, { scattered, big, boxes, compact, spread, dig, layer });
+      loose = { compact, spread };
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       home = { x, z };
       refuge = lured = null;
@@ -167,10 +171,10 @@ export function createShoal(from, range) {
       rising = 0;
     },
 
-    /** Junta-se mais, debaixo da luz. more: quanto se soma à união. */
+    /** Junta-se mais, debaixo da luz. more: quanto se soma à união que tem sem ela. */
     tighten(more) {
-      shoal.compact = Math.min(0.98, shoal.compact + more);
-      shoal.spread = Math.max(RADIUS[0], shoal.spread - 12 * more);
+      shoal.compact = Math.min(0.98, loose.compact + more);
+      shoal.spread = Math.max(RADIUS[0], loose.spread - 12 * more);
       if (!held) shoal.radius = shoal.spread;
     },
 
@@ -213,6 +217,7 @@ export function createShoal(from, range) {
       // Debaixo da luz, sobe todo; assustado, o cimo afunda.
       const belly = bellyAt(shoal);
       shoal.belly = lured ? belly + (Math.min(belly, SHALLOWEST) - belly) * rising : belly;
+      if (lured) shoal.belly = Math.max(shoal.depth + 3, shoal.belly - shoal.lift * rising);
       shoal.depth += SHY * shoal.alarm * Math.max(0, shoal.belly - shoal.depth);
     },
   };

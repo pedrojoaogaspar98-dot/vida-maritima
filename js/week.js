@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
  * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * hours: a hora de embarque, antes da contratação.
- * kit: quantas cubas vão ao mar.
+ * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
@@ -79,7 +79,7 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
         ledger.openDay(night, { ...agreed, cubaMen: kit.cubas * CUBA_MEN });
         sail();
       }));
-      const when = () => hours.open(night, () => kit.open(crew, when), () => card.showModal());
+      const when = () => hours.open(night, () => kit.open(night, crew, when), () => card.showModal());
       when();
     });
   }

@@ -859,6 +859,13 @@ button {
 .kit-row button:disabled { opacity: .5; }
 .kit-row small { display: block; font-size: 12px; font-weight: 600; }
 #kit .two { margin-top: 10px; }
+@media (max-height: 330px) {
+  #kit h2 { margin-bottom: 2px; }
+  #kit h3 { margin: 3px 0; }
+  .kit-row button { min-height: 48px; padding: 2px 8px; }
+  #kit .two { margin-top: 6px; }
+  #kit .two .go { height: 44px; }
+}
 
 #deal { width: min(640px, calc(100vw - 16px)); }
 #deal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

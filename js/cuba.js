@@ -4,7 +4,7 @@
 import { MID_RAIL, HOLD_Y, buildHull, closestSection, createWorkshop, crossPlank, railAt, widthAt } from './arte.js';
 import { createWorker } from './crew.js';
 import { buildBattens, hullMaterials } from './dourado.js';
-import { buildLampCrate, createLamps } from './lamps.js';
+import { buildDeepLamp, buildLampCrate, createLamps } from './lamps.js';
 import { fuseParts } from './puppets.js';
 
 export const CUBA_SCALE = 0.46; // tamanho face à arte; o dourado tem 0,9
@@ -119,7 +119,35 @@ export function createCuba(scene, index) {
   const spots = LAMPS_Z.flatMap((z) => [-1, 1].map((side) => ({
     x: side * (closestSection(z).beam - 0.055) * CUBA_SCALE, y: rail, z: z * CUBA_SCALE, side,
   })));
-  const lamps = createLamps(scene, rig, spots, v3(0.2, floor + 0.35, -0.02));
+  const around = new BABYLON.TransformNode('cuba-leds', scene);
+  around.parent = root;
+  const lamps = createLamps(scene, around, spots, v3(0.2, floor + 0.35, -0.02));
+
+  const seats = { bench: (BENCH.y + 0.03) * CUBA_SCALE, benchZ: BENCH.z * CUBA_SCALE, rail }; // m: onde se sentam
+
+  // A luz do fundo: deitada no piso da proa, em viagem; dentro de água, a estibordo, presa por um cabo à borda.
+  const bulb = mats.white.clone('deep-bulb');
+  const DEEP_Z = -0.35;
+  const deep = Object.fromEntries([['stowed', [0.21, deck + 0.14, 1.34], PI / 2], ['sunk', [0.86, -1.5, DEEP_Z], 0]].map(([name, at, lying]) => {
+    const node = new BABYLON.TransformNode(`cuba-deep-${name}`, scene);
+    node.parent = root;
+    const lamp = new BABYLON.TransformNode('deep-lamp', scene);
+    lamp.position.set(...at);
+    lamp.rotation.z = lying;
+    const [goods, whole] = [createWorkshop(scene), createWorkshop(scene)];
+    buildDeepLamp(goods, mats, bulb);
+    whole.place(goods, lamp);
+    lamp.dispose();
+    if (name === 'sunk') {
+      const over = closestSection(DEEP_Z / CUBA_SCALE).beam * CUBA_SCALE;
+      const path = (inner, out) => BABYLON.Curve3.CreateCatmullRomSpline([...inner, v3(over - 0.05, rail + 0.02, DEEP_Z + out), v3(over + 0.06, rail - 0.03, DEEP_Z + out), v3(at[0], 0, DEEP_Z + out), v3(at[0], at[1] + 0.42, DEEP_Z)], 6).getPoints();
+      whole.tube(mats.rope, path([v3(0.3, seats.bench, DEEP_Z - 0.2)], 0), 0.014, 6);
+      whole.tube(mats.rubber, path([v3(0.2, floor + 0.35, -0.1)], 0.07), 0.012, 5);
+    }
+    whole.finish(node);
+    node.setEnabled(false);
+    return [name, node];
+  }));
 
   const oar = new BABYLON.TransformNode('ginga', scene);
   oar.parent = root;
@@ -134,7 +162,6 @@ export function createCuba(scene, index) {
   const lighter = createWorker(scene, frame, ['bibOrange', 'blue'][index], { turn: 0, wear: { simple: true } });
   const men = fuseParts(scene, `cuba-men-${index}`, [...rower.meshes, ...lighter.meshes], root);
   const everyone = rower.meshes.length + lighter.meshes.length;
-  const seats = { bench: (BENCH.y + 0.03) * CUBA_SCALE, benchZ: BENCH.z * CUBA_SCALE, rail }; // m: onde se sentam
 
   /** O chateiro de pé no piso da popa, com o remo. */
   function standUp() {
@@ -146,20 +173,30 @@ export function createCuba(scene, index) {
   let drawn = '';
   let mode = '';
   let lit = false; // leva as suas luzes
+  let sunk = '';
   return {
     root,
     lamps,
     half: 2.05, // m, da ponta ao meio
     /** Olhal do cabo de reboque, à proa. */
     bow: v3(0, 0.61, 1.65),
-    /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. */
-    rig(sets) {
+    /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. leds: leva as luzes da borda. */
+    rig(sets, leds = true) {
       const on = sets > 0;
       rig.setEnabled(on);
+      around.setEnabled(on && leds);
       spare.setEnabled(sets > 1);
       lit = on;
     },
     seats,
+    /** A luz do fundo: '' não vai nesta cuba, 'stowed' arrumada, 'sunk' dentro de água; on: acesa. */
+    sink(where, on) {
+      const key = `${where}${on}`;
+      if (key === sunk) return;
+      sunk = key;
+      for (const [name, node] of Object.entries(deep)) node.setEnabled(name === where);
+      bulb.emissiveColor.set(on ? 0.75 : 0, on ? 1 : 0, on ? 0.85 : 0);
+    },
     /**
      * Onde vai cada um dos dois, com o peso ao meio. 'tow': a reboque, os dois no banco, lado a lado. 'post': fixa, um no banco
      * e o outro nas luzes. 'row': o chateiro à ginga e o outro no banco. 'ferry': o outro na ponta da proa, a dar lugar.
@@ -174,7 +211,7 @@ export function createCuba(scene, index) {
       else standUp();
       if (working) {
         lighter.sit(false);
-        lighter.stand(0.22, floor, 0.84);
+        lighter.stand(0.1, floor, 0.8);
         lighter.face(0.1);
         lighter.reach(v3(0.02, floor + 0.95, 1.18), v3(0.36, floor + 0.95, 1.16), 0.12);
       } else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);

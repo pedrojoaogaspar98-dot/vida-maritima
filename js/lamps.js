@@ -36,6 +36,14 @@ export function buildLampCrate(shop, mats) {
   for (const z of [-0.3, -0.1, 0.1, 0.3]) for (const side of [-1, 1]) buildLight(shop, mats, { x: side * 0.05, y: 0.05, z, side: side * 0.5 }, mats.yellow);
 }
 
+/** A luz do fundo: uma lâmpada grande de LED, fechada, com a grade à volta. */
+export function buildDeepLamp(shop, mats, bulb) {
+  shop.cylinder(bulb, [0.2, 0.2, 0.26], [0, 0.17, 0], [0, 0, 0], 14);
+  for (const y of [0.03, 0.32]) shop.cylinder(mats.metal, [0.26, 0.26, 0.05], [0, y, 0], [0, 0, 0], 14);
+  for (let i = 0; i < 6; i++) shop.cylinder(mats.metal, [0.014, 0.014, 0.28], [0.12 * Math.cos((i * Math.PI) / 3), 0.17, 0.12 * Math.sin((i * Math.PI) / 3)], [0, 0, 0], 5);
+  shop.cylinder(mats.rubber, [0.05, 0.09, 0.09], [0, 0.38, 0], [0, 0, 0], 8);
+}
+
 let shine = null; // o mesmo clarão para todas
 function glowMaterial(scene) {
   if (shine) return shine;

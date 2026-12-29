@@ -65,7 +65,7 @@ uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
 uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
 uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
 uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
-uniform vec4 lamps[2];     // luz das cubas na água: x, z e força
+uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do fundo
 uniform sampler2D ripples;
 
 // Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
@@ -177,6 +177,8 @@ void main() {
       float pool = lamps[i].z * exp(-away * away / 190.0);
       color += pool * (color * 1.4 + vec3(0.10, 0.29, 0.26) + vec3(0.30, 0.27, 0.16) * smoothstep(-0.15, 0.55, a.z + b.z)
         + vec3(0.9, 0.8, 0.5) * pow(max(N.y - abs(N.x) * 0.9, 0.0), 26.0) * 0.12);
+      // A do fundo vem de baixo: um clarão verde, mais largo e sem brilho por cima.
+      color += lamps[i].w * exp(-away * away / 420.0) * (color * 0.6 + vec3(0.02, 0.26, 0.19));
     }
   }
 
@@ -348,9 +350,9 @@ export function createOcean(scene, environment) {
       material.setFloat('glow', glow);
       material.setVector4('fire', fireData.set(x, z, radius, strength));
     },
-    /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa. */
-    setLamp(i, x, z, strength) {
-      lampData.splice(i * 4, 3, x, z, strength);
+    /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa; deep: a luz do fundo. */
+    setLamp(i, x, z, strength, deep = 0) {
+      lampData.splice(i * 4, 4, x, z, strength, deep);
       material.setArray4('lamps', lampData);
     },
     /** Mar mexido, de 0 (manso) a 1. */

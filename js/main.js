@@ -251,14 +251,14 @@ async function start() {
   calendar.night ||= PREPARED_NIGHT;
   const clock = createClock(() => calendar.night, saved?.clock);
   const moon = createMoon(calendar);
-  const kit = createKit(saved?.kit);
+  const kit = createKit(upgrades, saved?.kit);
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance),
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
-  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, () => kit.cubas);
+  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, kit);
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea

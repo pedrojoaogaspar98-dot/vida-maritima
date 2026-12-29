@@ -15,13 +15,13 @@ const OPENING = 0.35;       // parte do peixe que pode sair pela abertura
 const ALWAYS = 0.2;         // dessa, a que sai mesmo com ele calmo
 const SCARED = 0.25;        // daqui para cima, conta-se no resumo
 
-const REASONS = { motor: 'o motor a fundo ao pé dele', guinada: 'as guinadas', luz: 'a luz mal posta' };
+const REASONS = { motor: 'o motor a fundo ao pé dele', guinada: 'as guinadas', luz: 'a luz mal posta', luar: 'a luz do fundo com o luar' };
 const between = ([from, to], x) => Math.max(0, Math.min(1, (x - from) / (to - from)));
 
 export function createAlarm() {
   let level = 0;
   let closed = false; // a volta já fechou: o peixe já não tem por onde sair
-  let blame = { motor: 0, guinada: 0, luz: 0 };
+  let blame = { motor: 0, guinada: 0, luz: 0, luar: 0 };
   return {
     get level() { return level; },
     /** Assustou-se de vez: foge. */
@@ -33,23 +33,24 @@ export function createAlarm() {
     reset() {
       level = 0;
       closed = false;
-      blame = { motor: 0, guinada: 0, luz: 0 };
+      blame = { motor: 0, guinada: 0, luz: 0, luar: 0 };
     },
     close() {
       level = 0;
       closed = true;
     },
-    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; hearing: quanto o peixe dá pela arte (na água turva, menos); ringed: a rede está a sair à volta dele. */
-    update(dt, { distance, power, speed, turn, drawn, hearing, ringed }) {
+    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; dazzle: alarme que a luz do fundo mantém com luar; hearing: quanto o peixe dá pela arte (na água turva, menos); ringed: a rede está a sair à volta dele. */
+    update(dt, { distance, power, speed, turn, drawn, dazzle, hearing, ringed }) {
       if (closed) return;
       const near = hearing * (1 - between(HEARS, distance));
       const motor = NOISE * near * Math.max(between([REVS, 1], power), between(RACING, Math.abs(speed)));
       const guinada = JOLT * near * between(SWERVE, Math.abs(turn));
-      const floor = (GLARE * (1 - drawn)) / DARKEST;
+      const badly = (GLARE * (1 - drawn)) / DARKEST;
+      const floor = badly + dazzle;
       const luz = level < floor ? DAZZLE : 0;
       blame.motor += motor * dt;
       blame.guinada += guinada * dt;
-      blame.luz += luz * dt;
+      blame[dazzle > badly ? 'luar' : 'luz'] += luz * dt;
       const rise = motor + guinada + luz;
       if (rise > 0) level = Math.min(1, level + rise * dt);
       else level = Math.max(Math.min(level, floor), level - (ringed ? RINGED : CALMING) * dt);

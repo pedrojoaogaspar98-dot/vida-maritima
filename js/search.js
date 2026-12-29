@@ -59,6 +59,17 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const bearing = (boat, { x, z }) => wrap(Math.atan2(x - boat.position.x, z - boat.position.z) - boat.heading);
 const distanceTo = (boat, { x, z }) => Math.hypot(x - boat.position.x, z - boat.position.z);
 
+// A luz do fundo (valores do utilizador). Vale o que a noite tem de escura vezes o tempo que já esteve acesa.
+const DEEP_LAMP = {
+  soak: 75,      // s até fazer efeito todo: 30 minutos do jogo
+  reach: 120,    // m a que chama, na Lua Nova
+  tight: 0.3,    // união a mais
+  lift: 5,       // m que o peixe sobe a mais
+  feeble: 0.1,   // o que ainda chama sem escura nenhuma
+  scares: 0.25,  // alarme que mantém na Lua Cheia
+};
+const MOST_BOXES = 160;  // nenhum cardume passa disto
+
 // A lua (ver moon.js), de todo na escura ou de todo na Lua Cheia.
 const LOOSENED = 0.15; // união a menos com luar
 const SLOWER = 1;      // tempo a mais que a luz das cubas demora com luar
@@ -101,6 +112,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let wait = LURE[0];  // s que a luz demora a juntá-lo
   let drawn = 1;       // parte do peixe que vem à luz: menos com ela longe do cardume ou as cubas juntas
   let blinking = 0;    // s que ainda pisca
+  let soaked = 0;      // s que a luz do fundo já esteve acesa ao pé deste peixe
 
   /** Peixe novo neste sítio, conforme a zona e a sorte do dia. */
   const born = ({ x, z }, kind) => {
@@ -216,12 +228,17 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     dropButton.hidden = !taking && !canDrop();
   }
 
-  /** Com todas as que vieram no mar, o peixe vai para a que lhe fica mais perto. */
+  /** As cubas fixas no mar que levam luz. */
+  const lights = () => cubas?.posts.filter(({ sets }) => sets) ?? [];
+  /** Até onde esta cuba chama o peixe, em m, sem ele demorar mais. */
+  const reachOf = ({ leds, deep }) => Math.max(leds ? POOR : 0, deep ? DEEP_LAMP.reach * moon.today.dark : 0);
+
+  /** Com todas as que levam luz no mar, o peixe vai para a que lhe fica mais perto. */
   function chooseLight() {
-    const far = (post) => Math.hypot(shoal.x - post.x, shoal.z - post.z);
-    light = cubas.posts.reduce((best, post) => (far(post) < far(best) ? post : best));
+    const far = (post) => Math.hypot(shoal.x - post.x, shoal.z - post.z) - reachOf(post); // a que chama de mais longe ganha
+    light = lights().reduce((best, post) => (far(post) < far(best) ? post : best));
     setWait();
-    gather = think = 0;
+    gather = think = soaked = 0;
     const spot = shoal.spotNear(light, OTHER, (at) => seabedAt(at.x, at.z) > DEEP && distanceTo(boat, at) > AWAY
       && cubas.posts.every((post) => Math.hypot(post.x - at.x, post.z - at.z) >= OTHER[0]));
     hidden = hidden.filter(({ spare }) => !spare); // o de outra largada das cubas
@@ -245,7 +262,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   /** A sonda deu com peixe escondido: pode-se pescar esse. O outro fica à espera, também o que já estava na luz. */
   function turnTo(spot) {
-    left = { x: shoal.x, z: shoal.z, ...shoal.traits, light, gather };
+    left = { x: shoal.x, z: shoal.z, ...shoal.traits, light, gather, soaked };
     shoal.settle(spot);
     alarm.reset();
     phone.hangUp();
@@ -258,7 +275,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   function turnBack() {
     shoal.settle(left);
     alarm.reset();
-    ({ light, gather } = left);
+    ({ light, gather, soaked } = left);
     if (light) shoal.lure(light, gather);
     elsewhere = left = null;
     sonar.forget();
@@ -267,14 +284,33 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   function setWait() {
     const far = Math.hypot(shoal.x - light.x, shoal.z - light.z);
-    const [a, b] = cubas.posts;
+    const [a, b] = lights();
+    const reach = reachOf(light);
+    // As da borda chamam depressa; a do fundo, sozinha, demora o tempo todo dela.
+    const quick = light.leds ? upgrades.luring * Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0)) : DEEP_LAMP.soak;
     const close = b ? Math.max(0, 1 - Math.hypot(a.x - b.x, a.z - b.z) / APART) : 0; // com uma só, nada lhe tira peixe
-    wait = upgrades.luring * Math.min(LURE[2], LURE[0] + LURE[1] * far + (far > POOR ? 15 : 0)) * (1 + close) * (1 + SLOWER * moon.today.glare);
-    drawn = Math.max(0.35, 1 - Math.max(0, far - POOR) / FADING) * (1 - 0.4 * close);
+    wait = quick * (1 + close) * (1 + SLOWER * moon.today.glare);
+    drawn = Math.max(0.35, 1 - Math.max(0, far - reach) / FADING) * (1 - 0.4 * close);
   }
 
-  /** Parte do peixe que a luz traz: com luar, as cubas quase não o chamam. */
-  const lit = () => drawn * (1 - DULLED * moon.today.glare);
+  /** Parte do peixe que a luz traz, conforme a lua: com luar, as cubas quase não o chamam. */
+  const lit = () => drawn * Math.max(light.leds ? 1 - DULLED * moon.today.glare : 0, light.deep ? Math.max(DEEP_LAMP.feeble, moon.today.dark) : 0);
+
+  /** Debaixo da luz o peixe junta-se mais; com a do fundo, muito mais, e sobe. */
+  function draw(dt) {
+    if (light.deep && cubas.shining(light)) soaked += dt;
+    const power = light.deep ? moon.today.dark * Math.min(1, soaked / DEEP_LAMP.soak) * gather : 0;
+    shoal.lift = DEEP_LAMP.lift * power;
+    shoal.tighten((light.leds && gather >= 1 ? TIGHTER * moon.today.dark : 0) + DEEP_LAMP.tight * power);
+  }
+
+  /** O peixe espalhado à volta da luz do fundo vem juntar-se ao cardume. */
+  function collect() {
+    const near = ({ x, z, scattered }) => scattered && Math.hypot(x - light.x, z - light.z) < DEEP_LAMP.reach * moon.today.dark;
+    const more = hidden.filter(near).reduce((sum, { boxes }) => sum + boxes, 0);
+    hidden = hidden.filter((spot) => !near(spot));
+    shoal.boxes = Math.max(shoal.boxes, Math.min(MOST_BOXES, shoal.boxes + more));
+  }
 
   /** O peixe só vem com a luz acesa e a arte longe. Quando sobe, os homens da luz avisam. */
   function lure(dt) {
@@ -284,7 +320,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     if (cubas.shining(light) && distance > AWAY) gather = Math.min(1, gather + dt / wait);
     shoal.lure(light, gather);
     if (gather < 1) return;
-    shoal.tighten(TIGHTER * moon.today.dark);
+    if (light.deep) collect();
     think = 0;
     if (distance < IN_SIGHT) blinking = BLINK;
     else phone.call(`Mestre, subiu ${shoal.boxes * lit() < SOME ? 'algum' : 'muito'} peixe na nossa luz. Pode vir!`);
@@ -295,7 +331,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const turn = dt > 0 && boat.helm ? wrap(boat.heading - heading) / dt : 0; // só o que o jogador vira
     heading = boat.heading;
     if (mooring.tied || shoal.fleeing) alarm.reset();
-    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, hearing: zoneAt(shoal.x, shoal.z).hearing * (clock.dark ? 1 - CALMER * moon.today.dark : 1), ringed: paused });
+    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, dazzle: light?.deep && cubas.shining(light) ? DEEP_LAMP.scares * Math.max(0, 2 * moon.today.light - 1) : 0, hearing: zoneAt(shoal.x, shoal.z).hearing * (clock.dark ? 1 - CALMER * moon.today.dark : 1), ringed: paused });
     shoal.alarm = alarm.level;
     if (alarm.full && !paused) scare();
   }
@@ -317,9 +353,12 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     if (faults.stopper) return say(faults.stopper, '🔧');
     if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'A cuba volta ao lugar dela', '💡');
     if (!light) return order.quiet();
-    if (full()) return say(blinking > 0 ? 'A luz pisca: muito peixe!' : 'Muito peixe na luz', '💡', 'ok');
+    if (full()) {
+      const much = shoal.boxes * lit() < SOME ? 'algum' : 'muito';
+      return say(blinking > 0 ? `A luz pisca: ${much} peixe!` : `${much[0].toUpperCase()}${much.slice(1)} peixe na luz`, '💡', 'ok');
+    }
     if (!clock.dark) return say('Já amanheceu: a luz não chama peixe', '☀️');
-    return cubas.posts.some((post) => distanceTo(boat, post) < AWAY) ? say('Tão perto da luz, a arte espanta o peixe', '💡') : say('Luzes acesas', '💡');
+    return lights().some((post) => distanceTo(boat, post) < AWAY) ? say('Tão perto da luz, a arte espanta o peixe', '💡') : say('Luzes acesas', '💡');
   }
 
   /** Assustou-se: foge, e as aves vão atrás. */
@@ -358,6 +397,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     alarm,
     /** Quanto do peixe a luz trouxe, de 0 a 1; sem luz, 1. */
     get drawn() { return light ? lit() : 1; },
+    /** Porque é que a luz trouxe pouco. */
+    get dim() { return lit() < 0.8 * drawn ? 'Com este luar, a luz chamou pouco peixe.' : `A luz estava longe do cardume${lights().length > 1 ? ' ou as cubas muito juntas' : ''}: veio pouco peixe.`; },
     /** As cubas que estão no mar sem irem a reboque. */
     get posts() { return cubas?.places.map(({ cuba }) => cuba) ?? []; },
     /** A rede vai sair à volta deste sítio. Se é o peixe que só a sonda via que lá está, é esse que se pesca. Devolve se há peixe. */
@@ -370,7 +411,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
-    /** A cuba onde o peixe se junta; null enquanto não estão no mar todas as que vieram. */
+    /** A cuba onde o peixe se junta; null enquanto não estão no mar todas as que levam luz. */
     get light() { return light; },
     /** Já subiu muito peixe nessa luz. */
     get full() { return full(); },
@@ -429,8 +470,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       if (wasTied !== mooring.tied) begin(); // amarrada outra vez, as cubas vão para terra
       wasTied = mooring.tied;
       if (elsewhere && !paused && edgeOf(shoal) > LEFT) turnBack();
-      if (night() && clock.dark && !light && !elsewhere && !paused && !mooring.tied && scared === 0 && cubas && cubas.posts.length === cubas.count && !sonar.marks) chooseLight();
-      if (light && !paused) lure(dt);
+      if (night() && clock.dark && !light && !elsewhere && !paused && !mooring.tied && scared === 0 && cubas?.lamps && lights().length === cubas.lamps && !sonar.marks) chooseLight();
+      if (light && !paused) {
+        lure(dt);
+        draw(dt);
+      }
       phone.update(dt);
       shoal.update(dt);
       const distance = distanceTo(boat, shoal);

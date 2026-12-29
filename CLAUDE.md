@@ -29,6 +29,7 @@
   - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. A seguir combina-se o valor dos homens das cubas e do guincho (ver Contas).
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha.
+  - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
   - **Com uma só:** 2 homens a pagar em vez de 4, também nos 40%. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só o SAFAR avisa e diz o que fazer.
@@ -178,6 +179,7 @@
   - Revisão do motor (60.000 Kz): gasta menos 30% de combustível.
   - Luzes mais fortes (75.000 Kz): de noite, o peixe junta-se em menos 35% do tempo.
   - Sonda melhor (90.000 Kz): apanha o peixe a 46 m, em vez de 34 m.
+  - Luz do fundo (150.000 Kz): ver Luz do fundo, nas Cubas.
   - Pano reforçado (120.000 Kz): metade das falhas que rasgam a rede.
 - **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
@@ -205,6 +207,10 @@
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
+  - **Luz do fundo (feita, valores do utilizador):** lâmpada grande de LED, **uma só**, ligada ao gerador e sem bateria. Vai deitada no piso da proa da cuba que está sempre no mar; largada a cuba, desce para dentro de água, presa por um cabo à borda, e a água fica verde à volta.
+    - **Efeito:** quanto a noite tem de escura × o tempo que já esteve acesa (todo ao fim de 30 minutos do jogo). Chama até 120 m, soma até 0,3 à união e faz o peixe subir até 5 m. O peixe espalhado que está ao alcance dela junta-se ao cardume, sem passar das 160 caixas.
+    - **Com luar:** não o compensa. Fora da escura traz só 10% do peixe e, com mais de meia lua, mantém-no assustado (alarme até 0,25).
+    - **Só com ela:** a outra cuba vai às escuras e sem gerador, e o peixe demora o tempo todo a juntar-se. Com as duas luzes, o jogo escolhe a que chama de mais longe.
   - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
   - **Os dois homens:** a reboque vão sentados no banco, lado a lado. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
   - **A reboque, nunca em fila:** uma de cada lado, à esquerda e à direita, um pouco atrás da popa, cada uma com o seu cabo, em folga.
@@ -359,7 +365,7 @@
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
 - `js/hours.js`: ecrã da hora de embarque
-- `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas
+- `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
@@ -384,7 +390,7 @@
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta no ecrã: factos e avisos de SAFAR, nunca ordens
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
-- `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, e a caixa delas na lobá
+- `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, a do fundo e a caixa delas na lobá
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
