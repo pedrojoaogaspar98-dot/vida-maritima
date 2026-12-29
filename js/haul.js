@@ -131,7 +131,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     stage = 'off';
     for (const part of [panel, buttons, clearButton]) part.hidden = true;
     fish.hideCova();
-    boat.handsBusy = false;
+    boat.handsBusy = boat.motorOff = false;
     boat.chief = null;
     onEnd();
   }
@@ -460,6 +460,9 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       const main = held && !swamped; // cheia de água, primeiro tira-se
 
       boat.winchOn = false;
+      // Ala-se com o motor desligado; com o saco cheio a reboque, ou a rede arrumada, volta a pegar.
+      if (stage === 'laden' || stage === 'done') boat.motorOff = false;
+      else if (Math.abs(boat.speed) < 0.3) boat.motorOff = true;
       if (stage === 'haul') haulNet(dt, main);
       if (stage === 'couple' && dourado.beside && main) {
         tied = Math.min(1, tied + dt / PASS_TIME);
@@ -487,7 +490,9 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
       // A rede cresce no convés à medida que sai da água.
       const aboard = Math.min(1, share / BAG);
-      gear.pay(1 - aboard, gear.ringCount - Math.round(aboard * gear.ringCount));
+      // As argolas ficam no molho, com a artinida amarrada ao guincho, até se arrumarem uma a uma na pistola.
+      seine.bunch = Math.max(0, gear.ringCount - Math.ceil(tidy[1] * (gear.ringCount + 2)));
+      gear.pay(1 - aboard, seine.bunch);
       gear.skew(0.16 * crooked);
       seine.haul = share;
       seine.cova = smooth(tied);

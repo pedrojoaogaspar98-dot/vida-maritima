@@ -18,7 +18,7 @@ const KINDS = [
     fail: () => ({ loss: SLIP, text: 'As boias ficaram encravadas na amurada: a rede abriu mal e fugiu algum peixe.' }),
   },
   {
-    id: 'coca', stage: 'set', at: 0.45,
+    id: 'coca', stage: 'set', at: 0.45, name: 'Coca no cabo',
     good: 'Coca no cabo de fechar: a tripulação desfez a torcida e o cabo voltou a correr.',
     fail: () => ({ loss: SLIP, text: 'Ficou uma coca no cabo de fechar: o fundo abriu mal e fugiu algum peixe por baixo.' }),
   },

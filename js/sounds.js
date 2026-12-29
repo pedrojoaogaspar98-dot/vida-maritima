@@ -63,7 +63,7 @@ export function createSounds() {
   return {
     /**
      * eye: a câmara. inland: longe da água. motor: { position, power, speed } da arte, ou null com ele parado.
-     * winch: guincho a trabalhar. dourado e truck: onde andam, ou null. lamps: cubas com o gerador ligado.
+     * winch: motor do guincho: { state, pulling }. dourado e truck: onde andam, ou null. lamps: cubas com o gerador ligado.
      * flocks: bandos de aves. ringsOut: argolas já largadas. account: dinheiro do jogador.
      */
     update(dt, { eye, inland, motor, winch, boat, dourado, truck, lamps, flocks, ringsOut, account }) {
@@ -93,7 +93,10 @@ export function createSounds() {
       const near = motor ? heard(boat, NEAR.motor) : 0;
       layers.motor(near * (0.17 + 0.22 * power), 420 + 1500 * power, 1 + 2.3 * power);
       layers.whine(near * 0.2 * power, 700 + 900 * power, 2 + 4.6 * power);
-      layers.winch(winch ? 0.4 * heard(boat, NEAR.motor) : 0, 1500, 0.72 + 0.03 * Math.sin(time * 2.1));
+      // O guincho: a bateria a dar arranque, aos soluços; a puxar, cheio; largado, ao ralenti.
+      const crank = winch.state === 'cranking';
+      const loud = winch.pulling ? 0.4 : crank ? 0.2 + 0.14 * Math.sin(time * 26) : winch.state === 'running' ? 0.2 : 0;
+      layers.winch(loud * heard(boat, NEAR.motor), crank ? 2600 : 1500, crank ? 1.7 : (winch.pulling ? 0.72 : 0.5) + 0.03 * Math.sin(time * 2.1));
       layers.dourado(dourado ? 0.3 * heard(dourado, NEAR.dourado) : 0, 1100, 2.1);
       layers.lamp(0.22 * Math.max(0, ...lamps.map((lamp) => heard(lamp, NEAR.lamp))), 700, 2);
       layers.truck(truck ? 0.5 * heard(truck, NEAR.truck) : 0, 1000, 1.15);

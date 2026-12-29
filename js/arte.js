@@ -1383,6 +1383,7 @@ export function createArte(scene, sun) {
   const deckhands = createDeckhands(scene, root);
   createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
   let drumSpeed = 0;
+  let engine = 'off'; // o motor do guincho no instante anterior
 
   return {
     root,
@@ -1390,7 +1391,7 @@ export function createArte(scene, sun) {
     deckhands,
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
-    animate(dt, { rudder, power, order, winchOn, chief }) {
+    animate(dt, { rudder, power, order, winchOn, winch, chief }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
       master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
@@ -1407,7 +1408,11 @@ export function createArte(scene, sun) {
       // O guincho arranca e para aos poucos.
       drumSpeed += ((winchOn ? 5 : 0) - drumSpeed) * (1 - Math.exp(-3 * dt));
       drum.node.rotation.z += dt * drumSpeed;
-      smoke.emitRate = winchOn ? 28 : 0;
+      // Uma baforada ao pegar; ao ralenti, quase nada.
+      if (winch === 'running' && engine !== 'running') smoke.manualEmitCount = 18;
+      else if (smoke.manualEmitCount === 0) smoke.manualEmitCount = -1;
+      engine = winch;
+      smoke.emitRate = winchOn ? 28 : winch === 'running' ? 7 : 0;
 
       // A luz acompanha o barco, para a sombra manter a precisão.
       sun.position.copyFrom(root.position).subtractInPlace(sun.direction.scale(30));

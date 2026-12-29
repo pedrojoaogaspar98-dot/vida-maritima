@@ -2,6 +2,7 @@
 import { FLOAT_Y, createArte } from './arte.js';
 import { createBilge } from './bilge.js';
 import { restOnWaves } from './ocean.js';
+import { createWinch } from './winch.js';
 
 const KNOTS_PER_MS = 1.943844;
 const MAX_SPEED = 11.3;        // m/s, cerca de 22 nós
@@ -51,7 +52,9 @@ export function createBoat(scene, { position, heading }, sun) {
     hands: null, // o que os camaradas estão a fazer, se não for o que se vê logo (ver deckhands.js)
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
-    winchOn: false, // o guincho está a trabalhar (só aparência)
+    winch: createWinch(), // o motor do guincho
+    winchOn: false, // o guincho está a puxar (só aparência)
+    motorOff: false, // o motor da arte está desligado: do cerco fechado até a rede estar arrumada
     thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js)
     fuel: FUEL_CAPACITY,
     burnt: 0, // L gastos neste fotograma
@@ -61,13 +64,14 @@ export function createBoat(scene, { position, heading }, sun) {
     get knots() { return Math.abs(boat.speed) * KNOTS_PER_MS; },
 
     update(dt, input, ocean, colliders) {
+      boat.winch.update(dt);
       drive(dt, input);
       collide(colliders);
       float(dt, ocean);
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
       // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
       if (!boat.handsBusy) boat.deckhands.work(boat.hands ?? boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
-      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, chief: boat.chief });
+      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, chief: boat.chief });
     },
   };
 
@@ -81,7 +85,7 @@ export function createBoat(scene, { position, heading }, sun) {
   /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque. */
   function drive(dt, { throttle, steer, curve = null, limit = 1, burden = 1 }) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
-    const engine = boat.fuel > 0 ? 1 : 0; // sem combustível, cala-se (ver adrift.js)
+    const engine = boat.fuel > 0 && !boat.motorOff ? 1 : 0; // sem combustível, cala-se (ver adrift.js)
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
     const { weight } = boat;
     power = smooth(power, targetPower, 3 * boat.response * weight.turn, dt);
@@ -101,7 +105,7 @@ export function createBoat(scene, { position, heading }, sun) {
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
-    const burn = throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
+    const burn = !engine ? 0 : throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
     boat.burnt = Math.min(boat.fuel, burn * burden * weight.burn * boat.thirst * dt);
     boat.fuel -= boat.burnt;
   }

@@ -473,8 +473,8 @@ async function start() {
       eye: chase.camera.position,
       inland: ashore === loba || ashore === mending || Boolean(netway.truck),
       boat: position,
-      motor: !ashore && !preparation && boat.fuel > 0 && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
-      winch: boat.winchOn && !ashore,
+      motor: !ashore && !preparation && boat.fuel > 0 && !boat.motorOff && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
+      winch: { state: ashore ? 'off' : boat.winch.state, pulling: boat.winchOn && !ashore },
       dourado: dourado.resting || dourado.still ? null : dourado.root.position,
       truck: netway.truck,
       lamps: calendar.night && tow ? tow.posts.filter(tow.shining) : [],

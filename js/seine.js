@@ -21,6 +21,9 @@ const RUN_Z = -1.95;             // por aqui sai a rede, encostada ao cunho
 const WINCH_HEAD = [0.6, 1.42, 0.86];
 const WINCH_HOLD = [0.44, 1.23, 0.56];
 
+// O molho das argolas a bordo: em cima da divisão da proa, a bombordo, enfiadas na artinida.
+const BUNCH = { from: -0.66, to: -1.08, y: 1.27, z: 0.74 };
+
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const ringAt = (r) => (r * LENGTH) / (RINGS - 1); // m de rede onde vai cada argola, da cabeça à ponta
@@ -173,6 +176,8 @@ export function createSeine(scene, ocean) {
     paid: 0,           // m largados
     pulls: [0, 0],     // quanto do cabo de fechar já entrou, por cada ponta
     haul: 0,           // parte da rede já alada
+    stowed: 0,         // 1: as argolas estão a bordo, num molho, e a artinida amarrada ao guincho
+    bunch: RINGS,      // argolas que ainda estão no molho
     cova: 0,           // 1: saco aberto entre os dois cascos
     /** O que resta do cerco: meio, meia-largura, meio comprimento e distância do meio da arte ao lado de fora. */
     loop: { x: 0, z: 0, a: 0, b: 0, outer: 0 },
@@ -218,7 +223,8 @@ export function createSeine(scene, ocean) {
       seine.pulls = [0, 0];
       seine.closed = seine.tow = false;
       seine.gap = seine.heads = reeled = 0;
-      seine.haul = seine.cova = 0;
+      seine.haul = seine.cova = seine.stowed = 0;
+      seine.bunch = RINGS;
       falls.fill(-1);
       const at = local(-4.2, 0, RUN_Z - 0.4);
       for (const node of nodes) Object.assign(node, { x: at.x, z: at.z, age: -1 });
@@ -402,10 +408,11 @@ export function createSeine(scene, ocean) {
   function drawRings(dt, at) {
     const tip = gunBar(GUN.tip);
     const show = seine.pulls[0] + seine.pulls[1] > 0.02;
-    straps.mesh.setEnabled(show);
+    straps.mesh.setEnabled(show && (!seine.stowed || seine.bunch === RINGS));
+    const door = portRail(EXIT_Z + 0.5);
     for (let r = 0; r < RINGS; r++) {
-      // As aladas já estão no convés; no saco não há argolas.
-      if (falls[r] < 0 || (seine.haul > 0 && ringAt(r) / LENGTH < seine.haul / 0.9)) {
+      // As que já foram para a pistola são as de gear.js.
+      if (falls[r] < 0 || r >= seine.bunch) {
         rings.put(r, 0, -50, 0, 0);
         if (show) straps.set(r, Array.from({ length: 6 }, () => v3(at.x, -6, at.z)));
         continue;
@@ -424,13 +431,30 @@ export function createSeine(scene, ocean) {
         const side = local(-1.62 - 0.05 * (r % 2), 1.02 - 0.0076 * Math.abs(r - (RINGS - 1) / 2), -0.95 + r * 0.036);
         place = BABYLON.Vector3.Lerp(place, side, lift);
       }
-      rings.put(r, place.x, place.y, place.z, 1, boat.heading, Math.PI / 2);
+      // Uma a uma, por cima da borda, para o molho.
+      const inside = smooth(clamp01(seine.stowed * 2 - r / (RINGS - 1)));
+      if (inside > 0) {
+        const home = local(mix(BUNCH.from, BUNCH.to, r / (RINGS - 1)), BUNCH.y - 0.075 + 0.012 * Math.sin(r * 2.7), BUNCH.z + 0.012 * Math.sin(r * 1.9));
+        place = BABYLON.Vector3.Lerp(place, home, inside);
+        place.y += 0.4 * Math.sin(Math.PI * inside);
+      }
+      rings.put(r, place.x, place.y, place.z, 1, boat.heading + (Math.PI / 2) * inside, Math.PI / 2);
       if (!show) continue;
       const foot = v3(mix(low.x, at.x, 0.4) + 0.25 * Math.sin(r * 2.1), -0.4, low.z + 0.25 * Math.cos(r * 1.7));
+      // Os cabos delas passam por cima da borda e, com a rede alada, ficam no monte.
+      const aboard = smooth(clamp01(8 * (seine.haul / 0.9 - ringAt(r) / LENGTH)));
+      const over = local(door.x - 0.03, door.y + 0.06, door.z - 0.25 + r * 0.012);
+      const heap = local(-0.5 + 0.35 * Math.sin(r * 2.3), mix(0.45, 1.06, seine.haul), -0.35 - 0.5 * Math.abs(Math.sin(r * 1.7)));
       straps.set(r, Array.from({ length: 6 }, (_, i) => {
         const p = BABYLON.Vector3.Lerp(place, foot, i / 5);
         p.y -= 0.12 * Math.sin((Math.PI * i) / 5);
-        return p;
+        if (!inside) return p;
+        const out = i <= 3 ? BABYLON.Vector3.Lerp(place, over, i / 3) : BABYLON.Vector3.Lerp(over, foot, (i - 3) / 2);
+        if (i === 1 || i === 2) out.y -= 0.05;
+        if (i === 4) out.addInPlace(over.subtract(local(door.x + 0.12, door.y + 0.06, door.z - 0.25 + r * 0.012)));
+        const low = BABYLON.Vector3.Lerp(place, heap, i / 5);
+        low.y -= 0.1 * Math.sin((Math.PI * i) / 5);
+        return BABYLON.Vector3.Lerp(p, BABYLON.Vector3.Lerp(out, low, aboard), inside);
       }));
     }
     rings.flush();
@@ -468,7 +492,7 @@ export function createSeine(scene, ocean) {
   /** Cabo de fechar, da borda à água e depois ao guincho; ponta de caça, segura a bordo. */
   function drawLines() {
     // Enquanto a rede sai, a artinida vai com as argolas; só depois fica à borda.
-    lines.mesh.setEnabled(seine.haul === 0 && (seine.closed || seine.paid >= LENGTH));
+    lines.mesh.setEnabled(seine.stowed > 0 ? seine.bunch > 0 : seine.haul === 0 && (seine.closed || seine.paid >= LENGTH));
     lines.hold.mesh.setEnabled(seine.haul < 1);
     const gun = portRail(0); // logo à ré da ponta da pistola
     const hauling = seine.heads >= 1; // a artinida só vai ao guincho com as cubas a bordo
@@ -477,8 +501,15 @@ export function createSeine(scene, ocean) {
     const toWinch = [WINCH_HEAD, [0.1, 1.42, 0.6], [-0.8, 1.44, 0.42], through, [gun.x - 0.1, gun.y + 0.06, -0.16], outside];
     const second = [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] - 0.05], [0.1, 1.44, 0.65], [-0.7, 1.45, 0.5], [gun.x, gun.y + 0.06, 0.32], [gun.x - 0.42, 1.0, 0.4]];
     const slack = [through, [gun.x - 0.12, gun.y + 0.05, -0.16], [gun.x - 0.3, 0.9, -0.3], [gun.x - 0.38, 0.4, -0.42], outside];
-    lines.set(0, path(hauling ? toWinch : slack, 14));
-    lines.set(1, path(hauling ? second : slack, 14));
+    // Amarrada: do guincho ao molho, com pouca folga, um cabo por cada ponta dele.
+    const tie = clamp01(seine.stowed * 2 - 1);
+    const tied = (end, side) => [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] + side], [0.1, 1.36, 0.8 + side], [-0.4, 1.3, BUNCH.z + side], [BUNCH.from, BUNCH.y, BUNCH.z], [end, BUNCH.y - 0.01, BUNCH.z]];
+    const lay = (points, end, side) => {
+      const before = path(points, 14);
+      return tie ? path(tied(end, side), 14).map((p, i) => BABYLON.Vector3.Lerp(before[i], p, smooth(tie))) : before;
+    };
+    lines.set(0, lay(hauling ? toWinch : slack, BUNCH.to, 0));
+    lines.set(1, lay(hauling ? second : slack, BUNCH.from - 0.1, -0.05));
     lines.flush();
     const end = seine.closed ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
     if (seine.closed && seine.heads < 1) {

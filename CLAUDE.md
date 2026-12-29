@@ -112,9 +112,12 @@
   - **Arguleiro (feito, `js/ringman.js`):** conta as argolas a correr na pistola, a bombordo, com 85 a 99% de acerto: pior com mar, de noite e com pressa; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
   - **Cubas da rede (feitas, `js/heads.js`):** são as duas cabeças da rede; não confundir com as cubas da luz. Com a boia na mão, o guincho puxa o cabo da safa (esforço ×1) até elas chegarem a bordo, por bombordo. É aí que acaba esse cabo e o guincho passa para a artinida: nunca se salta esta etapa.
     - **Torcidas:** se a boia escapou, há 40% de risco (mais 20% por cada outra vez). Um dos cabos da artinida puxa a 0,6 do outro, e vai saindo peixe até fechar.
-  - **Fecho duplo:** primeiro o perímetro, com as cubas a bordo; depois o fundo, a puxar as duas pontas da artinida, que junta as 39 argolas (esforço ×1,25). Só uma fecha torto.
+  - **Fecho duplo:** primeiro o perímetro, com as cubas a bordo; depois o fundo, com o guincho a puxar os dois cabos da artinida ao mesmo tempo, num só botão PUXAR, que junta as 39 argolas (esforço ×1,25). Só fecha torto se as cubas vierem torcidas.
     - **A 95%:** o que falta entra devagar. Pode começar-se logo a alar, em ALAR JÁ, mas ainda sai algum peixe.
-  - **Empachos (corrigido pelo utilizador, `js/mishaps.js`):** o aviso e o botão dizem só **EMPACHO**, ou **PANO NA HÉLICE** quando é isso. A palavra SAFAR não volta. O resumo do lanço é que explica o que foi.
+  - **Guincho a trabalhar (feito, `js/winch.js`, dito pelo utilizador):** ao primeiro PUXAR arranca com a bateria (1,1 s) e deita uma baforada; largado o botão, fica ao ralenti; com o fundo fechado desliga-se e só segura.
+    - **Argolas a bordo:** com o fundo fechado, os homens metem as 39 argolas a bordo num molho, a bombordo, e amarram ao guincho a artinida que passa por dentro delas (não os cabos curtos das argolas). Demora 4 s, sem botões. O molho fica assim até se arrumarem as argolas na pistola.
+    - **Motor da arte desligado:** da boia na mão até a rede estar arrumada. Com o saco cheio (pejada) volta a pegar mais cedo, para o arrastar.
+  - **Empachos (corrigido pelo utilizador, `js/mishaps.js`):** o aviso e o botão dizem só **EMPACHO**, ou **PANO NA HÉLICE** e **COCA NO CABO** (artinida torcida, na volta) quando é isso. A palavra SAFAR não volta. O resumo do lanço é que explica o que foi.
     - **Na volta nunca é preciso parar:** um toque no botão e a tripulação resolve em 2 s, com a arte a andar.
     - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 10, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
     - **Por erro de manobra:** pano na hélice, monte atravessado e rede enrolada com água a bordo. Sem acudir, pode perder-se o lanço.
@@ -355,6 +358,7 @@
 - `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
+- `js/winch.js`: o motor do guincho: arranque com a bateria, puxar, ralenti e desligado
 - `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta

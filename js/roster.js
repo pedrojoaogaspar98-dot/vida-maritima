@@ -80,7 +80,6 @@ export function createRoster(improve = (effects) => effects) {
         tidyTime: [17, 15, 13][extra],       // s a arrumar o convés todo
         tear: [0.25, 0.18, 0.12][extra],     // parte do peixe que se perde se rasgar pano na alagem
         purseTime: second('rings') ? 10 : 12, // s a puxar cada ponta do cabo de fechar
-        uneven: second('rings') ? 0.42 : 0.3, // diferença entre as pontas até o fecho entortar
         response: second('engine') ? 1.4 : 1, // rapidez do leme e do motor
         grip: second('bow') ? 0.8 : 1,         // quanto a ponta da rede anda com a corrente
         careful: second('rings') ? 0.5 : 1,    // quanto o arguleiro se engana (ver ringman.js)

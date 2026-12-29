@@ -247,6 +247,12 @@ function createRings(scene, root, mats, knots, net) {
   return {
     meshes: [...rings.map((ring) => ring.mesh), strops.mesh],
     /** Argolas que já foram à água, com os seus cabos; saem primeiro as da popa. left: monte que ainda há a bordo. */
+    /** A arrumá-las: só estas é que ainda não saíram do molho. */
+    show(count) {
+      if (count === gone) return;
+      gone = count;
+      rings.forEach((ring, i) => ring.mesh.setEnabled(i < rings.length - count));
+    },
     leave(count, left, loose) {
       if (count === gone && (!loose || Math.abs(left - height) < 0.02)) return;
       gone = count;
@@ -273,6 +279,7 @@ function createRings(scene, root, mats, knots, net) {
     },
     /** t: argolas na pistola, uma a uma; netTime: quanto da rede já está arrumado. */
     set(t, netTime) {
+      if (t === 0 && gone === rings.length) return; // estão todas no molho, com os cabos delas
       rings.forEach((ring, i) => {
         const share = net.shareAt(netTime, ring.knot.z);
         const k = clamp01((t * (rings.length + 2) - i) / 3);
@@ -524,7 +531,8 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
         mesh.position.y = FLOOR_Y * (1 - left);
         mesh.setEnabled(share < 0.98 && !(share > 0 && mesh.material === mats.rope));
       }
-      rings.leave(ringsOut, left, state.rings.time < 1);
+      if (state.rings.time > 0 && state.rings.time < 1) rings.show(ringsOut);
+      else rings.leave(ringsOut, left, state.rings.time < 1);
       for (const mesh of parts.line.shackle) mesh.setEnabled(line === 0);
       if (state.line.time === 1) parts.line.run(line >= 0.98);
       const [coil] = parts.coil.meshes;
