@@ -314,6 +314,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
     if (stage === 'haul' && tense) return order.say('Muito peso: o saco vai rasgar!', '!', 'bad');
+    if (stage === 'haul' && stamina.weary && !stamina.tired) return order.say('Homens cansados', '!');
     if (stage === 'haul' && stamina.tired) return order.say(whole > 0 && work.read()[0] ? 'Homens exaustos: está a fugir peixe' : 'Homens exaustos', '!', 'bad');
     if (stage === 'haul' && whole >= HEAVY && share > 0.5) return order.say('Saco pesado', '⇊', 'ok');
     if (stage === 'laden') {

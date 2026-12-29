@@ -103,8 +103,8 @@
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
   - **Alar à mão (feito, `js/stamina.js`):** com as argolas a bordo já não há guincho: puxam os homens da rede e das argolas (7 a 10).
-    - **Força (0 a 100):** gasta-se com o trabalho das 39 argolas, vezes o peixe, vezes a rede molhada (1,5 com mar manso a 2,5 com mar picado), a dividir por eles. 30 caixas gastam 15 a 30; um lanço grande com pouca gente deixa-os exaustos.
-    - **Abaixo de 25:** exaustos. Alam a 0,6 e foge 1% do peixe por segundo. Avisa-se com um facto.
+    - **Força (0 a 100):** gasta-se com a fórmula do utilizador: 39 argolas × (1 + kg de peixe no saco ÷ 1000) × rede molhada (1,5 com mar manso a 2,5 com mar picado) ÷ homens que alam. Cada unidade custa 1,4 pontos: com 1.200 kg e 8 homens, à volta de 30. Um lanço grande com pouca gente deixa-os exaustos.
+    - **Cansaço:** de 45 para 25, o ritmo cai aos poucos até 0,6 e a fuga sobe até 1% do peixe por segundo. Abaixo de 25 estão exaustos. Avisa-se com factos ("Homens cansados", "Homens exaustos").
     - **Descanso:** parar de alar recupera até 50; entre lanços, até 75; de um dia para o outro, tudo.
     - **Moral:** sobe com 20 caixas ou mais, desce com o saco vazio e com a exaustão, e muda um pouco a pressa a alar. Só se diz no cartão da manhã, se estiver alta ou em baixo.
   - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Safar: parar de alar e rearrumar em camadas.
