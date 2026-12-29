@@ -1,8 +1,8 @@
 // As duas cubas. Paradas, uma espera na areia e a outra presa à arte, na boia, com o material das duas. No mar
 // vão a reboque, uma de cada lado, cada uma com o seu cabo, em folga. De dia vão
 // sem luz: ao arrear a rede soltam o cabo, esperam fora do cerco e voltam ao reboque no fim da alagem. De noite, no destino,
-// larga-se uma de cada vez, onde o jogador quiser, e cada uma fica fixa no seu lugar, com a luz acesa. Com o cerco fechado, a que
-// lá estava dentro apaga, sai por cima das boias e espera; com a rede arrumada, volta à ginga para o lugar dela. Só mudam de lugar
+// larga-se uma de cada vez, onde o jogador quiser, e cada uma fica fixa no seu lugar, com a luz acesa. A que fica dentro
+// do cerco apaga e sai sozinha pela abertura, antes de a volta fechar; se não der tempo, sai depois por cima das boias. Com a rede arrumada, volta à ginga para o lugar dela. Só mudam de lugar
 // se o mestre as levar outra vez a reboque.
 import { FLOAT_Y, boatMaterials } from './arte.js';
 import { CUBA_SCALE, createCuba } from './cuba.js';
@@ -26,6 +26,7 @@ const LOST = 70;                     // m da arte: o reboque já não a vai busc
 const FAR = 1e6;                     // onde ficam os sólidos quando não contam
 const BLINK = 0.45;                  // s acesa e s apagada, a chamar a arte
 const WAY_OUT = [[-7, 35], [17, 15], [14, -8]]; // saída do cerco e volta à arte, pela proa
+const MARGIN = 8;                    // s de folga, a sair do cerco à frente da arte
 const ASIDE = [[24, -6], [24, -14]]; // onde esperam, a estibordo de onde a arte larga a rede
 const NEARBY = [[14, -8], [14, -15]]; // e com o cerco fechado, ao pé da arte
 const AROUND = 9;                    // m: por onde contorna a arte, a caminho do lugar
@@ -76,6 +77,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
   function enter(cuba, state) {
     cuba.state = state;
     cuba.time = cuba.leg = 0;
+    cuba.out = false; // já fora do cerco, pela abertura
     posture(cuba);
     if (state !== 'tow' && state !== 'berth') train = train.filter((other) => other !== cuba);
     if (state === 'shore' || state === 'berth' || state === 'tow' || state === 'post') cuba.scull(null);
@@ -181,7 +183,24 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     return far < 3;
   }
 
+  /** Já tem de se pôr a caminho para passar pela abertura antes da arte? */
+  function mustGo(cuba, gate) {
+    const [door] = gate.way(cuba.index);
+    const [dx, dz] = [door.x - cuba.x, door.z - cuba.z];
+    const turning = Math.abs(wrap(Math.atan2(dx, dz) - cuba.heading)) / TURN;
+    return gate.seconds(cuba.index) < (Math.hypot(dx, dz) + AROUND) / (PACE * weighCuba(cuba.sets).pace) + turning + MARGIN;
+  }
+
+  /** Pela abertura e um pouco para fora, à espera de que a volta feche. */
+  function slipOut(cuba, gate, dt) {
+    if (row(cuba, gate.way(cuba.index)[cuba.leg], dt) && cuba.leg === 0) {
+      cuba.leg = 1;
+      cuba.out = true;
+    }
+  }
+
   function leave(cuba, dt) {
+    if (cuba.out) return void row(cuba, ofArte(...NEARBY[cuba.index]), dt);
     const [side, ahead] = WAY_OUT[cuba.leg];
     if (row(cuba, ofArte(side, ahead), dt)) cuba.leg = Math.min(WAY_OUT.length - 1, cuba.leg + 1);
   }
@@ -289,10 +308,10 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
     /**
      * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair), 'closed' (cerco fechado) ou
      * 'laden' (a arte leva o saco cheio).
-     * enclosed: as cubas à volta das quais a rede saiu. light: a cuba que tem o peixe; blinking: a chamar a arte.
+     * enclosed: as cubas à volta das quais a rede saiu; gate: por onde podem sair, com ele aberto. light: a cuba que tem o peixe; blinking: a chamar a arte.
      * night: levam gerador e luzes. isDark: já escureceu. eye: a câmara.
      */
-    update(dt, { moored, lance, enclosed, light, blinking, night, isDark, eye }) {
+    update(dt, { moored, lance, enclosed, gate, light, blinking, night, isDark, eye }) {
       dark = isDark;
       if (boat === dourado && !dourado.escorting) handOver();
       time += dt;
@@ -339,6 +358,8 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
         if (lance === 'open' && enclosed.includes(cuba)) { // dentro do cerco, vai com a corrente, como o peixe
           cuba.x += ocean.current.x * dt;
           cuba.z += ocean.current.z * dt;
+          if (gate && cuba.state !== 'leave' && mustGo(cuba, gate)) enter(cuba, 'leave');
+          if (gate && cuba.state === 'leave') slipOut(cuba, gate, dt);
         } else if (cuba.state === 'post' && lance !== 'open') { // assenta no lugar certo
           const ease = 1 - Math.exp(-dt);
           cuba.x += (cuba.place.x - cuba.x) * ease;

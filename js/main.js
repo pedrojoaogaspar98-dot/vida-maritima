@@ -439,7 +439,7 @@ async function start() {
       if (mooring.tied && dourado.escorting) dourado.land();
       if (!mooring.tied && dourado.resting && hold.fish === 0 && free() && !waiting) dourado.follow(() => boat, moored);
       dourado.lance = lance;
-      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }

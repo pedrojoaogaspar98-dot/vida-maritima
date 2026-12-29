@@ -6,6 +6,7 @@ import { play } from './effects.js';
 import { TEARS } from './faults.js';
 import { sayBoxes } from './fish.js';
 import { snagRisk } from './ground.js';
+import { gateOf } from './gate.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
@@ -673,6 +674,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Rede arrumada e nada em curso. */
     get idle() { return stage === 'off'; },
     get enclosed() { return enclosed; },
+    /** Por onde as cubas saem do cerco, enquanto está aberto (ver gate.js). */
+    get gate() { return stage === 'set' ? gateOf(middle(), RADIUS, start.heading, boat) : null; },
     /** Para onde a água e o vento levam a arte, aqui, em m/s. */
     get flow() { return driftOf(currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide), windOf(clock.sea)); },
     /** Rede a sair, com o cerco ainda aberto. */
