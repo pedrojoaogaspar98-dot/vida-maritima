@@ -1,7 +1,7 @@
 // Materiais da arte que se preparam antes de sair: rede, argolas, artinida, cabo da caixa, sujidade da
 // borracha e cabos do poste. Cada um tem dois estados, desarrumado (0) e pronto (1), e passa de um ao outro.
 import {
-  FLOOR_Y, HOSE, NET, NET_HOLDS, RING_RACK, SEINE, WORK_RAIL, buildShackle, createWorkshop, netTop, portRail, ringRack,
+  FLOOR_Y, HOSE, NET, NET_HOLDS, GUN, SEINE, WORK_RAIL, buildShackle, createWorkshop, gunBar, netTop, portRail,
 } from './arte.js';
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -100,7 +100,7 @@ export function createStrands(scene, root, material, radius, paths, sides = 6) {
 
 /* ---------- Rede ---------- */
 
-/** Onde fica um ponto da rede quando ela está desarrumada: puxada para a zona de trabalho e aos altos e baixos. */
+/** Onde fica um ponto da rede quando ela está desarrumada: aos altos e baixos. */
 function mess(p) {
   // As pontas não saem de onde estão presas.
   const hold = Math.min(...NET_HOLDS.map((h) => Math.hypot(p.x - h.x, p.y - h.y, p.z - h.z)));
@@ -110,7 +110,7 @@ function mess(p) {
   return v3(
     p.x * (1 - 0.3 * w) + w * 0.24 * Math.sin(p.z * 3.1 + 0.6),
     Math.max(FLOOR_Y + 0.01, p.y + w * up * (0.17 * Math.sin(p.x * 3.1 + p.z * 2.6) + 0.09 * Math.sin(p.x * 6.3 - p.z * 4.7) - 0.12 * k)),
-    p.z + w * k * (0.5 * k + 0.16 * Math.sin(p.x * 3 + 2)),
+    Math.min(NET.to + 0.02, p.z + 0.16 * w * k * Math.sin(p.x * 3 + 2)),
   );
 }
 
@@ -154,7 +154,7 @@ function createNet(meshes) {
 /* ---------- Argolas ---------- */
 
 const RING = { diameter: 0.12, thickness: 0.016 };
-const HOVER = 0.16; // m a que cada argola passa por cima da calha antes de assentar
+const HANG = 0.036; // m do meio da argola à barra da pistola, donde ela pende
 const STROP_POINTS = 80;
 
 /** Cabo de duas braças largado ao acaso por cima do monte, do chumbo até à argola. */
@@ -183,10 +183,10 @@ function looseStrop(knot, eye, i) {
   });
 }
 
-/** Quanto deste ponto do cabo está pousado na rede; o resto sobe até à calha. */
+/** Quanto deste ponto do cabo está pousado na rede; o resto sobe até à pistola. */
 const onNet = (n) => clamp01((STROP_POINTS - 1 - n) / 9);
 
-/** Cabo da mesma argola quando ela está na calha: a folga fica pousada na beira da rede. */
+/** Cabo da mesma argola quando ela está na pistola: a folga fica pousada na beira da rede. */
 function rackStrop(knot, eye, i) {
   const edge = v3(-0.86, 0, eye.z);
   return fitLength((spread) => {
@@ -200,7 +200,7 @@ function rackStrop(knot, eye, i) {
     }
     const pile = curve(points, 9).map((at, n) => (n ? v3(at.x, pileTop(at.x, at.z) + 0.02 + 0.008 * (i % 4), at.z) : knot));
     const last = pile[pile.length - 1];
-    return [...pile, ...curve([last, v3(eye.x + 0.1, eye.y - 0.1, mix(last.z, eye.z, 0.6)), eye], 8).slice(1)];
+    return [...pile, ...curve([last, v3(eye.x + 0.2, eye.y - 0.05, mix(last.z, eye.z, 0.7)), eye], 8).slice(1)];
   });
 }
 
@@ -220,7 +220,7 @@ function createRings(scene, root, mats, knots, net) {
   model.material = mats.motorTrim;
   /** Desfaz a arrumação só para quem está em cima da rede. */
   const onPile = (path, share, weight = () => 1) => path.map((p, n) => {
-    const w = (1 - share) * weight(n) * clamp01((0.05 - p.z) / 0.3);
+    const w = (1 - share) * weight(n) * clamp01((NET.to + 0.3 - p.z) / 0.3);
     return w > 0 ? BABYLON.Vector3.Lerp(p, mess(p), w) : p;
   });
 
@@ -230,15 +230,16 @@ function createRings(scene, root, mats, knots, net) {
     const x = -0.02 - 0.2 * ((i % 3) - 1) - 0.05 * wobble(1.9);
     const loose = v3(x, pileTop(x, z) + 0.035, z);
     const turn = [0.3 * wobble(4.7), 0.7 * wobble(3.1)];
-    const stacked = ringRack(mix(RING_RACK.fore, RING_RACK.aft, i / (knots.length - 1))).add(v3(0.004 * wobble(1.3), 0, 0.006 * wobble(2.9)));
+    const stacked = gunBar(mix(...GUN.rings, i / (knots.length - 1))).add(v3(0.004 * wobble(1.3), -HANG, 0));
     const mesh = i ? model.createInstance('gear-ring') : model;
     mesh.parent = root;
     mesh.isPickable = false;
     const eyeOf = (at) => at.add(v3(RING.diameter / 2, 0.008, 0));
-    const rackEye = (at) => at.add(v3(0.045, 0.045, 0));
+    const rackEye = (at) => at.add(v3(0.05, -0.04, 0));
     return { mesh, knot, loose, turn, stacked, eyeOf, rackEye, pile: looseStrop(knot, eyeOf(loose), i), rod: rackStrop(knot, rackEye(stacked), i) };
   });
   const paths = rings.map((ring) => ring.pile);
+  const end = gunBar(GUN.tip - 0.08).add(v3(0, -HANG, 0));
   const strops = createStrands(scene, root, mats.hawser, 0.009, paths, 5);
 
   let gone = 0;
@@ -270,16 +271,17 @@ function createRings(scene, root, mats, knots, net) {
       });
       strops.flush();
     },
-    /** t: argolas na calha, uma a uma; netTime: quanto da rede já está arrumado. */
+    /** t: argolas na pistola, uma a uma; netTime: quanto da rede já está arrumado. */
     set(t, netTime) {
       rings.forEach((ring, i) => {
         const share = net.shareAt(netTime, ring.knot.z);
         const k = clamp01((t * (rings.length + 2) - i) / 3);
-        // Sai do monte, passa por cima da calha e assenta em pé no seu lugar.
+        // Sai do monte, enfia-se pela ponta solta da pistola e corre até ao seu lugar.
         const [fly, slide] = [smooth(clamp01(k / 0.7)), smooth(clamp01((k - 0.7) / 0.3))];
         const from = BABYLON.Vector3.Lerp(mess(ring.loose), ring.loose, share);
-        const at = BABYLON.Vector3.Lerp(from, ring.stacked.add(v3(0, HOVER, 0)), fly);
-        at.y = mix(at.y + 0.35 * Math.sin(Math.PI * fly) * (1 - slide), ring.stacked.y, slide);
+        const at = BABYLON.Vector3.Lerp(from, end, fly);
+        at.y += 0.35 * Math.sin(Math.PI * fly);
+        BABYLON.Vector3.LerpToRef(at, ring.stacked, slide, at);
         ring.mesh.position.copyFrom(at);
         ring.mesh.rotation.set(mix(ring.turn[0], Math.PI / 2, fly), ring.turn[1] * (1 - fly), 0);
 
@@ -310,20 +312,19 @@ function createMorph(strands, messy, neat, lift) {
   };
 }
 
-/** Artinida: solta pelo chão, ou da caixa à pistola e daí, por dentro das argolas, esticada na calha até perto do cunho. */
+/** Artinida: solta por cima da rede, ou da caixa à pistola, por dentro das argolas, esticada. */
 function createLine(scene, root, mats, box) {
   const start = box.coil[0][box.coil[0].length - 1];
   const onRail = (z, inward, up = 0.05) => portRail(z).add(v3(inward, up, 0));
-  const gun = portRail(WORK_RAIL.gunZ);
+  const under = (z, inward = 0) => gunBar(z).add(v3(inward, -0.055, 0)); // debaixo da barra, sem bater nos pés
   const over = box.guide.add(v3(0, 0.035, 0));
   const count = 150;
   const neat = resample(curve([
-    start, over, onRail(1.45, 0.16, 0.1), onRail(1.1, 0.12), onRail(0.78, 0.1), onRail(0.45, 0.06), onRail(0.18, 0.02, 0.06),
-    gun.add(v3(0.01, 0.06, 0)), gun.add(v3(0.07, 0.05, -0.12)), ringRack(RING_RACK.fore + 0.06),
-    ...[0.25, 0.5, 0.75, 1].map((k) => ringRack(mix(RING_RACK.fore, RING_RACK.aft - 0.08, k))),
+    start, over, onRail(1.45, 0.14, 0.12), under(GUN.feet[0], 0.05), under(GUN.feet[1], 0.05),
+    ...[0, 0.33, 0.67, 1].map((k) => under(mix(GUN.rings[0], GUN.tip - 0.04, k))),
   ], 14), count);
-  const atGun = neat.findIndex((p) => p.z < WORK_RAIL.gunZ);
-  const floor = (x, z, up = 0.03) => v3(x, FLOOR_Y + up + 0.03, Math.min(0.68, z + 0.07));
+  const atGun = neat.findIndex((p) => p.z < GUN.feet[1]);
+  const floor = (x, z, up = 0.03) => v3(x, pileTop(x, z) + up + 0.02, z);
   const messy = resample(curve([
     start, over, v3(-0.82, box.floor + 0.12, box.aft - 0.2), v3(-0.5, 1.22, 0.8), v3(-0.35, 1.18, 0.7), floor(-0.4, 0.55), floor(0.25, 0.62),
     floor(0.7, 0.42), floor(0.35, 0.3, 0.06), floor(-0.15, 0.55, 0.06), floor(-0.65, 0.35), floor(-0.95, 0.5), floor(-0.6, 0.62, 0.06),
@@ -341,7 +342,7 @@ function createLine(scene, root, mats, box) {
   return {
     shackle,
     meshes: [strands.mesh, ...shackle],
-    /** A rede saiu toda: na calha já não há cabo. */
+    /** A rede saiu toda: na pistola já não há cabo. */
     run(out) {
       if (out === gone) return;
       gone = out;
@@ -354,7 +355,7 @@ function createLine(scene, root, mats, box) {
       const k = smooth(clamp01(t * 1.5 - 0.5));
       const at = BABYLON.Vector3.Lerp(messy[count - 1], neat[count - 1], k);
       end.position.set(at.x, at.y + 0.25 * Math.sin(Math.PI * k), at.z);
-      end.rotation.y = mix(0, Math.PI / 2, k); // pronta: ao comprido da calha
+      end.rotation.y = mix(0, Math.PI / 2, k); // pronta: ao comprido da borda
     },
   };
 }
@@ -475,15 +476,14 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
   jump(1);
   let paid = 0; // parte da rede largada
 
-  const gun = portRail(WORK_RAIL.gunZ);
   const boxTop = v3((box.inner + box.outer) / 2, box.top + 0.1, (box.aft + box.fore) / 2);
   return {
     meshes: [...netMeshes, ...Object.values(parts).flatMap((part) => part.meshes ?? [])],
     /** Onde está cada material, para se lhe tocar, nas medidas do barco. */
     materials: {
       net: v3(0.45, 1.15, -2.0),
-      rings: v3(-0.15, 1.15, -1.1),
-      line: v3(0.3, FLOOR_Y + 0.1, 0.5),
+      rings: v3(-0.15, 1.15, -0.9),
+      line: v3(0.3, FLOOR_Y + 0.5, 0.45),
       coil: boxTop,
       rail: portRail(-2.9).add(v3(0, 0.05, 0)),
       mast: stays[0][0].add(v3(0, -0.7, 0)),
@@ -491,8 +491,8 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Sítio certo de cada material que se arruma. */
     places: {
       net: v3(0.1, 1.1, -1.7),
-      rings: ringRack(-1.3).add(v3(0, 0.2, 0)),
-      line: gun.add(v3(0, 0.3, 0)),
+      rings: gunBar(0.55).add(v3(0, 0.1, 0)),
+      line: gunBar(GUN.tip).add(v3(0, 0.05, 0)),
       coil: boxTop,
     },
     /** Tudo desarrumado, como no princípio da preparação. */
@@ -502,7 +502,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     /** Material que está a ser preparado agora. */
     get busy() { return Object.keys(parts).find((id) => state[id].time < state[id].target); },
     isReady: (id) => state[id].time >= 1,
-    /** Quantas argolas já estão na calha. */
+    /** Quantas argolas já estão na pistola. */
     get ringsRacked() { return Math.floor(clamp01((state.rings.time * (knots.length + 2) - 2) / knots.length) * knots.length); },
     ringCount: knots.length,
     /** Alagem: tudo o que vem da água cai desarrumado no convés. */
@@ -515,7 +515,7 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
     },
     /** Monte torto, em rad. */
     skew(angle) { for (const mesh of netMeshes) mesh.rotation.z = angle; },
-    /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem da calha e o cabo sai da caixa. line: parte do cabo que saiu. */
+    /** Rede largada, de 0 (toda a bordo) a 1: o monte baixa, as argolas saem da pistola e o cabo sai da caixa. line: parte do cabo que saiu. */
     pay(share, ringsOut = 0, line = share) {
       paid = share;
       const left = Math.max(0.04, 1 - share);

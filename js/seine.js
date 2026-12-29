@@ -1,5 +1,5 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
-import { RING_RACK, SEINE, boatMaterials, portRail, ringRack } from './arte.js';
+import { GUN, SEINE, boatMaterials, gunBar, portRail } from './arte.js';
 import { createStrands } from './gear.js';
 import { NET_HEIGHT } from './reach.js';
 
@@ -13,7 +13,7 @@ const SPREAD = 2.5;              // s em que fica aberta à superfície, com as 
 const SPREAD_WIDTH = 3;          // m de pano aberto à superfície
 const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é uma parede
 const CORK_GAP = 1.25;           // m entre boias
-const RING_FALL = 0.9;           // s da calha à água
+const RING_FALL = 0.9;           // s da pistola à água
 const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
 const EXIT_Z = -0.75;            // zona de trabalho: por aqui se fecha e se ala
@@ -152,7 +152,7 @@ export function createSeine(scene, ocean) {
 
   const nodes = Array.from({ length: COUNT }, () => ({ x: 0, z: 0, age: -1 }));
   const drawn = Array.from({ length: COUNT }, () => ({ x: 0, z: 0 })); // já com o aperto do fecho
-  const falls = new Array(RINGS).fill(-1); // s desde que a argola saiu da calha
+  const falls = new Array(RINGS).fill(-1); // s desde que a argola saiu da pistola
   let boat = null;
   let straps = null;
   let lines = null;
@@ -385,9 +385,9 @@ export function createSeine(scene, ocean) {
     corks.flush();
   }
 
-  /** Argolas: saem da ponta da calha para a água, afundam com o chumbo e, no fecho, juntam-se ao bordo. */
+  /** Argolas: saem da ponta da pistola para a água, afundam com o chumbo e, no fecho, juntam-se ao bordo. */
   function drawRings(dt, at) {
-    const rack = ringRack(RING_RACK.aft);
+    const tip = gunBar(GUN.tip);
     const show = seine.pulls[0] + seine.pulls[1] > 0.02;
     straps.mesh.setEnabled(show);
     for (let r = 0; r < RINGS; r++) {
@@ -399,7 +399,7 @@ export function createSeine(scene, ocean) {
       }
       falls[r] += dt;
       const fall = clamp01(falls[r] / RING_FALL);
-      const top = local(rack.x, rack.y + 0.1, rack.z);
+      const top = local(tip.x, tip.y, tip.z);
       const f = pullAt(ringAt(r) / LENGTH);
       const node = drawn[Math.min(COUNT - 1, Math.round(ringAt(r) / STEP))];
       const sunk = sinkAt(falls[r]);
@@ -452,12 +452,12 @@ export function createSeine(scene, ocean) {
     return Array.from({ length: count }, (_, i) => smoothPath[Math.round((i / (count - 1)) * (smoothPath.length - 1))]);
   };
 
-  /** Cabo de fechar, da pistola à água e depois ao guincho; ponta de caça, segura a bordo. */
+  /** Cabo de fechar, da borda à água e depois ao guincho; ponta de caça, segura a bordo. */
   function drawLines() {
     // Enquanto a rede sai, a artinida vai com as argolas; só depois fica à borda.
     lines.mesh.setEnabled(seine.haul === 0 && (seine.closed || seine.paid >= LENGTH));
     lines.hold.mesh.setEnabled(seine.haul < 1);
-    const gun = portRail(0);
+    const gun = portRail(0); // logo à ré da ponta da pistola
     const hauling = seine.heads >= 1; // a artinida só vai ao guincho com as cubas a bordo
     const through = [gun.x, gun.y + 0.07, 0];
     const outside = [gun.x - 0.4, hauling ? 1.02 : 0.1, hauling ? -0.45 : -0.5];

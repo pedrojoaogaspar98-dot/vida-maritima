@@ -71,6 +71,14 @@ button {
   .value { font-size: 12px; }
   .value b { font-size: 14px; }
 }
+/* Ecrãs muito pequenos: tudo mais apertado, para não chegar ao mini-mapa. */
+@media (orientation: landscape) and (max-width: 640px) {
+  #hud { gap: 3px; }
+  .stat, .stat-fish { min-width: 0; padding: 4px 5px; }
+  .label { font-size: 10px; }
+  .value { font-size: 10px; }
+  .value b { font-size: 12px; }
+}
 .bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 100%; background: #5fd38a; transform-origin: left; }
 .bar i.low { background: #ff6b4a; }
@@ -180,6 +188,7 @@ button {
 /* Deitado há pouca altura: o mini-mapa passa para o lado do botão de ecrã inteiro. */
 @media (orientation: landscape) {
   :root { --button: min(92px, 25vh); }
+  #hud { right: calc(70px + min(116px, 34vh) + var(--safe-r)); } /* nunca por baixo do mini-mapa */
   #minimap {
     top: calc(10px + var(--safe-t));
     right: calc(64px + var(--safe-r));

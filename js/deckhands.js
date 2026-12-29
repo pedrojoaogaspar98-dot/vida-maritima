@@ -1,7 +1,7 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, portRail, ringRack } from './arte.js';
+import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, gunBar, portRail } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
@@ -50,7 +50,7 @@ const handOver = (a, b, t) => {
 /** Os dois da frente, na zona de trabalho: o do chumbo e das argolas e o das boias. */
 function createFront() {
   const gun = portRail(0);
-  const rack = ringRack(-0.42);
+  const bar = gunBar(0.2);
   const rest = () => [standing(-0.5, FLOOR_Y, 0.25, -0.25), standing(0.74, FLOOR_Y, 0.22, 0.1)];
   const alongRail = (z) => portRail(z).add(v3(0.04, 0.09, 0));
   const line = (t) => [
@@ -76,13 +76,13 @@ function createFront() {
         left: v3(side * 0.5 + 0.17, y, z), right: v3(side * 0.5 - 0.17, y, z),
       }));
     },
-    /** Um tira a argola do monte e põe-na na calha; o outro dá-lhe os cabos. */
+    /** Um tira a argola do monte e enfia-a na pistola; o outro dá-lhe os cabos. */
     rings: (t) => {
       const swing = 0.5 - 0.5 * Math.cos(t * 4.5);
-      const at = Lerp(v3(-0.45, 1.08, -0.45), rack.add(v3(0.02, 0.06, 0)), swing);
+      const at = Lerp(v3(-0.45, 1.08, -0.45), bar.add(v3(0.02, 0, 0)), swing);
       at.y += 0.25 * Math.sin(Math.PI * swing);
       return [
-        { x: -0.6, z: 0.22, turn: mix(-2.7, -2.2, swing), lean: 0.15, left: at.add(v3(-0.03, -0.05, 0)), right: at.add(v3(0.05, 0.03, 0)) },
+        { x: -0.6, z: 0.22, turn: mix(-2.7, -1.5, swing), lean: 0.15, left: at.add(v3(-0.03, -0.05, 0)), right: at.add(v3(0.05, 0.03, 0)) },
         { x: 0.45, z: 0.05, turn: -2.7, lean: 0.3, ...handOver(v3(0.4, 1.03, -0.6), v3(-0.05, 1.16, -0.4), t) },
       ];
     },
@@ -90,13 +90,13 @@ function createFront() {
     coil: line,
     /** Um passa as mãos pela borracha, à procura de atritos; o outro ajeita as boias. */
     rail: (t) => {
-      const z = -0.25 + 0.4 * Math.sin(t * 2.2);
+      const z = -0.45 + 0.35 * Math.sin(t * 2.2);
       return [
         { x: -0.68, z: -0.02, turn: -Math.PI / 2, lean: 0.25, left: alongRail(z - 0.12), right: alongRail(z + 0.14) },
         { x: 0.5, z: 0, turn: Math.PI, lean: 0.35, ...handOver(v3(0.72, 1.04, -0.55), v3(0.45, 1.06, -0.75), t * 0.6) },
       ];
     },
-    /** Guincho a trabalhar: um guia o cabo à saída da pistola, o outro ao pé do cabrestante. */
+    /** Guincho a trabalhar: um guia o cabo por cima da borracha, o outro ao pé do cabrestante. */
     purse: (t) => [
       { x: -0.45, z: 0.42, turn: -2.3, lean: 0.12, ...handOver(v3(-1.02, 1.46, 0.07), v3(-0.62, 1.46, 0.14), t) },
       { x: 0.25, z: 0.02, turn: -0.35, lean: 0.12, ...handOver(v3(-0.15, 1.45, 0.42), v3(0.12, 1.45, 0.5), t) },
