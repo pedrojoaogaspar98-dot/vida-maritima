@@ -32,7 +32,7 @@ const colorOf = (strength) => (strength < 0.3 ? '#46e05a' : strength < 0.6 ? '#f
 
 /** Força do eco: 0 longe do peixe, 1 em cima dele. reach: m a que a sonda ainda apanha peixe. */
 /** Tempo entre ecos: menos com muito peixe e bem junto, mais com pouco e aberto. */
-const crowd = ({ boxes, compact }) => Math.max(0.6, 1.7 - boxes / 60) * (1.6 - 0.75 * compact);
+const crowd = ({ boxes, compact }) => Math.max(0.6, 1.7 - boxes / 48) * (1.6 - 0.75 * compact);
 const echoAt = (distance, reach) => Math.max(0, Math.min(1, 1 - (distance - 8) / (reach - 8)));
 
 /** upgrades.reach: só apanha o que está quase por baixo da arte. */

@@ -16,7 +16,7 @@ const PASS_TIME = 1.6;    // s a passar ou a soltar a espia
 const SCOOP = 2;          // caixas por salabardo
 const SCOOP_TIME = 3;     // s
 const BIG_SCOOP = 5;      // e com o saco pesado, em que se usa o salabardo grande
-const HEAVY = 90;         // caixas: daqui para cima o saco pesa e tem de se alar aos poucos
+const HEAVY = 72;         // caixas: daqui para cima o saco pesa e tem de se alar aos poucos
 const STRAIN_TIME = 4.5;  // s seguidos a forçar até o saco rasgar
 const EASE_TIME = 2.5;    // s a aliviar
 const WARN = 0.45;        // de 0 a 1: daqui avisa-se
@@ -227,7 +227,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       tell('Safo! Continua a alar', '✓', 'ok');
     } else if (result) {
       given.log.push({ text: result.failed.text, good: false });
-      faults.add(result.failed.broken);
+      faults.add(result.failed.broken, result.failed.tears);
       bag *= 1 - result.failed.loss;
       tell('Rasgou pano! Está a fugir peixe', '!', 'bad', 3);
     }

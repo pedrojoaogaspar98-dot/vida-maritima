@@ -40,7 +40,7 @@
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
   - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
-  - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 10 a 200. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
+  - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 8 a 160. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
     - **O que são:** 40% falsos ou fracos (aves sem peixe, peixe espalhado ou peixe fundo de mais para a rede), 45% um cardume normal e 15% um bom, junto e entre 4 e 15 m. Com as cubas bem postas, o bom sobe a 25%.
     - **De dia:** as aves e a água a ferver mudam-se para o cardume novo se o anterior ficou a mais de 150 m; ele continua lá, sem sinais. **No escuro:** fica no caminho da arte e só a sonda o apanha.
@@ -84,7 +84,9 @@
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
     - **Na sonda, sem palavras:** areia, risca amarela lisa; pedra, risca vermelha, grossa e aos bicos, com um segundo eco por baixo; lodo, risca fina e apagada.
     - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Vezes 1,5 com a rede já rasgada e até 2 com pressa.
-    - **Engatada:** nota-se no princípio da artinida. SAFAR solta-a: sai 8% do peixe e, na pedra, há 35% de risco de um rasgão. Forçar perde o lanço, com rasgão grande (conta por dois).
+    - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. Enquanto dura, sai 0,4% do peixe por segundo. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
+      - **Aliviar e voltar atrás:** 65% de soltar, 10 s, 12% de rasgo grande. **Outro lado:** 60%, 8 s, 20%. **À mão, devagar:** 75%, 20 s, 5%. **Forçar no guincho:** 85%, 3 s, 55%; se falhar, abre um grau.
+      - Com pouco fundo e muitas argolas presas, o risco de rasgo sobe.
   - **Na sonda:** a mancha vai do cimo ao fundo do cardume, à escala. A escala passa de 30 para 60 m quando o fundo o pede. É assim que o mestre vê se a rede lhe chega, sem palavras.
 - **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
@@ -122,7 +124,7 @@
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
-- **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Peixe e caixas (feito):** uma caixa são 25 kg, o dourado leva 135 (3.375 kg) e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
   - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
 - **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios, sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
@@ -131,19 +133,19 @@
   - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós (0,8 nos três primeiros lanços): quem demora a volta fica com o cerco aberto.
   - **Limite:** nenhum cardume passa dos 4.000 kg da tabela.
   - **Por fazer, só com pedido:** banco de areia e meia-água costeira.
-- **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (60 caixas) e união 0,8.
+- **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (48 caixas) e união 0,8.
   - **União:** de 0,6 a 0,95; no peixe espalhado, 0,1 a 0,3.
   - **Raio:** 15 a 25 m, maior com mais peixe e com menos união.
   - **Vê-se, sem palavras:** na sonda, quanto mais peixe e mais unido, mais cerrada a mancha; no mar, a mancha tem o tamanho do cardume e a água ferve mais. O que passar para fora do cerco fica de fora.
-- **Lanço grande (feito):** os cardumes grandes e pejados, 75 a 200 caixas: 1 em cada 5 num dia normal. O pejado pode encher o dourado e ainda sobrar.
+- **Lanço grande (feito):** os cardumes grandes e pejados, 60 a 160 caixas: 1 em cada 5 num dia normal. O pejado pode encher o dourado e ainda sobrar.
   - **Na sonda:** uma mancha alta e muito cerrada, que em água baixa a enche quase toda. Ninguém diz por palavras que é grande.
-  - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
+  - **Peso:** com 72 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
   - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
   - **Fim:** vendido o peixe todo do dourado e com a arte parada, ele volta sozinho buscar o resto, no mesmo dia. Até lá não se larga a rede nem se acaba o dia. SOLTAR O PEIXE (dois toques) desiste do resto.
 - **Peso e calado (feito a navegar, `js/weight.js`):** cada barco afunda com o que leva. Não há números nem frases: vê-se na borda e sente-se a conduzir.
   - **Arte:** conta a tripulação (75 kg cada), o combustível e a rede (1.000 kg seca, 1.400 depois de ir à água). O normal é sair da boia com 11 homens, bidões cheios e rede seca. Por tonelada a mais afunda 10 cm, anda menos 10%, responde menos 14% e gasta mais 20%; mais leve, é ao contrário.
   - **De lado:** com os 11 homens de folga está a direito; aderna para onde se juntarem mais homens no convés.
-  - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (2.700 kg), afunda 30 cm, anda menos 27% e a volta gasta mais 54%.
+  - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (3.375 kg), afunda 37 cm, anda menos 34% e a volta gasta mais 68%.
   - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta.
   - **Adernar a arrear (feito, `js/tilt.js`):** a rede que sai por bombordo puxa a arte para esse lado.
     - **Aumenta:** depressa (60 kg por cada nó acima de 4), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
@@ -180,7 +182,9 @@
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
-  - **Rede rasgada:** não impede a pesca, mas apanha menos: 30% com um rasgão, 50% com dois ou mais. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia e o dourado vazio (o peixe vende-se antes, porque a rede vai no lugar dele).
+  - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%, e não se volta a largar a rede. Cada rasgo novo soma; pescar com ela rasgada tem 30% de risco de abrir mais um grau. Forçar um empacho ou apanhar a hélice abre dois.
+  - **Coser a bordo (feito, `js/sewing.js`):** leve ou moderado, no mar, com a arte parada e entre lanços, em 🪡 COSER A REDE: 15 ou 35 s, menos com mais homens na rede. Andar interrompe, sem perder o que já se coseu.
+  - **Em terra:** o rasgo grande só se conserta na lobá; os outros também podem ir lá. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia e o dourado vazio (o peixe vende-se antes, porque a rede vai no lugar dele).
   - **Caminho da rede (feito):** os marinheiros vão no dourado até à arte e passam a rede para ele, que a traz à beira. Tiram-na, em fila, para um carro de caixa aberta, que a leva à lobá. Consertada, volta pelo mesmo caminho. É sempre com luz do dia, e PASSAR salta a viagem. A meio não se perde nada: ao voltar ao jogo a rede está na arte, rasgada se ainda não foi consertada.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. As peças custam 5.000 Kz ao dono.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
@@ -342,7 +346,9 @@
 - `js/shop.js`: ecrã do material
 - `js/loba.js`: a lobá em 3D: casa, quintal, material e os pares que o levam
 - `js/store.js`: ecrã de levar e guardar o material
-- `js/faults.js`: o que está por consertar
+- `js/faults.js`: o que está por consertar e os graus de rasgo da rede
+- `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
+- `js/sewing.js`: coser a rede a bordo, entre lanços
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
 - `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara
 - `js/bundle.js`: a rede fora da água: monte no dourado ou no carro e pano a passar de mão em mão

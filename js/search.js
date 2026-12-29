@@ -313,7 +313,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     boat.order = 0;
     if (mooring.tied) return say('Arte amarrada à boia', '⚓');
     if (scared > 0) return say(sunk ? 'O peixe afundou!' : 'O peixe fugiu!', '!', 'bad');
-    if (faults.stopper) return say(faults.stopper.words, '🔧');
+    if (faults.stopper) return say(faults.stopper, '🔧');
     if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'A cuba volta ao lugar dela', '💡');
     if (!light) return order.quiet();
     if (full()) return say(blinking > 0 ? 'A luz pisca: muito peixe!' : 'Muito peixe na luz', '💡', 'ok');

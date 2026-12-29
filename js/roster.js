@@ -70,6 +70,8 @@ export function createRoster(improve = (effects) => effects) {
     },
     /** Quantos alam a rede à mão. */
     get haulers() { return counts.net + counts.rings; },
+    /** Rapidez a coser a rede: 1 com o mínimo de homens nela. */
+    get hands() { return counts.net / 6; },
     /** O que a tripulação muda na faina. */
     get effects() {
       const extra = counts.net - 6;

@@ -41,7 +41,7 @@ const between = ([from, to]) => from + (to - from) * Math.random();
 export function rollFish({ scattered = false, luck = 'normal', layer = '', zone = PLAIN } = {}) {
   const { boxes, big } = weigh({ scattered, luck, zone });
   const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : Math.max(COMPACT[0], Math.min(COMPACT[1], between(COMPACT) + zone.compact));
-  const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
+  const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.125 * boxes + 12 * (1 - compact)));
   return { scattered, big, boxes, compact, spread, dig: Math.min(1, Math.random() ** 1.4 + SUNKEN * (zone.sink ?? 0)), layer };
 }
 
@@ -87,7 +87,7 @@ export function createShoal(from, range) {
     z: 0,
     radius: RADIUS[0], // m, agora: menos do que spread quando está apertado no saco
     spread: RADIUS[0], // m à solta
-    boxes: 0,       // peso, em caixas de 20 kg
+    boxes: 0,       // peso, em caixas de 25 kg
     compact: 0.8,   // quanto anda junto, de 0 a 1
     depth: DEPTH[1], // m a que anda o cimo
     dig: 0.5,       // quanto desce (ver bellyAt)

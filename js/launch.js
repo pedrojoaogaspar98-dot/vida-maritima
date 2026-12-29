@@ -3,6 +3,7 @@
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
 import { currentAt, driftOf, windOf } from './current.js';
 import { play } from './effects.js';
+import { TEARS } from './faults.js';
 import { sayBoxes } from './fish.js';
 import { snagRisk } from './ground.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
@@ -17,6 +18,7 @@ import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 import { createSerrador } from './serrador.js';
+import { createStuck } from './stuck.js';
 import { createTilt } from './tilt.js';
 
 const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sobra alguma para a corrente
@@ -36,8 +38,9 @@ const LAST_PULL = 0.15;        // rapidez do que falta daí em diante, com as ar
 const EARLY_LEAK = 1.5;        // parte do peixe que sai por cada parte do fundo que ficou aberta
 const JOLTS = [0, 1.4, 0.1, 0.9]; // saída aos soluços, com o monte atravessado
 const SNAG_AT = 0.12;          // parte da artinida que já entrou quando se dá pela rede engatada
-const UNSNAG_LEAK = 0.08;      // parte do peixe que sai enquanto se solta
-const ROCK_TEAR = 0.35;        // risco de a pedra rasgar o pano, mesmo safando
+const STUCK_LEAK = 0.004;      // parte do peixe que sai por segundo com a rapa presa
+const RIPPED = [0, 0.05, 0.2, 0.5]; // parte do peixe que sai pelo rasgo ao soltar-se, por grau
+const OPENS = 0.3;             // chance de o rasgo que já vinha abrir mais um grau, com o esforço de outro lanço
 const GAP_LEAK = 0.0004;       // parte do peixe que sai por segundo, por cada metro de cerco aberto com a rede toda fora
 const WIDEST = 60;             // m: daqui para cima já não sai mais depressa
 const LOOSE_LEAK = 0.006;      // parte do peixe que sai por segundo com a ponta da rede à deriva
@@ -64,6 +67,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const tilt = createTilt();
   const plan = createPlan();
   const mishaps = createMishaps();
+  const stuck = createStuck();
   const pickup = createPickup();
   const runout = createRunout();
   const ringman = createRingman();
@@ -97,8 +101,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let free = false;     // o serrador soltou-se: com a rede toda fora, a arte governa-se à vontade até ao fim da volta
   let adrift = 0;       // parte do peixe que saiu com a ponta à deriva
   let sure = 0;         // s em que um segundo toque confirma o abandono
-  let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { rock }
-  let onRock = false;   // foi pedra que a prendeu
+  let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { depth }
   let winchBroken = false;
   let caught = 0;
   let log = [];
@@ -155,10 +158,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     time = lap = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
     holds = faults.netHolds;
-    winchBroken = above = aimed = onRock = free = false;
+    winchBroken = above = aimed = free = false;
     adrift = sure = 0;
     serrador.reset();
     snag = null;
+    stuck.reset();
     pickup.reset();
     enclosed = [];
     log = [];
@@ -259,6 +263,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   /** Tudo outra vez a bordo e o cardume noutro sítio. */
   function reset() {
     stage = 'off';
+    stuck.reset();
     seine.clear();
     safa.stow();
     serrador.reset();
@@ -354,7 +359,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       return fail('Havia uma cuba no caminho: a rede embrulhou-se nela.');
     }
     if (speed > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < crew.foul)) {
-      faults.add('net');
+      faults.add('net', 2);
       return fail('Passaste por cima da própria rede: foi à hélice e o motor teve de parar.');
     }
 
@@ -441,8 +446,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.winchOn = pulling;
     if (heads.update(dt, pulling ? 1 : 0)) {
       // Os chumbos estão no sítio: é agora que se decide se a rede ficou presa no fundo.
-      const { risk, rock } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry });
-      snag = Math.random() < risk ? { rock } : null;
+      const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry });
+      snag = Math.random() < risk ? { depth } : null;
       if (heads.twisted) {
         note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
         tell('Cubas a bordo, torcidas!', '!', 'bad');
@@ -471,6 +476,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       reelHeads(dt, pulling);
       return;
     }
+    if (stuck.active) {
+      unhook(dt);
+      return;
+    }
     const [a, b] = seine.pulls;
     boat.winchOn = pulling && !winchBroken;
     if (!mishaps.active) {
@@ -483,9 +492,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       });
     }
     if (snag && a + b > 2 * SNAG_AT && !mishaps.active) {
-      onRock = snag.rock;
+      stuck.begin(snag.depth);
       snag = null;
-      mishaps.strike('engate');
     }
     mishaps.check('purse', (a + b) / 2, hurry);
     if (heads.twisted) lose(dt * TWIST_LEAK);
@@ -494,6 +502,26 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       lose(dt * 0.012);
     }
     if (seine.pulls[0] >= 1 && seine.pulls[1] >= 1 && !mishaps.active) finish();
+  }
+
+  /** Rapa presa: espera pela manobra do jogador. O tempo de fechar o fundo não corre, mas vai saindo peixe. */
+  function unhook(dt) {
+    time -= dt;
+    lose(dt * STUCK_LEAK);
+    boat.winchOn = stuck.winch;
+    boat.heel += stuck.heel;
+    const result = stuck.update(dt);
+    if (!result) return;
+    faults.add('net', result.tears);
+    lose(RIPPED[result.tears]);
+    if (!result.freed) {
+      if (result.tears) note('Forçaste no guincho com a rapa presa e ela não saiu: abriu mais a malha.');
+      tell('Não saiu: continua presa', '!', 'bad', 2);
+      return;
+    }
+    note(`Rapa presa no fundo: ${result.how} e soltou-se${result.tears ? `, com ${TEARS[result.tears].toLowerCase()}` : ' sem rasgar'}.`, result.tears < 2);
+    if (result.tears === 3) tell('Soltou-se, com rasgo grande!', '!', 'bad', 3);
+    else tell(result.tears ? `Soltou-se: ${TEARS[result.tears].toLowerCase()}` : 'Soltou-se sem rasgar', '✓', 'ok');
   }
 
   function finish() {
@@ -517,6 +545,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.winchOn = false;
     caught = Math.round(shoal.boxes * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
+    if (holds < 1 && !faults.grave && Math.random() < OPENS) {
+      faults.add('net');
+      note(`Com o esforço, o rasgo abriu mais: ${TEARS[faults.net].toLowerCase()}.`);
+    }
     if (aimed) search.keep(caught > 0);
   }
 
@@ -532,19 +564,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!result) return;
     if (result.fixed) {
       note(result.fixed, true);
-      if (result.id === 'engate') {
-        lose(UNSNAG_LEAK);
-        if (onRock && Math.random() < ROCK_TEAR) {
-          faults.add('net');
-          note('A pedra ainda rasgou o pano.');
-        }
-      }
       tell('Safo! Pode seguir', '✓', 'ok');
       return;
     }
     const { lost, loss = 0, broken, tears = 1, text } = result.failed;
     const winch = broken === 'winch';
-    for (let i = 0; i < tears; i++) faults.add(broken);
+    faults.add(broken, tears);
     if (lost) {
       fail(text);
       return;
@@ -593,7 +618,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       if (active.clearing > 0) return order.say('A safar...', '✓', 'ok');
       return order.say(time % 3 < 1.6 || !forcing ? (forcing ? active.warn : 'Agora: toca em SAFAR') : active.fix, '!', 'bad');
     }
+    if (stuck.trying) return order.say(stuck.words, '⚓', '');
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
+    if (stuck.active) return order.say(stuck.words, '!', 'bad');
     if (stage === 'call') return order.say('Arreia!', '⚓', 'ok');
     if (stage === 'purse') {
       const [a, b] = seine.pulls;
@@ -676,7 +703,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         hold(dt); // na alagem, só alivia
         return;
       }
-      const troubled = Boolean(mishaps.active) && (stage === 'set' || stage === 'purse');
+      const troubled = Boolean(mishaps.active || stuck.active) && (stage === 'set' || stage === 'purse');
       const offer = stage === 'safa' || (stage === 'set' && (homing() || serrador.loose) && !troubled) || (stage === 'purse' && nearly() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;
       action.disabled = (stage === 'safa' && !search.canLaunch(RADIUS)) || (stage === 'set' && !(serrador.loose ? serrador.ready : pickup.ready));
@@ -725,13 +752,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       leaps.update(dt, stage === 'done' ? caught : 0, shoal);
 
       const { active } = mishaps;
-      const stuck = Boolean(active) && (stage === 'set' || stage === 'purse');
-      clearButton.hidden = !stuck;
-      if (stuck) {
+      const jammed = Boolean(active) && (stage === 'set' || stage === 'purse');
+      clearButton.hidden = !jammed;
+      if (jammed) {
         clearButton.classList.toggle('calm', mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean)));
         clearBar.style.transform = `scaleX(${(active.clearing > 0 ? active.clearing : active.left / active.time).toFixed(3)})`;
       }
-      purse.hidden = stage !== 'purse';
+      purse.hidden = stage !== 'purse' || stuck.active;
       if (stage === 'purse' && secondPull.hidden === heads.ready) {
         secondPull.hidden = !heads.ready;
         firstPull.lastElementChild.textContent = heads.ready ? 'artinida, 1.ª ponta' : 'cabo da safa';

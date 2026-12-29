@@ -6,7 +6,7 @@ const CLEARING = 1.6;    // s a safar
 /**
  * Sem at, não acontece sozinha: provoca-se com strike(). quick: há menos tempo para safar.
  * stage: 'set' (largada), 'purse' (fecho) ou 'haul' (alagem). at: altura do lanço em que pode acontecer (0 a 1).
- * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js); tears: quantos rasgões.
+ * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js); tears: graus de rasgo (1 se não diz).
  */
 const KINDS = [
   {
@@ -14,7 +14,7 @@ const KINDS = [
     warn: 'Safa... safa... Boias encravadas!', fix: 'Abranda e toca em SAFAR',
     good: 'Boias encravadas na amurada: abrandaste e safaste a dobra.',
     fail: (speed) => (speed > 3.5
-      ? { lost: true, broken: 'net', text: 'Forçaste com as boias encravadas: o pano foi à hélice e o motor teve de parar.' }
+      ? { lost: true, broken: 'net', tears: 2, text: 'Forçaste com as boias encravadas: o pano foi à hélice e o motor teve de parar.' }
       : { loss: 0.35, broken: 'net', text: 'Forçaste com as boias encravadas: rasgou pano e saiu peixe pelo rombo.' }),
   },
   {
@@ -28,21 +28,21 @@ const KINDS = [
     warn: 'Safa... safa... Ponta de caça presa!', fix: 'Abranda e toca em SAFAR',
     good: 'Ponta de caça presa numa dobra: abrandaste e safaste a tempo.',
     fail: (speed) => (speed > 3.5
-      ? { lost: true, broken: 'net', text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
+      ? { lost: true, broken: 'net', tears: 2, text: 'A ponta de caça saiu antes da hora e foi à hélice: motor parado e cerco perdido.' }
       : { loss: 0.5, text: 'A ponta de caça saiu antes da hora: abriu fuga por baixo e o peixe escapou.' }),
   },
   {
     id: 'helice', stage: 'set', quick: 0.7,
     warn: 'Pano a correr para a hélice!', fix: 'Abranda e toca em SAFAR',
     good: 'O pano fugia para a hélice: abrandaste e voltou a encostar-se ao cunho.',
-    fail: () => ({ lost: true, broken: 'net', text: 'O pano enrolou-se na hélice: o motor parou e perdeu-se o cerco.' }),
+    fail: () => ({ lost: true, broken: 'net', tears: 2, text: 'O pano enrolou-se na hélice: o motor parou e perdeu-se o cerco.' }),
   },
   {
     id: 'monte', stage: 'set',
     warn: 'Monte atravessado: sai aos soluços!', fix: 'Abranda e toca em SAFAR',
     good: 'Monte atravessado: abrandaste e endireitaram as camadas.',
     fail: (speed) => (speed > 3.5
-      ? { lost: true, broken: 'net', text: 'Forçaste com o monte atravessado: a rede saltou o cunho, foi à hélice e o motor teve de parar.' }
+      ? { lost: true, broken: 'net', tears: 2, text: 'Forçaste com o monte atravessado: a rede saltou o cunho, foi à hélice e o motor teve de parar.' }
       : { loss: 0.25, broken: 'net', text: 'Forçaste com o monte atravessado: o pano saiu embrulhado, rasgou e fugiu peixe.' }),
   },
   {
@@ -50,12 +50,6 @@ const KINDS = [
     warn: 'Água a bordo: a rede enrola-se!', fix: 'Abranda e toca em SAFAR',
     good: 'Adernou de mais e a rede começou a enrolar-se: abrandaste e desembrulharam-na.',
     fail: () => ({ lost: true, text: 'Forçaste com a arte adernada e água a bordo: a rede enrolou-se toda e perdeu-se o lanço.' }),
-  },
-  {
-    id: 'engate', stage: 'purse',
-    warn: 'Rede engatada no fundo!', fix: 'Pára de puxar e toca em SAFAR',
-    good: 'Rede engatada no fundo: paraste a artinida, aliviaste e ela soltou-se.',
-    fail: () => ({ lost: true, broken: 'net', tears: 2, text: 'Forçaste a artinida com a rede engatada no fundo: rasgão grande e cerco perdido.' }),
   },
   {
     id: 'argolas', stage: 'purse', at: 0.3,

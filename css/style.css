@@ -440,7 +440,7 @@ button {
 .launching #sonar { top: calc(64px + var(--safe-t)); bottom: auto; right: auto; left: calc(10px + var(--safe-l)); width: min(250px, 36vw); height: var(--sonar, 110px); }
 .launching #sonar p { left: 24px; gap: 3px; font-size: min(10px, 1.6vw); white-space: nowrap; }
 .launching #sonar p span { padding: 1px 4px; }
-#btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free {
+#btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-cubas, #btn-free {
   position: absolute;
   top: calc(190px + var(--safe-t));
   left: 50%;
@@ -483,7 +483,29 @@ button {
 @keyframes phone-ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 #btn-clear { background: #c8321a; animation: clear-pulse .5s infinite alternate; }
 #btn-clear.calm { background: #3d9a22; }
-#btn-clear .bar { height: 6px; }
+#btn-clear .bar, #btn-sew .bar { height: 6px; }
+#btn-sew { background: #6b4bb0; }
+/* Rapa presa: quatro escolhas, duas de cada lado, no lugar dos botões do guincho. */
+#stuck {
+  position: absolute;
+  bottom: calc(10px + var(--safe-b));
+  left: calc(10px + var(--safe-l));
+  right: calc(10px + var(--safe-r));
+  display: grid;
+  grid-template: repeat(2, 58px) / repeat(2, 168px);
+  grid-auto-flow: column;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+#stuck button { border: 3px solid #dfe9f2; border-radius: 14px; background: #0d58b5; font-size: 16px; font-weight: 800; pointer-events: auto; }
+#stuck button[data-way="force"] { background: #c8321a; }
+#stuck small { display: block; font-size: 12px; font-weight: 600; }
+@media (max-width: 640px) {
+  #stuck { grid-template-columns: repeat(2, 138px); }
+  #stuck button { font-size: 14px; }
+  #stuck small { font-size: 11px; }
+}
 @keyframes clear-pulse { to { box-shadow: 0 0 0 7px rgba(255, 210, 90, .55); } }
 #btn-view {
   position: absolute;
@@ -535,13 +557,14 @@ button {
   .launching #order { font-size: 13px; }
   #plan p, #deck p { font-size: 10px; gap: 3px; }
   #plan p span, #deck p span { padding: 2px 4px; }
-  #btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free { min-width: 150px; left: calc(50% - 26px); }
+  #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-cubas, #btn-free { min-width: 150px; left: calc(50% - 26px); }
 }
 @media (orientation: landscape) {
   #phone { top: calc(68px + var(--safe-t)); }
-  #btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
+  #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
   /* Na safa, as duas escolhas ficam uma por baixo da outra, para se ver a boia ao meio. */
-  #btn-recall { top: calc(162px + var(--safe-t)); }
+  #btn-recall, #btn-sew { top: calc(162px + var(--safe-t)); }
+  :is(#btn-sew, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   /* Ao arrear, por baixo da sonda. */
   body.launching:has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(68px + var(--sonar) + var(--safe-t)); }
@@ -829,8 +852,8 @@ button {
 .deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-launch, #btn-recall, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-launch, #btn-recall, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-launch, #btn-recall, #btn-sew, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1032,7 +1055,8 @@ body.inland :is(#btn-launch, #btn-recall, #btn-cubas, #btn-end-day, #btn-mend, #
 @media (max-height: 345px) {
   #btn-cubas, #btn-free { bottom: calc(136px + var(--safe-b)); height: 34px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
-  #btn-recall { top: calc(157px + var(--safe-t)); }
+  #btn-recall, #btn-sew { top: calc(157px + var(--safe-t)); }
+  :is(#btn-sew, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }

@@ -25,6 +25,7 @@ import { createCalendar } from './calendar.js';
 import { createMoon } from './moon.js';
 import { createLoba } from './loba.js';
 import { createFaults } from './faults.js';
+import { createSewing } from './sewing.js';
 import { createMending } from './mending.js';
 import { createNetway } from './netway.js';
 import { createRepair } from './repair.js';
@@ -276,15 +277,21 @@ async function start() {
   const repair = createRepair({ mending, faults, roster, ledger, onCrew: crewUp });
   /** Guincho avariado: a arte fica na boia, conserta-se já e depois segue-se com then. */
   const mendFirst = (then) => {
-    if (!faults.stopper) return then();
+    if (!faults.has('winch')) return then();
     mooring.moor();
-    return repair.start(faults.stopper.id, then);
+    return repair.start('winch', then);
   };
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
   // A rede rasgada só se conserta quando o jogador decide, com a arte na boia.
   const mendButton = document.getElementById('btn-mend');
   const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.moored && hold.fish === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
   // Vai no dourado e no carro até à lobá e, consertada, volta pelo mesmo caminho.
+  const sewing = createSewing({
+    boat, faults,
+    canSew: () => search.atSea && free() && !repair.open && !week.open && !sale.open && !accounts.open,
+    pace: () => roster.hands,
+    onDone: () => hud.showMessage('Rede cosida a bordo', true),
+  });
   const netway = createNetway({ scene, boat, dourado, spot: beach.douradoSpot, gate: loba.spot, groundAt: beach.groundAt, onCut: () => fade() });
   mendButton.addEventListener('click', () => {
     if (canMendNet()) netway.bring(() => repair.start('net', () => netway.takeBack()));
@@ -422,10 +429,11 @@ async function start() {
     yard?.update(dt);
     loba.update(dt);
     store.update();
-    if (faults.stopper && inPort() && !week.open) mendFirst(() => {});
+    if (faults.has('winch') && inPort() && !week.open) mendFirst(() => {});
     const canMend = canMendNet();
     if (mendButton.hidden === canMend) mendButton.hidden = !canMend;
     repair.update(dt);
+    sewing.update(dt);
     impact.update(dt, boat.impactSpeed);
     impact.shake(chase.camera);
     const { position } = boat;

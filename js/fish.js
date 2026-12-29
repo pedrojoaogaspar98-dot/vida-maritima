@@ -1,7 +1,7 @@
 // O peixe: espécies, preço de cada uma, o que vem em cada lanço e o que está no dourado. Tudo se conta em caixas.
 import { safeNumber } from './save.js';
 
-export const BOX_KG = 20;      // kg de uma caixa
+export const BOX_KG = 25;      // kg de uma caixa
 export const FULL_BOXES = 135; // caixas do dourado cheio
 const SCATTERED = [5, 15];     // caixas do peixe espalhado, que só a sonda apanha
 

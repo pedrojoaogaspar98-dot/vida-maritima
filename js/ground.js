@@ -38,10 +38,11 @@ function riskAt({ x, z }) {
   return [soft, soft, mixed, rock][groundAt(x, z)];
 }
 
-/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1. Devolve { risk, rock }: rock, se é pedra que a prende. */
+/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */
 export function snagRisk(points, { torn, hurry }) {
   const worst = points.map((point) => ({ point, risk: riskAt(point) })).sort((a, b) => b.risk[1] - a.risk[1]).slice(0, Math.ceil(points.length * WORST));
   const [low, high] = [0, 1].map((i) => worst.reduce((sum, { risk }) => sum + risk[i], 0) / Math.max(1, worst.length));
   const risk = (low + (high - low) * Math.random()) * (torn ? TORN : 1) * (1 + HASTE * hurry);
-  return { risk: Math.min(0.95, risk), rock: worst.length > 0 && groundAt(worst[0].point.x, worst[0].point.z) >= MIXED };
+  const depth = worst.length ? seabedAt(worst[0].point.x, worst[0].point.z) : Infinity;
+  return { risk: Math.min(0.95, risk), depth };
 }
