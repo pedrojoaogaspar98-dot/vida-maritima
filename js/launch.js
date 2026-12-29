@@ -31,6 +31,7 @@ const STRONGEST = 1.03;        // m/s da corrente mais forte, 2 nós
 const NEARLY = 0.95;           // fundo quase fechado: já se pode alar, mas sai peixe
 const LAST_PULL = 0.15;        // rapidez do que falta daí em diante, com as argolas todas ao bordo
 const EARLY_LEAK = 1.5;        // parte do peixe que sai por cada parte do fundo que ficou aberta
+const JOLTS = [0, 1.4, 0.1, 0.9]; // saída aos soluços, com o monte atravessado
 const SNAG_AT = 0.12;          // parte da artinida que já entrou quando se dá pela rede engatada
 const UNSNAG_LEAK = 0.08;      // parte do peixe que sai enquanto se solta
 const ROCK_TEAR = 0.35;        // risco de a pedra rasgar o pano, mesmo safando
@@ -255,9 +256,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const speed = Math.max(0, boat.speed);
     const progress = seine.paid / LENGTH;
     const before = seine.paid;
-    seine.pay(speed * dt * (mishaps.active ? 0.6 : 1));
-    ringman.update(seine.ringsOut, clamp((speed * 1.944 - 5.5) / 3, 0, 1));
-    if (runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before, best: BEST })) mishaps.strike('helice');
+    const jerky = mishaps.active?.id === 'monte';
+    const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : mishaps.active ? 0.6 : 1;
+    seine.pay(speed * dt * flow);
+    ringman.update(seine.ringsOut, clamp((speed * 1.944 - 5.5) / 3, 0, 1), jerky);
+    const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before, best: BEST });
+    if (trouble) mishaps.strike(trouble);
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     if (speed > HURRY) hurry = Math.min(1, hurry + dt * 0.12 * (speed - HURRY));
 
@@ -301,7 +305,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** Boia na mão: o cabo passa ao guincho, que o puxa e traz a cabeça da rede. */
   function closeRing() {
-    safa.pull(true);
+    safa.pull();
     stage = 'purse';
     time = 0;
     seine.closed = true;
@@ -521,7 +525,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (speed > HURRY && current.speed > 0.13) return order.say('Corrente forte: o cerco entorta', '!', 'bad');
     if (speed > HURRY) return order.say('A rede sai depressa de mais', '!', 'bad');
     if (seine.tow) return order.say('Rede toda fora: o cerco está aberto', '!', 'bad');
-    if (!runout.held) return order.say('O pano saltou do poste', '!', 'bad');
+    if (!runout.held) return order.say('O pano saltou do cunho', '!', 'bad');
     if (runout.slack) return order.say('Rede frouxa junto à popa', '!', 'bad');
     return ringman.counted && speed > 0.5 ? order.say(`Argola ${ringman.counted}!`, '◉', 'ok') : order.quiet();
   }

@@ -1,5 +1,5 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
-import { SEINE, boatMaterials, portRail } from './arte.js';
+import { RING_RACK, SEINE, boatMaterials, portRail, ringRack } from './arte.js';
 import { createStrands } from './gear.js';
 import { NET_HEIGHT } from './reach.js';
 
@@ -9,13 +9,15 @@ const STEP = 2;                  // m de rede entre dois pontos
 const COUNT = LENGTH / STEP + 1;
 const ROWS = 8;                  // da tralha das boias à do chumbo
 const SINK = 26;                 // s até o chumbo chegar ao fundo da rede
+const SPREAD = 2.5;              // s em que fica aberta à superfície, com as boias, antes de o chumbo a levar
+const SPREAD_WIDTH = 3;          // m de pano aberto à superfície
 const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é uma parede
 const CORK_GAP = 1.25;           // m entre boias
-const RING_FALL = 0.9;           // s do varão à água
+const RING_FALL = 0.9;           // s da calha à água
 const BAG_DEEP = 2.4;            // m do saco, quando só resta ele na água
 // Nas medidas do barco: por onde a rede sai e onde ficam os cabos.
 const EXIT_Z = -0.75;            // zona de trabalho: por aqui se fecha e se ala
-const RUN_Z = -1.95;             // por aqui sai a rede, encostada ao poste da popa
+const RUN_Z = -1.95;             // por aqui sai a rede, encostada ao cunho
 const WINCH_HEAD = [0.6, 1.42, 0.86];
 const WINCH_HOLD = [0.44, 1.23, 0.56];
 
@@ -24,6 +26,8 @@ const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const ringAt = (r) => (r * LENGTH) / (RINGS - 1); // m de rede onde vai cada argola, da cabeça à ponta
 const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
+/** Parte da altura a que já desceu o chumbo, tantos segundos depois de sair. */
+const sinkAt = (age) => 1 - Math.exp((-3 * Math.max(0, age - SPREAD)) / SINK);
 
 const VERTEX = `
 precision highp float;
@@ -148,7 +152,7 @@ export function createSeine(scene, ocean) {
 
   const nodes = Array.from({ length: COUNT }, () => ({ x: 0, z: 0, age: -1 }));
   const drawn = Array.from({ length: COUNT }, () => ({ x: 0, z: 0 })); // já com o aperto do fecho
-  const falls = new Array(RINGS).fill(-1); // s desde que a argola saiu do varão
+  const falls = new Array(RINGS).fill(-1); // s desde que a argola saiu da calha
   let boat = null;
   let straps = null;
   let lines = null;
@@ -338,7 +342,10 @@ export function createSeine(scene, ocean) {
       const [a, b] = [drawn[Math.max(0, i - 1)], drawn[Math.min(COUNT - 1, i + 1)]];
       const run = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       const [nx, nz] = [(b.z - a.z) / run, -(b.x - a.x) / run]; // para fora do cerco
-      const sunk = nodes[i].age < 0 ? 0 : 1 - Math.exp((-3 * nodes[i].age) / SINK);
+      const { age } = nodes[i];
+      const sunk = sinkAt(age);
+      // Primeiro saem as boias e o pano abre-se à superfície, para dentro do cerco; depois é que o chumbo o leva.
+      const flat = SPREAD_WIDTH * clamp01(age / SPREAD) * (1 - sunk) ** 3;
       const f = pullAt(i / (COUNT - 1));
       const { x, z } = drawn[i];
       const surface = ocean.heightAt(x, z) - 0.12;
@@ -348,9 +355,9 @@ export function createSeine(scene, ocean) {
         const belly = BELLY * sunk * room * Math.sin(Math.PI * Math.min(1, v * 0.85)) * (1 + 0.25 * Math.sin(i * 0.7));
         const gather = f * v ** 1.5; // o fundo corre para junto da arte
         const o = (i * ROWS + r) * 3;
-        positions[o] = mix(x + nx * belly + current.x * 4 * v * sunk * room, under.x, gather);
+        positions[o] = mix(x + nx * (belly - v * flat) + current.x * 4 * v * sunk * room, under.x, gather);
         positions[o + 1] = mix(surface - v * deep * sunk, mix(-0.5 - v, -deep * v, bagged), gather);
-        positions[o + 2] = mix(z + nz * belly + current.z * 4 * v * sunk * room, under.z, gather);
+        positions[o + 2] = mix(z + nz * (belly - v * flat) + current.z * 4 * v * sunk * room, under.z, gather);
         const u = (i * ROWS + r) * 2;
         uvs[u] = i * STEP;
         uvs[u + 1] = v;
@@ -378,9 +385,9 @@ export function createSeine(scene, ocean) {
     corks.flush();
   }
 
-  /** Argolas: caem do varão à água, afundam com o chumbo e, no fecho, juntam-se ao bordo. */
+  /** Argolas: saem da ponta da calha para a água, afundam com o chumbo e, no fecho, juntam-se ao bordo. */
   function drawRings(dt, at) {
-    const rod = portRail(0.78);
+    const rack = ringRack(RING_RACK.aft);
     const show = seine.pulls[0] + seine.pulls[1] > 0.02;
     straps.mesh.setEnabled(show);
     for (let r = 0; r < RINGS; r++) {
@@ -392,10 +399,10 @@ export function createSeine(scene, ocean) {
       }
       falls[r] += dt;
       const fall = clamp01(falls[r] / RING_FALL);
-      const top = local(rod.x, rod.y + 0.6, rod.z);
+      const top = local(rack.x, rack.y + 0.1, rack.z);
       const f = pullAt(ringAt(r) / LENGTH);
       const node = drawn[Math.min(COUNT - 1, Math.round(ringAt(r) / STEP))];
-      const sunk = 1 - Math.exp((-3 * falls[r]) / SINK);
+      const sunk = sinkAt(falls[r]);
       const low = { x: mix(node.x, at.x, f), y: mix(-NET_HEIGHT * sunk, -1, f), z: mix(node.z, at.z, f) };
       let place = v3(mix(top.x, at.x, fall), mix(top.y, 0, fall) + 0.5 * Math.sin(Math.PI * fall), mix(top.z, at.z, fall));
       if (fall === 1) place = v3(low.x, low.y, low.z);
@@ -447,15 +454,16 @@ export function createSeine(scene, ocean) {
 
   /** Cabo de fechar, da pistola à água e depois ao guincho; ponta de caça, segura a bordo. */
   function drawLines() {
-    if (seine.haul > 0) lines.mesh.setEnabled(false);
+    // Enquanto a rede sai, a artinida vai com as argolas; só depois fica à borda.
+    lines.mesh.setEnabled(seine.haul === 0 && (seine.closed || seine.paid >= LENGTH));
     lines.hold.mesh.setEnabled(seine.haul < 1);
     const gun = portRail(0);
     const hauling = seine.heads >= 1; // a artinida só vai ao guincho com as cubas a bordo
     const through = [gun.x, gun.y + 0.07, 0];
-    const outside = [gun.x - 0.4, hauling ? 1.02 : 0.1, hauling ? -0.2 : -0.35];
-    const toWinch = [WINCH_HEAD, [0.1, 1.42, 0.5], [-0.7, 1.44, 0.12], through, outside];
-    const second = [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] - 0.05], [0.1, 1.44, 0.4], [-0.7, 1.45, 0.02], [gun.x, gun.y + 0.1, 0.03], [gun.x - 0.42, 1.0, 0.35]];
-    const slack = [through, [gun.x - 0.15, gun.y + 0.04, -0.05], [gun.x - 0.3, 0.9, -0.15], [gun.x - 0.38, 0.4, -0.25], outside];
+    const outside = [gun.x - 0.4, hauling ? 1.02 : 0.1, hauling ? -0.45 : -0.5];
+    const toWinch = [WINCH_HEAD, [0.1, 1.42, 0.6], [-0.8, 1.44, 0.42], through, [gun.x - 0.1, gun.y + 0.06, -0.16], outside];
+    const second = [[WINCH_HEAD[0], WINCH_HEAD[1], WINCH_HEAD[2] - 0.05], [0.1, 1.44, 0.65], [-0.7, 1.45, 0.5], [gun.x, gun.y + 0.06, 0.32], [gun.x - 0.42, 1.0, 0.4]];
+    const slack = [through, [gun.x - 0.12, gun.y + 0.05, -0.16], [gun.x - 0.3, 0.9, -0.3], [gun.x - 0.38, 0.4, -0.42], outside];
     lines.set(0, path(hauling ? toWinch : slack, 14));
     lines.set(1, path(hauling ? second : slack, 14));
     lines.flush();

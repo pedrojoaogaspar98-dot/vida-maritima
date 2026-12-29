@@ -1,7 +1,7 @@
 // Gente do convés da arte, sem contar o mestre e o contramestre: guincheiro, homens das argolas, da rede, da proa,
 // vigia da hélice e segundo do motor. Fazem com as mãos o que o jogador manda: alar, dobrar, enfiar argolas...
 // Os da rede trabalham em cima do monte e nas bordas. Quem está de folga senta-se.
-import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, portRail } from './arte.js';
+import { FLOOR_Y, HOLD_Y, STERN_BEARING_Y, WORK_RAIL, portRail, ringRack } from './arte.js';
 import { createWorker } from './crew.js';
 import { fuseParts } from './puppets.js';
 
@@ -50,7 +50,7 @@ const handOver = (a, b, t) => {
 /** Os dois da frente, na zona de trabalho: o do chumbo e das argolas e o das boias. */
 function createFront() {
   const gun = portRail(0);
-  const rod = portRail(0.78);
+  const rack = ringRack(-0.42);
   const rest = () => [standing(-0.5, FLOOR_Y, 0.25, -0.25), standing(0.74, FLOOR_Y, 0.22, 0.1)];
   const alongRail = (z) => portRail(z).add(v3(0.04, 0.09, 0));
   const line = (t) => [
@@ -61,7 +61,7 @@ function createFront() {
     rest,
     mast: rest,
     set: rest,
-    /** Puxam o pano para dentro: um pela tralha do chumbo, o outro leva as boias para estibordo. */
+    /** Puxam o pano para dentro: um pela tralha do chumbo, o outro leva as boias para a popa. */
     haul: (t) => [
       { x: -0.4, z: 0.1, turn: -2.5, lean: 0.25 + 0.1 * Math.sin(t * 5), ...handOver(v3(-1.02, 1.34, EXIT + 0.42), v3(-0.45, 1.08, EXIT + 0.4), t) },
       { x: 0.35, z: 0.1, turn: -2.75, lean: 0.25 - 0.1 * Math.sin(t * 5), ...handOver(v3(-0.25, 1.02, EXIT + 0.15), v3(0.55, 1.06, EXIT + 0.2), t + 0.6) },
@@ -76,13 +76,13 @@ function createFront() {
         left: v3(side * 0.5 + 0.17, y, z), right: v3(side * 0.5 - 0.17, y, z),
       }));
     },
-    /** Um tira a argola do monte e enfia-a no varão; o outro dá-lhe os cabos. */
+    /** Um tira a argola do monte e põe-na na calha; o outro dá-lhe os cabos. */
     rings: (t) => {
       const swing = 0.5 - 0.5 * Math.cos(t * 4.5);
-      const at = Lerp(v3(-0.45, 1.08, -0.45), rod.add(v3(0.02, 0.42, 0)), swing);
+      const at = Lerp(v3(-0.45, 1.08, -0.45), rack.add(v3(0.02, 0.06, 0)), swing);
       at.y += 0.25 * Math.sin(Math.PI * swing);
       return [
-        { x: -0.6, z: 0.22, turn: mix(-2.7, -0.85, swing), lean: 0.15, left: at.add(v3(-0.03, -0.05, 0)), right: at.add(v3(0.05, 0.03, 0)) },
+        { x: -0.6, z: 0.22, turn: mix(-2.7, -2.2, swing), lean: 0.15, left: at.add(v3(-0.03, -0.05, 0)), right: at.add(v3(0.05, 0.03, 0)) },
         { x: 0.45, z: 0.05, turn: -2.7, lean: 0.3, ...handOver(v3(0.4, 1.03, -0.6), v3(-0.05, 1.16, -0.4), t) },
       ];
     },
@@ -114,9 +114,9 @@ function secondRings(task, t) {
   return standing(0.1, FLOOR_Y, 0.48, -0.1);
 }
 
-/** O homem da popa, na largada: uma mão no poste, a outra a encostar-lhe o pano. */
+/** O homem da popa, na largada: uma mão no cunho, a outra a encostar-lhe o pano. */
 function atPost(t) {
-  const post = portRail(WORK_RAIL.postZ);
+  const post = portRail(WORK_RAIL.cleatZ);
   return {
     x: -0.62, y: FLOOR_Y + 0.12, z: -2.72, turn: -1.15, lean: 0.12,
     left: v3(post.x + 0.05, post.y + 0.45, post.z), right: v3(-0.98, 1.42 + 0.06 * Math.sin(t * 5), -2.4),
@@ -152,7 +152,7 @@ function netman(nth, task, t, top, left) {
     const z = nth === 6 ? -1.15 : -2.05;
     return left > 0.8 ? seated(0.05, top + 0.36, z, nth === 6 ? 0.2 : -0.2) : standing(0.3, top, z, -1.2);
   }
-  const [x, y, z] = rail(starboard ? 0.05 - 0.75 * nth : -1.9 - 0.7 * (nth - 4));
+  const [x, y, z] = rail(starboard ? 0.05 - 0.75 * nth : -1.25 - 0.7 * (nth - 4)); // à frente do cunho
   return seated(starboard ? -x - 0.02 : x + 0.02, y, z, starboard ? -Math.PI / 2 : Math.PI / 2);
 }
 
@@ -193,7 +193,7 @@ export function createDeckhands(scene, parent) {
     if (post === 'winch') return winchman(task, time, going);
     if (post === 'bow') {
       // O primeiro vai na ponta da proa; o vigia senta-se na divisão da popa, virado para a hélice.
-      return nth ? seated(-0.42, STERN_BEARING_Y, -2.97, Math.PI - 0.1) : seated(-bowRail.x - 0.03, bowRail.y, 3.45, -0.95);
+      return nth ? seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1) : seated(-bowRail.x - 0.03, bowRail.y, 3.45, -0.95);
     }
     return seated(-0.55, 0.905, -4.05, 0.45); // segundo do motor, a descansar ao lado
   }

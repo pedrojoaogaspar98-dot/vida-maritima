@@ -2,21 +2,21 @@
 // Os materiais que se arrumam pedem dois toques, no material e no sítio; os que só se verificam, um.
 
 const STATIONS = [
-  { id: 'net', icon: '🕸️', name: 'Rede', place: 'no meio, à popa', done: 'Rede arrumada: argolas a bombordo, boias do outro lado e a zona de trabalho livre' },
-  { id: 'rings', icon: '⭕', name: 'Argolas', place: 'no varão', done: 'Argolas no varão, empilhadas por ordem' },
-  { id: 'line', icon: '➰', name: 'Artinida', place: 'na pistola', done: 'Artinida passada pela pistola, pronta a correr' },
+  { id: 'net', icon: '🕸️', name: 'Rede', place: 'no meio, entre as divisões', done: 'Rede em camadas: boias à popa, chumbos à proa e a zona de trabalho livre' },
+  { id: 'rings', icon: '⭕', name: 'Argolas', place: 'na calha, a bombordo', done: 'Argolas na calha, por ordem, ao longo de bombordo' },
+  { id: 'line', icon: '➰', name: 'Artinida', place: 'na pistola', done: 'Artinida enfiada nas argolas e esticada ao longo de bombordo', after: 'rings', early: 'As argolas ainda não estão na calha' },
   { id: 'coil', icon: '🌀', name: 'Cabos', place: 'na caixa dos cabos', done: 'Cabos enrolados dentro da caixa' },
   { id: 'rail', icon: '🧽', name: 'Borracha', done: 'Borracha limpa e livre para a rede deslizar' },
   { id: 'mast', icon: '🚩', name: 'Poste', done: 'Cabos do poste esticados e presos' },
 ];
 const PLACES = [
-  { id: 'net', name: 'Meio' }, { id: 'rings', name: 'Varão' }, { id: 'line', name: 'Pistola' }, { id: 'coil', name: 'Caixa' },
+  { id: 'net', name: 'Meio' }, { id: 'rings', name: 'Calha' }, { id: 'line', name: 'Pistola' }, { id: 'coil', name: 'Caixa' },
 ];
 // Donde a câmara vê cada estação, nas medidas do barco: olho e alvo.
 const VIEWS = {
   net: [[-2.2, 5.2, -4.6], [0, 0.8, -1.3]],
-  rings: [[-4.2, 3.2, -1.3], [-0.9, 1.3, 0.2]],
-  line: [[-3.4, 4.2, -1.6], [-0.6, 1.0, 0.7]],
+  rings: [[-3.9, 3.6, -3.3], [-0.8, 1.1, -1.2]],
+  line: [[-3.9, 4.2, -2.2], [-0.7, 1.0, -0.4]],
   coil: [[-3.2, 3.6, -0.4], [-0.6, 1.4, 1.9]],
   rail: [[-5.2, 3.4, -3.2], [-1.1, 1.1, -1.4]],
   mast: [[-6.4, 4.2, -2.4], [0, 2.3, 2.2]],
@@ -158,7 +158,8 @@ export function createPreparation(scene, boat, hud, onReady) {
   function put(place) {
     if (!selected || working) return;
     const s = station(selected);
-    if (place === selected) work(selected);
+    if (place === selected && s.after && !gear.isReady(s.after)) hud.showMessage(s.early, false);
+    else if (place === selected) work(selected);
     else hud.showMessage(`Aqui não. ${s.name}: ${s.place}`, false);
     refresh();
   }
@@ -193,7 +194,7 @@ export function createPreparation(scene, boat, hud, onReady) {
   next.addEventListener('click', advance, listeners);
 
   function hintText() {
-    if (working === 'rings') return `A enfiar as argolas no varão: ${gear.ringsOnRod} de ${gear.ringCount}`;
+    if (working === 'rings') return `A pôr as argolas na calha: ${gear.ringsRacked} de ${gear.ringCount}`;
     if (working) return `${station(working).name}: a preparar…`;
     if (selected) return `${station(selected).name}: toca no sítio certo`;
     return missing().length ? 'Toca num material para o preparar' : 'Tudo pronto para sair';

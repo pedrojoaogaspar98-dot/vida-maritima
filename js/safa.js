@@ -7,10 +7,10 @@ import { createRope } from './ropes.js';
 const THROW = 1.4;        // s da mão à água
 const REEL = 4;           // m/s a recolher o cabo
 const ABOARD = 2.2;       // m de cabo com que a boia já se apanha à mão
-const HEAD_Z = -1.95;     // onde está a cabeça da rede, na borda de bombordo
-const STERN_Z = -2.35;    // onde o homem da popa a apanha, no fim da volta
-const HAND = [-0.9, 2, 2.4];
-const SPLASH = [-8, 0, 1.6];
+const RAIL_Z = -2.45;     // por onde passa o cabo, na borda de bombordo, à frente do cunho
+const STOWED = { at: [-0.74, 1.25, -2.97], size: 0.48 }; // a boia arrumada, em cima da divisão da popa
+const COIL = { at: [-0.1, 1.03, -2.93], turns: 7 };     // o rabicho, colhido ao lado dela
+const SPLASH = [-8, 0, -3];
 const WAVES = 3;          // meias voltas que o cabo com folga faz na água
 const STEPS = 30;
 const HULL = [2, 5.4];      // m do meio da arte à boia encostada: aos lados e nas pontas
@@ -37,14 +37,33 @@ function buildBuoy(scene) {
   return buoy;
 }
 
+/** O rabicho colhido às voltas, pronto a correr, até à boia. */
+function buildCoil(scene, root, material) {
+  const [x, y, z] = COIL.at;
+  const steps = 18;
+  const path = Array.from({ length: COIL.turns * steps + 1 }, (_, i) => {
+    const angle = (i / steps) * 2 * Math.PI;
+    const wide = 1 + 0.12 * Math.sin(i * 0.9);
+    return v3(x + 0.22 * wide * Math.cos(angle), y + 0.022 * (i / steps), z + 0.11 * wide * Math.sin(angle));
+  });
+  const [bx, by, bz] = STOWED.at;
+  path.push(v3(bx + 0.4, y + 0.1, z), v3(bx + 0.22, by - 0.1, bz));
+  const coil = BABYLON.MeshBuilder.CreateTube('safa-coil', { path, radius: 0.02, tessellation: 5 }, scene);
+  coil.material = material;
+  coil.parent = root;
+  coil.isPickable = false;
+  return coil;
+}
+
 export function createSafa(scene, boat, ocean) {
   const mesh = buildBuoy(scene);
-  const rope = createRope(scene, boatMaterials(scene).rope, 0.06);
+  const material = boatMaterials(scene).rope;
+  const rope = createRope(scene, material, 0.06);
+  const coil = buildCoil(scene, boat.root, material);
   const buoy = { x: 0, z: 0 };
   let state = '';     // '' (a bordo), out (na água) ou in (a recolher)
   let time = 0;
   let cable = 0;      // m do rabicho
-  let railZ = HEAD_Z; // por onde entra o cabo
   let length = 0;     // m que estão fora
   let from = null;    // donde foi atirada
   let taut = false;
@@ -54,9 +73,16 @@ export function createSafa(scene, boat, ocean) {
   function stow() {
     state = '';
     taut = false;
-    mesh.setEnabled(false);
+    // Arrumada na popa, com o cabo à mão.
+    mesh.parent = boat.root;
+    mesh.position.set(...STOWED.at);
+    mesh.rotation.set(0.4, 0.4, 0);
+    mesh.scaling.setAll(STOWED.size);
+    mesh.setEnabled(true);
+    coil.setEnabled(true);
     rope.show(false);
   }
+  stow();
 
   /** Põe um ponto fora do casco, se lá caiu dentro; diz onde fica, visto da arte. */
   function clearHull(point) {
@@ -111,27 +137,26 @@ export function createSafa(scene, boat, ocean) {
     /** O cabo não dá mais: a boia vem atrás da arte. */
     get taut() { return taut; },
 
-    /** Boia à água, por bombordo, com este cabo. */
+    /** Boia à água, da popa, por bombordo, com este cabo. */
     drop(metres) {
       cable = metres;
       state = 'out';
-      railZ = HEAD_Z;
       time = 0;
       length = cable;
-      from = local(...HAND);
+      from = local(...STOWED.at);
       const { x, z } = local(-Math.min(-SPLASH[0], 1.8 + 0.7 * cable), 0, SPLASH[2]);
       Object.assign(buoy, { x, z });
-      mesh.setEnabled(true);
+      mesh.parent = null;
+      coil.setEnabled(false);
       rope.show(true);
       play('plunge', 0.8, buoy, 45);
     },
 
-    /** Puxa-se o cabo até a boia chegar a bordo. stern: pela popa, no fim da volta. */
-    pull(stern = false) {
+    /** Puxa-se o cabo até a boia chegar a bordo. */
+    pull() {
       if (state !== 'out') return;
       state = 'in';
-      if (stern) railZ = STERN_Z;
-      const { x, z } = local(-1.3, 0, railZ);
+      const { x, z } = local(-1.3, 0, RAIL_Z);
       length = Math.min(cable, Math.hypot(buoy.x - x, buoy.z - z) + 0.5);
     },
 
@@ -141,8 +166,8 @@ export function createSafa(scene, boat, ocean) {
     update(dt, drift, head = null) {
       if (!state) return;
       time += dt;
-      const rail = portRail(railZ);
-      const end = head ? v3(head.x, ocean.heightAt(head.x, head.z) + 0.05, head.z) : local(rail.x, rail.y + 0.08, railZ);
+      const rail = portRail(RAIL_Z);
+      const end = head ? v3(head.x, ocean.heightAt(head.x, head.z) + 0.05, head.z) : local(rail.x, rail.y + 0.08, RAIL_Z);
       buoy.x += drift.x * dt;
       buoy.z += drift.z * dt;
       if (state === 'in') {
@@ -163,6 +188,7 @@ export function createSafa(scene, boat, ocean) {
       const fly = clamp01(time / THROW);
       const float = ocean.heightAt(buoy.x, buoy.z) + 0.14;
       mesh.position.set(mix(from.x, buoy.x, fly), mix(from.y, float, fly) + 1.3 * Math.sin(Math.PI * fly), mix(from.z, buoy.z, fly));
+      mesh.scaling.setAll(mix(STOWED.size, 1, fly));
       mesh.rotation.set(0.3 * Math.sin(time * 0.9), 0.4, 0.25 * Math.sin(time * 0.7));
       return drawRope(corners, Boolean(head));
     },

@@ -568,20 +568,21 @@ export function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045)
   }
 }
 
-// Rede: panagem dobrada em ziguezague. É feita ao espelho: no barco, o chumbo e as argolas ficam a
-// bombordo, a borda de trabalho, e as boias a estibordo (ver createArte).
+// Rede: panagem em camadas atravessadas, no meio da arte. As boias ficam em faixa do lado da popa, porque são as
+// primeiras a sair, e o chumbo em faixa do lado da proa. É feita ao espelho (ver createArte).
 // Rede modelo: 334 m de comprimento, 26 m de altura (reach.js) e 39 argolas, uma a cada 4 braças (8,8 m). No barco vai toda dobrada.
 export const FATHOM = 2.2; // m de uma braça
 export const SEINE = { length: 334, rings: 39, strop: 2 * FATHOM }; // strop: cabo de cada argola, duas braças
 export const NET = { from: STERN_WALL_Z + 0.06, to: -0.25, folds: 19, bag: 15, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco
 const NET_PITCH = (NET.to - NET.from - 0.1) / NET.folds;
-// Borda do lado do chumbo: a rede faz um degrau.
+// Do lado da calha das argolas a rede faz um degrau, para os cabos delas.
 const EDGE = { x: 0.76, drop: 0.2 };
 // Cores da malha: preta e bordô, com uma faixa verde junto às boias.
 const NET_BLACK = ['#3b4048', '#15171b'];
 const NET_RED = ['#a03350', '#4a1424'];
 const NET_GREEN = ['#3fc08d', '#145542'];
-const NET_RED_FOLDS = [5, 9]; // pano bordô, a meio da rede
+const NET_GREEN_FOLDS = 5;     // faixa verde, debaixo das boias
+const NET_RED_FOLDS = [8, 11]; // pano bordô, a meio da rede
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
@@ -607,12 +608,14 @@ export function netTop(x, z) {
   return NET.base + Math.max(...heights);
 }
 
-/** Cabo da borda da rede, às dobras com ela, com uma peça (boia ou chumbo) a cada passo. */
-function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, step, piece, pitch = 0.14 }) {
-  const turns = Math.round((zTo - zFrom) / pitch);
-  const corners = Array.from({ length: turns + 1 }, (_, i) => {
-    const z = zFrom + ((zTo - zFrom) * i) / turns;
-    const x = i % 2 ? far : near;
+/** Tralha arrumada em faixa, de borda a borda por cima do monte, com uma peça (boia ou chumbo) a cada passo. Devolve o caminho do cabo. */
+function buildNetBand(shop, { material, radius, from, to, rows, half, lift, step, piece }) {
+  const ACROSS = 11;
+  const corners = Array.from({ length: rows * ACROSS }, (_, i) => {
+    const row = Math.floor(i / ACROSS);
+    const k = (2 * (i % ACROSS)) / (ACROSS - 1) - 1;
+    const x = half * (row % 2 ? -k : k) * (1 - 0.05 * Math.sin(row * 2.7));
+    const z = from + ((to - from) * row) / (rows - 1) + 0.035 * Math.sin(x * 4.3 + row * 1.9);
     return v3(x, netTop(x, z) + lift, z);
   });
   const path = BABYLON.Curve3.CreateCatmullRomSpline(corners, 5).getPoints();
@@ -625,10 +628,10 @@ function buildNetEdge(shop, { material, radius, zFrom, zTo, near, far, lift, ste
     walked = 0;
     piece(path[i].asArray(), count++, path[i].subtract(path[i - 1]).normalize());
   }
-  return { ends: [path[0], path[path.length - 1]], near: corners.filter((_, i) => i % 2 === 0) };
+  return path;
 }
 
-/** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve as pontas das duas bordas e os nós das argolas no chumbo. */
+/** Rede de cerco arrumada para largar: em camadas, a encher o meio. Devolve os nós das argolas no chumbo. */
 function buildNet(shop, mats) {
   // Perfil de uma dobra: sobe, deita-se por cima da seguinte e volta para baixo.
   const fold = [[0, 0.3], [0.35, 0.72], [1, 0.9], [1.7, 1], [1.86, 0.97], [1.84, 0.9], [1.4, 0.76], [1, 0.3]];
@@ -639,15 +642,15 @@ function buildNet(shop, mats) {
     const over = Math.abs(z - middle) - (half - 0.12);
     return over > 0 ? middle + Math.sign(z - middle) * (half - 0.12 + 0.12 * Math.tanh(over / 0.12)) : z;
   };
-  const layer = (material, color, lift, [u, v], [first, end], [left, right]) => {
+  const layer = (material, color, lift, [u, v], [first, end]) => {
     const rows = [];
     for (let i = first; i < end; i++) {
       // A última dobra cai até ao fundo, porque ali o monte fica à vista.
       for (const [along, up] of i === NET.folds - 1 ? [...fold, [1.9, 0.2], [1.95, -0.3]] : fold) {
         const z = NET.from + 0.04 + (i + along) * NET_PITCH;
         const section = closestSection(z);
-        rows.push(Array.from({ length: right - left + 1 }, (_, c) => {
-          const k = (2 * (left + c)) / (ACROSS - 1) - 1;
+        rows.push(Array.from({ length: ACROSS }, (_, c) => {
+          const k = (2 * c) / (ACROSS - 1) - 1;
           const y = NET.base + foldHeight(k * 1.2, i) * up + lift;
           const x = k * widthAt(section, y - lift);
           const wave = 0.075 * Math.sin(x * 2.6 + i * 0.9) + 0.035 * Math.sin(x * 6.1 + i * 2);
@@ -655,27 +658,25 @@ function buildNet(shop, mats) {
         }));
       }
     }
-    const mesh = shop.surface(material, rows, (u * (right - left)) / (ACROSS - 1), v * (end - first));
+    const mesh = shop.surface(material, rows, u, v * (end - first));
     const { r, g, b } = BABYLON.Color3.FromHexString(color);
     mesh.setVerticesData('color', Array.from({ length: mesh.getTotalVertices() }, () => [r, g, b, 1]).flat());
   };
-  const panel = ([thread, shade], mesh, folds, columns) => {
-    layer(mats.netCore, shade, 0, [1, 1], folds, columns);
-    layer(mats.net, thread, 0.012, mesh, folds, columns);
+  const panel = ([thread, shade], mesh, folds) => {
+    layer(mats.netCore, shade, 0, [1, 1], folds);
+    layer(mats.net, thread, 0.012, mesh, folds);
   };
   const [open, tight] = [[3.8, 1.2], [8, 2.6]];
-  const green = 9; // colunas da faixa junto às boias
   const [redFrom, redTo] = NET_RED_FOLDS;
-  panel(NET_GREEN, open, [0, NET.bag], [0, green]);
-  panel(NET_BLACK, open, [0, redFrom], [green, ACROSS - 1]);
-  panel(NET_RED, open, [redFrom, redTo], [green, ACROSS - 1]);
-  panel(NET_BLACK, open, [redTo, NET.bag], [green, ACROSS - 1]);
+  panel(NET_GREEN, open, [0, NET_GREEN_FOLDS]);
+  panel(NET_BLACK, open, [NET_GREEN_FOLDS, redFrom]);
+  panel(NET_RED, open, [redFrom, redTo]);
+  panel(NET_BLACK, open, [redTo, NET.bag]);
   // Saco: a ponta junto ao espaço do peixe, de malha mais apertada e forte.
-  panel(NET_RED, tight, [NET.bag, NET.folds], [0, ACROSS - 1]);
+  panel(NET_RED, tight, [NET.bag, NET.folds]);
 
-  const corks = buildNetEdge(shop, {
-    material: mats.rope, radius: 0.014, zFrom: NET.from + 0.15, zTo: NET.to - 0.12,
-    near: -1.08, far: -0.7, lift: 0.085, step: 0.215, pitch: 0.165,
+  buildNetBand(shop, {
+    material: mats.rope, radius: 0.014, from: NET.from + 0.16, to: NET.from + 0.74, rows: 4, half: 0.95, lift: 0.085, step: 0.215,
     // Flutuadores grandes e ovais, enfiados no cabo.
     piece: (at, i, along) => {
       const float = shop.sphere(i % 9 === 4 ? mats.white : mats.yellow, 0.135, at, 5);
@@ -683,15 +684,11 @@ function buildNet(shop, mats) {
       float.rotation.set(-Math.asin(along.y), Math.atan2(along.x, along.z), 0);
     },
   });
-  const [leadFrom, leadTo] = [NET.from + 0.4, NET.to - 0.45];
-  const middle = (leadFrom + leadTo) / 2;
-  const leads = buildNetEdge(shop, {
-    material: mats.lead, radius: 0.012, zFrom: leadFrom, zTo: leadTo,
-    near: 0.74, far: 0.56, lift: 0.055, step: 0.09,
-    pitch: (leadTo - leadFrom) / (2 * (SEINE.rings - 1)), // uma argola em cada volta de fora
+  const leads = buildNetBand(shop, {
+    material: mats.lead, radius: 0.012, from: NET.to - 0.85, to: NET.to - 0.4, rows: 4, half: 0.88, lift: 0.055, step: 0.09,
     piece: (at) => shop.sphere(mats.lead, 0.06, at, 2),
   });
-  return { aft: [corks.ends[0], leads.ends[0]], fore: [corks.ends[1], leads.ends[1]], knots: leads.near };
+  return Array.from({ length: SEINE.rings }, (_, i) => leads[Math.round(((i + 0.5) * (leads.length - 1)) / SEINE.rings)]);
 }
 
 /** Manilha e destorcedor entre dois cabos, virados para bordo ou ao comprido (along = 1 proa, -1 popa). */
@@ -759,30 +756,21 @@ export const NET_HOLDS = [
   { x: 0.34, y: STRUCTURE_Y + 0.085, z: STERN_WALL_Z + 0.06 },
 ];
 
-/** Pontas da rede, seguras por cabrestos e manilhas: a da frente ao guincho, a de trás à popa. */
-function buildNetLines(shop, netShop, mats, ends, winch) {
+/** As cubas, que são as duas cabeças da rede, vão debaixo do monte: só saem de lá os cabos, um para o guincho e outro para a popa. */
+function buildNetLines(shop, netShop, mats, winch) {
   const matrix = winch.computeWorldMatrix(true);
   const onWinch = (x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), matrix);
   const curve = (points) => BABYLON.Curve3.CreateCatmullRomSpline(points, 6).getPoints();
-  const over = (x, z, lift = 0.05) => v3(x, netTop(x, z) + lift, z);
-
-  // Pontas da rede: cabrestos, manilha e um cabo curto, cor de corda, até onde fica presa.
-  const secure = (edges, joint, path) => {
-    for (const edge of edges) {
-      const between = [0.2, 0.4, 0.6, 0.8].map((k) => {
-        const at = BABYLON.Vector3.Lerp(edge, joint, k);
-        return over(at.x, at.z);
-      });
-      netShop.tube(mats.rope, curve([edge, ...between, joint]), 0.018);
-    }
-    netShop.tube(mats.rope, curve([buildShackle(netShop, mats, joint), ...path]), 0.02);
-  };
-  // A da frente fica segura pelo guincho, por corrente; a de trás, numa argola da divisão da popa.
+  const low = NET.base - 0.03;
+  // À proa: o cabresto, a manilha e um cabo curto, cor de corda, seguro pelo guincho por corrente.
   const hold = NET_HOLDS[0];
-  secure(ends.fore, over(-0.12, NET.to - 0.3, 0.09), [v3(-0.24, 0.9, NET.to + 0.25), v3(-0.36, 0.93, NET.to + 0.5), mirror(hold)]);
+  const joint = v3(-0.12, low, NET.to + 0.16);
+  for (const x of [-0.42, 0.16]) netShop.tube(mats.rope, curve([v3(x, low, NET.to - 0.2), v3(x * 0.8, low - 0.02, NET.to + 0.02), joint]), 0.018);
+  netShop.tube(mats.rope, curve([buildShackle(netShop, mats, joint, 1), v3(-0.24, 0.6, NET.to + 0.55), v3(-0.36, 0.93, NET.to + 0.68), mirror(hold)]), 0.02);
   buildChain(shop, mats, v3(hold.x, hold.y, hold.z), onWinch(-0.2, 0.08, -1.1));
+  // À popa: sobe entre o monte e a divisão até à argola, onde se ata o rabicho da boia de safa.
   const cleat = NET_HOLDS[1];
-  secure(ends.aft, over(-0.05, STERN_WALL_Z + 0.5, 0.09), [v3(-0.3, cleat.y + 0.05, STERN_WALL_Z + 0.2), mirror(cleat)]);
+  netShop.tube(mats.rope, curve([v3(-cleat.x, low, NET.from + 0.1), v3(-cleat.x, 0.8, NET.from), v3(-cleat.x, cleat.y - 0.02, cleat.z + 0.02), mirror(cleat)]), 0.02);
   shop.ring(mats.metal, 0.08, 0.02, [cleat.x, cleat.y, cleat.z], [0, 0, 0], 12);
 }
 
@@ -1090,9 +1078,10 @@ function buildSandbag(shop, mats, [x, y, z], turn, lean = 0) {
   shop.sphere(mats.sandbag, 0.1, [x + Math.sin(turn) * tip, y, z + Math.cos(turn) * tip], 6);
 }
 
-// Borda de trabalho: bombordo. A mangueira vai da popa até onde a proa começa a subir. Do centro para
-// a proa: pistola, um troço livre, varão, outro troço livre e só depois a caixa dos cabos.
-export const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 0, rodZ: 0.78, postZ: -2.74 };
+// Borda de trabalho: bombordo. A mangueira vai da popa até onde a proa começa a subir. Da popa para a proa: o cunho,
+// a calha das argolas, por dentro da borda, a pistola e, mais à frente, a caixa dos cabos.
+export const WORK_RAIL = { from: -4.32, to: RISE_Z, gunZ: 0, cleatZ: -2.74 };
+export const RING_RACK = { fore: -0.3, aft: -2.35, inward: 0.215, drop: 0.06, floor: 0.075 }; // floor: do meio das argolas ao fundo da calha
 export const HOSE = { half: 0.135, height: 0.03, lip: 0.105 }; // a mangueira abraça a borda, que tem 0,23 de largo
 
 /** Meio da borda de bombordo, em cima da madeira. */
@@ -1124,32 +1113,44 @@ function buildRailHose(shop, mats) {
   }
 }
 
-/** Pistola: U invertido, baixo e estreito, na borda. É por dentro dela que há de passar a artinida. */
+/** Meio das argolas arrumadas na calha, por dentro da borda de bombordo. */
+export const ringRack = (z) => portRail(z).add(v3(RING_RACK.inward, -RING_RACK.drop, 0));
+
+/** Pistola: U invertido, baixo e estreito, na borda, virado ao comprido. A artinida passa por dentro dela para as argolas. */
 function buildGun(shop, mats) {
   const base = portRail(WORK_RAIL.gunZ).add(v3(0, HOSE.height, 0));
   const [half, height] = [0.083, 0.31];
   const bend = Array.from({ length: 13 }, (_, i) => {
     const angle = Math.PI * (1 - i / 12);
-    return base.add(v3(0, height - half + Math.sin(angle) * half, Math.cos(angle) * half));
+    return base.add(v3(Math.cos(angle) * half, height - half + Math.sin(angle) * half, 0));
   });
-  shop.tube(mats.motorTrim, [base.add(v3(0, 0, -half)), ...bend, base.add(v3(0, 0, half))], 0.02, 10);
+  shop.tube(mats.motorTrim, [base.add(v3(-half, 0, 0)), ...bend, base.add(v3(half, 0, 0))], 0.02, 10);
 }
 
-/** Poste da popa: madeira grossa em pé na borracha. A rede sai encostada a ele, longe da hélice. */
-function buildSternPost(shop, mats) {
-  const base = portRail(WORK_RAIL.postZ).add(v3(0, HOSE.height - 0.02, 0));
+/** Cunho: madeira grossa em pé na borracha, junto à popa. A rede sai encostada a ele, longe da hélice. Não serve para amarrar. */
+function buildCleat(shop, mats) {
+  const base = portRail(WORK_RAIL.cleatZ).add(v3(0, HOSE.height - 0.02, 0));
   const height = 0.62;
   shop.cylinder(mats.trim, [0.1, 0.12, height], base.add(v3(0, height / 2, 0)).asArray(), [0, 0, 0], 14);
   shop.sphere(mats.trim, 0.1, base.add(v3(0, height, 0)).asArray(), 8);
   shop.cylinder(mats.metal, [0.17, 0.17, 0.025], base.add(v3(0, 0.03, 0)).asArray(), [0, 0, 0], 14);
 }
 
-/** Varão: pau curto e fino, em pé na borda, onde se hão de enfiar as argolas. */
-function buildRingRod(shop, mats) {
-  const base = portRail(WORK_RAIL.rodZ).add(v3(0, HOSE.height - 0.01, 0));
-  const height = 0.72;
-  shop.cylinder(mats.white, [0.036, 0.046, height], base.add(v3(0, height / 2, 0)).asArray(), [0, 0, 0], 12);
-  shop.sphere(mats.white, 0.036, base.add(v3(0, height, 0)).asArray(), 6);
+/** Calha das argolas: madeira estreita por dentro da borda, onde elas correm em pé, por ordem. */
+function buildRingRack(shop, mats) {
+  const { fore, aft, floor } = RING_RACK;
+  const [half, lip, thick] = [0.082, 0.045, 0.018];
+  const profile = [[-half, 0], [half, 0], [half, lip], [half + thick, lip], [half + thick, -thick], [-half, -thick], [-half, 0]];
+  const rows = Array.from({ length: 17 }, (_, i) => {
+    const middle = ringRack(aft - 0.08 + ((fore - aft + 0.16) * i) / 16);
+    return profile.map(([x, y]) => middle.add(v3(x, y - floor, 0)));
+  });
+  for (let c = 1; c < profile.length; c++) shop.surface(mats.trim, rows.map((row) => [row[c - 1], row[c]]));
+  // Esquadros que a seguram à borda.
+  for (let i = 1; i < 16; i += 4) {
+    const at = ringRack(aft + ((fore - aft) * i) / 16);
+    shop.box(mats.trim, [0.2, 0.05, 0.05], [at.x - 0.02, at.y - floor - thick - 0.025, at.z]);
+  }
 }
 
 function buildGear(shop, mats) {
@@ -1354,7 +1355,7 @@ export function createArte(scene, sun) {
   const shop = createWorkshop(scene);
   buildHull(shop, mats);
   const netShop = createWorkshop(scene);
-  const net = buildNet(netShop, mats);
+  const knots = buildNet(netShop, mats);
   const { stays, box } = buildBow(shop, mats);
   const winch = new BABYLON.TransformNode('winch', scene);
   winch.position.set(WINCH.x, WINCH.y, WINCH.z);
@@ -1363,7 +1364,7 @@ export function createArte(scene, sun) {
   const winchShop = createWorkshop(scene);
   buildWinch(winchShop, mats);
   shop.place(winchShop, winch);
-  buildNetLines(shop, netShop, mats, net, winch);
+  buildNetLines(shop, netShop, mats, winch);
   winch.computeWorldMatrix(true);
   buildCoaming(shop, mats);
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
@@ -1372,17 +1373,17 @@ export function createArte(scene, sun) {
   buildBallast(shop, mats, BALLAST);
   buildRailHose(shop, mats);
   buildGun(shop, mats);
-  buildRingRod(shop, mats);
-  buildSternPost(shop, mats);
+  buildRingRack(shop, mats);
+  buildCleat(shop, mats);
   buildGear(shop, mats);
   const meshes = shop.finish(root);
-  // A rede vira-se para o lado certo: chumbo e argolas a bombordo, boias a estibordo.
+  // A rede vira-se para o lado certo: o degrau fica a bombordo, junto à calha das argolas.
   const flip = new BABYLON.TransformNode('net-flip', scene);
   flip.scaling.x = -1;
   const flipped = createWorkshop(scene);
   flipped.place(netShop, flip);
   flip.dispose();
-  const gear = createGear(scene, root, mats, { netMeshes: flipped.finish(root), knots: net.knots.map(mirror), stays, box });
+  const gear = createGear(scene, root, mats, { netMeshes: flipped.finish(root), knots: knots.map(mirror), stays, box });
 
   const outboard = buildOutboard(scene, mats);
   outboard.node.parent = root;

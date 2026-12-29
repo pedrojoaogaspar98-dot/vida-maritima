@@ -34,8 +34,16 @@ const KINDS = [
   {
     id: 'helice', stage: 'set', quick: 0.7,
     warn: 'Pano a correr para a hélice!', fix: 'Abranda e toca em SAFAR',
-    good: 'O pano fugia para a hélice: abrandaste e voltou a encostar-se ao poste.',
+    good: 'O pano fugia para a hélice: abrandaste e voltou a encostar-se ao cunho.',
     fail: () => ({ lost: true, broken: 'net', text: 'O pano enrolou-se na hélice: o motor parou e perdeu-se o cerco.' }),
+  },
+  {
+    id: 'monte', stage: 'set',
+    warn: 'Monte atravessado: sai aos soluços!', fix: 'Abranda e toca em SAFAR',
+    good: 'Monte atravessado: abrandaste e endireitaram as camadas.',
+    fail: (speed) => (speed > 3.5
+      ? { lost: true, broken: 'net', text: 'Forçaste com o monte atravessado: a rede saltou o cunho, foi à hélice e o motor teve de parar.' }
+      : { loss: 0.25, broken: 'net', text: 'Forçaste com o monte atravessado: o pano saiu embrulhado, rasgou e fugiu peixe.' }),
   },
   {
     id: 'engate', stage: 'purse',
