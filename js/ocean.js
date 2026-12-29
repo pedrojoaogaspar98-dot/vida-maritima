@@ -62,6 +62,7 @@ uniform float shoalTime;
 uniform float shoalSize;   // raio do cardume, em vezes 9 m
 uniform float night;       // 0 de dia, 1 de noite
 uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
+uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
 uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
 uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
 uniform vec4 lamps[2];     // luz das cubas na água: x, z e força
@@ -134,10 +135,10 @@ void main() {
   if (shoal.z + shoal.w > 0.0 && fromShoal < 18.0) {
     vec3 e = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.013, 0.0)).xyz - 0.5;
     float inside = smoothstep(11.0, 5.5, fromShoal + e.z * 9.0);
-    color = mix(color, vec3(0.03, 0.10, 0.14) * day, inside * shoal.w * 0.62);
+    color = mix(color, mix(vec3(0.03, 0.10, 0.14), vec3(0.60, 0.70, 0.75), silver) * day, inside * shoal.w * 0.62);
     vec3 g = texture2D(ripples, vPos.zx * 0.37 + e.xy * 2.5 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
     vec3 q = texture2D(ripples, vPos.xz * 0.29 + e.zy * 2.5 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
-    color += day * vec3(0.75, 0.88, 0.95) * smoothstep(0.66, 0.74, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
+    color += day * vec3(0.75, 0.88, 0.95) * smoothstep(0.66 - 0.08 * silver, 0.74 - 0.06 * silver, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
     float bubbles = smoothstep(0.53, 0.68, g.z * 0.55 + q.z * 0.45);
     color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);
   }
@@ -274,7 +275,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'fire'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -286,6 +287,7 @@ export function createOcean(scene, environment) {
   material.setFloat('night', 0);
   material.setFloat('moonlight', 0.5);
   material.setFloat('glow', 0);
+  material.setFloat('silver', 0);
   const fireData = new BABYLON.Vector4(0, 0, 1, 0);
   material.setVector4('fire', fireData);
   const lampData = new Array(8).fill(0);
@@ -354,8 +356,9 @@ export function createOcean(scene, environment) {
     /** Mar mexido, de 0 (manso) a 1. */
     setSea(value) { seaTarget = value; },
 
-    /** Sinais do cardume na água: boil, a ferver à superfície; stain, a mancha escura e os brilhos. */
-    showShoal({ x, z, radius }, boil, stain) {
+    /** Sinais do cardume na água: boil, a ferver à superfície; stain, a mancha escura e os brilhos; silver, quanto ela é prateada. */
+    showShoal({ x, z, radius }, boil, stain, silver = 0) {
+      material.setFloat('silver', silver);
       shoalData.set(x, z, boil, stain);
       shoalSize = radius / 9;
     },

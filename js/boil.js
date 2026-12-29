@@ -1,10 +1,11 @@
-// Água a ferver por cima do cardume: salpicos à superfície e, de perto, a mancha escura com brilhos.
+// Água a ferver por cima do cardume: salpicos à superfície e, de perto, a mancha: escura com brilhos, ou prateada quando o peixe sobe todo junto.
 
 const DROPS = 72;
 const FULL_SIZE = 55;     // m: mais longe os salpicos crescem, para se verem
 const MAX_SIZE = 4;
 const STAIN = [80, 35];   // m: a mancha começa a ver-se e vê-se toda
 // Pouco peixe, ou mais aberto, mexe menos a água.
+const SILVER = 0.45;      // daqui para cima, perto da superfície, os costados já espelham a luz
 const SPARSE = 0.35;      // peixe espalhado: quase não mexe a água
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -32,7 +33,7 @@ export function createBoil(scene, ocean) {
       const thin = (shoal.layer === 'fundo' ? 0 : shoal.scattered ? SPARSE : Math.min(1, 0.4 + 0.4 * shoal.compact + shoal.boxes / 160)) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
       const strength = thin * shoal.surface * (0.55 + 0.45 * shoal.shallow);
       const near = Math.hypot(shoal.x - from.x, shoal.z - from.z); // da arte, não da câmara
-      ocean.showShoal(shoal, strength, clear * thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])));
+      ocean.showShoal(shoal, strength, clear * thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])), shoal.compact * clamp01((shoal.shallow - SILVER) / (1 - SILVER)));
 
       drops.forEach((drop, i) => {
         drop.age += dt / drop.life;

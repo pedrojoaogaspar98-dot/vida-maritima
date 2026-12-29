@@ -36,6 +36,7 @@
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
+  - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
   - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
@@ -327,7 +328,7 @@
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
 - `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
-- `js/leaps.js`: peixe a saltar dentro do cerco
+- `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
 - `js/fish.js`: espécies, preços, tamanhos dos cardumes, o que vem em cada lanço e as caixas que estão no dourado

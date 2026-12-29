@@ -6,6 +6,7 @@
 import { bellyAt, createShoal, rollFish, seabedAt, topAt } from './shoal.js';
 import { createPhone } from './phone.js';
 import { createBoil } from './boil.js';
+import { createLeaps } from './leaps.js';
 import { createGulls } from './gulls.js';
 import { createSonar } from './sonar.js';
 import { createAlarm } from './alarm.js';
@@ -76,6 +77,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   const flocks = createGulls(scene, FLOCKS);
   const [fishing, ...decoys] = flocks;
   const boil = createBoil(scene, ocean);
+  const leaps = createLeaps(scene, ocean, { count: 7, rest: 9 });
   const sonar = createSonar(upgrades);
   const alarm = createAlarm();
   const signs = createSigns(() => clock.luck, () => (clock.dark ? moon.today : null));
@@ -446,6 +448,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
         for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
       }
       boil.update(dt, shoal, eye, boat.position, zoneAt(shoal.x, shoal.z).clear);
+      // De dia, com o peixe em cima e sossegado, salta um ou outro.
+      const playing = !clock.dark && !paused && !shoal.scattered && shoal.layer !== 'fundo' && shoal.alarm < 0.5 && shoal.surface > 0.5 && shoal.shallow > 0.3;
+      leaps.update(dt, playing ? shoal.boxes : 0, shoal, eye);
       if (light) fishing.head(shoal);
       if (paused) {
         if (!shoal.fleeing && !elsewhere) fishing.head(shoal);
