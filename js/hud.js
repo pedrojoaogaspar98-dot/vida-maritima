@@ -50,7 +50,7 @@ export function createHud() {
   function currentNotice(state) {
     if (message && performance.now() < message.until) return message;
     message = null;
-    if (state.fuel <= 0) return { text: 'Sem combustível: motor de reserva, só devagar' };
+    if (state.fuel <= 0) return { text: 'Sem combustível: o motor parou' };
     if (state.fuel / state.fuelCapacity < LOW_FUEL) return { text: 'Combustível baixo: menos de 20%' };
     return null;
   }

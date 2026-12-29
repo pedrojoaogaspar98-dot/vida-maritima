@@ -25,6 +25,7 @@ import { createCalendar } from './calendar.js';
 import { createMoon } from './moon.js';
 import { createLoba } from './loba.js';
 import { createFaults } from './faults.js';
+import { createAdrift } from './adrift.js';
 import { createSewing } from './sewing.js';
 import { createMending } from './mending.js';
 import { createNetway } from './netway.js';
@@ -292,6 +293,10 @@ async function start() {
     pace: () => roster.hands,
     onDone: () => hud.showMessage('Rede cosida a bordo', true),
   });
+  const adrift = SAILING ? null : createAdrift({
+    scene, boat, mooring, dourado, clock, ledger, hud, free,
+    flow: () => launch.flow, solids: [...port.colliders, beach.collider], fade: () => fade(),
+  });
   const netway = createNetway({ scene, boat, dourado, spot: beach.douradoSpot, gate: loba.spot, groundAt: beach.groundAt, onCut: () => fade() });
   mendButton.addEventListener('click', () => {
     if (canMendNet()) netway.bring(() => repair.start('net', () => netway.takeBack()));
@@ -409,6 +414,7 @@ async function start() {
       launch?.update(dt);
       haul?.update(dt);
     }
+    if (adrift && !waiting && !preparation) adrift.update(dt, input);
     if (tow && !selling) {
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
       tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
@@ -441,7 +447,7 @@ async function start() {
       eye: chase.camera.position,
       inland: ashore === loba || ashore === mending || Boolean(netway.truck),
       boat: position,
-      motor: !ashore && !preparation && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
+      motor: !ashore && !preparation && boat.fuel > 0 && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
       winch: boat.winchOn && !ashore,
       dourado: dourado.moored ? null : dourado.root.position,
       truck: netway.truck,

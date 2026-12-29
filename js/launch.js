@@ -350,6 +350,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     mishaps.check('set', progress, hurry);
     starboard = seine.paid < LENGTH && input.steer > 0 && curve(1) === 0 ? starboard + dt : 0;
 
+    if (boat.fuel <= 0) return fail('Acabou o combustível a meio da volta: o motor parou e o cerco ficou aberto.');
     const toShoal = Math.hypot(shoal.x - boat.position.x, shoal.z - boat.position.z);
     if (toShoal < SCARE * shoal.radius && speed > 3) {
       search.scare();
@@ -600,7 +601,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   /** Boia na água e rede a bordo. */
   function watch(dt) {
     safa.update(dt, driftOf(current, windOf(clock.sea)));
-    if (stage === 'safa' && !search.atSea) giveUp(); // de volta à boia de amarração ou à beira
+    if (stage === 'safa' && (!search.atSea || boat.fuel <= 0)) giveUp(); // de volta à boia de amarração ou à beira, ou sem motor
     if (!safa.out) {
       stage = 'off';
       notice = null;
@@ -649,6 +650,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Rede arrumada e nada em curso. */
     get idle() { return stage === 'off'; },
     get enclosed() { return enclosed; },
+    /** Para onde a água e o vento levam a arte, aqui, em m/s. */
+    get flow() { return driftOf(currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide), windOf(clock.sea)); },
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },
     /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */

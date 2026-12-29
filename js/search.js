@@ -354,7 +354,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
       const deep = (side, ahead) => seabedAt(boat.position.x + side * cos + ahead * sin, boat.position.z - side * sin + ahead * cos) > DEEP;
       const away = (side) => distanceTo({ position: { x: boat.position.x + side * cos, z: boat.position.z - side * sin } }, mooring.mapMarker);
-      return !faults.stopper && offshore() && away(-radius) > radius + BUOY_ROOM && deep(-radius, radius) && deep(-radius, -radius) && deep(-2 * radius, 0);
+      return !faults.stopper && boat.fuel > 0 && offshore() && away(-radius) > radius + BUOY_ROOM && deep(-radius, radius) && deep(-radius, -radius) && deep(-2 * radius, 0);
     },
     alarm,
     /** Quanto do peixe a luz trouxe, de 0 a 1; sem luz, 1. */

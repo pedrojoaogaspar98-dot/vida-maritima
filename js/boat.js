@@ -6,7 +6,6 @@ import { restOnWaves } from './ocean.js';
 const KNOTS_PER_MS = 1.943844;
 const MAX_SPEED = 11.3;        // m/s, cerca de 22 nós
 const MAX_REVERSE = 2.6;       // m/s, cerca de 5 nós
-const RESERVE_POWER = 0.2;     // força do motor quando o depósito está vazio
 const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
 const TURN_RATE = 0.6;         // rad/s
@@ -79,7 +78,7 @@ export function createBoat(scene, { position, heading }, sun) {
   /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque. */
   function drive(dt, { throttle, steer, curve = null, limit = 1, burden = 1 }) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
-    const engine = boat.fuel > 0 ? 1 : RESERVE_POWER;
+    const engine = boat.fuel > 0 ? 1 : 0; // sem combustível, cala-se (ver adrift.js)
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
     const { weight } = boat;
     power = smooth(power, targetPower, 3 * boat.response * weight.turn, dt);

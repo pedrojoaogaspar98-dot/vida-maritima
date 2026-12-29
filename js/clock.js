@@ -73,6 +73,10 @@ export function createClock(night, saved) {
       hour = at;
       way = 0;
     },
+    /** Horas que passam de uma vez. */
+    pass(hours) { hour += hours; },
+    /** Horas de viagem daqui até à boia, a reboque. */
+    get back() { return way * AREAS[area].travel; },
     /** away: m da arte à boia. As horas de viagem passam à medida que se afasta. Devolve as que passaram agora. */
     update(dt, away) {
       const done = Math.max(way, Math.min(1, away / AREAS[area].range[0]));

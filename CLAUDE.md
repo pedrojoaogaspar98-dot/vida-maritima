@@ -189,6 +189,10 @@
   - **Caminho da rede (feito):** os marinheiros vão no dourado até à arte e passam a rede para ele, que a traz à beira. Tiram-na, em fila, para um carro de caixa aberta, que a leva à lobá. Consertada, volta pelo mesmo caminho. É sempre com luz do dia, e PASSAR salta a viagem. A meio não se perde nada: ao voltar ao jogo a rede está na arte, rasgada se ainda não foi consertada.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. As peças custam 5.000 Kz ao dono.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
+- **Sem combustível (feito, `js/adrift.js`):** o motor cala-se, já não há reserva, e a arte vai com a corrente e 0,3 do vento, à velocidade verdadeira. A meio da volta, perde-se o lanço; com a boia da safa na água, recolhe-se.
+  - **⚓ ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Passados 50 a 120 s vem outra arte e deixa um bidão de 60 L.
+  - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
+  - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco fica danificado (40.000 Kz, pagos pelo dono) e perdem-se 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Sem divisões nem bancos:** só um piso, para se estar de pé e gingar. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
@@ -215,7 +219,7 @@
 - **Borda:** larga e plana, para a tripulação ficar de pé.
 - **Forma do casco (igual nos dois barcos):** curto e alto, nunca comprido e baixo como uma barcaça (a arte tem 8,7 m de borda). A linha da borda é uma curva contínua por pontos, igual dos dois lados. Da popa (0%) à ponta da proa (100%), com a altura do casco a meio, da quilha à borda, como 100: 0% → 102, 25% → 100, 50% → 100, 70% → 104 (começa a subir), 85% → 114, 95% → 124, 100% → 128. O convés e a divisão da proa sobem com ela. **Salto da proa (nos dois barcos):** aos 70%, onde a borracha acaba, a borda dá um salto de cerca do dobro da grossura dela, numa rampa curta, e daí segue a subir até à ponta. A roda de proa acaba num topo direito, a apontar para a frente. Referência final da arte de lado: imagem do utilizador, não reinterpretar. A proa é inclinada para a frente, nunca uma parede vertical. A popa é curta e ligeiramente inclinada. O fundo tem curva e sobe para a proa.
 - **Cores da rede:** preta e bordô, com uma faixa verde debaixo das boias. Boias amarelas, grandes e ovais. O monte é mole e irregular.
-- **Amarração (feita):** a arte tem uma boia só sua, presa ao fundo, sempre no mesmo lugar, ao largo e longe da beira. Amarra-se a ela pela proa em vez de deitar âncora: não tem âncora grande. Ao sair larga-a, a boia fica lá com o cabo, e ao voltar amarra outra vez. A arte nunca encalha nem vem à beira vender: isso é só do dourado.
+- **Amarração (feita):** a arte tem uma boia só sua, presa ao fundo, sempre no mesmo lugar, ao largo e longe da beira. Amarra-se a ela pela proa em vez de deitar âncora. **Âncora (corrigido pelo utilizador):** também leva uma, mais pequena do que a do dourado, só quando sai da boia; vai no piso da proa, debaixo do banco do mestre. Ao sair larga-a, a boia fica lá com o cabo, e ao voltar amarra outra vez. A arte nunca vem à beira vender: isso é só do dourado. Só encalha se for à deriva.
 - **Borda de trabalho:** é a de **bombordo** (lado esquerdo, a olhar para a proa), até onde a proa começa a subir. Da popa para a proa: cunho, borda livre por onde sai a rede, pistola com as argolas, um troço livre e a caixa dos cabos.
   - **Mangueira da borda:** grossa, cortada, preta, lisa e arredondada, pregada por cima da madeira, só em bombordo. Começa na popa e acaba aos 70% do comprimento, onde a proa começa a subir: não continua pela parte subida. Estibordo fica de madeira, com uma régua escura por cima da borda. **Função:** a rede desliza por cima sem se danificar nem prender em farpas ou pregos, e o chumbo e as argolas não cortam a madeira.
   - **Pneus de defesa:** só a estibordo. Nunca em bombordo, porque tapam a borda de trabalho.
@@ -253,7 +257,7 @@
 - Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, poste, banco do mestre, rede nem caixa dos cabos.
 - Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
 - **Proa:** um piso em cima, na ponta, mais curto do que o da arte. Tem o mesmo salto da borda que a arte, mas sem a borracha da mangueira.
-- **Âncora:** só o dourado tem âncora grande, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
+- **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
 - **Meio:** um banco atravessado, de borda a borda, com um pé ao centro, e um segundo banco mais à proa.
 - **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
 - **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor.
@@ -349,6 +353,7 @@
 - `js/store.js`: ecrã de levar e guardar o material
 - `js/faults.js`: o que está por consertar e os graus de rasgo da rede
 - `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
+- `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
 - `js/sewing.js`: coser a rede a bordo, entre lanços
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
 - `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara
