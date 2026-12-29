@@ -43,6 +43,7 @@ import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
 import { createRoster } from './roster.js';
+import { createStamina } from './stamina.js';
 import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
@@ -219,6 +220,7 @@ async function start() {
   const upgrades = createUpgrades(saved?.upgrades);
   const roster = createRoster(upgrades.improve);
   if (saved) roster.restore(saved.crew);
+  const stamina = createStamina(() => roster.haulers, saved?.stamina);
   const ledger = createLedger(roster, saved?.ledger);
   const crewUp = () => {
     boat.response = roster.effects.response;
@@ -245,7 +247,7 @@ async function start() {
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, clock, onHaul: (lance) => haul.begin(lance),
   });
-  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd: () => launch.reset() });
+  const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
   const tow = SAILING ? null : createTow(scene, boat, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt });
   search?.join(tow);
@@ -291,6 +293,7 @@ async function start() {
     ledger,
     clock,
     roster,
+    stamina,
     hours: createHours(clock),
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
@@ -330,7 +333,7 @@ async function start() {
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
     money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state,
-    crew: roster.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
+    crew: roster.state, stamina: stamina.state, calendar: calendar.state, lightsOut: store.lightsOut, stage, sailed,
   })) : null;
 
   let ashore = null; // yard ou loba, quando se está em terra

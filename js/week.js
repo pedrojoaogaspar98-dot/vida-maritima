@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, ledger, clock, roster, hours, hiring, deal, carry, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, ledger, clock, roster, stamina, hours, hiring, deal, carry, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -34,6 +34,7 @@ export function createWeek({ calendar, ledger, clock, roster, hours, hiring, dea
       ledger.ownerPays(RENT);
       lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
     }
+    if (stamina.mood !== 'boa') lines.push(`Moral dos homens: ${stamina.mood}.`);
     if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Trabalha-se até sábado.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
     const wind = windOf(clock.sea);
@@ -86,6 +87,7 @@ export function createWeek({ calendar, ledger, clock, roster, hours, hiring, dea
       clock.endDay();
       calendar.next();
       back = roster.nextDay();
+      stamina.nextDay();
       onMoor();
       morning();
     };

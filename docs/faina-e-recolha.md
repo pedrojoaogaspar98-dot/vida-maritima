@@ -7,7 +7,7 @@ Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. O
 - **Argolas:** 39, da rede modelo (abaixo). O exemplo de 100 não conta.
 - **Cubas (S7):** são as extremidades (cabeças) da rede, não os barcos da luz. A chegada delas marca o fim do cabo da safa, dito pelo utilizador.
 
-Lotes: A. pegar a boia, S6 (feito); B. rede modelo, saída da rede e contagem, S3 e S4 (feito); C1. cubas e artinida, S7 e S8 (feito); C2. alar à mão, S9. A dureza do fundo (S2 e S8) fica no lote 3 de `mecanica-maritima.md`.
+Lotes: A. pegar a boia, S6 (feito); B. rede modelo, saída da rede e contagem, S3 e S4 (feito); C1. cubas e artinida, S7 e S8 (feito); C2. alar à mão, S9 (feito). A dureza do fundo (S2 e S8) fica no lote 3 de `mecanica-maritima.md`.
 
 ```text
 MÓDULO: FAINA E RECOLHA DA REDE DE RAPA (CERCO ARTESANAL, ANGOLA)

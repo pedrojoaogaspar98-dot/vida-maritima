@@ -62,7 +62,7 @@
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo. O lote 4, fecho a 95%, já está feito. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
-- **Faina e recolha (lotes A e B feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: C. cubas (são uma parte da rede; falta saber qual), artinida e alar à mão.
+- **Faina e recolha (lotes A, B e C feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Falta só a dureza do fundo (rede engatada), que é o lote 3 da mecânica.
 - **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 26 m de altura.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
@@ -87,6 +87,11 @@
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
+  - **Alar à mão (feito, `js/stamina.js`):** com as argolas a bordo já não há guincho: puxam os homens da rede e das argolas (7 a 10).
+    - **Força (0 a 100):** gasta-se com o trabalho das 39 argolas, vezes o peixe, vezes a rede molhada (1,5 com mar manso a 2,5 com mar picado), a dividir por eles. 30 caixas gastam 15 a 30; um lanço grande com pouca gente deixa-os exaustos.
+    - **Abaixo de 25:** exaustos. Alam a 0,6 e foge 1% do peixe por segundo. Avisa-se com um facto.
+    - **Descanso:** parar de alar recupera até 50; entre lanços, até 75; de um dia para o outro, tudo.
+    - **Moral:** sobe com 20 caixas ou mais, desce com o saco vazio e com a exaustão, e muda um pouco a pressa a alar. Só se diz no cartão da manhã, se estiver alta ou em baixo.
   - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Safar: parar de alar e rearrumar em camadas.
   - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
@@ -137,7 +142,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** com o cerco fechado, as cubas que estão dentro apagam a luz, saem por cima das boias e esperam ao lado, sem se prenderem à arte. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia vão as duas para a areia. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -266,6 +271,7 @@
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar dentro do cerco
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
+- `js/stamina.js`: força e moral dos homens que alam a rede à mão
 - `js/fish.js`: espécies, preços, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente

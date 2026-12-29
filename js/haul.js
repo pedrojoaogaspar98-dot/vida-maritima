@@ -8,6 +8,7 @@ import { countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
 import { play } from './effects.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
+import { LENGTH } from './seine.js';
 
 const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
 const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
@@ -45,14 +46,14 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, onEnd }) {
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
   const fish = createCatch(scene, ocean);
   const work = createHoldButtons(['work-first', 'work-second']);
   const [buttons, first, second, clearButton, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
   const freeButton = $('btn-free');
-  const [netText, bagText, loadText, netBar, loadBar, list] = ['deck-net', 'deck-bag', 'deck-load', 'deck-net-bar', 'deck-load-bar', 'deck-list'].map($);
+  const [netText, bagText, loadText, forceText, netBar, loadBar, forceBar, list] = ['deck-net', 'deck-bag', 'deck-load', 'deck-force', 'deck-net-bar', 'deck-load-bar', 'deck-force-bar', 'deck-list'].map($);
   const chips = TIDY.map(({ name }) => {
     const chip = document.createElement('span');
     chip.textContent = name;
@@ -66,7 +67,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   let stage = 'off';   // off, haul, couple, transfer, release, laden (com o saco cheio, sem o dourado), last, done
   let time = 0;
   let crew = roster.effects; // o que a tripulação contratada muda
-  let given = null;    // { caught, current, mishaps, hurry, log }
+  let given = null;    // { caught, current, mishaps, hurry, log, sea }
   let home = null;     // onde estava o cardume quando se começou a alar
   let share = 0;       // rede a bordo
   let whole = 0;       // caixas de peixe no cerco quando se começou
@@ -106,13 +107,14 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     work.drop();
   }
 
-  /** from: { caught, current, mishaps, hurry, log } do cerco. */
+  /** from: { caught, current, mishaps, hurry, log, sea } do cerco. */
   function begin(from) {
     given = from;
     crew = roster.effects;
     go('haul');
     share = tied = scoop = crooked = moved = strain = trips = 0;
     whole = bag = from.caught;
+    stamina.begin(whole, from.sea);
     landed = {};
     tidy = TIDY.map(() => 0);
     deck = tense = false;
@@ -194,9 +196,15 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
   function haulNet(dt, pulling) {
     const { mishaps } = given;
-    boat.winchOn = pulling;
     const { active } = mishaps;
-    if (pulling && !active) share = Math.min(BAG, share + (dt / crew.haulTime) * BAG);
+    if (pulling && !active) {
+      // As argolas estão a bordo: daqui em diante ala-se à mão, sem guincho.
+      const before = share;
+      share = Math.min(BAG, share + (dt / crew.haulTime) * stamina.pace * BAG);
+      const fresh = !stamina.spent;
+      bag *= 1 - stamina.pull(dt, (share - before) / BAG);
+      if (fresh && stamina.spent) given.log.push({ text: `Os homens ficaram exaustos a alar${whole > 0 ? ': foi mais devagar e fugiu peixe' : ''}.`, good: false });
+    } else stamina.rest(dt);
     mishaps.check('haul', share / BAG, given.hurry);
     // Pano dobrado: o monte cresce torto até se safar.
     crooked += ((mishaps.active ? 1 : 0) - crooked) * (1 - Math.exp(-(mishaps.active ? 1.2 : 2.5) * dt));
@@ -280,6 +288,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   }
 
   function showSummary() {
+    stamina.lance(moved);
     setText($('lance-title'), '✓ Rede arrumada');
     setText($('lance-fish'), moved > 0
       ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
@@ -305,6 +314,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
     if (stage === 'haul' && tense) return order.say('Muito peso: o saco vai rasgar!', '!', 'bad');
+    if (stage === 'haul' && stamina.tired) return order.say(whole > 0 && work.read()[0] ? 'Homens exaustos: está a fugir peixe' : 'Homens exaustos', '!', 'bad');
     if (stage === 'haul' && whole >= HEAVY && share > 0.5) return order.say('Saco pesado', '⇊', 'ok');
     if (stage === 'laden') {
       if (strain > 0.1 && Math.abs(boat.speed) > CREEP) return order.say('Depressa de mais: o saco vai rasgar!', '!', 'bad');
@@ -335,9 +345,12 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         setText(button.lastElementChild, label[1]);
       }
     });
-    setText(netText, `${Math.round(share * 200)} m`);
+    setText(netText, `${Math.round(share * LENGTH)} m`);
     setText(bagText, `${Math.round(bag)} cx`);
     setText(loadText, `${hold.fish} cx`);
+    setText(forceText, String(Math.round(stamina.force)));
+    forceBar.style.width = `${stamina.force.toFixed(1)}%`;
+    forceBar.classList.toggle('low', stamina.tired);
     netBar.style.width = `${(share * 100).toFixed(1)}%`;
     loadBar.style.width = `${(whole ? (moved / Math.max(1, moved + bag)) * 100 : 0).toFixed(1)}%`;
     chips.forEach((chip, i) => {
@@ -406,6 +419,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     },
 
     update(dt) {
+      if (stage !== 'haul') stamina.idle(dt);
       if (stage === 'off') return;
       time += dt;
       if (notice && (notice.left -= dt) <= 0) notice = null;
@@ -417,8 +431,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       boat.order = stage === 'laden' ? null : 0;
       const [main, side] = work.read();
 
+      boat.winchOn = false;
       if (stage === 'haul') haulNet(dt, main);
-      else boat.winchOn = false;
       if (stage === 'couple' && dourado.beside && main) {
         tied = Math.min(1, tied + dt / PASS_TIME);
         if (tied === 1) {

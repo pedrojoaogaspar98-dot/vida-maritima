@@ -183,7 +183,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stage = 'handed';
     action.hidden = scope.hidden = true;
     leaps.update(0, 0, shoal);
-    onHaul({ caught, current, mishaps, hurry, log });
+    onHaul({ caught, current, mishaps, hurry, log, sea });
   }
 
   /** Tudo outra vez a bordo e o cardume noutro sítio. */

@@ -505,6 +505,14 @@ button {
 .deck-bars .bar { flex: 1; margin: 0; height: 8px; }
 #deck-list { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; gap: 5px; }
 #deck-list span { flex: auto; padding: 4px 3px; border-radius: 8px; background: rgba(255, 255, 255, .1); font-size: 11px; text-align: center; white-space: nowrap; }
+@media (max-width: 620px) {
+  /* Ecrã estreito: as caixas do dourado já estão em cima, no contador do peixe. */
+  #deck p span:nth-child(3) { display: none; }
+  #deck p { gap: 3px; font-size: 10px; }
+  #deck p span { padding: 2px 4px; white-space: nowrap; }
+  #deck-list { gap: 3px; }
+  #deck-list span { padding: 4px 2px; font-size: 10px; }
+}
 #deck-list .now { background: #b86f10; }
 #deck-list .ready { background: #1f7a2c; }
 #lance ul { max-height: 34vh; overflow: auto; }

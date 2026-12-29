@@ -68,6 +68,8 @@ export function createRoster(improve = (effects) => effects) {
     save() {
       try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch { /* fica só para esta sessão */ }
     },
+    /** Quantos alam a rede à mão. */
+    get haulers() { return counts.net + counts.rings; },
     /** O que a tripulação muda na faina. */
     get effects() {
       const extra = counts.net - 6;
