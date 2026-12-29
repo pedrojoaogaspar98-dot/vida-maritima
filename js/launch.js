@@ -3,6 +3,7 @@
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
 import { currentAt, driftOf, windOf } from './current.js';
 import { rollLance, sayBoxes } from './fish.js';
+import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
@@ -26,6 +27,9 @@ const SCARE = 11.5;            // m do cardume
 const CUBA = 5;                // m: mais perto do que isto de uma cuba fixa, a rede embrulha-se nela
 const HELD = 0.4;              // m/s: a rede na água segura a arte, que não deriva mais do que isto
 const STRONGEST = 1.03;        // m/s da corrente mais forte, 2 nós
+const NEARLY = 0.95;           // fundo quase fechado: já se pode alar, mas sai peixe
+const LAST_PULL = 0.15;        // rapidez do que falta daí em diante, com as argolas todas ao bordo
+const EARLY_LEAK = 1.5;        // parte do peixe que sai por cada parte do fundo que ficou aberta
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
 
@@ -49,9 +53,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const pickup = createPickup();
   const runout = createRunout();
   const ringman = createRingman();
+  const heads = createHeads();
   const leaps = createLeaps(scene, ocean);
   const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
+  const [firstPull, secondPull] = ['pull-first', 'pull-second'].map($);
   const [action, recall, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
   let stage = 'off';    // off, safa (boia na água), recall (a recolhê-la), call, set, purse, done, lost, handed (já na alagem)
   let crew = roster.effects; // o que a tripulação contratada muda
@@ -86,6 +92,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'off') mark();
     else if (stage === 'safa') begin();
     else if (stage === 'set') grab();
+    else if (stage === 'purse') { if (nearly() && !mishaps.active) finish(); }
     else if (stage === 'done') handOver();
     else reset();
   });
@@ -330,9 +337,29 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (ringman.astray) note(`O arguleiro contou ${ringman.counted} argolas e eram ${ringman.real}: o cerco fechou desviado${open >= CLEAN ? ' e saiu peixe' : ''}.`);
     if (pickup.misses) note(`A boia escapou ao homem da popa${pickup.misses > 1 ? ` ${pickup.misses} vezes` : ''}: no atraso, fugiu peixe por baixo.`);
     if (pickup.slow) note('Demoraste a pegar a boia: o peixe foi saindo pela abertura.');
+    heads.begin({ misses: pickup.misses, gap: seine.gap, time: crew.purseTime });
     if (towed > 4) note('A rede acabou antes de chegares à boia: o peixe saiu pela abertura.');
     tell('Perímetro fechado!', '✓', 'ok');
   }
+
+  /** O guincho no cabo da safa, até as cubas chegarem a bordo. */
+  function reelHeads(dt, pulling) {
+    boat.winchOn = pulling;
+    if (heads.update(dt, pulling ? 1 : 0)) {
+      if (heads.twisted) {
+        note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
+        tell('Cubas a bordo, torcidas!', '!', 'bad');
+      } else tell('Cubas a bordo!', '✓', 'ok');
+    }
+    seine.heads = heads.pulled;
+    if (time > OPEN_TIME + heads.seconds) {
+      leaked += dt;
+      lose(dt * 0.012);
+    }
+  }
+
+  /** O fundo está fechado que chegue para se começar a alar. */
+  const nearly = () => heads.ready && Math.min(...seine.pulls) >= NEARLY;
 
   function purseNet(dt) {
     // O resto da rede e a ponta de caça saem com as extremidades já juntas.
@@ -343,19 +370,24 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
     const held = pulls.read();
     const pulling = held.some(Boolean);
+    if (!heads.ready) {
+      reelHeads(dt, pulling);
+      return;
+    }
     const [a, b] = seine.pulls;
-    boat.winchOn = (pulling || safa.out) && !winchBroken;
+    boat.winchOn = pulling && !winchBroken;
     if (!mishaps.active) {
-      const speed = (dt / (crew.purseTime * (1 + 0.1 * astray))) * (winchBroken ? 0.5 : 1);
+      const speed = (dt / (crew.purseTime * PURSE_LOAD * (1 + 0.1 * astray))) * (winchBroken ? 0.5 : 1);
       held.forEach((on, i) => {
         if (!on) return;
         const ahead = seine.pulls[i] - seine.pulls[1 - i];
-        seine.pulls[i] = Math.min(1, seine.pulls[i] + speed * (ahead > crew.uneven ? 0.1 : 1));
+        seine.pulls[i] = Math.min(1, seine.pulls[i] + speed * heads.ease(i) * (ahead > crew.uneven ? 0.1 : seine.pulls[i] >= NEARLY ? LAST_PULL : 1));
         if (ahead > crew.uneven && seine.pulls[i] < 1) uneven += dt;
       });
     }
     mishaps.check('purse', (a + b) / 2, hurry);
-    if (time > OPEN_TIME + crew.purseTime && a + b < 2) {
+    if (heads.twisted) lose(dt * TWIST_LEAK);
+    if (time > OPEN_TIME + heads.seconds + crew.purseTime * PURSE_LOAD * 1.3 && a + b < 2) {
       leaked += dt;
       lose(dt * 0.012);
     }
@@ -363,8 +395,14 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   }
 
   function finish() {
+    const closed = Math.min(...seine.pulls);
+    if (closed < 0.995) {
+      note(`Começaste a alar com o fundo a ${Math.floor(closed * 100)}%: ainda saiu algum peixe por baixo.`);
+      lose((1 - closed) * EARLY_LEAK);
+    }
+    seine.pulls = [1, 1];
     if (uneven > 3) {
-      note('Puxaste só uma ponta do cabo de fechar: o fundo trancou torto e fugiu algum peixe.');
+      note('Uma ponta da artinida adiantou-se à outra: o fundo trancou torto e fugiu algum peixe.');
       lose(0.1);
     }
     if (leaked > 5) note('Demoraste a fechar o fundo: o peixe foi saindo por baixo.');
@@ -450,6 +488,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'call') return order.say('Arreia!', '⚓', 'ok');
     if (stage === 'purse') {
       const [a, b] = seine.pulls;
+      if (!heads.ready) return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : order.quiet();
       if (Math.abs(a - b) > crew.uneven && Math.min(a, b) < 1) return order.say('O fundo está a fechar torto', '!', 'bad');
       return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : order.quiet();
     }
@@ -510,12 +549,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     update(dt) {
       if (stage === 'handed') return;
       const troubled = Boolean(mishaps.active) && (stage === 'set' || stage === 'purse');
-      const offer = stage === 'safa' || (stage === 'set' && homing() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
+      const offer = stage === 'safa' || (stage === 'set' && homing() && !troubled) || (stage === 'purse' && nearly() && !troubled) || (stage === 'off' && search.canLaunch(RADIUS)) || ((stage === 'done' || stage === 'lost') && time > 3 && !dialog.open);
       action.hidden = !offer;
       action.disabled = (stage === 'safa' && !search.canLaunch(RADIUS)) || (stage === 'set' && !pickup.ready);
       boat.deckhands.grab(stage === 'set' && pickup.trying);
       recall.hidden = stage !== 'safa';
-      const label = { off: 'SAFA', safa: 'ARREAR REDE', set: 'PEGAR BOIA', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
+      const label = { off: 'SAFA', safa: 'ARREAR REDE', set: 'PEGAR BOIA', purse: 'ALAR JÁ', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;
 
@@ -559,8 +598,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         clearBar.style.transform = `scaleX(${(active.clearing > 0 ? active.clearing : active.left / active.time).toFixed(3)})`;
       }
       purse.hidden = stage !== 'purse';
+      if (stage === 'purse' && secondPull.hidden === heads.ready) {
+        secondPull.hidden = !heads.ready;
+        firstPull.lastElementChild.textContent = heads.ready ? 'artinida, 1.ª ponta' : 'cabo da safa';
+      }
       speak();
-      plan.update(dt, { seine, ringman, safa, shoal, boat, start, current, best: BEST });
+      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, current, best: BEST });
     },
   };
 }

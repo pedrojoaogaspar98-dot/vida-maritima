@@ -155,6 +155,7 @@ export function createSeine(scene, ocean) {
   let thrown = -1;
   let world = null;
   const local = (x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), world);
+  let reeled = 0;    // seine.heads do instante anterior
   let doorZ = RUN_Z; // por onde passa a rede agora
   const exit = () => {
     const rail = portRail(doorZ);
@@ -172,7 +173,8 @@ export function createSeine(scene, ocean) {
     /** O que resta do cerco: meio, meia-largura, meio comprimento e distância do meio da arte ao lado de fora. */
     loop: { x: 0, z: 0, a: 0, b: 0, outer: 0 },
     gap: 0,            // m a que a corrente deixou as pontas uma da outra
-    closed: false,     // as duas extremidades estão juntas
+    closed: false,     // o cabo da safa está no guincho
+    heads: 0,          // parte do cabo da safa que já entrou; em 1, as cubas (as duas cabeças da rede) estão a bordo
     tow: false,        // a rede acabou e a ponta vai a reboque
     /** Cabeça da rede: a ponta que saiu primeiro, presa à boia pelo rabicho. */
     get head() { return nodes[0]; },
@@ -198,7 +200,7 @@ export function createSeine(scene, ocean) {
       seine.paid = 0;
       seine.pulls = [0, 0];
       seine.closed = seine.tow = false;
-      seine.gap = 0;
+      seine.gap = seine.heads = reeled = 0;
       seine.haul = seine.cova = 0;
       falls.fill(-1);
       const at = local(-4.2, 0, RUN_Z - 0.4);
@@ -256,7 +258,7 @@ export function createSeine(scene, ocean) {
       thrown = -1;
       seine.paid = seine.haul = seine.cova = 0;
       seine.closed = seine.tow = false;
-      seine.gap = 0;
+      seine.gap = seine.heads = reeled = 0;
       seine.pulls = [0, 0];
       falls.fill(-1);
       for (const part of [curtain, stream, corks, rings, straps, lines, lines.hold]) part.mesh.setEnabled(false);
@@ -279,9 +281,11 @@ export function createSeine(scene, ocean) {
         }
       }
       if (seine.closed) {
-        // As extremidades encostam à arte.
+        // As cubas vêm com o cabo da safa e, a bordo, a rede ao pé delas encosta à arte.
+        const step = reeled >= 1 ? 1 - Math.exp(-0.8 * dt) : (seine.heads - reeled) / (1 - reeled);
+        reeled = seine.heads;
         for (let i = 0; i < 9; i++) {
-          const k = (1 - i / 9) * (1 - Math.exp((-0.8 * dt) / (1 + 0.3 * seine.gap)));
+          const k = (1 - i / 9) * step;
           for (const node of [nodes[i], nodes[COUNT - 1 - i]]) {
             if (node.age < 0) continue;
             node.x += (at.x - node.x) * k;
@@ -446,7 +450,7 @@ export function createSeine(scene, ocean) {
     if (seine.haul > 0) lines.mesh.setEnabled(false);
     lines.hold.mesh.setEnabled(seine.haul < 1);
     const gun = portRail(0);
-    const hauling = seine.closed;
+    const hauling = seine.heads >= 1; // a artinida só vai ao guincho com as cubas a bordo
     const through = [gun.x, gun.y + 0.07, 0];
     const outside = [gun.x - 0.4, hauling ? 1.02 : 0.1, hauling ? -0.2 : -0.35];
     const toWinch = [WINCH_HEAD, [0.1, 1.42, 0.5], [-0.7, 1.44, 0.12], through, outside];
@@ -456,6 +460,11 @@ export function createSeine(scene, ocean) {
     lines.set(1, path(hauling ? second : slack, 14));
     lines.flush();
     const end = seine.closed || seine.tow || seine.paid >= LENGTH ? [[-0.6, 1.3, -0.35], [-1.25, 1.4, doorZ], [-1.7, 0.6, doorZ]] : [[0.1, 0.85, 0.1], [-0.2, 0.8, -0.3]];
+    if (seine.closed && seine.heads < 1) {
+      // O cabo da safa, do guincho à cuba que ainda vem na água.
+      const { x, y, z } = BABYLON.Vector3.TransformCoordinates(v3(drawn[0].x, ocean.heightAt(drawn[0].x, drawn[0].z) + 0.05, drawn[0].z), world.clone().invert());
+      if (x < -2) end.splice(2, 1, [mix(-1.6, x, 0.3), mix(1.2, y, 0.75), mix(doorZ, z, 0.3)], [x, y, z]);
+    }
     lines.hold.set(0, path([WINCH_HOLD, ...end], 14));
     lines.hold.flush();
   }

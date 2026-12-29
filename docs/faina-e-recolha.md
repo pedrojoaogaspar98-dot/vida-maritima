@@ -5,9 +5,9 @@ Texto do utilizador, guardado tal como veio. Faz-se por lotes, só com pedido. O
 - **Cabo da boia:** sempre 10 braças (22 m), dito pelo utilizador depois do módulo. O exemplo de 28 m não conta.
 - **Largada:** por bombordo, junto à popa, encostada ao poste ao pé da borracha (S3).
 - **Argolas:** 39, da rede modelo (abaixo). O exemplo de 100 não conta.
-- **Cubas (S7):** são uma parte da rede, não os barcos da luz. Falta o utilizador dizer qual.
+- **Cubas (S7):** são as extremidades (cabeças) da rede, não os barcos da luz. A chegada delas marca o fim do cabo da safa, dito pelo utilizador.
 
-Lotes: A. pegar a boia, S6 (feito); B. rede modelo, saída da rede e contagem, S3 e S4 (feito); C. cubas, artinida e alar à mão, S7 a S9. A dureza do fundo (S2 e S8) fica no lote 3 de `mecanica-maritima.md`.
+Lotes: A. pegar a boia, S6 (feito); B. rede modelo, saída da rede e contagem, S3 e S4 (feito); C1. cubas e artinida, S7 e S8 (feito); C2. alar à mão, S9. A dureza do fundo (S2 e S8) fica no lote 3 de `mecanica-maritima.md`.
 
 ```text
 MÓDULO: FAINA E RECOLHA DA REDE DE RAPA (CERCO ARTESANAL, ANGOLA)
@@ -124,4 +124,18 @@ resistência e moral; cardume grande com tripulação curta = exaustão.
 Resumo de onde cada número manda: 26 m decide se vale a pena arrear;
 39 argolas mandam em S4 e S9; 334 m mandam no raio de S5;
 ×1,25 manda no esforço do guincho em S8.
+```
+
+## Cubas e artinida, ditas depois
+
+```text
+S7_PUXAR_CUBAS: guincho puxa o cabo da safa até chegarem as cubas
+(extremidades/cabeças da rede), carga base ×1,0. A chegada das cubas
+marca o fim do cabo da safa.
+
+S8_ARTINIDA_GUINCHO: a partir das cubas, guincho passa para os dois
+cabos da artinida, carga ×1,25, juntando as 39 argolas para fechar
+a bolsa. Se houve torção ou perda de tensão na transferência em S6,
+as cubas chegam torcidas e a tração da artinida fica desigual:
+fecho mais lento, mais fuga.
 ```

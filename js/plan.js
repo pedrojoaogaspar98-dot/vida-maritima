@@ -17,7 +17,7 @@ export function createPlan() {
   // Rede e argolas são as que o arguleiro conta.
   /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
   return {
-    update(dt, { seine, ringman, safa, shoal, boat, start, current, best }) {
+    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, best }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -93,7 +93,7 @@ export function createPlan() {
 
       drawCurrent(current, sin, cos, height);
       if (!seine.closed) drawSpeed(boat.knots, best, height);
-      else drawPulls(seine.pulls, height);
+      else drawPulls(pulls, height);
     },
   };
 
@@ -126,7 +126,7 @@ export function createPlan() {
     ctx.fillRect(at(knots) - 2, y - 5, 4, 17);
   }
 
-  /** Quanto do cabo de fechar já entrou, por cada ponta. */
+  /** Quanto já entrou do cabo da safa, ou da artinida por cada ponta. */
   function drawPulls(pulls, height) {
     pulls.forEach((pull, i) => {
       const y = height - 27 + i * 14;

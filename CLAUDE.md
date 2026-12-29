@@ -31,7 +31,7 @@
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só o SAFAR avisa e diz o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
-  - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 32 m de raio, a bombordo.
+  - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
@@ -61,7 +61,7 @@
   - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
-- **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo; 4. fecho a 95%. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
+- **Mecânica realista (lotes 1 e 2 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. Por fazer, só com pedido: 3. dureza do fundo. O lote 4, fecho a 95%, já está feito. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lotes A e B feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`. Por fazer, só com pedido: C. cubas (são uma parte da rede; falta saber qual), artinida e alar à mão.
 - **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 26 m de altura.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
@@ -79,7 +79,10 @@
     - **Risco de hélice:** 2 a 6% por cada 60 m de rede. Com o pano no poste, 0,2 disso; em guinada, 2,5 vezes; entre 4 e 7 nós, metade; frouxa ou depressa de mais, 1,8. Mais de 2 s seguidos de leme fazem o pano saltar do poste.
     - **Pano a correr para a hélice:** avisa e dá tempo para SAFAR. Se se forçar, perde-se o lanço e a rede rasga.
   - **Arguleiro (feito, `js/ringman.js`):** conta as argolas à saída, com 85 a 99% de acerto: pior com mar, de noite e com pressa; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
-  - **Fecho duplo:** primeiro o perímetro, com a boia na mão; depois o fundo, a puxar as duas pontas do cabo de fechar. Só uma fecha torto.
+  - **Cubas da rede (feitas, `js/heads.js`):** são as duas cabeças da rede; não confundir com as cubas da luz. Com a boia na mão, o guincho puxa o cabo da safa (esforço ×1) até elas chegarem a bordo, por bombordo. É aí que acaba esse cabo e o guincho passa para a artinida: nunca se salta esta etapa.
+    - **Torcidas:** se a boia escapou, há 40% de risco (mais 20% por cada outra vez). Um dos cabos da artinida puxa a 0,6 do outro, e vai saindo peixe até fechar.
+  - **Fecho duplo:** primeiro o perímetro, com as cubas a bordo; depois o fundo, a puxar as duas pontas da artinida, que junta as 39 argolas (esforço ×1,25). Só uma fecha torto.
+    - **A 95%:** o que falta entra devagar. Pode começar-se logo a alar, em ALAR JÁ, mas ainda sai algum peixe.
   - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
@@ -255,6 +258,7 @@
 - `js/runout.js`: saída da rede: poste da popa, tensão, guinadas e risco de hélice
 - `js/ringman.js`: o arguleiro: conta das argolas e desvio do fecho
 - `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
+- `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
 - `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
