@@ -135,7 +135,7 @@ function assemble(scene, parent, build) {
   return node;
 }
 
-/** Cada carga é o que dois homens levam de uma vez: como está arrumada e como vai nas mãos. */
+/** Cada carga é o que dois homens, ou um só (hands 'alone'), levam de uma vez: como está arrumada e como vai nas mãos. */
 function createStock(scene, mats, parent) {
   const boat = boatMaterials(scene);
   const loads = [];
@@ -245,21 +245,24 @@ function createStock(scene, mats, parent) {
     sonar(shop, spot(9.35, 0.95, 0.55).asArray(), -PI / 2 + 0.5);
     cable(shop, spot(10.2, 0.95, 0.5).asArray());
   });
-  add('sonar', [9.4, 1.55], instruments, [
-    assemble(scene, parent, (shop) => sonar(shop, [0, 0.98, 0.4], 0)),
-    assemble(scene, parent, (shop) => cable(shop, [0, 0.98, 0.4])),
-  ], 'arms');
+  // Um homem só: o aparelho numa mão, pela pega, e o cabo na outra.
+  add('sonar', [9.4, 1.55], instruments, [assemble(scene, parent, (shop) => {
+    sonar(shop, [0.34, 0.45, 0.02], PI / 2);
+    shop.tube(boat.rubber, [v3(0.34, 0.77, -0.09), v3(0.34, 0.85, -0.06), v3(0.34, 0.85, 0.1), v3(0.34, 0.77, 0.13)], 0.012, 6);
+    for (let i = 0; i < 4; i++) shop.ring(boat.rubber, 0.32 - i * 0.015, 0.022, [-0.31 - i * 0.02, 0.7, 0.02], [0, 0, PI / 2], 18);
+  })], 'alone');
 
-  // Mangueiras penduradas na parede do lado.
-  const coil = (shop, [x, y, z], [rx, ry, rz], size = 0.6) => {
-    for (let i = 0; i < 5; i++) shop.ring(boat.hose, size - (i % 3) * 0.05, 0.04, [x, y - (i % 3) * 0.02, z - 0.03 * i], [rx, ry, rz], 22);
-  };
+  // As mangueiras dos dois motores, pequenas: penduradas na parede do lado, e cada uma leva-se numa mão.
+  const HOSE_SIZE = 0.32;
   const hoses = assemble(scene, parent, (shop) => {
-    for (const x of [8.3, 9.1, 9.9]) coil(shop, spot(x, 1.75, 7.8).asArray(), [PI / 2, 0, 0]);
+    for (const x of [8.7, 9.2]) {
+      const { x: at, y, z } = spot(x, 1.62, 7.82);
+      for (let i = 0; i < 3; i++) shop.ring(boat.hose, HOSE_SIZE - i * 0.02, 0.022, [at, y, z - 0.024 * i], [PI / 2, 0, 0], 20);
+    }
   });
-  add('hoses', [8.9, 6.6], hoses, [0, 1].map(() => assemble(scene, parent, (shop) => {
-    for (let i = 0; i < 6; i++) shop.ring(boat.hose, 0.56 - (i % 3) * 0.05, 0.04, [0, 0.92 + i * 0.035, 0.4], [0, 0, 0], 22);
-  })), 'arms');
+  add('hoses', [8.9, 6.6], hoses, [assemble(scene, parent, (shop) => {
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) shop.ring(boat.hose, HOSE_SIZE - i * 0.02, 0.022, [side * (0.31 + i * 0.024), 0.7, 0.02], [0, 0, PI / 2], 20);
+  })], 'alone');
   return loads;
 }
 
@@ -268,7 +271,7 @@ function createStock(scene, mats, parent) {
 const OUTFITS = ['orange', 'blue', 'bibBlue', 'bibOrange'];
 const HATS = ['#e9e3d2', '#2f8f4a', '#22242a', '#d9a322', '#b3261e', '#3f7fc0', '#e9e3d2', '#22242a'];
 
-/** Pares que levam o material de um lado para o outro. */
+/** Pares que levam o material de um lado para o outro. O que é pequeno leva-o um só. */
 function createCarriers(scene, parent, groundAt) {
   const men = Array.from({ length: TEAMS * 2 }, (_, i) => createWorker(scene, parent, OUTFITS[(i * 3 + (i >> 2)) % 4], { walks: true, wear: { simple: true, hat: HATS[i] } }));
   const crowd = fuseParts(scene, 'loba-carriers', men.flatMap((man) => man.meshes), parent);
@@ -305,6 +308,7 @@ function createCarriers(scene, parent, groundAt) {
 const HANDS = {
   between: [[[-0.2, 0.74, -0.14], [0.2, 0.74, -0.14]], [[-0.2, 0.74, 0.3], [0.2, 0.74, 0.3]]], // o da frente e o de trás
   sides: Array(2).fill([[-0.36, 0.83, 0.02], [0.36, 0.83, 0.02]]),
+  alone: [[[-0.32, 0.86, 0.02], [0.33, 0.86, 0.02]], null],
   arms: Array(2).fill([[-0.2, 0.97, 0.38], [0.2, 0.97, 0.38]]),
 };
 
@@ -363,8 +367,10 @@ export function createLoba(scene, groundAt) {
       if (!loaded && !toBoat) load.away = false;
     }
     const walked = going ? job.time * PACE : leaving > 0 ? leaving * PACE : null;
-    const at = team.men.map((man, i) => carriers.place(man, path, mid - APART + way * (i ? -APART : APART), way, loaded ? HANDS[load.hands][i] : null, walked === null ? null : walked + i * 0.3));
-    if (loaded && load.nodes.length === 1) {
+    const alone = load.hands === 'alone';
+    if (alone) team.men[1].holder.scaling.setAll(0);
+    const at = team.men.slice(0, alone ? 1 : 2).map((man, i) => carriers.place(man, path, mid - APART + way * (i ? -APART : APART), way, loaded ? HANDS[load.hands][i] : null, walked === null ? null : walked + i * 0.3));
+    if (loaded && load.nodes.length === 1 && !alone) {
       const [front, back] = at;
       const [node] = load.nodes;
       node.position.set((front.x + back.x) / 2, (front.y + back.y) / 2 + 0.05, (front.z + back.z) / 2);
