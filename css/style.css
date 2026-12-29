@@ -715,7 +715,7 @@ button {
 }
 #hire-sums b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.1; }
 #hire-sums small { font-size: 11px; }
-#hire-confirm, #accounts-end, #accounts-day, .go {
+#hire-confirm, #accounts-end, #accounts-rest, #accounts-day, .go {
   width: 100%;
   height: 52px;
   border: 3px solid #fff;
@@ -901,7 +901,9 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #accounts .two button { font-size: 15px; }
 #accounts .two button[hidden] { display: none; }
-#accounts .two button[hidden] + button { grid-column: 1 / -1; }
+#accounts .two { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+#accounts-rest { background: linear-gradient(#2b4a86, #14264d); line-height: 1.1; }
+#accounts-rest small { display: block; font-size: 11px; font-weight: 600; }
 #accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
 #day { width: min(560px, calc(100vw - 16px)); }
 #day .go small { display: block; font-size: 12px; font-weight: 600; }

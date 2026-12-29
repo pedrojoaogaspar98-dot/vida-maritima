@@ -32,13 +32,15 @@ export function createLedger(roster, saved) {
     /** cubas, winch: Kz combinados com esses homens antes de sair; cubaMen: quantos vão nas cubas. */
     openDay(night, { cubas, winch, cubaMen }) {
       const boxes = Math.random() < BROKEN.chance ? between(BROKEN.boxes) : 0;
-      Object.assign(bill, { cubas, winch, cubaMen, boxes, lanterns: night ? between(LANTERNS, 500) : 0, sold: false });
+      Object.assign(bill, { cubas, winch, cubaMen, boxes, lanterns: bill.lanterns + (night ? between(LANTERNS, 500) : 0), sold: false });
     },
-    /** Sem venda nesse dia, o dono adianta as despesas e fica dívida. Se se vendeu, o combustível da volta passa para as contas seguintes. */
+    /** Voltou-se ao mar no mesmo dia, agora de noite: faltam as lanternas. */
+    addNight() { bill.lanterns += between(LANTERNS, 500); },
+    /** Sem venda nesse dia, o dono adianta as despesas e fica dívida. Se se vendeu, o que ficou por pagar (combustível e lanternas) passa para as contas seguintes. */
     closeDay() {
       advanced = bill.sold ? 0 : material().reduce((sum, cost) => sum + cost, 0);
       debt += advanced;
-      Object.assign(bill, EMPTY, { litres: bill.sold ? bill.litres : 0 });
+      Object.assign(bill, EMPTY, bill.sold ? { litres: bill.litres, lanterns: bill.lanterns } : {});
     },
     get advanced() { return advanced; },
 

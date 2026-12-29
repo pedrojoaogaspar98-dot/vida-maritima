@@ -336,6 +336,15 @@ async function start() {
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ ledger, tide: () => moon.today.tide, saved: saved?.anchorage });
   const embark = SAILING ? null : createEmbark({ scene, boat, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
+  /** Todos em terra: a arte na boia, o dourado fundeado e as cubas no lugar delas. */
+  const layUp = () => {
+    mooring.moor();
+    dourado.anchor(anchorage.spot);
+    tow.part();
+    boat.people(false);
+    sailed = false;
+    boat.fuel = boat.fuelCapacity; // os bidões enchem-se enquanto se descansa
+  };
   const week = SAILING ? null : createWeek({ moon, bases,
     calendar,
     ledger,
@@ -348,17 +357,13 @@ async function start() {
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
     embark: (then) => embark.start(then),
-    carry: (load, then) => store.start({ load, all: !load || calendar.opening, night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
+    carry: (load, then, again) => store.start({ load, all: !load || (calendar.opening && !again), night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
-      mooring.moor();
-      dourado.anchor(anchorage.spot);
-      tow.part();
-      boat.people(false);
-      sailed = false;
-      boat.fuel = boat.fuelCapacity; // os bidões enchem-se durante a noite
+      layUp();
       stage = 'morning';
     },
+    onRest: () => layUp(),
     onSail(unprepared) {
       ledger.burn(anchorage.spot.litres);
       if (unprepared) prepare();
@@ -366,12 +371,22 @@ async function start() {
     },
   });
   if (week) createShop(upgrades, ledger, crewUp);
-  const accounts = createAccounts(ledger, player, (endDay) => mendFirst(() => { if (endDay) week.endDay(); }));
+  const accounts = createAccounts(ledger, player, () => week.canRest, (choice) => mendFirst(() => {
+    if (choice === 'day') week.endDay();
+    else if (choice === 'rest') week.rest();
+  }));
   let yard = null; // a gente da beira só se faz quando é precisa
   const sale = SAILING ? null : createSale({
     hold,
     dourado,
-    yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
+    yard() {
+      if (!yard) {
+        yard = createYard(scene, beach.douradoSpot, beach.groundAt, dourado.root);
+        yard.setNight(dusk);
+        environment.setNight(dusk); // se já é de noite, o que é novo escurece também
+      }
+      return yard;
+    },
     canSell: () => (free() || haul.laden) && !week.open && !repair.open && !netway.open,
     late: () => clock.extra,
     onSold: (sales, left) => accounts.settle(sales, left, haul.laden ? haul.bag : 0),
@@ -429,8 +444,9 @@ async function start() {
       document.body.classList.toggle('inland', ashore === loba || ashore === mending || ashore === netway || (ashore !== null && ashore === embark));
       fade();
     }
-    // A noite é só no mar: a preparação, a lobá e a venda são com luz do dia.
-    const darkness = !SAILING && (stage === 'sea' || PREPARED) && !ashore && !week?.open ? Math.round(clock.darkness * 50) / 50 : 0;
+    // A noite vê-se no mar, na venda e no embarque de quem volta ao mar no mesmo dia. A preparação e a lobá são com luz do dia.
+    const nightly = ashore ? ashore === yard || (ashore === embark && week.resting) : !week?.open || week.resting;
+    const darkness = !SAILING && (stage === 'sea' || PREPARED) && nightly ? Math.round(clock.darkness * 50) / 50 : 0;
     if (darkness !== dusk) {
       if (Math.abs(darkness - dusk) > 0.3) fade();
       dusk = darkness;
@@ -439,6 +455,7 @@ async function start() {
       environment.setNight(dusk, light, phase);
       ocean.setNight(dusk, light);
       seine?.setNight(dusk);
+      yard?.setNight(dusk);
     }
     shade.update(dt, ashore !== null);
     const waiting = selling || netway.open || Boolean(week?.open);

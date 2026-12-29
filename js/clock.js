@@ -19,6 +19,7 @@ const LUCK = [0.2, 0.8];                     // 1 em cada 5 saídas é fraca e 1
 // Como se encontra hoje o peixe: parte dos dias em que é mais à sonda e em que é mais à vista (aves de dia, luz de noite); no resto, as duas coisas.
 const FOUND = { day: [0.65, 0.25], night: [0.45, 0.45] };
 const TURN = 3;                              // horas até trocar, nos dias das duas coisas
+const REST = { hours: [3, 5, 7], left: 2, dusk: 14 }; // descanso a meio do dia: horas à escolha, quantas têm de sobrar para pescar até à hora de voltar, e a que horas já se embarca para a noite
 const DARK = 0.6;                            // escuridão a partir da qual já é noite
 
 const smooth = ([from, to], x) => {
@@ -84,6 +85,17 @@ export function createClock(night, saved) {
       rolled = true;
     },
     endDay() { rolled = false; },
+    /** Horas a que ainda dá para voltar ao mar, depois de descansar: [{ hour, rest, night }]. canNight: hoje pode pescar-se de noite. */
+    rests(canNight) {
+      const { travel } = AREAS[area];
+      const slots = REST.hours.map((rest) => {
+        const back = Math.ceil(hour + rest);
+        const byDay = !night() && back < REST.dusk && back + travel <= HOME.day - REST.left;
+        const at = night() || byDay ? back : Math.max(REST.dusk, back);
+        return { hour: at, rest: Math.floor(at - hour), night: !byDay };
+      });
+      return slots.filter((slot, i) => (!slot.night || (canNight && slot.hour + travel <= HOME.night - REST.left)) && slot.hour !== slots[i - 1]?.hour);
+    },
     embark(at) {
       hour = at;
       way = 0;

@@ -9,9 +9,10 @@ import { formatNumber } from './hud.js';
 const $ = (id) => document.getElementById(id);
 
 /**
- * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
+ * carry(load, then, again): leva o que falta da lobá para os barcos (load) ou guarda tudo; again: segunda saída do mesmo dia.
  * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
+ * onRest: a arte e o dourado voltam ao lugar deles, a meio do dia.
  * hours: a hora de embarque, antes da contratação.
  * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
@@ -19,9 +20,10 @@ const $ = (id) => document.getElementById(id);
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
+  let resting = false; // a voltar ao mar no mesmo dia, à hora que for
   const moving = createMoving(bases, () => calendar.week, () => show());
   let back = []; // quem acabou o castigo esta manhã
 
@@ -118,6 +120,27 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
   });
   card.addEventListener('cancel', (event) => event.preventDefault());
 
+  const slots = () => (bases.travelling ? [] : clock.rests(calendar.canNight));
+
+  /** Vendido o peixe, os homens descansam umas horas em casa e voltam ao mar no mesmo dia. */
+  function rest() {
+    end.hidden = true;
+    open = true;
+    hours.rest(slots(), (slot) => {
+      stamina.overtime(clock.extra);
+      stamina.nap(slot.rest);
+      if (slot.night && !calendar.night) ledger.addNight();
+      calendar.night = slot.night;
+      clock.embark(slot.hour);
+      onRest();
+      resting = true;
+      carry(true, () => embark(() => {
+        open = resting = false;
+        onSail(false);
+      }), true);
+    }, () => { open = false; });
+  }
+
   function endDay() {
     end.hidden = true;
     open = true;
@@ -138,7 +161,11 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
   return {
     /** A tratar do dia: a arte e o mar esperam. */
     get open() { return open; },
+    get resting() { return resting; },
+    /** Ainda dá para descansar e voltar ao mar hoje? */
+    get canRest() { return slots().length > 0; },
     morning,
+    rest,
     endDay,
     update() {
       const show = !open && canEnd();

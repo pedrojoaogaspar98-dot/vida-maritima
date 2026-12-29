@@ -60,7 +60,7 @@
     - **Sinais, sem barra nem palavras:** a água deixa de ferver, as aves mergulham menos e, na sonda, o cimo da mancha afunda e ela abre-se.
     - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à fuga por baixo, à da corrente e à dos atrasos. O resumo diz o que o assustou e quanto saiu.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
-  - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite só se vê no mar: preparação, lobá, conserto e venda são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
+  - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite vê-se no mar, na venda e no embarque de quem volta ao mar no mesmo dia; preparação, lobá e conserto são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
   - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
@@ -73,7 +73,9 @@
     - **Voltar mais cedo:** sem castigo.
     - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral. O cartão da manhã diz o que se perdeu.
-  - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
+  - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
+    - **Horas:** só aparecem as que deixam 2 horas de pesca até à hora de voltar (de noite, sai-se até às 4 com o peixe perto, 3 ao largo e 1 longe). Quem pescou de dia sai outra vez de dia, se der, ou de noite a partir das 14, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
+    - **O resto do dia continua:** mesma tripulação, mesmo valor combinado, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão da manhã, como facto. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
   - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
@@ -176,7 +178,7 @@
     - **Parar de alar endireita-a:** a rede deixa de puxar e os homens chegam-se todos para estibordo; a alar, só compensam 0,4 disso. Parada, nunca entra água.
     - **Alar sem parar com muito peixe:** embarca água. Com meia carga, folgam a rede e foge 15% do peixe; cheia, só se volta a alar com metade da água tirada.
     - **Com o dourado a segurar o saco** endireita-se.
-- **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
+- **Venda na praia (feita):** vende-se à hora a que se chega. No escuro, a beira tem duas luzes altas em pés (`js/yard.js`). Com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
   - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
   - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
@@ -395,14 +397,14 @@
 - `js/fish.js`: espécies, preços, tamanhos dos cardumes, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: procura do dia, compradores, preços e regateio
 - `js/sale.js`: ecrã da venda, com o gerente
-- `js/yard.js`: a beira durante a venda: gente, carro do fresco, caixas e descarga em cadeia
+- `js/yard.js`: a beira durante a venda: gente, luzes da noite, carro do fresco, caixas e descarga em cadeia
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
-- `js/hours.js`: ecrã da hora de embarque
+- `js/hours.js`: ecrã da hora de embarque, de manhã e depois de descansar
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá

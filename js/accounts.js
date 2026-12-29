@@ -6,8 +6,8 @@ import { CREW_SHARE, MASTER } from './ledger.js';
 const $ = (id) => document.getElementById(id);
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-/** onClose(endDay): depois das contas, o jogador volta ao mar ou acaba o dia. */
-export function createAccounts(ledger, player, onClose) {
+/** onClose(choice): depois das contas, o jogador volta ao mar ('sea'), descansa e volta mais tarde ('rest') ou acaba o dia ('day'). canRest(): ainda dá tempo? */
+export function createAccounts(ledger, player, canRest, onClose) {
   const dialog = $('accounts');
 
   function line(words, amount, className = '') {
@@ -19,10 +19,10 @@ export function createAccounts(ledger, player, onClose) {
     return row;
   }
 
-  for (const [id, endDay] of [['accounts-end', false], ['accounts-day', true]]) {
+  for (const [id, choice] of [['accounts-end', 'sea'], ['accounts-rest', 'rest'], ['accounts-day', 'day']]) {
     $(id).addEventListener('click', () => {
       dialog.close();
-      onClose(endDay);
+      onClose(choice);
     });
   }
   return {
@@ -54,7 +54,9 @@ export function createAccounts(ledger, player, onClose) {
         ...(waiting > 0 ? [line('No saco, à espera do dourado', sayBoxes(waiting))] : []),
         line('Para ti, mestre', `+${kwanzas(sum.income)}`, 'owner'),
       );
-      $('accounts-day').hidden = left > 0 || waiting > 0;
+      const busy = left > 0 || waiting > 0;
+      $('accounts-day').hidden = busy;
+      $('accounts-rest').hidden = busy || !canRest();
       dialog.showModal();
       dialog.scrollTop = 0;
     },

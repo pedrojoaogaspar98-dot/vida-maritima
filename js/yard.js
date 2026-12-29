@@ -1,6 +1,8 @@
 // A venda vista na beira: o gerente, os compradores que vieram, o carro do fresco e os homens que passam as caixas
 // de mão em mão, da popa do dourado até ao monte na areia. Só se constrói na primeira venda.
+import { boatMaterials, createWorkshop } from './arte.js';
 import { createWorker } from './crew.js';
+import { glowMaterial } from './lamps.js';
 import { fuseParts } from './puppets.js';
 import { buildTruck } from './truck.js';
 
@@ -9,6 +11,9 @@ const GAP = 1.3;          // m entre eles
 const BEAT = 0.5;         // s de uma mão à outra; entra uma caixa a cada dois tempos
 const STACK = [4, 2, 4];  // caixas ao comprido, de fundo e em altura; mais do que isto não se desenha
 const CRATE = { width: 0.62, height: 0.3, depth: 0.42 };
+// Luzes para vender de noite: pés altos, atrás de quem compra e de quem descarrega.
+const LAMPS = [[3.6, 1.9], [14.6, 3.6]]; // m para terra e m para norte da popa
+const LAMP = { height: 3.1, ahead: 1.6, range: 22, glow: 2.6, power: 0.85, from: 0.25 }; // ahead: m para onde se inclina a luz; from: escuridão a que se acendem
 const { PI } = Math;
 
 /** Onde está cada um, a partir da popa do dourado: m para terra e m para norte. */
@@ -78,8 +83,52 @@ function createCrates(scene, most) {
   };
 }
 
-/** stern: onde fica a popa do dourado, na beira. */
-export function createYard(scene, { stern }, groundAt) {
+/** As luzes da venda, só acesas com o escuro. lit: malhas que elas alumiam. */
+function createYardLamps(scene, root, { stern }, groundAt, lit) {
+  const mats = boatMaterials(scene);
+  const bulb = mats.white.clone('lamp-yard');
+  bulb.emissiveColor = BABYLON.Color3.Black();
+  const shop = createWorkshop(scene);
+  const heads = LAMPS.map(([dx, dz]) => {
+    const [x, z] = [stern.x + dx, stern.z + dz];
+    const y = groundAt(x, z);
+    shop.cylinder(mats.metal, [0.05, 0.07, LAMP.height + 0.4], [x, y + LAMP.height / 2 - 0.2, z], [0, 0, 0], 8);
+    shop.cylinder(mats.white, [0.08, 0.4, 0.16], [x, y + LAMP.height, z], [0, 0, 0], 14);
+    shop.sphere(bulb, 0.2, [x, y + LAMP.height - 0.1, z], 8);
+    return v3(x, y + LAMP.height - 0.15, z);
+  });
+  shop.finish(root);
+  const shines = heads.map((at) => {
+    const glow = BABYLON.MeshBuilder.CreatePlane('lamp-glow', { size: LAMP.glow }, scene);
+    glow.material = glowMaterial(scene);
+    glow.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
+    glow.position.copyFrom(at);
+    glow.isPickable = false;
+    glow.parent = root;
+    const light = new BABYLON.PointLight('yard-light', at.add(v3(0, 0, -LAMP.ahead)), scene);
+    light.diffuse = BABYLON.Color3.FromHexString('#ffdf9e');
+    light.specular = BABYLON.Color3.Black();
+    light.range = LAMP.range;
+    light.includedOnlyMeshes = lit;
+    return { glow, light };
+  });
+  let on = null;
+  return {
+    set(next) {
+      if (next === on) return;
+      on = next;
+      bulb.emissiveColor = BABYLON.Color3.FromHexString(on ? '#fff2c4' : '#000000');
+      for (const { glow, light } of shines) {
+        glow.setEnabled(on);
+        light.intensity = LAMP.power;
+        light.setEnabled(on);
+      }
+    },
+  };
+}
+
+/** stern: onde fica a popa do dourado, na beira. boat: o dourado, para as luzes da noite também o alumiarem. */
+export function createYard(scene, { stern }, groundAt, boat) {
   const root = new BABYLON.TransformNode('yard', scene);
   const people = PEOPLE.map(({ id, at: [dx, dz], turn, outfit, wear }) => {
     const [x, z] = [stern.x + dx, stern.z + dz];
@@ -177,6 +226,9 @@ export function createYard(scene, { stern }, groundAt) {
     return carried.map(inHand);
   }
 
+  const lamps = createYardLamps(scene, root, { stern }, groundAt, [...root.getChildMeshes(), ...boat.getChildMeshes(), ...scene.meshes.filter((mesh) => /^beach-/.test(mesh.material?.name ?? ''))]);
+  let dark = 0;
+
   let work = null; // { time, seconds, boxes, onStep, onEnd }
   root.setEnabled(false);
 
@@ -184,12 +236,19 @@ export function createYard(scene, { stern }, groundAt) {
     /** buyers: ids de quem veio hoje. */
     show(buyers) {
       root.setEnabled(true);
+      lamps.set(dark > LAMP.from);
       for (const { id, man } of people) man.holder.scaling.setAll(id === 'gerente' || buyers.includes(id) ? 1 : 0);
       crew.sync(0, still);
       crates.draw(drawChain(null));
     },
+    /** k: 0 de dia, 1 de noite. */
+    setNight(k) {
+      dark = k;
+      lamps.set(root.isEnabled() && dark > LAMP.from);
+    },
     hide() {
       root.setEnabled(false);
+      lamps.set(false);
       work = null;
     },
     /** Descarrega estas caixas. onStep(k): parte já fora do barco; onEnd: acabou. */
