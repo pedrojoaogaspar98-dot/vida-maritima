@@ -31,8 +31,8 @@ const STERN_Z = -4.5;
 const TIP_Z = 4.2;
 // Secções de controlo: z, meia-largura e altura da quilha.
 const SECTIONS = [
-  [STERN_Z, 1.05, -0.30],
-  [-3.0, 1.25, -0.52],
+  [STERN_Z, 1.24, -0.34],
+  [-3.0, 1.33, -0.52],
   [-1.2, 1.38, -0.62],
   [0.4, 1.34, -0.60],
   [RISE_Z, 1.19, -0.49],
@@ -103,17 +103,23 @@ function rakeAt(z, t) {
   return (1 - t) * (STERN_RAKE * stern - BOW_RAKE * bow);
 }
 
+// Fundo chato e bordas direitas, abertas para fora (fotografia real do utilizador). t: 0 no meio do fundo, CHINE.t na quina, 1 na borda.
+const CHINE = { t: 0.25, beam: 0.6, rise: 0.025 };
+const acrossAt = (t) => (t < CHINE.t ? (CHINE.beam * t) / CHINE.t : CHINE.beam + ((1 - CHINE.beam) * (t - CHINE.t)) / (1 - CHINE.t));
+const heightAt = (t) => (t < CHINE.t ? (CHINE.rise * t) / CHINE.t : CHINE.rise + ((1 - CHINE.rise) * (t - CHINE.t)) / (1 - CHINE.t));
+const shareAt = (h) => (h < CHINE.rise ? (CHINE.t * h) / CHINE.rise : CHINE.t + ((1 - CHINE.t) * (h - CHINE.rise)) / (1 - CHINE.rise));
+
 /** Ponto do casco: t = 0 na quilha, 1 na borda. */
 function hullPoint(section, t, side, inset = 0) {
-  const x = section.beam * (1 - (1 - t) ** 2.2);
-  const y = section.keel + (section.rail - section.keel) * t ** 1.15;
+  const x = section.beam * acrossAt(t);
+  const y = section.keel + (section.rail - section.keel) * heightAt(t);
   return v3(side * Math.max(0, x - inset), y + inset * (1 - t), section.z + rakeAt(section.z, t));
 }
 
 /** Meia-largura interior do casco à altura y, na posição z da secção. */
 export function widthAt({ z, ...section }, y) {
   let s = { z, ...section };
-  const share = () => Math.max(0, Math.min(1, (y - s.keel) / (s.rail - s.keel))) ** (1 / 1.15);
+  const share = () => shareAt(Math.max(0, Math.min(1, (y - s.keel) / (s.rail - s.keel))));
   let t = share();
   // Nas pontas, que são inclinadas, quem passa aqui a esta altura é uma secção vizinha.
   if (rakeAt(z, 0) !== 0) {
@@ -122,7 +128,7 @@ export function widthAt({ z, ...section }, y) {
       t = share();
     }
   }
-  return Math.max(0, s.beam * (1 - (1 - t) ** 2.2) - 0.07);
+  return Math.max(0, s.beam * acrossAt(t) - 0.07);
 }
 
 const known = new Map(); // secções já calculadas: os cascos pedem muitas vezes as mesmas
@@ -441,7 +447,7 @@ function buildStem(shop, mats, sections, drop = 0) {
   for (const [from, to] of [[tip, foot], [tip, top], [top, heel], [heel, foot]]) {
     shop.surface(mats.trim, [[corner(-1, from), corner(1, from)], [corner(-1, to), corner(1, to)]]);
   }
-  shop.tube(mats.trim, sections.filter((s) => s.z > RISE_Z).map((s) => hullPoint(s, 0, 1)).map((p) => v3(0, p.y, p.z)), 0.05);
+  shop.tube(mats.trim, sections.filter((s) => s.z > RISE_Z).map((s) => hullPoint(s, 0, 1)).map((p) => v3(0, p.y + 0.045, p.z)), 0.05);
 }
 
 /**
@@ -453,10 +459,12 @@ export function buildHull(shop, mats, { sternWall = STERN_WALL_Z, sternPlank, bo
   const heights = Array.from({ length: ROWS }, (_, r) => r / (ROWS - 1));
 
   for (const side of [-1, 1]) {
-    shop.surface(side > 0 ? mats.hullRight : mats.hullLeft,
-      heights.map((t) => sections.map((s) => hullPoint(s, t, side))));
-    shop.surface(mats.inside,
-      heights.map((t) => sections.map((s) => hullPoint(s, t, side, 0.07))), 3, 1.4);
+    // O fundo e a borda são folhas separadas, para a quina ficar viva.
+    for (const [from, to] of [[0, CHINE.t], [CHINE.t, 1]]) {
+      const part = heights.filter((t) => t >= from && t <= to);
+      shop.surface(side > 0 ? mats.hullRight : mats.hullLeft, part.map((t) => sections.map((s) => hullPoint(s, t, side))), 1, 1, [from, to]);
+      shop.surface(mats.inside, part.map((t) => sections.map((s) => hullPoint(s, t, side, 0.07))), 3, 1.4, [from, to]);
+    }
     // Borda larga e plana, onde a tripulação fica de pé, e verdugo.
     buildRail(shop, mats, sections, side);
     shop.tube(mats.trim, sections.map((s) => hullPoint(s, 0.8, side, -0.02)), 0.035);
@@ -519,7 +527,7 @@ function buildPlainTransom(shop, mats, stern) {
 /** Painel de popa com um corte quadrado ao meio e a caixa onde o motor encaixa. */
 function buildTransom(shop, mats, stern) {
   const { half, sill, front } = NOTCH;
-  const sillT = ((sill - stern.keel) / (stern.rail - stern.keel)) ** (1 / 1.15);
+  const sillT = shareAt((sill - stern.keel) / (stern.rail - stern.keel));
   const range = (from, to) => Array.from({ length: 7 }, (_, i) => from + ((to - from) * i) / 6);
   for (const [inset, material] of [[0, mats.transom], [0.09, mats.inside]]) {
     const edge = (t, side) => {
@@ -527,7 +535,7 @@ function buildTransom(shop, mats, stern) {
       p.z += inset;
       return p;
     };
-    shop.surface(material, range(0, sillT).map((t) => [edge(t, -1), edge(t, 1)]), 1, 1, [0, sillT]);
+    for (const [from, to] of [[0, CHINE.t], [CHINE.t, sillT]]) shop.surface(material, range(from, to).map((t) => [edge(t, -1), edge(t, 1)]), 1, 1, [from, to]);
     for (const side of [-1, 1]) {
       shop.surface(material, range(sillT, 1).map((t) => {
         const outer = edge(t, side);

@@ -10,7 +10,8 @@ import { fuseParts } from './puppets.js';
 export const CUBA_SCALE = 0.46; // tamanho face à arte; o dourado tem 0,9
 const LAMPS_Z = [-2.7, -0.95, 0.8, 2.4]; // no casco da arte: uma luz de cada lado em cada um destes sítios
 const KEEL = -0.62;             // daqui para cima, o casco baixa até à borda ficar direita
-const NOTCH = [0, 0.64, -2.04]; // m: onde o remo assenta, em cima da popa
+const NOTCH = [0.06, 0.6, -2.09]; // m: onde o remo assenta, no corte da forquilha
+const FORK = { half: 0.1, slot: 0.045, low: 0.29, bend: 0.55, top: 0.68, thick: 0.05 }; // m: a tábua com corte em U (fotografia real)
 const OAR = { inside: 1.2, outside: 2.2 };
 const DIP = 0.6;                // rad: quanto o remo desce para a água
 // Nas medidas do casco da arte: os dois pisos, de z a z e a que altura, e o banco.
@@ -57,6 +58,24 @@ function buildDeck(shop, mats, [from, to], face) {
   crossPlank(shop, mats.trim, mats, face, at(face) - 0.045, 0.07, 0.11);
 }
 
+/** Forquilha da ginga: tábua alta pregada por fora da popa, um pouco a estibordo, com um corte em U no topo. */
+function buildFork(shop, mats) {
+  const { half, slot, low, bend, top, thick } = FORK;
+  const ROUND = 0.03; // cantos do topo
+  const steps = Array.from({ length: 9 }, (_, i) => (i / 8) * PI / 2);
+  // De baixo para cima, em cada metade: a altura, a beira do corte e a beira de fora.
+  const levels = [
+    [low, 0, half],
+    ...steps.map((a) => [bend - slot * Math.cos(a), slot * Math.sin(a), half]),
+    ...steps.map((a) => [top - ROUND + ROUND * Math.sin(a), slot, half - ROUND + ROUND * Math.cos(a)]),
+  ];
+  for (const side of [-1, 1]) {
+    const edge = (n, z) => levels.map((level) => v3(NOTCH[0] + side * level[n], level[0], NOTCH[2] + z));
+    const corners = [edge(1, -thick / 2), edge(2, -thick / 2), edge(2, thick / 2), edge(1, thick / 2)];
+    corners.forEach((line, i) => shop.surface(mats.trim, [line, corners[(i + 1) % 4]], 0.2, 0.2));
+  }
+}
+
 function buildShell(scene, mats, root) {
   const shell = new BABYLON.TransformNode('cuba-shell', scene);
   shell.parent = root;
@@ -83,8 +102,7 @@ export function createCuba(scene, index) {
   const floor = HOLD_Y * CUBA_SCALE;
   const deck = DECKS.y * CUBA_SCALE;
   const shop = createWorkshop(scene);
-  // Os dois toletes do remo, em cima da popa.
-  for (const x of [-0.07, 0.07]) shop.cylinder(mats.trim, [0.035, 0.045, 0.2], [x, NOTCH[1] + 0.04, NOTCH[2]], [0, 0, 0], 8);
+  buildFork(shop, mats);
   shop.finish(root);
 
   // Só de noite.
