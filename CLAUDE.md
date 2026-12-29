@@ -286,15 +286,15 @@
 - Igual à arte, um pouco menor (0,9), com a mesma pintura. Sem guincho, mastro, banco do mestre, rede nem caixa dos cabos.
 - Só tem a divisão da **popa**. Daí até à proa o interior é aberto e livre: é onde vai o peixe.
 - **Proa:** um piso em cima, na ponta, mais curto do que o da arte. Tem o mesmo salto da borda que a arte, mas sem a borracha da mangueira.
-- **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
-- **Meio:** um banco atravessado, de borda a borda, com um pé ao centro, e um segundo banco mais à proa.
-- **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
-- **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor e as mesmas duas tábuas largas: uma por cima da divisão e outra à frente do corte do motor.
+- **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso. A bombordo dela, um monte solto de cabos cor de corda e verdes.
+- **Meio (fotografia real do utilizador):** dois bancos atravessados, de borda a borda, cada um com um pé ao centro e uma travessa por baixo, a meia altura. No fundo, réguas grossas ao comprido: uma ao meio e uma de cada lado.
+- **Tábua comprida:** larga e solta, pousada nos dois bancos e no piso da proa, em diagonal: da borda direita, um pouco atrás do banco do meio, até ao meio do piso da proa. Encosta-se à borda direita enquanto se passa o peixe, enquanto houver peixe a bordo e quando leva a rede.
+- **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor e as mesmas duas tábuas largas: uma por cima da divisão e outra à frente do corte do motor. Em cima do saco de areia de bombordo, um molho de cabo amarelo.
 - Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com as caixas em altura e para os lados, a popa e a proa. 17 caixas cobrem o fundo ao meio, 45 chegam perto do banco, 135 enchem o interior, sempre abaixo da borda.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa quase na areia e a proa a flutuar, virada para o mar**, tão perto que dá para tirar o peixe sem as pessoas se molharem demais. Mexe-se com as ondas. O motor fica levantado, com a cana dobrada para cima, para a hélice não bater no fundo.
-- **Cabo da popa:** grosso e comprido. Na popa há dois cabeços de madeira bem curtos, um de cada lado, onde ele é amarrado às voltas. Os dois juntam-se num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
+- **Cabo da popa:** grosso e comprido. De cada lado da popa, um pouco à frente do canto, há uma alça de cabo grosso à volta da borda, com o nó por dentro e a ponta desfiada: é nelas que se amarram os dois cabos, que passam por fora dos dois cabeços de madeira, bem curtos, e se juntam num só, que vai até ao poste fincado na beira. É ele que segura o barco contra as ondas durante a venda, ora esticado, ora com folga. Não há corda nenhuma da proa para a beira.
 - **Fim das vendas (por fazer, só com pedido):** o cabo é puxado, enrolado e arrumado no lado direito da popa, que fica livre para isso.
 - Enquanto está seguro, o peixe é descarregado em caixas para as peixeiras que o compram na praia.
 - Feito: o modelo, na beira e seguro pelo cabo, a ida ao mar atrás da arte, com as cubas a reboque, e o encostar para receber o peixe (sozinho, com o lancheiro). A descarga e a venda também estão feitas. Por fazer, só com pedido: conduzi-lo.
