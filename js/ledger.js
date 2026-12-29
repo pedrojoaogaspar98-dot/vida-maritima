@@ -8,6 +8,7 @@ const BROKEN = { chance: 0.3, boxes: [2, 6] }; // dias em que há caixas estraga
 const DOURADO = 5;                       // % da venda para os homens do dourado
 export const MASTER = 10;                // % da venda para o mestre, antes da divisão
 export const CREW_SHARE = 40;            // % do que resta, para todos os que foram ao mar, com o mestre
+const KEEPS = 0.1;                        // da parte do dono, o que ele põe de lado para o barco: conserto, material e renda
 const DEBT = { each: 500000, pays: 50000 }; // por cada meio milhão que fica, abate-se isto na dívida
 const DOURADO_MEN = 4;                   // homens que não se contratam, com os das cubas
 
@@ -16,7 +17,7 @@ const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubas: 0, cubaMen: 4, winch: 0
 
 export function createLedger(roster, saved) {
   let debt = safeNumber(saved?.debt, 0, 1e12, 0); // Kz que o dono adiantou
-  let cash = safeNumber(saved?.cash, 0, 1e12, 0); // Kz do dono, da parte dele das vendas
+  let cash = safeNumber(saved?.cash, 0, 1e12, 0); // Kz que o dono pôs de lado para o barco
   let advanced = 0;                               // Kz adiantados no fim do último dia
   const bill = Object.fromEntries(Object.entries(EMPTY).map(([key, none]) => [key, key === 'sold' ? saved?.bill?.sold === true : safeNumber(saved?.bill?.[key], 0, 1e9, none)]));
   const material = () => [Math.round(bill.litres) * LITRE, bill.lanterns, bill.boxes * BOX];
@@ -26,7 +27,7 @@ export function createLedger(roster, saved) {
     get debt() { return debt; },
     get state() { return { debt, cash, bill: { ...bill, litres: Math.round(bill.litres * 10) / 10 } }; },
     burn(litres) { bill.litres += litres; },
-    /** Paga o dono, do dinheiro dele: conserto, material e renda nunca saem da conta do mestre. */
+    /** Paga o dono, do que pôs de lado: conserto, material e renda nunca saem da conta do mestre. */
     ownerPays(cost) { cash = Math.max(0, cash - cost); },
 
     /** cubas, winch: Kz combinados com esses homens antes de sair; cubaMen: quantos vão nas cubas. */
@@ -68,7 +69,7 @@ export function createLedger(roster, saved) {
       const men = roster.total + DOURADO_MEN + bill.cubaMen;
       const each = Math.floor(crew / men);
       const owner = left - crew;
-      cash += owner;
+      cash += Math.round(owner * KEEPS);
       return { total, litres, fuel, lanterns, boxes, crates, dourado, master, cubas, winch, clear, short, repaid, debt, crew, men, each, owner, income: master + each };
     },
   };

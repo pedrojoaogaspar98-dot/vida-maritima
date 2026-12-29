@@ -36,7 +36,7 @@ export function createShop(upgrades, ledger, onBuy) {
 
   function refresh() {
     const waits = rows.some(({ id }) => !upgrades.has(id)) && !rows.some(({ id, price }) => !upgrades.has(id) && price <= ledger.cash);
-    $('shop-money').textContent = `O dono tem ${formatNumber(ledger.cash)} Kz${waits ? '. Diz para esperares' : ''}`;
+    $('shop-money').textContent = `O dono tem ${formatNumber(ledger.cash)} Kz para o barco${waits ? '. Diz para esperares' : ''}`;
     for (const { id, name, price, button } of rows) {
       const owned = upgrades.has(id);
       button.disabled = owned || ledger.cash < price;

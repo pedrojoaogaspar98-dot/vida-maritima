@@ -4,6 +4,7 @@ import { createMoving } from './moving.js';
 import { windOf } from './current.js';
 import { DAYS, RENT } from './calendar.js';
 import { CUBA_MEN } from './deal.js';
+import { sayGoal } from './goal.js';
 import { formatNumber } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,10 +18,11 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
+ * player: o dinheiro do mestre.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onSail }) {
+export function createWeek({ player, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let resting = false; // a voltar ao mar no mesmo dia, à hora que for
@@ -66,6 +68,7 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
     const wind = windOf(clock.sea);
     lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
     if (anchorage.news) lines.unshift(anchorage.news);
+    lines.push(sayGoal(player.money));
     return lines;
   }
 

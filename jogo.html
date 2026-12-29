@@ -13,6 +13,7 @@
   <script type="module" async src="js/menu.js"></script>
   <script defer src="lib/babylon.js"></script>
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/offline.js"></script>
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -268,74 +269,55 @@
   <dialog id="panel-help" class="panel" aria-labelledby="help-title">
     <form method="dialog">
       <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
+      <h3>O teu trabalho</h3>
       <ul>
-        <li><b>Carreira:</b> começas como Mestre de Rapa. Toca no cartão para continuares ou começares um jogo novo. As outras carreiras ainda estão fechadas.</li>
-        <li><b>Tripulação:</b> escolhe quantos levas em cada posto. Mais gente trabalha melhor e a parte dos marinheiros é sempre 40%.</li>
-        <li><b>Cubas a levar:</b> uma ou duas, todos os dias. Com uma só, pagas a 2 homens em vez de 4 e o peixe junta-se à volta dela. A outra leva os homens à arte e volta à areia.</li>
-        <li><b>Combinar:</b> antes de sair, acerta o valor dos homens das cubas e do guincho. Se ofereceres pouco, recusam.</li>
-        <li><b>Preparar a arte:</b> antes de sair, cada material tem de ficar no seu sítio.</li>
-        <li><b>Arrumar:</b> toca na rede, nas argolas, na artinida ou nos cabos e depois no sítio certo. A artinida só se enfia com as argolas já na pistola, a bombordo.</li>
-        <li><b>Verificar:</b> toca na borracha e no mastro.</li>
-        <li><b>Ver melhor:</b> arrasta o dedo para rodar à volta da arte.</li>
-        <li><b>Sair:</b> só quando as seis estações tiverem o sinal verde ✓. A arte larga a boia.</li>
-        <li><b>Procurar o peixe:</b> aves baixas a mergulhar, água a ferver, peixe a saltar e mancha escura ou prateada são bom sinal. Aves altas podem não ter peixe. De noite não há aves: procura com a sonda ou com a luz das cubas. Há dias em que o peixe se encontra mais à sonda e outros em que dá mais sinais no mar ou vem mais à luz.</li>
-        <li><b>Olhar à volta:</b> arrasta o dedo no mar.</li>
-        <li><b>Dia ou noite:</b> escolhes todas as manhãs. ☀️ De dia pesca-se só à sonda, e as cubas vão sem gerador nem luz. O dourado segue atrás da arte e leva-as a reboque. 🌙 De noite pesca-se com a luz das cubas ou só à sonda.</li>
-        <li><b>O mestre és tu:</b> ninguém te diz quando arrear, onde deixar as luzes ou quando voltar. Lê o mar e a sonda e decide. Só os empachos dão aviso.</li>
-        <li><b>Sonda:</b> passa devagar junto dos sinais. Dá uma leitura nova a cada 4 segundos e continua ligada ao arrear, para veres se o peixe está dentro ou fora do cerco. Os ecos passam de verde a laranja e a vermelho quando te aproximas do peixe. A sonda não diz nada: lê o sinal. Mancha vermelha, grossa e junta é cardume; ecos soltos, em várias funduras, é peixe espalhado.</li>
-        <li><b>Hora de embarque:</b> és tu que a dás. De noite, 14, 15 ou 16 horas; de dia, 6 ou 7. Com o peixe longe, a viagem é maior: sai mais cedo. É costume voltar às 7 da manhã (de dia, às 17), mas a decisão é tua e não há limite. Voltar mais cedo não custa nada. Por cada hora a mais, a moral desce e os homens recuperam menos força entre lanços; por cada 2 horas, há menos um comprador à espera. Ficando muito tempo, os dias passam e perdem-se.</li>
-        <li><b>Escurecer:</b> as luzes das cubas só se acendem com o escuro, pelas 18:30. Antes disso, pesca-se à sonda.</li>
-        <li><b>Peixe espalhado:</b> não dá sinal no mar nem aparece no mapa: só a sonda o encontra, de dia e de noite. Dá menos caixas do que um cardume.</li>
-        <li><b>Sinais novos:</b> a navegar, vão aparecendo outros à tua frente. Muitos enganam, ou o peixe está fundo de mais para a rede: vê na sonda antes de arrear.</li>
-        <li><b>Lua:</b> perto da Lua Nova a água brilha onde há peixe e há mais sinais, mas a maré é viva e puxa a rede. Com Lua Cheia o peixe anda fundo e espalhado e as cubas chamam pouco.</li>
-        <li><b>Bons sítios:</b> a água barrenta da foz, as pedras e os fios de espuma da linha de corrente dão mais peixe. Mas a pedra prende a rede e a corrente abre o cerco.</li>
-        <li><b>Luz (de noite):</b> ao largo, larga cada cuba onde quiseres, em 💡 LARGAR CUBA. O peixe só vem à luz com todas as que levaste no mar. Longe do cardume, ou com as cubas a menos de 100 m uma da outra, a luz demora mais e traz menos peixe. A arte ao pé da luz espanta-o.</li>
-        <li><b>Luz do fundo:</b> há uma só, que o dono compra em 🛒 PEDIR. Vai debaixo de uma das cubas. Na escura, com tempo, junta muito mais o peixe e fá-lo subir. Com luar assusta-o e quase não o chama. Escolhes que luz levar: a da borda, a do fundo ou as duas. Só com a do fundo, a outra cuba vai às escuras.</li>
-        <li><b>Aviso:</b> quando subir muito peixe numa luz, os homens dela piscam-na ou telefonam. Essa fica verde no mini-mapa. Se largares a rede antes, só apanhas o que já subiu.</li>
-        <li><b>Fora da luz:</b> enquanto esperas, a sonda pode dar com outro cardume. Também podes largar a rede aí.</li>
-        <li><b>Não o assustes:</b> a mais de 6 nós por cima do cardume, ele foge para outro sítio ou, na luz, afunda-se. A menos de 65 m já ouve o motor a fundo e as guinadas, e uma luz mal posta também o assusta. Vê-se: a água deixa de ferver e, na sonda, a mancha afunda e abre-se. Deixado em paz, acalma. Assustado, sai pela abertura antes de fechares a volta.</li>
-        <li><b>Fundura:</b> a rede tem 26 m de altura. Vê na sonda até onde desce a mancha: o que passar daí foge por baixo. Quanto mais cerrada, mais peixe. Perto da terra há menos fundo; ao largo chega a 55 m. Na luz das cubas, o peixe sobe.</li>
-        <li><b>Fundo:</b> com 26 m ou menos, os chumbos tocam no chão. Na sonda, risca amarela lisa é areia; vermelha, grossa e aos bicos é pedra, onde a rede engata quase sempre; fina e apagada é lodo. </li>
-        <li><b>Rapa presa:</b> escolhes a manobra. Aliviar e voltar atrás, ou puxar de outro lado, são meio-termo; à mão é devagar e rasga menos; forçar no guincho é rápido e rasga mais. Se não sair, escolhe outra vez. Entretanto vai saindo peixe.</li>
-        <li><b>Onde sai a rede:</b> a volta é toda para bombordo (à esquerda), com uns 100 m de largura. O peixe tem de ficar lá dentro: o melhor é ter a arte parada, com o meio dele 25 a 75 m a bombordo.</li>
-        <li><b>Safa:</b> larga só a boia, presa à rede por um cabo de 10 braças (22 m). A rede fica a bordo. Vê para onde a boia deriva e com que pressa: é essa a corrente. RECOLHER BOIA desfaz tudo e só gasta tempo.</li>
-        <li><b>Vento e corrente:</b> a boia vai com a corrente e um pouco com o vento, que se sabe de manhã. Na maioria dos dias a corrente é fraca. Quando é forte, as pontas da rede afastam-se: fecha depressa ou procura outro sítio.</li>
-        <li><b>Arrear a rede:</b> depois da safa, com ARREAR REDE, e já não se desfaz. Sem peixe, o cerco vem vazio; com uma cuba no caminho, a rede embrulha-se nela. Quanto mais depressa fechares, menos peixe sai; o motor, por si só, não estraga nada. A arte vira sozinha para bombordo e volta à boia: ◀ aperta a curva, ▶ abre.</li>
-        <li><b>Serrador:</b> cabo de 12 braças que a tripulação deixa amarrado a estibordo. Se a rede sair toda antes de chegares à boia, segura-lhe a ponta sozinho. Depressa de mais, com corrente forte ou muito tempo esticado, começa a ceder e pode soltar-se. Aí escolhes: levar a arte até à ponta, com ela quase parada, e RECUPERAR PONTA, ou ABANDONAR LANÇO.</li>
-        <li><b>Pegar a boia:</b> no fim da volta, chega a menos de 9 m dela e toca em PEGAR BOIA. O homem da popa apanha-a à mão e o guincho puxa o cabo. Depressa ou com mar picado, pode escapar-lhe: tenta outra vez, mas no atraso foge peixe.</li>
-        <li><b>Cunho:</b> é o pau a bombordo, junto à popa, que segura o pano longe da hélice. Se carregares muito tempo em ◀ ou ▶, o pano salta do cunho e pode ir à hélice.</li>
-        <li><b>Monte atravessado:</b> largar às guinadas pode atravessar a rede a bordo. Sai aos soluços, a conta das argolas falha e pode ir à hélice. Aparece EMPACHO.</li>
-        <li><b>Arguleiro:</b> conta as argolas: são 39, uma a cada 8,8 m. No plano, a rede e as argolas são as que ele conta. Às guinadas, com mar picado ou de noite, engana-se mais. Mais de 2 argolas de engano desviam o fecho.</li>
-        <li><b>Empacho:</b> na volta, toca no botão EMPACHO e a tripulação resolve, sem parares a arte. Se não tocares, foge peixe. COCA NO CABO é o cabo de fechar torcido, e resolve-se da mesma maneira. PANO NA HÉLICE é mais grave: sem tocares a tempo, perdes o lanço. Também se perde com pressa a mais ou com água a bordo. No fecho, larga o cabo antes de tocar.</li>
-        <li><b>Cubas:</b> são as duas cabeças da rede. Com a boia na mão, o motor da arte desliga-se. Mantém premido PUXAR: o guincho arranca com a bateria e puxa o cabo da safa até elas chegarem a bordo. Se a boia escapou, podem chegar torcidas, e depois um cabo da artinida puxa pior do que o outro.</li>
-        <li><b>Fechar o fundo:</b> com as cubas a bordo, mantém premido PUXAR: o guincho puxa os dois cabos da artinida ao mesmo tempo. É ela que junta as 39 argolas. No fim, os homens metem as argolas a bordo, amarram a artinida ao guincho e ele desliga-se. Com o fundo a 95% já podes tocar em ALAR JÁ, mas até fechar tudo sai algum peixe.</li>
-        <li><b>Adernar:</b> a rede a sair puxa a arte para bombordo, mais ainda com ◀ e com mar picado. Os homens chegam-se para o outro lado. Se adernar de mais, entra água e a rede enrola-se: abranda. A alar, puxam a rede molhada e o peixe: se adernar muito, pára um pouco.</li>
-        <li><b>Peso:</b> mais gente, bidões cheios e rede molhada afundam a arte: anda menos, vira pior e gasta mais. O dourado carregado volta mais devagar e gasta mais.</li>
-        <li><b>Força dos homens:</b> ala-se à mão. Com muito peixe, mar picado ou pouca gente, cansam-se mais. Abaixo de 45 começam a alar mais devagar e a deixar fugir peixe; abaixo de 25 estão exaustos. Se parares de alar, recuperam até 50; entre lanços, até 75; de um dia para o outro, tudo. A moral sobe com os bons lanços e desce com os vazios e com a exaustão, e mexe com a pressa a alar.</li>
-        <li><b>Alar:</b> mantém premido ALAR. Se aparecer EMPACHO, larga e toca no botão.</li>
-        <li><b>Dourado:</b> quando encostar, passa a espia. Tira o peixe com o SALABARDO e vai arrumando a rede ao mesmo tempo. Leva até 135 caixas (cx) de 25 kg.</li>
-        <li><b>Lanço grande:</b> é raro. Na sonda, a mancha é alta e cerrada. O saco pesa: ala aos poucos, senão rasga. Se o dourado encher, o resto fica no saco. Leva-o devagar, até 3 nós, vende o peixe, pára, e o dourado volta para buscar o resto no mesmo dia. Também o podes soltar vivo.</li>
-        <li><b>Cubas no lanço:</b> as que vão a reboque soltam o cabo e esperam fora do cerco. A que estava dentro, com a luz, apaga-a e sai sozinha, à ginga, pela abertura, antes de a volta fechar. Com a rede arrumada, volta sozinha para o lugar dela. Para a mudares, pára ao pé dela e toca em 🪢 LEVAR CUBA; depois larga-a onde quiseres. Na boia, vão as duas para a areia.</li>
-        <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER. O gerente chama os compradores: cada um paga o seu preço e leva até um limite. Podes juntar vários lanços do mesmo dia. O que ninguém quiser, o gerente vende ao preço mais baixo.</li>
-        <li><b>Negociar:</b> choco e peixe grande vendem-se ao quilo. Pede mais, mas sem exagerar: o comprador pode desistir.</li>
-        <li><b>Contas:</b> da venda saem as despesas, 5% para o dourado e 10% para ti. Depois a dívida. Do que resta, 40% divide-se por todos os que foram ao mar, contigo: ganhas duas vezes.</li>
-        <li><b>Dívida:</b> num dia sem venda, o dono adianta as despesas. Abatem-se 50 mil por cada 500 mil que ficam.</li>
-        <li><b>Semana:</b> a última noite é a de sexta: acaba no sábado de manhã e segue-se a folga. Se na sexta pescares de dia, ainda podes sair no sábado, só de dia. O domingo é sempre folga. Vende-se à hora a que se chega, também de noite. Voltando cedo, podes DESCANSAR a seguir às contas: os homens ganham força em casa e voltam ao mar no mesmo dia, à hora que deres. Se a faina acabar depois da meia-noite, nesse dia só embarcas à tarde; se acabar depois do meio-dia, só no dia seguinte. Quem entra pelo domingo fica sem folga e começa a semana cansado. O peixe vende-se todo no dia em que é pescado: só com o dourado vazio podes acabar o dia, nas contas ou, amarrado à boia, em 🌙 TERMINAR O DIA.</li>
-        <li><b>Mudar de base:</b> de manhã, em 🧭 MUDAR, escolhes outra praia: há 12, em Zaire, Luanda, Cuanza Sul e Benguela. A viagem leva o dia todo, com pesca pelo caminho, e gasta mais combustível. O dourado leva o peixe contigo. Voltas à boia quando quiseres e já estás na praia nova, onde vendes. Cada praia tem o seu fundo, a sua corrente e o seu peixe, e o peixe muda de província com os meses.</li>
-        <li><b>Lobá:</b> na segunda leva-se o material para os barcos (motores, bidões, salva-vidas, sonda e mangueiras); no fim da semana, depois das vendas, guarda-se. Os geradores e as luzes só saem para a primeira pesca de noite da semana.</li>
-        <li><b>Embarque:</b> os homens empurram a cuba até ela flutuar e o chateiro leva-os ao dourado e à arte. PASSAR salta a viagem.</li>
-        <li><b>Ancorar o dourado:</b> ao fim do dia escolhes onde ele fica. Perto, embarca-se depressa e gasta-se menos, mas pode encalhar. Longe, é mais seguro, mas demora mais 30 minutos e gasta mais.</li>
-        <li><b>Sem combustível:</b> o motor pára e a corrente leva a arte. Podes arrear a âncora e esperar por outra arte, que deixa um bidão, ou pedir reboque ao dourado. Se fores à deriva até à terra, encalhas e o casco fica danificado.</li>
-        <li><b>Avarias:</b> o rasgo pode ser leve, moderado ou grande, e quanto maior, mais peixe foge. Leve ou moderado, cose-se a bordo, com a arte parada, em 🪡 COSER A REDE. Com rasgo grande não se pesca até a rede ir a terra. Conserta-a quando quiseres, na boia e com o peixe vendido, em 🔧 CONSERTAR A REDE: vai no dourado até à beira e no carro até à lobá, e volta pelo mesmo caminho. O guincho avariado conserta-se assim que se chega. Quem falta ao conserto fica de castigo em terra, sem percentagem.</li>
-        <li><b>Material:</b> de manhã, em 🛒 PEDIR, o dono compra peças do guincho, motor, luzes, luz do fundo, sonda e pano, com a parte dele das vendas. Fica para sempre.</li>
-        <li><b>Dono:</b> paga também o conserto e a renda da lobá. Nada disso sai do teu dinheiro.</li>
-        <li><b>Voltar à boia:</b> segue o ponto laranja no mini-mapa e pára ao pé dela.</li>
-        <li><b>Abastecer:</b> encosta à Praia (🏖️), pára e toca em ⛽ ABASTECER. Cada litro custa 300 Kz e sai da venda. De manhã os bidões estão cheios.</li>
-        <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia. Um lanço a meio perde-se. Para recomeçar, vai a Opções.</li>
-        <li><b>Posição:</b> o jogo está sempre deitado.</li>
-        <li><b>Pausa:</b> toca em ⏸, por baixo do ecrã inteiro. Se saíres do jogo ou te ligarem, ele pára sozinho.</li>
-        <li><b>Som:</b> liga-se e desliga-se em Opções, no menu ou na pausa.</li>
-        <li><b>Ecrã inteiro:</b> toca em ⛶ no canto superior direito.</li>
+        <li><b>O mestre és tu:</b> lês o mar e a sonda e decides quando arrear, onde deixar as luzes e quando voltar. Ninguém te manda.</li>
+        <li><b>Meta:</b> juntar 3.000.000 Kz para chegares a Capitão. O cartão da manhã diz quanto já tens.</li>
+        <li><b>De manhã:</b> escolhes dia ou noite, a hora, as cubas e a tripulação, e combinas o valor dos homens das cubas e do guincho. Mais gente trabalha melhor.</li>
+        <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material e depois no sítio dele. A artinida só entra com as argolas na pistola. Na borracha e no mastro basta um toque.</li>
+      </ul>
+      <h3>Encontrar o peixe</h3>
+      <ul>
+        <li><b>Sinais no mar:</b> aves baixas a mergulhar, água a ferver e mancha escura ou prateada. Aves altas enganam.</li>
+        <li><b>Sonda:</b> passa devagar. De verde a vermelho, estás mais perto. Mancha junta é cardume; ecos soltos, peixe espalhado.</li>
+        <li><b>Luz das cubas:</b> só de noite, a partir das 18:30. Larga-as em 💡 LARGAR CUBA, a mais de 100 m uma da outra, e afasta a arte. Quando sobe muito peixe, os homens piscam a luz ou telefonam.</li>
+        <li><b>Não o assustes:</b> a mais de 6 nós por cima dele, foge.</li>
+        <li><b>Fundo:</b> a rede tem 26 m de altura e o peixe mais fundo escapa por baixo. Na sonda, risca amarela é areia; vermelha aos bicos é pedra, que prende a rede; apagada é lodo.</li>
+        <li><b>Lua:</b> na Lua Nova há mais sinais e a água brilha onde há peixe, mas a corrente puxa mais. Na Lua Cheia as cubas chamam pouco.</li>
+      </ul>
+      <h3>O lanço</h3>
+      <ul>
+        <li><b>Safa:</b> larga só a boia, para veres a corrente. RECOLHER BOIA desfaz.</li>
+        <li><b>Arrear a rede:</b> pára com o peixe 25 a 75 m à esquerda e toca em ARREAR REDE. A arte dá a volta sozinha: ◀ aperta, ▶ abre. Quanto mais depressa fechares, melhor. Só as guinadas estragam.</li>
+        <li><b>Pegar a boia:</b> no fim da volta, a menos de 9 m e devagar, toca em PEGAR BOIA.</li>
+        <li><b>Fechar:</b> mantém PUXAR até as cubas da rede chegarem e o fundo fechar.</li>
+        <li><b>Alar:</b> mantém ALAR. Os homens cansam-se: parar descansa-os e endireita a arte. Com muito peixe, alar sem parar rasga a rede.</li>
+        <li><b>Dourado:</b> quando encostar, passa a espia e tira o peixe com o SALABARDO. Leva 135 caixas de 25 kg. Se encher, arrasta o resto no saco até 3 nós; vendido o peixe, ele volta para o buscar.</li>
+      </ul>
+      <h3>Problemas</h3>
+      <ul>
+        <li><b>Empacho:</b> na volta, toca no botão, sem parares a arte. No fecho e na alagem, larga primeiro o cabo.</li>
+        <li><b>Rapa presa:</b> escolhes a manobra: à mão é lento e rasga menos; no guincho é rápido e rasga mais.</li>
+        <li><b>Serrador solto:</b> leva a arte devagar até à ponta e toca em RECUPERAR PONTA, ou abandona o lanço.</li>
+        <li><b>Rede rasgada:</b> foge mais peixe. Cose-se no mar, com a arte parada. Um rasgo grande só se conserta em terra, na boia e com o peixe vendido.</li>
+        <li><b>Sem combustível:</b> arreia a âncora e espera por outra arte, ou pede reboque ao dourado.</li>
+      </ul>
+      <h3>Vender e acabar o dia</h3>
+      <ul>
+        <li><b>Vender:</b> com o dourado na beira, toca em 💰 VENDER, a qualquer hora. O peixe vende-se todo no mesmo dia.</li>
+        <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
+        <li><b>Voltar:</b> é costume às 7 da manhã (de dia, às 17). Mais tarde, a moral desce e há menos compradores. A boia é o ponto laranja no mini-mapa.</li>
+        <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
+        <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
+        <li><b>Material:</b> em 🛒 PEDIR. Paga o dono, do que põe de lado para o barco.</li>
+        <li><b>Mudar de praia:</b> em 🧭 MUDAR. A viagem leva o dia todo e pesca-se pelo caminho.</li>
+      </ul>
+      <h3>O jogo</h3>
+      <ul>
+        <li><b>Olhar à volta:</b> arrasta o dedo.</li>
+        <li><b>Pausa:</b> em ⏸. O som liga-se e desliga-se em Opções.</li>
+        <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia; um lanço ou uma viagem a meio recomeçam.</li>
+        <li><b>Sem internet:</b> depois de abrires o jogo uma vez com rede, ele também abre sem ela.</li>
       </ul>
       <button>FECHAR</button>
     </form>

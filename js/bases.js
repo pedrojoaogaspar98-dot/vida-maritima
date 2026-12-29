@@ -14,7 +14,7 @@ const PLAIN = { slope: 1, shift: 0, rock: 0.62, mouth: null, line: null, current
 export const BASES = [
   { id: 'padrao', name: 'Ponta do Padrão', province: 0, words: 'foz grande, corrente', slope: 0.95, shift: 910, rock: 0.85, mouth: { x: -150, z: -470, out: 380, along: 230 }, current: 1.25, fish: 1.1, taste: { sardinha: 0.6, pescada: 1.6 } },
   { id: 'soyo', name: 'Soyo', province: 0, words: 'foz, fundo de areia', shift: 1370, rock: 0.8, mouth: { x: -100, z: -480, out: 300, along: 170 }, current: 1.15, fish: 1.05, taste: { pescada: 1.5, medio: 1.2 }, city: true },
-  { id: 'nzeto', name: "N'Zeto", province: 0, words: 'mar baixo e calmo', slope: 0.85, shift: 1840, current: 0.8, fish: 0.95, taste: { caxuxu: 1.5 } },
+  { id: 'nzeto', name: "N'Zeto", province: 0, words: 'mar baixo e calmo', slope: 0.85, shift: 1840, rock: 0.78, current: 0.8, fish: 0.95, taste: { caxuxu: 1.5 } },
   { id: 'ilha', name: 'Ilha de Luanda', province: 1, words: 'foz, pedra e corrente', mouth: MOUTH, line: -390, city: true },
   { id: 'mussulo', name: 'Mussulo', province: 1, words: 'areia, mar baixo', slope: 0.85, shift: 430, rock: 0.9, current: 0.8, fish: 0.95, taste: { miudo: 1.3, sardinha: 1.3 } },
   { id: 'ledo', name: 'Cabo Ledo', province: 1, words: 'pedra e mar fundo', slope: 1.15, shift: 2260, rock: 0.5, line: -420, fish: 1.1, taste: { caxuxu: 1.6, grande: 1.3 } },
@@ -43,6 +43,8 @@ export const seasonOf = (province, week) => AWAY[Math.abs(province - PEAK[Math.f
 export function createBases(week, saved, onEnter) {
   let to = null;          // para onde se vai hoje, ainda na boia
   let travelling = false; // já largou: o mar é o do destino, mas ainda não chegou
+  let from = null;        // id da praia donde se partiu, em viagem
+  let paid = false;       // a viagem ficou a meio, ao sair do jogo: o combustível dela já conta
 
   function enter(base) {
     Object.assign(here, base, { season: seasonOf(base.province, week()) });
@@ -54,28 +56,38 @@ export function createBases(week, saved, onEnter) {
     get travelling() { return travelling; },
     /** Para onde vai, na boia ou já no mar; null se fica. */
     get bound() { return travelling ? here : to; },
-    get state() { return { at: here.id, to: to?.id ?? null, travelling }; },
+    /** Uma viagem a meio não se guarda: ao voltar, a arte está na boia donde partiu, ainda com o mesmo destino. */
+    get state() { return travelling && from ? { at: from, to: here.id, paid: true } : { at: here.id, to: to?.id ?? null, travelling, paid }; },
     litresTo: (base) => NEAR + PER_PROVINCE * Math.abs(base.province - here.province),
     /** A mesma praia desfaz a mudança. */
-    choose(base) { to = base.id === here.id ? null : base; },
+    choose(base) {
+      if (base.id !== to?.id) paid = false;
+      to = base.id === here.id ? null : base;
+    },
     /** De manhã: o peixe do mês pode ter mudado de província. */
     morning() { here.season = seasonOf(here.province, week()); },
-    /** Largou a boia. Devolve os litros da viagem, ou 0 se não ia mudar. */
+    /** Largou a boia. Devolve os litros da viagem, ou null se não ia mudar. */
     depart() {
-      if (!to) return 0;
-      const litres = bases.litresTo(to);
+      if (!to) return null;
+      const litres = paid ? 0 : bases.litresTo(to);
       const base = to;
+      from = here.id;
+      paid = false;
       to = null;
       travelling = true;
       enter(base);
       return litres;
     },
-    arrive() { travelling = false; },
+    arrive() {
+      travelling = false;
+      from = null;
+    },
   };
 
   enter(findBase(saved?.at) ?? findBase(FIRST));
   to = findBase(saved?.to);
   if (to?.id === here.id) to = null;
   travelling = saved?.travelling === true;
+  paid = Boolean(to) && saved?.paid === true;
   return bases;
 }

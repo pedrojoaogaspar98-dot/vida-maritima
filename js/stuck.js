@@ -59,8 +59,8 @@ export function createStuck() {
       panel.hidden = true;
     },
 
-    /** Devolve null enquanto dura; { freed: false, tears } se não saiu; { freed: true, tears, how } se saiu. tears: graus de rasgo, de 0 a 3. */
-    update(dt) {
+    /** Devolve null enquanto dura; { freed: false, tears } se não saiu; { freed: true, tears, how } se saiu. tears: graus de rasgo, de 0 a 3. frail: vezes o risco de rasgar, conforme o pano. */
+    update(dt, frail = 1) {
       panel.hidden = !held || Boolean(way);
       creak += dt;
       if (!way) return null;
@@ -71,11 +71,11 @@ export function createStuck() {
       way = null;
       if (Math.random() >= free * (held.grave ? HARDER.free : 1) + LEARNT * held.tries) {
         held.tries += 1;
-        return { freed: false, tears: forced ? 1 : 0 };
+        return { freed: false, tears: forced && Math.random() < frail ? 1 : 0 };
       }
-      const big = Math.random() < Math.min(0.95, tears * held.press);
+      const big = Math.random() < Math.min(0.95, tears * held.press * frail);
       held = null;
-      return { freed: true, how: done, tears: big ? (Math.random() < RUINED ? 3 : 2) : Math.random() < SMALL ? 1 : 0 };
+      return { freed: true, how: done, tears: big ? (Math.random() < RUINED ? 3 : 2) : Math.random() < SMALL * frail ? 1 : 0 };
     },
   };
 }

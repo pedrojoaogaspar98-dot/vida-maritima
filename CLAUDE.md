@@ -13,6 +13,8 @@
 - Publicação: GitHub Pages, branch `main`, pasta raiz. Usar sempre caminhos relativos.
 - Mais tarde será empacotado em APK com Capacitor.
 - Código limpo e modular: cada ficheiro com uma responsabilidade.
+- **Sem internet (feito):** depois de aberto uma vez com rede, o jogo abre sem ela. Com rede vem sempre a versão nova. Não há lista de ficheiros a manter: `js/offline.js` guarda o que a página leu.
+- **Como Jogar curto:** frases curtas, por temas, à volta de 30 pontos. Ao acrescentar uma regra, encurtar ou juntar outra.
 - Sem erros na consola.
 - **Só na horizontal:** o jogo abre logo deitado, **sem aviso nenhum para virar o ecrã**. Com o telemóvel em pé, a moldura (`index.html`) mostra o jogo (`jogo.html`) rodado; JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar ecrãs ao alto.
 
@@ -22,7 +24,8 @@
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
-- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: a meta para chegar a Capitão e as fases 2 a 4.
+- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: as fases 2 a 4.
+  - **Meta para Capitão (feita, `js/goal.js`):** juntar 3.000.000 Kz. O cartão da manhã diz quanto já há. O valor é provisório, à espera do utilizador; atingido, Capitão continua fechado, porque ainda não existe.
   - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
   - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
@@ -84,7 +87,7 @@
   - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
-  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 0,8 nós na maioria dos dias, em que a volta fecha limpa, e até 2 em 1 dia em cada 6. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
+  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 0,8 nós na maioria dos dias, em que a volta fecha limpa, e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem. O mar vai com ele: quase sempre manso, picado só com o vento mais forte (15% dos dias).
   - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
@@ -96,7 +99,7 @@
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
     - **Na sonda, sem palavras:** areia, risca amarela lisa; pedra, risca vermelha, grossa e aos bicos, com um segundo eco por baixo; lodo, risca fina e apagada.
-    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Vezes 1,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
+    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Desses valores conta só uma parte, para os azares ficarem raros: 0,35 em areia e lodo, 0,6 no misto e 0,75 na pedra. Vezes 1,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
     - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. Enquanto dura, sai 0,4% do peixe por segundo. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
       - **Aliviar e voltar atrás:** 65% de soltar, 10 s, 12% de rasgo grande. **Outro lado:** 60%, 8 s, 20%. **À mão, devagar:** 75%, 20 s, 5%. **Forçar no guincho:** 85%, 3 s, 55%; se falhar, abre um grau.
       - Com pouco fundo e muitas argolas presas, o risco de rasgo sobe.
@@ -130,9 +133,9 @@
     - **Motor da arte desligado:** da boia na mão até a rede estar arrumada. Com o saco cheio (pejada) volta a pegar mais cedo, para o arrastar.
   - **Empachos (corrigido pelo utilizador, `js/mishaps.js`):** o aviso e o botão dizem só **EMPACHO**, ou **PANO NA HÉLICE** e **COCA NO CABO** (artinida torcida, na volta) quando é isso. A palavra SAFAR não volta. O resumo do lanço é que explica o que foi.
     - **Na volta nunca é preciso parar:** um toque no botão e a tripulação resolve em 2 s, com a arte a andar.
-    - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 20, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
+    - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 33, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
     - **Por erro de manobra:** pano na hélice, monte atravessado e rede enrolada com água a bordo. Sem acudir, pode perder-se o lanço.
-    - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros, e sempre com o mesmo risco: cerca de 1 em cada 20. Às guinadas na largada, mais.
+    - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros, e sempre com o mesmo risco: cerca de 1 em cada 33. Às guinadas na largada, mais.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
@@ -152,7 +155,7 @@
 - **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios em cada praia (nem todas têm as três), sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
   - **Foz:** água barrenta, encostada à praia, a sul. 25% mais peixe e mais sinais, união +0,08, mais 5% de pejados (menos numa saída fraca) e o peixe assusta-se 40% menos. A mancha do cardume não se vê na água. Fundo de 11 a 27 m: a rede arrasta em areia.
   - **Pedra:** vê-se na sonda (ver Dureza do fundo) e conta até 25 m à volta. 30% mais peixe e mais sinais, união +0,1, e o risco de engate da pedra.
-  - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós (0,8 nos três primeiros lanços): quem demora a volta fica com o cerco aberto.
+  - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós em 1 dia em cada 4 (nos outros, e nos três primeiros lanços, até 0,8): nesses dias, quem demora a volta fica com o cerco aberto.
   - **Limite:** nenhum cardume passa dos 4.000 kg da tabela.
   - **Por fazer, só com pedido:** banco de areia e meia-água costeira.
 - **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (48 caixas) e união 0,8.
@@ -188,17 +191,17 @@
   1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado, 10% para o mestre e o valor combinado com os homens das cubas e do guincho. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
   2. **Dívida ao dono:** 50 mil Kz por cada 500 mil que ficam, só enquanto existir.
   3. **Marinheiros:** 40% do que resta, a dividir por todos os que foram ao mar (arte, dourado e cubas), com o mestre. Quem está de castigo não entra. **O mestre ganha duas vezes:** é só isso que entra na conta do jogador.
-  4. **Dono:** os outros 60%.
+  4. **Dono:** os outros 60%. Desses, põe 10% de lado para o barco, e é daí que paga material, consertos e renda; o resto é dele.
   - **Combinar:** depois da contratação, regateia-se com as cubas e o guincho. À segunda recusa paga-se o que pedem. De noite pedem mais.
   - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
   - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
-- **Material (feito):** o mestre pede e o dono paga, com a parte dele das vendas; se não tem que chegue, diz para esperar. Pede-se no cartão da manhã, em 🛒 PEDIR, com dois toques, uma vez cada, e fica para sempre. Não muda a forma dos barcos. Preços e efeitos em `js/upgrades.js`:
+- **Material (feito):** o mestre pede e o dono paga, do que põe de lado para o barco; se não tem que chegue, diz para esperar. Pede-se no cartão da manhã, em 🛒 PEDIR, com dois toques, uma vez cada, e fica para sempre. Não muda a forma dos barcos. Preços e efeitos em `js/upgrades.js`:
   - Peças do guincho (45.000 Kz): fecha a rede 20% mais depressa e o cabo encrava metade das vezes.
   - Revisão do motor (60.000 Kz): gasta menos 30% de combustível.
   - Luzes mais fortes (75.000 Kz): de noite, o peixe junta-se em menos 35% do tempo.
   - Sonda melhor (90.000 Kz): apanha o peixe a 55 m, em vez de 42 m.
   - Luz do fundo (150.000 Kz): ver Luz do fundo, nas Cubas.
-  - Pano reforçado (120.000 Kz): metade das falhas que rasgam a rede.
+  - Pano reforçado (120.000 Kz): metade dos rasgos no fecho, na alagem, na rapa presa e com o esforço sobre um rasgo antigo. Não conta na hélice nem no monte atravessado, que são erro de manobra.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
@@ -206,7 +209,7 @@
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
 - **Mudar de base (feito, pedido do utilizador; `js/bases.js`, `js/moving.js`):** de manhã, em 🧭 MUDAR, escolhe-se outra praia. São 12: Zaire (Ponta do Padrão, Soyo, N'Zeto), Luanda (Ilha de Luanda, Mussulo, Cabo Ledo), Cuanza Sul (Porto Amboim, Quicombo, Sumbe) e Benguela (Praia Morena, Baía Azul, Caotinha). Começa-se na Ilha de Luanda.
-  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 7 da manhã).
+  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 7 da manhã). Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
   - **Peixe:** em viagem fica no dourado, que segue com a arte, e vende-se à chegada. Só com o dourado cheio é que ele vai à frente vender.
   - **Combustível:** mais 20 L, e mais 40 L por cada província que se passa. Nesse dia sai tudo da lobá, também as luzes.
   - **Cada praia** tem a sua fundura, pedra, foz, linha de corrente, corrente e espécies que mais calham.
@@ -358,6 +361,8 @@
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
 - `js/career.js`: ecrã da carreira, entre o menu e o jogo: cartões, continuar e novo jogo
 - `js/landscape.js`: ecrã inteiro, preso deitado
+- `js/goal.js`: a meta do mestre para chegar a Capitão
+- `sw.js`, `js/offline.js`: guardam o jogo no telemóvel, para abrir sem internet
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)

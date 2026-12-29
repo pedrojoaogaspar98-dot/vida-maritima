@@ -523,7 +523,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     lose(dt * STUCK_LEAK);
     boat.winchOn = boat.winch.pull(stuck.winch);
     boat.heel += stuck.heel;
-    const result = stuck.update(dt);
+    const result = stuck.update(dt, crew.risks.alagem);
     if (!result) return;
     faults.add('net', result.tears);
     lose(RIPPED[result.tears]);
@@ -562,7 +562,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.winch.stop(); // daqui em diante só segura a artinida amarrada
     caught = Math.round(shoal.boxes * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
-    if (holds < 1 && !faults.grave && Math.random() < OPENS) {
+    if (holds < 1 && !faults.grave && Math.random() < OPENS * (crew.risks.alagem ?? 1)) {
       faults.add('net');
       note(`Com o esforço, o rasgo abriu mais: ${TEARS[faults.net].toLowerCase()}.`);
     }

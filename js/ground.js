@@ -9,6 +9,9 @@ const BEACH = -215;   // x: daqui para a praia é só areia
 const MUDDY = 42;     // m de fundura: daqui para baixo, sem pedra, é lodo
 const EDGE = 0.13;    // largura da faixa de areia com pedra à volta de cada mancha
 
+// Quanto do risco da tabela conta mesmo, em cada fundo: com a tabela inteira, a rede prendia em lanços a mais.
+const SHARE = [0.35, 0.35, 0.6, 0.75]; // lodo, areia, misto, pedra
+
 // Risco por cerco: m dos chumbos ao fundo (até este valor) e, para lodo ou areia, misto e pedra, de quanto a quanto.
 const RISKS = [
   [0, [0.1, 0.2], [0.45, 0.65], [0.75, 0.95]],
@@ -37,7 +40,7 @@ function riskAt({ x, z }, spared) {
   if (above > CLEAR) return [0, 0];
   const [, soft, mixed, rock] = RISKS.find(([to]) => above <= to);
   const ground = groundAt(x, z);
-  return spared && ground < MIXED ? [0, 0] : [soft, soft, mixed, rock][ground];
+  return spared && ground < MIXED ? [0, 0] : [soft, soft, mixed, rock][ground].map((risk) => risk * SHARE[ground]);
 }
 
 /** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1; spared: este lanço já teve o seu azar, e só a pedra prende. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */

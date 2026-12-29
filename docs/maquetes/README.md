@@ -1,7 +1,7 @@
 # Maquetes oficiais
 
 São o esqueleto do jogo: o visual e o percurso dos ecrãs seguem estas imagens.
-Direção pedida: **simulador 3D realista**, com este aspeto ou mais realista. Não inventar outro estilo.
+Estilo escolhido pelo utilizador (2026-12-29): **3D estilizado, semi-realista**. Medidas, barcos, rede e manobras são reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
 
 | Ficheiro | Ecrã | O que mostra |
 |---|---|---|

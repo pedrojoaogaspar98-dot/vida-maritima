@@ -5,11 +5,12 @@ import { lineAt } from './waters.js';
 const KNOT = 1.944;                  // nós por m/s
 const CALM = [0.3, 0.8];             // nós da corrente mais forte de um dia normal: a volta fecha limpa
 const HARD = [1, 1.9];              // nós num dia de corrente forte
-const HARD_DAYS = 0.17;              // parte dos dias com corrente forte: 1 em cada 6
+const HARD_DAYS = 0.125;             // parte dos dias com corrente forte: 1 em cada 8
 export const STRONG = 0.9;           // nós: daqui para cima a corrente já abre o cerco
 const LEARNING = 0.8;                // nós, no máximo, nos primeiros lanços e nos dias normais
 const LEARNED = 3;                   // lanços
-const LINE = 1.8;                    // nós na linha de corrente, em qualquer dia
+const LINE = 1.8;                    // nós na linha de corrente, quando ela puxa
+const LINE_DAYS = 0.25;              // parte dos dias em que a linha puxa: 1 em cada 4; nos outros é como o resto do mar
 const STRONGEST = 2;                 // nós, no máximo, com maré viva
 const WIND = [0.5, 2];               // m/s: vento fraco, o de quem sai a pescar
 const ROUGH_WIND = 0.85;             // de 0 a 1: só com o vento mais forte dos dias é que o mar fica picado
@@ -47,7 +48,7 @@ export function currentAt(seed, x, z, level, tide = 1) {
   const day = pick(seed, 7);
   const hard = level >= LEARNED && day < HARD_DAYS;
   const strongest = Math.min(hard ? STRONGEST : LEARNING, tide * here.current * (hard ? mix(HARD, day / HARD_DAYS) : mix(CALM, Math.max(0, day - HARD_DAYS) / (1 - HARD_DAYS))));
-  const knots = mix([strongest * mix([0.3, 1], strength), level < LEARNED ? LEARNING : LINE], line);
+  const knots = mix([strongest * mix([0.3, 1], strength), level < LEARNED || pick(seed, 8) >= LINE_DAYS ? LEARNING : LINE], line);
   const angle = along + Math.atan2(Math.sin(loose - along), Math.cos(loose - along)) * (1 - line);
   const speed = knots / KNOT;
   return { x: Math.sin(angle) * speed, z: Math.cos(angle) * speed, speed, knots };

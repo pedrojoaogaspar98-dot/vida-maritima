@@ -2,7 +2,7 @@
 // Na largada resolvem-se com um toque, sem parar a arte; no fecho e na alagem, é preciso não puxar.
 
 const CLEARING = { set: 2, purse: 1.6, haul: 1.6 }; // s que a tripulação leva a resolver
-const UNLUCKY = 0.015;   // risco de cada um dos seis empachos por acaso, igual em todos os lanços: ao todo, cerca de 1 lanço em 12
+const UNLUCKY = 0.01;    // risco de cada um dos seis empachos por acaso, igual em todos os lanços: ao todo, cerca de 1 lanço em 17
 const HURRIED = 0.4;     // a mais, no fecho e na alagem, com a rede largada com toda a pressa
 const SLIP = 0.1;        // peixe que foge se não se acudir a um deles
 const SET_TIME = 9;      // s para acudir na largada

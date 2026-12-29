@@ -2,7 +2,7 @@
 
 Simulador de pesca em Angola, em 3D, para jogar no Chrome do telemóvel.
 
-**Fase 1:** conduzir uma lancha no porto de Luanda.
+És o Mestre de Rapa de uma arte: preparas a rede de cerco, procuras o peixe, dás a volta ao cardume, alas, vendes na praia e fazes as contas.
 
 ## Jogar
 
@@ -13,7 +13,7 @@ Simulador de pesca em Angola, em 3D, para jogar no Chrome do telemóvel.
 | Virar | ◀ ▶ | A D / ← → |
 | Ecrã inteiro | ⛶ | |
 
-Precisa de internet para carregar o Babylon.js.
+A primeira vez precisa de internet. Depois, o jogo fica guardado no telemóvel e abre sem ela.
 
 ## Publicar
 

@@ -6,7 +6,7 @@ export const UPGRADES = [
   { id: 'lights', icon: '💡', name: 'Luzes mais fortes', says: 'De noite, o peixe junta-se mais depressa', price: 75000 },
   { id: 'sonar', icon: '📟', name: 'Sonda melhor', says: 'Apanha o peixe de mais longe', price: 90000 },
   { id: 'deep', icon: '🔦', name: 'Luz do fundo', says: 'Debaixo de água, na escura junta o peixe e fá-lo subir', price: 150000 },
-  { id: 'net', icon: '🕸️', name: 'Pano reforçado', says: 'A rede rasga metade das vezes', price: 120000 },
+  { id: 'net', icon: '🕸️', name: 'Pano reforçado', says: 'No fundo e a alar, a rede rasga metade das vezes', price: 120000 },
 ];
 
 export function createUpgrades(saved) {

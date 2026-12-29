@@ -273,8 +273,8 @@ async function start() {
   const today = () => (stage === 'sea' ? calendar.nameAt(clock.hour) : calendar.name); // no mar, o dia muda à meia-noite
   /** Largada a boia num dia de mudança, o mar já é o da outra praia. */
   const depart = () => {
-    const litres = mooring.tied ? 0 : bases.depart();
-    if (!litres) return;
+    const litres = mooring.tied ? null : bases.depart();
+    if (litres === null) return;
     ledger.burn(litres);
     dourado.journey = true;
     fade();
@@ -345,7 +345,7 @@ async function start() {
     sailed = false;
     boat.fuel = boat.fuelCapacity; // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ moon, bases,
+  const week = SAILING ? null : createWeek({ player, moon, bases,
     calendar,
     ledger,
     clock,
