@@ -32,10 +32,10 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 /** arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
 export function createTow(scene, arte, dourado, ocean, ashore) {
   const mats = boatMaterials(scene);
-  // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
+  // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'ferry' (a levar os homens, embark.js), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
-    ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, line: 0, leg: 0, stroke: i, time: 0,
+    ...createCuba(scene, i), rope: createRope(scene, mats.rope, 0.02), index: i, state: '', place: null, x: 0, z: 0, heading: 0, line: 0, leg: 0, stroke: i, time: 0, load: 0,
   }));
   const colliders = cubas.map(() => ({ minX: FAR, maxX: FAR, minZ: FAR, maxZ: FAR }));
   const last = { x: Infinity, z: 0 };
@@ -189,9 +189,14 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
 
   function float(cuba) {
     const [sin, cos] = [Math.sin(cuba.heading), Math.cos(cuba.heading)];
-    const at = (side, ahead) => ocean.heightAt(cuba.x + side * cos + ahead * sin, cuba.z - side * sin + ahead * cos);
+    const sink = weighCuba(rigged, cuba.load).sink;
+    const at = (side, ahead) => {
+      const [x, z] = [cuba.x + side * cos + ahead * sin, cuba.z - side * sin + ahead * cos];
+      const water = ocean.heightAt(x, z);
+      return cuba.state === 'ferry' ? Math.max(water, ashore.groundAt(x, z) + BEACHED - FLOAT_Y * CUBA_SCALE + sink) : water; // na areia, pousada
+    };
     const [bow, stern, right, left] = [at(0, 1.5), at(0, -1.5), at(0.6, 0), at(-0.6, 0)];
-    cuba.root.position.set(cuba.x, (bow + stern + right + left) / 4 + FLOAT_Y * CUBA_SCALE - weighCuba(rigged).sink, cuba.z);
+    cuba.root.position.set(cuba.x, (bow + stern + right + left) / 4 + FLOAT_Y * CUBA_SCALE - sink, cuba.z);
     cuba.root.rotation.set(Math.atan2(stern - bow, 3), cuba.heading, Math.atan2(right - left, 1.2) * 0.8 + 0.03 * Math.sin(time * 1.3 + cuba.index));
   }
 
@@ -220,6 +225,23 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       cuba.place = { x: cuba.x, z: cuba.z };
       enter(cuba, 'post');
     },
+    /** A que está em terra vai levar os homens: devolve-a, para quem a conduz. */
+    ferry() {
+      enter(cubas[0], 'ferry');
+      return cubas[0];
+    },
+    /** Já com todos embarcados, a de terra fica atrás da outra, presa à arte. */
+    gather() {
+      boat = arte;
+      train = [cubas[1], cubas[0]];
+      for (const cuba of train) {
+        enter(cuba, 'berth');
+        cuba.rope.show(true);
+      }
+      line();
+    },
+    /** De um dia para o outro: uma volta para a areia. */
+    part() { beach(cubas[0]); },
     /** O mestre quer mudá-la de lugar: volta para o reboque. */
     take(cuba) { join(cuba); },
 
@@ -241,7 +263,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
       Object.assign(last, { x: arte.position.x, z: arte.position.z });
       if (moored) {
         const [first, second] = cubas; // uma em terra, a outra bem presa à popa da arte
-        if (first.state !== 'shore') beach(first);
+        if (!['shore', 'ferry', 'berth'].includes(first.state)) beach(first);
         if (second.state !== 'berth') {
           boat = arte;
           train = [second];
@@ -249,7 +271,7 @@ export function createTow(scene, arte, dourado, ocean, ashore) {
           second.rope.show(true);
           line();
         } else if (jumped) line();
-      } else if (cubas.some(({ state }) => state === 'shore')) {
+      } else if (cubas.some(({ state }) => state === 'shore' || state === 'berth')) {
         // A arte saiu da boia: já as leva a reboque.
         for (const cuba of cubas) {
           enter(cuba, 'tow');

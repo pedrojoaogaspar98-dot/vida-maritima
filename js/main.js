@@ -24,6 +24,7 @@ import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
 import { createMoon } from './moon.js';
 import { createLoba } from './loba.js';
+import { createEmbark } from './embark.js';
 import { createFaults } from './faults.js';
 import { createAdrift } from './adrift.js';
 import { createAnchorage } from './anchorage.js';
@@ -305,6 +306,7 @@ async function start() {
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ ledger, tide: () => moon.today.tide, saved: saved?.anchorage });
+  const embark = SAILING ? null : createEmbark({ scene, boat, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
   const week = SAILING ? null : createWeek({ moon,
     calendar,
     ledger,
@@ -315,11 +317,14 @@ async function start() {
     anchorage,
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
+    embark: (then) => embark.start(then),
     carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night, then }),
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       mooring.moor();
       dourado.anchor(anchorage.spot);
+      tow.part();
+      boat.people(false);
       sailed = false;
       boat.fuel = boat.fuelCapacity; // os bidões enchem-se durante a noite
       stage = 'morning';
@@ -344,6 +349,11 @@ async function start() {
   if (PREPARED) search?.start();
   else if (week) {
     if (!sailed && hold.fish === 0) dourado.anchor(anchorage.spot); // ainda não se saiu hoje
+    if (stage === 'morning') boat.people(false);
+    else if (!sailed) {
+      dourado.board();
+      tow.gather();
+    }
     if (stage === 'sea' || (stage === 'morning' && !calendar.monday)) search.start(); // a arte já está preparada
     whenMenuCloses(() => {
       if (stage === 'prep') prepare();
@@ -381,11 +391,11 @@ async function start() {
     const dt = Math.min(seconds, MAX_STEP);
     ocean.animate(dt);
     const selling = Boolean(sale?.open || accounts.open || repair.open); // enquanto se vende, a arte e o cardume esperam
-    const place = repair.open ? mending : netway.open ? netway : store.open ? loba : selling ? yard : null;
+    const place = embark?.open ? embark : repair.open ? mending : netway.open ? netway : store.open ? loba : selling ? yard : null;
     if (place !== ashore) {
       if (ashore === yard) yard?.hide();
       ashore = place;
-      document.body.classList.toggle('inland', ashore === loba || ashore === mending || ashore === netway);
+      document.body.classList.toggle('inland', ashore === loba || ashore === mending || ashore === netway || (ashore !== null && ashore === embark));
       fade();
     }
     // A noite é só no mar: a preparação, a lobá e a venda são com luz do dia.
@@ -445,6 +455,7 @@ async function start() {
     yard?.update(dt);
     loba.update(dt);
     store.update();
+    embark?.update(dt);
     if (faults.has('winch') && inPort() && !week.open) mendFirst(() => {});
     const canMend = canMendNet();
     if (mendButton.hidden === canMend) mendButton.hidden = !canMend;
@@ -466,7 +477,7 @@ async function start() {
       ringsOut: seine?.ringsOut ?? 0,
       account: player.money,
     });
-    ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway ? netway.focus : loba.spot) : undefined);
+    ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.short}` : `${clock.dark ? '🌙' : '☀️'} ${calendar.short} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);

@@ -38,5 +38,5 @@ export function weighDourado({ boxes, net }) {
   return { sink: tons * SINK.dourado, ...toll(tons) };
 }
 
-/** Uma cuba. rigged: leva o gerador e as luzes. */
-export const weighCuba = (rigged) => (rigged ? { sink: (RIG / 1000) * SINK.cuba, pace: 0.88 } : { sink: 0, pace: 1 });
+/** Uma cuba. rigged: leva o gerador e as luzes. load: t de gente a mais. */
+export const weighCuba = (rigged, load = 0) => ({ sink: ((rigged ? RIG / 1000 : 0) + load) * SINK.cuba, pace: rigged ? 0.88 : 1 });

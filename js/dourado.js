@@ -297,6 +297,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let lance = '';       // '', 'open' ou 'closed': como está a rede da arte
   let pace = 0;         // m/s
   let berth = null;     // onde está fundeado: { x, z }
+  let manned = false;   // fundeado, mas já com os homens dele
   let time = 0;
   let settled = 0;
   let weight = weighDourado({ boxes: 0, net: 0 });
@@ -438,9 +439,17 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     get resting() { return mode === 'moored' || mode === 'anchored'; },
     /** Pode ser chamado: está parado ou a seguir a arte. */
     get ready() { return this.resting || mode === 'escort'; },
+    /** Os homens dele já embarcaram. */
+    board() {
+      if (mode !== 'anchored') return;
+      manned = true;
+      landed.show(false);
+      sailing.show(true);
+    },
     /** Fica fundeado aqui, até ao embarque. */
     anchor(spot) {
       berth = spot;
+      manned = false;
       sail('anchored');
       swing(0);
     },
@@ -514,7 +523,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
       pile.update(dt);
-      const near = this.unloaders && mode !== 'anchored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
+      const near = this.unloaders && (mode !== 'anchored' || manned) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
       men.show(near);
       if (near) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;

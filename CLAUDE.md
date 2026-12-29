@@ -183,6 +183,9 @@
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: 40.000 Kz pagos pelo dono e 2 h de atraso.
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: 20.000 Kz pagos pelo dono e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
+- **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
+  - **Cenas:** os homens empurram a cuba da areia para a água; o chateiro leva-a à ginga, primeiro com o lancheiro ao dourado e depois com os outros à arte. Dura cerca de 25 s e PASSAR salta-a.
+  - **No fim:** essa cuba fica presa atrás da outra, à popa da arte, até à saída.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. Só com tudo levado se passa à preparação da arte.
   - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
@@ -360,6 +363,7 @@
 - `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
 - `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
 - `js/anchorage.js`: onde o dourado passa a noite: perto ou longe, o que custa e o que pode correr mal
+- `js/embark.js`: o embarque: a cuba empurrada para a água e o chateiro a levar os homens
 - `js/sewing.js`: coser a rede a bordo, entre lanços
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
 - `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara

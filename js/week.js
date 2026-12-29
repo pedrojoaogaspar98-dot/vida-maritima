@@ -7,13 +7,14 @@ const $ = (id) => document.getElementById(id);
 
 /**
  * carry(load, then): leva o que falta da lobá para os barcos (load) ou guarda tudo.
+ * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * hours: a hora de embarque, antes da contratação.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
  */
-export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, hiring, deal, anchorage, carry, canEnd, onMoor, onSail }) {
+export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hours, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let back = []; // quem acabou o castigo esta manhã
@@ -65,7 +66,7 @@ export function createWeek({ calendar, moon, ledger, clock, roster, stamina, hou
       open = false;
       onSail(calendar.monday);
     };
-    carry(true, leave);
+    carry(true, () => embark(leave));
   }
 
   for (const [id, night] of [['day-start', false], ['day-night', true]]) {

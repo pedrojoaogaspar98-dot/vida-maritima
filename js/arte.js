@@ -1387,6 +1387,8 @@ export function createArte(scene, sun) {
     root,
     gear,
     deckhands,
+    /** Com gente a bordo, ou vazia. */
+    people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
     animate(dt, { rudder, power, order, winchOn }) {
       outboard.node.rotation.y = -rudder * 0.5;
       hose.follow();
