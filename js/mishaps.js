@@ -46,6 +46,12 @@ const KINDS = [
       : { loss: 0.25, broken: 'net', text: 'Forçaste com o monte atravessado: o pano saiu embrulhado, rasgou e fugiu peixe.' }),
   },
   {
+    id: 'enrola', stage: 'set',
+    warn: 'Água a bordo: a rede enrola-se!', fix: 'Abranda e toca em SAFAR',
+    good: 'Adernou de mais e a rede começou a enrolar-se: abrandaste e desembrulharam-na.',
+    fail: () => ({ lost: true, text: 'Forçaste com a arte adernada e água a bordo: a rede enrolou-se toda e perdeu-se o lanço.' }),
+  },
+  {
     id: 'engate', stage: 'purse',
     warn: 'Rede engatada no fundo!', fix: 'Pára de puxar e toca em SAFAR',
     good: 'Rede engatada no fundo: paraste a artinida, aliviaste e ela soltou-se.',

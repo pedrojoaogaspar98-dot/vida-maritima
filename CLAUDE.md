@@ -127,7 +127,12 @@
   - **De lado:** com os 11 homens de folga está a direito; aderna para onde se juntarem mais homens no convés.
   - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (2.700 kg), afunda 30 cm, anda menos 27% e a volta gasta mais 54%.
   - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta.
-  - **Por fazer, só com pedido:** adernar a arrear e a alar, com a compensação da tripulação, água a bordo e a rede a enrolar-se.
+  - **Adernar a arrear (feito, `js/tilt.js`):** a rede que sai por bombordo puxa a arte para esse lado.
+    - **Aumenta:** depressa (60 kg por cada nó acima de 4), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
+    - **Tripulação:** chega-se sozinha para estibordo, com um instante de atraso; mais gente na rede e nas argolas compensa mais.
+    - **Entre 4 e 7 nós não entra água.** Acima de cerca de 5,5° avisa-se; de cerca de 7°, embarca água, que pesa e a faz adernar mais. Abrandando, os homens tiram-na.
+    - **Com meia carga de água:** a rede começa a enrolar-se. Safa-se com SAFAR; forçar perde o lanço. **A arte nunca vira.**
+  - **Por fazer, só com pedido:** adernar a alar com a rede molhada e o peixe a puxar (hoje só o saco cheio a faz adernar).
 - **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
   - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
@@ -336,6 +341,8 @@
 - `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco
 - `js/beach.js`: praia, falésia e destino do jogador
 - `js/weight.js`: peso de cada barco: quanto afunda e aderna, e o que perde em andamento, leme e combustível
+- `js/tilt.js`: adernamento a arrear, compensação dos homens e água embarcada
+- `js/bilge.js`: a água que se vê dentro da arte
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado

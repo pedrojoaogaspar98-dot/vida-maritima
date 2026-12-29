@@ -1,5 +1,6 @@
 // Barco: condução, consumo, flutuação e colisões. O modelo 3D está em arte.js.
 import { FLOAT_Y, createArte } from './arte.js';
+import { createBilge } from './bilge.js';
 import { restOnWaves } from './ocean.js';
 
 const KNOTS_PER_MS = 1.943844;
@@ -37,6 +38,7 @@ export function createBoat(scene, { position, heading }, sun) {
     root,
     gear: model.gear,
     deckhands: model.deckhands,
+    bilge: createBilge(scene, root), // água que se vê a bordo, de 0 a 1
     position: root.position,
     heading,
     speed: 0, // m/s, negativo em marcha atrás
@@ -44,6 +46,7 @@ export function createBoat(scene, { position, heading }, sun) {
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
     weight: { sink: 0, list: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
+    water: 0, // litros de água embarcada: ver tilt.js
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winchOn: false, // o guincho está a trabalhar (só aparência)

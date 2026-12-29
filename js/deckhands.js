@@ -156,6 +156,14 @@ function netman(nth, task, t, top, left) {
   return seated(starboard ? -x - 0.02 : x + 0.02, y, z, starboard ? -Math.PI / 2 : Math.PI / 2);
 }
 
+/** A arrear, os de estibordo deitam o corpo para fora e os do monte chegam-se para lá. k: de 0 a 1. */
+function hike(nth, man, k) {
+  if (nth <= 3) return { ...man, x: man.x + 0.12 * k, lean: man.lean - 0.5 * k };
+  if (nth < 6) return man;
+  const by = v3(0.35 * k, 0, 0);
+  return { ...man, x: man.x + by.x, left: man.left.add(by), right: man.right.add(by) };
+}
+
 /** E no fim da volta: debruçado por bombordo, a deitar a mão à boia. */
 function reaching(t) {
   const stretch = 0.12 * Math.sin(t * 6);
@@ -183,11 +191,13 @@ export function createDeckhands(scene, parent) {
   let going = false;
   let time = 0;
   let grabbing = false;
+  let hiking = 0; // de 0 a 1: chegados a estibordo, para compensar
   let left = 1; // parte da rede a bordo
 
   function goalOf({ post, nth }, pair) {
     const top = FLOOR_Y + PILE * left;
     if (post === 'net' && nth === STERN_MAN && grabbing) return reaching(time);
+    if (post === 'net' && task === 'set' && nth && hiking > 0) return hike(nth, netman(nth, task, time, top, left), hiking);
     if (post === 'net') return nth ? netman(nth, task, time, top, left) : { y: FLOOR_Y, ...pair[1] };
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
     if (post === 'winch') return winchman(task, time, going);
@@ -240,6 +250,8 @@ export function createDeckhands(scene, parent) {
       task = name;
       going = moving;
     },
+    /** Compensam o adernamento com o corpo, de 0 a 1. */
+    hike(k) { hiking = k; },
     /** O homem da popa está a pegar a boia. */
     grab(on) { grabbing = on; },
     /** onDeck: parte da rede a bordo, de 0 a 1. */

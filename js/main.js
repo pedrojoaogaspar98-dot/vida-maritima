@@ -383,7 +383,7 @@ async function start() {
     boat.helm = given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
-      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port });
+      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       boat.update(dt, input, ocean, colliders);
       ledger.burn(boat.burnt);
       mooring.update(dt, input, ocean);

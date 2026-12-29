@@ -2,6 +2,7 @@
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
 import { currentAt, driftOf, windOf } from './current.js';
+import { play } from './effects.js';
 import { sayBoxes } from './fish.js';
 import { snagRisk } from './ground.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
@@ -16,6 +17,7 @@ import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 import { createSerrador } from './serrador.js';
+import { createTilt } from './tilt.js';
 
 const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sobra alguma para a corrente
 const TIGHTEST = 1 / 14;       // 1/m, curva mais apertada
@@ -59,6 +61,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
+  const tilt = createTilt();
   const plan = createPlan();
   const mishaps = createMishaps();
   const pickup = createPickup();
@@ -171,6 +174,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     current = { x: water.x * carried, z: water.z * carried, speed: water.speed * carried, knots: water.knots };
     ocean.setCurrent(current);
     runout.begin(count);
+    tilt.begin();
     ringman.begin({ sea, dark: clock.darkness, careful: crew.careful });
     mishaps.begin({ level: count, sea, current: water.speed / STRONGEST, crew });
     trace();
@@ -222,6 +226,20 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!serrador.update(dt, { open: stage === 'set', easing, current, pull: water.speed / STRONGEST })) return;
     free = true;
     tell('O serrador soltou-se!', '!', 'bad', 3);
+  }
+
+  /** A rede a sair por bombordo puxa a arte para esse lado; a mais, entra água. */
+  function lean(dt) {
+    const out = stage === 'set' && seine.paid < LENGTH
+      ? { speed: Math.max(0, boat.speed), steer: input.steer, heaped: mishaps.active?.id === 'monte', sea, men: roster.haulers } : null;
+    const trouble = tilt.update(dt, out, boat.weight);
+    boat.water = tilt.litres;
+    boat.bilge(tilt.water);
+    boat.deckhands.hike(tilt.lean);
+    if (stage !== 'handed') boat.heel = tilt.heel; // na alagem, é o saco que manda
+    if (tilt.flooding && Math.random() < 3 * dt) play('splash', 0.8, boat.position, 40);
+    if (trouble === 'enrola') mishaps.strike('enrola');
+    else if (trouble === 'cheia') fail('A arte adernou de mais e encheu-se de água: a rede enrolou-se e a tripulação teve de parar.');
   }
 
   /** O cerco está fechado: segue-se a alagem. */
@@ -356,6 +374,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** Boia na mão: o cabo passa ao guincho, que o puxa e traz a cabeça da rede. */
   function closeRing() {
+    if (tilt.most > 0.15) note('A arte adernou de mais a arrear e embarcou água: a tripulação teve de a tirar.');
     safa.pull();
     stage = 'purse';
     time = 0;
@@ -582,6 +601,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (serrador.taut) return serrador.giving ? order.say('O serrador está a ceder', '!', 'bad') : order.say('Serrador esticado', '!', 'bad');
     const speed = Math.max(0, boat.speed);
     if (starboard > 0.8) return order.say('A rede só sai por bombordo', '!', 'bad');
+    if (tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
+    if (tilt.steep) return order.say('A arte está a adernar muito', '!', 'bad');
     if (speed > HURRY && current.speed > 0.13) return order.say('Corrente forte: o cerco entorta', '!', 'bad');
     if (speed > HURRY) return order.say('A rede sai depressa de mais', '!', 'bad');
     if (seine.tow) return order.say('O cerco está aberto', '!', 'bad');
@@ -644,6 +665,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     },
 
     update(dt) {
+      lean(dt);
       if (stage === 'handed') {
         hold(dt); // na alagem, só alivia
         return;

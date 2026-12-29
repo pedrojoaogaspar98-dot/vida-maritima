@@ -2,14 +2,14 @@
 // O normal da arte é sair da boia com 11 homens, os bidões cheios e a rede seca.
 import { BOX_KG } from './fish.js';
 
-const MAN = 75;          // kg de um homem com a roupa
+export const MAN = 75;          // kg de um homem com a roupa
 const LITRE = 0.75;      // kg de um litro de gasolina
 const NET = 1000;        // kg da rede seca, com boias, chumbos e argolas
 const WET = 1.4;         // quanto pesa mais, molhada
 const RIG = 90;          // kg do gerador e das luzes de uma cuba
 const USUAL = { men: 11, fuel: 360 };
 const SINK = { arte: 0.1, dourado: 0.11, cuba: 0.45 }; // m que afunda por tonelada
-const STIFF = 5000;      // kg·m de um lado para adernar 1 rad
+export const STIFF = 5000;      // kg·m de um lado para adernar 1 rad
 const LEVEL = -2.1;      // m: com os 11 homens de folga ela está a direito, que o material e a areia compensam os que vão a estibordo
 const SLOW = 0.1;        // por tonelada a mais: velocidade que se perde
 const LAZY = 0.14;       // e resposta do motor e do leme
@@ -24,11 +24,11 @@ const toll = (tons) => {
 
 /**
  * A arte. men: quantos vão a bordo; fuel: litros; net: parte da rede a bordo; wet: já foi à água;
- * port: metros de cada homem do convés para bombordo, somados.
+ * water: litros de água que embarcou; port: metros de cada homem do convés para bombordo, somados.
  * Devolve sink (m), list (rad para bombordo), pace, turn e burn.
  */
-export function weighArte({ men, fuel, net, wet, port }) {
-  const kg = (men - USUAL.men) * MAN + (fuel - USUAL.fuel) * LITRE + NET * (net * (wet ? WET : 1) - 1);
+export function weighArte({ men, fuel, net, wet, port, water }) {
+  const kg = (men - USUAL.men) * MAN + (fuel - USUAL.fuel) * LITRE + NET * (net * (wet ? WET : 1) - 1) + water;
   return { kg, sink: (kg / 1000) * SINK.arte, list: ((port - LEVEL) * MAN) / STIFF, ...toll(kg / 1000) };
 }
 
