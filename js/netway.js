@@ -86,6 +86,7 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
   function share(arte, hold, cargo) {
     boat.gear.pay(1 - arte, Math.round((1 - arte) * boat.gear.ringCount), 0);
     set.hold.fill(hold);
+    dourado.setNet(hold);
     set.cargo.fill(cargo);
   }
 

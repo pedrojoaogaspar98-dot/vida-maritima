@@ -10,7 +10,7 @@ import {
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
 import { restOnWaves } from './ocean.js';
-import { FULL_BOXES } from './fish.js';
+import { weighDourado } from './weight.js';
 import { createPile } from './pile.js';
 import { createRope, sagOf } from './ropes.js';
 import { createUnloaders } from './salabardo.js';
@@ -44,7 +44,6 @@ const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
 const GONE = 170;        // m da arte: já se perdeu de vista
-const SETTLE = 0.13;     // m que afunda carregado
 const FISH = 520;        // peixes à vista por cima do monte
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
@@ -276,7 +275,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let trip = 0;         // parte da viagem já feita
   let pace = 0;         // m/s
   let settled = 0;
-  let load = 0;
+  let weight = weighDourado({ boxes: 0, net: 0 });
+  const cargo = { boxes: 0, net: 0 };
 
   function sail(next) {
     mode = next;
@@ -309,10 +309,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   /** Afasta-se a direito e depois dá a volta para a beira. */
   function depart(dt) {
     trip += dt;
-    pace += (CRUISE - pace) * (1 - Math.exp(-0.5 * dt));
+    pace += (CRUISE * weight.pace - pace) * (1 - Math.exp(-0.5 * dt));
     const want = Math.atan2(home.x - position.x, home.z - position.z) - heading;
     const turn = trip < 4 ? 0 : Math.max(-1, Math.min(1, Math.atan2(Math.sin(want), Math.cos(want)) * 2));
-    heading += turn * TURN * dt;
+    heading += turn * TURN * weight.turn * dt;
     sailing.steer(turn);
     position.x += Math.sin(heading) * pace * dt;
     position.z += Math.cos(heading) * pace * dt;
@@ -368,9 +368,17 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     land() { if (mode !== 'moored') land(); },
     /** boxes: caixas de peixe a bordo. */
     setLoad(boxes) {
-      load = Math.min(1, boxes / FULL_BOXES);
+      cargo.boxes = boxes;
+      weight = weighDourado(cargo);
       pile.setLoad(boxes);
     },
+    /** share: parte da rede que leva, a caminho do conserto. */
+    setNet(share) {
+      cargo.net = share;
+      weight = weighDourado(cargo);
+    },
+    /** Quanto gasta com o que leva, comparado com vazio. */
+    get burn() { return weight.burn; },
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
     scoop(k, from) { scooping = { k, from }; },
 
@@ -382,7 +390,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       if (mode === 'moored') drift(dt);
       else if (mode === 'leaving') depart(dt);
       else approach(dt);
-      settled += (load * SETTLE - settled) * (1 - Math.exp(-dt));
+      settled += (weight.sink - settled) * (1 - Math.exp(-dt));
       const rest = restOnWaves(support, position, heading, HALF_LENGTH, HALF_BEAM);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
       position.y = follow(position.y, rest.level + FLOAT_Y * SCALE - settled, 8);

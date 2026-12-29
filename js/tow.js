@@ -7,6 +7,7 @@ import { FLOAT_Y, boatMaterials } from './arte.js';
 import { CUBA_SCALE, createCuba } from './cuba.js';
 import { play } from './effects.js';
 import { createRope, hang } from './ropes.js';
+import { weighCuba } from './weight.js';
 
 export const CUBAS = 2;
 const LINE = [4.6, 2.8];             // m de cabo: da arte à primeira, e desta à segunda
@@ -121,7 +122,7 @@ export function createTow(scene, boat, ocean, ashore) {
     }
     const turn = wrap(Math.atan2(dx, dz) - cuba.heading);
     cuba.heading += Math.max(-TURN * dt, Math.min(TURN * dt, turn));
-    const speed = PACE * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
+    const speed = PACE * weighCuba(rigged).pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
     cuba.x += Math.sin(cuba.heading) * speed * dt;
     cuba.z += Math.cos(cuba.heading) * speed * dt;
     cuba.stroke += dt * 4.4;
@@ -179,7 +180,7 @@ export function createTow(scene, boat, ocean, ashore) {
     const [sin, cos] = [Math.sin(cuba.heading), Math.cos(cuba.heading)];
     const at = (side, ahead) => ocean.heightAt(cuba.x + side * cos + ahead * sin, cuba.z - side * sin + ahead * cos);
     const [bow, stern, right, left] = [at(0, 1.5), at(0, -1.5), at(0.6, 0), at(-0.6, 0)];
-    cuba.root.position.set(cuba.x, (bow + stern + right + left) / 4 + FLOAT_Y * CUBA_SCALE, cuba.z);
+    cuba.root.position.set(cuba.x, (bow + stern + right + left) / 4 + FLOAT_Y * CUBA_SCALE - weighCuba(rigged).sink, cuba.z);
     cuba.root.rotation.set(Math.atan2(stern - bow, 3), cuba.heading, Math.atan2(right - left, 1.2) * 0.8 + 0.03 * Math.sin(time * 1.3 + cuba.index));
   }
 

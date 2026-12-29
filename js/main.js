@@ -44,6 +44,7 @@ import { createFishing } from './fishing.js';
 import { createPreparation } from './prep.js';
 import { createRoster } from './roster.js';
 import { createStamina } from './stamina.js';
+import { weighArte } from './weight.js';
 import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
@@ -340,11 +341,12 @@ async function start() {
   let moored = true;
   let dusk = 0;       // escuridão que se vê, de 0 a 1
   let warned = false; // já se disse que falta uma hora para voltar
+  let wet = false;    // a rede já foi hoje à água
   let reach = 0; // m a que o dourado foi, nesta viagem
   const countTrip = () => {
     if (!dourado.moored) reach = Math.max(reach, Math.hypot(boat.position.x - beach.douradoSpot.stern.x, boat.position.z - beach.douradoSpot.stern.z));
     else if (reach) {
-      ledger.burn(reach * 2 * DOURADO_THIRST); // ida e volta
+      ledger.burn(reach * (1 + dourado.burn) * DOURADO_THIRST); // ida vazio e volta carregado
       reach = 0;
     }
   };
@@ -380,6 +382,8 @@ async function start() {
     const input = haul?.laden ? haul.drive(given) : launch ? launch.drive(given) : given;
     boat.helm = given.steer;
     if (!selling) {
+      wet = stage === 'sea' && (wet || seine?.paid > 0);
+      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port });
       boat.update(dt, input, ocean, colliders);
       ledger.burn(boat.burnt);
       mooring.update(dt, input, ocean);

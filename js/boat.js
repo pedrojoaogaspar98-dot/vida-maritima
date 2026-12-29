@@ -29,6 +29,8 @@ export function createBoat(scene, { position, heading }, sun) {
   let roll = 0;
   let power = 0;
   let pointing = 0;
+  let sunk = 0;    // m que o peso a afunda
+  let listing = 0; // rad para bombordo, pelo peso de cada lado
   let turning = 0; // rad/s, a seguir uma curva
 
   const boat = {
@@ -41,6 +43,7 @@ export function createBoat(scene, { position, heading }, sun) {
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
+    weight: { sink: 0, list: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
     winchOn: false, // o guincho está a trabalhar (só aparência)
@@ -75,25 +78,26 @@ export function createBoat(scene, { position, heading }, sun) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
     const engine = boat.fuel > 0 ? 1 : RESERVE_POWER;
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
-    power = smooth(power, targetPower, 3 * boat.response, dt);
+    const { weight } = boat;
+    power = smooth(power, targetPower, 3 * boat.response * weight.turn, dt);
     rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4 * toPort, dt);
 
     const braking = throttle * boat.speed < 0;
     const drag = DRAG + (braking ? BRAKE_DRAG : 0);
-    boat.speed = smooth(boat.speed, (power * MAX_SPEED * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
+    boat.speed = smooth(boat.speed, (power * MAX_SPEED * weight.pace * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
     if (throttle === 0 && Math.abs(boat.speed) < 0.03) boat.speed = 0;
 
     // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.
     const flow = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
     const highSpeed = 1 - 0.35 * Math.min(1, Math.abs(boat.speed) / MAX_SPEED);
     turning = smooth(turning, curve === null ? 0 : curve * boat.speed, 2.5 * toPort, dt);
-    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE * (rudder < 0 ? toPort : 1) : turning) * dt;
+    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE * weight.turn * (rudder < 0 ? toPort : 1) : turning) * dt;
 
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
     const burn = throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
-    boat.burnt = Math.min(boat.fuel, burn * burden * boat.thirst * dt);
+    boat.burnt = Math.min(boat.fuel, burn * burden * weight.burn * boat.thirst * dt);
     boat.fuel -= boat.burnt;
   }
 
@@ -127,13 +131,16 @@ export function createBoat(scene, { position, heading }, sun) {
   function float(dt, ocean) {
     const rest = restOnWaves(ocean, boat.position, boat.heading, HALF_LENGTH, HALF_BEAM);
     const planing = Math.max(0, boat.speed) / MAX_SPEED;
-    const bowRise = 0.05 * planing + 0.05 * Math.max(0, power - planing);
+    // Pesada, custa-lhe mais a levantar a proa.
+    const bowRise = (0.05 * planing + 0.05 * Math.max(0, power - planing)) * boat.weight.burn;
+    sunk = smooth(sunk, boat.weight.sink, 0.8, dt);
+    listing = smooth(listing, boat.weight.list, 0.8, dt);
     const targetPitch = rest.pitch - bowRise;
-    const targetRoll = rest.roll - rudder * planing * 0.16 + boat.heel;
+    const targetRoll = rest.roll - rudder * planing * 0.16 + boat.heel + listing;
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);
-    boat.position.y = smooth(boat.position.y, rest.level + FLOAT_Y + 0.12 * planing, 8, dt);
+    boat.position.y = smooth(boat.position.y, rest.level + FLOAT_Y - sunk + 0.12 * planing, 8, dt);
     root.rotation.set(pitch, boat.heading, roll);
   }
 

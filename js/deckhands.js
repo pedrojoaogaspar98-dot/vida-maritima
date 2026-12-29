@@ -223,6 +223,8 @@ export function createDeckhands(scene, parent) {
   return {
     meshes: [fused.mesh],
     get task() { return task; },
+    /** Metros de cada homem ao meio do barco, para bombordo, somados. */
+    get port() { return crew.reduce((sum, { aboard, now }) => sum - (aboard && now ? now.x : 0), 0); },
     /** Quantos vão a bordo: counts de roster.js. */
     board(counts) {
       crew.forEach((man, i) => {

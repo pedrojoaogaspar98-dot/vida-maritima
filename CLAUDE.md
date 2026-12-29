@@ -122,6 +122,12 @@
   - **Peso:** com 90 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
   - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
   - **Fim:** vendido o peixe todo do dourado e com a arte parada, ele volta sozinho buscar o resto, no mesmo dia. Até lá não se larga a rede nem se acaba o dia. SOLTAR O PEIXE (dois toques) desiste do resto.
+- **Peso e calado (feito a navegar, `js/weight.js`):** cada barco afunda com o que leva. Não há números nem frases: vê-se na borda e sente-se a conduzir.
+  - **Arte:** conta a tripulação (75 kg cada), o combustível e a rede (1.000 kg seca, 1.400 depois de ir à água). O normal é sair da boia com 11 homens, bidões cheios e rede seca. Por tonelada a mais afunda 10 cm, anda menos 10%, responde menos 14% e gasta mais 20%; mais leve, é ao contrário.
+  - **De lado:** com os 11 homens de folga está a direito; aderna para onde se juntarem mais homens no convés.
+  - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (2.700 kg), afunda 30 cm, anda menos 27% e a volta gasta mais 54%.
+  - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta.
+  - **Por fazer, só com pedido:** adernar a arrear e a alar, com a compensação da tripulação, água a bordo e a rede a enrolar-se.
 - **Venda na praia (feita):** com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
   - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
   - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
@@ -329,6 +335,7 @@
 - `js/deckhands.js`: gente do convés da arte: onde está cada homem e o gesto de cada tarefa
 - `js/puppets.js`: funde muita gente numa só malha com ossos, para pesar pouco
 - `js/beach.js`: praia, falésia e destino do jogador
+- `js/weight.js`: peso de cada barco: quanto afunda e aderna, e o que perde em andamento, leme e combustível
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais, contentores, grua, cidade
 - `js/controls.js`: botões táteis e teclado
