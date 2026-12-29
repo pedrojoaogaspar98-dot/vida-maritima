@@ -39,10 +39,10 @@ export function createAlarm() {
       level = 0;
       closed = true;
     },
-    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; ringed: a rede está a sair à volta dele. */
-    update(dt, { distance, power, speed, turn, drawn, ringed }) {
+    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; hearing: quanto o peixe dá pela arte (na água turva, menos); ringed: a rede está a sair à volta dele. */
+    update(dt, { distance, power, speed, turn, drawn, hearing, ringed }) {
       if (closed) return;
-      const near = 1 - between(HEARS, distance);
+      const near = hearing * (1 - between(HEARS, distance));
       const motor = NOISE * near * Math.max(between([REVS, 1], power), between(RACING, Math.abs(speed)));
       const guinada = JOLT * near * between(SWERVE, Math.abs(turn));
       const floor = (GLARE * (1 - drawn)) / DARKEST;

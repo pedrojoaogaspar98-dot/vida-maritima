@@ -41,13 +41,16 @@ export const countBoxes = (boxes) => Object.values(boxes).reduce((sum, n) => sum
 /** 1 → "1 caixa"; 12 → "12 caixas" */
 export const sayBoxes = (n) => `${n} ${n === 1 ? 'caixa' : 'caixas'}`;
 
-/** O peso de um cardume novo, em caixas, ou de peixe espalhado: { boxes, big }. */
-export function weigh({ scattered, luck }) {
+/** O peso de um cardume novo, em caixas, ou de peixe espalhado: { boxes, big }. zone: o que muda neste sítio (ver waters.js). */
+export function weigh({ scattered, luck, zone }) {
   const pick = ([least, most]) => least + Math.random() * (most - least);
-  if (scattered) return { boxes: pick(SCATTERED), big: false };
+  if (scattered) return { boxes: pick(SCATTERED) * zone.fish, big: false };
+  const [small, , , loaded] = ODDS[luck];
+  const more = loaded > 0 ? zone.loaded : 0; // numa saída fraca não há pejados em lado nenhum
+  const odds = [small - more, ...ODDS[luck].slice(1, 3), loaded + more];
   let ticket = Math.random();
-  const { kg, big = false } = SIZES[Math.max(0, ODDS[luck].findIndex((odds) => (ticket -= odds) < 0))];
-  return { boxes: pick(kg) / BOX_KG, big };
+  const { kg, big = false } = SIZES[Math.max(0, odds.findIndex((part) => (ticket -= part) < 0))];
+  return { boxes: Math.min(SIZES.at(-1).kg[1], pick(kg) * zone.fish) / BOX_KG, big };
 }
 
 function pickMain(except) {

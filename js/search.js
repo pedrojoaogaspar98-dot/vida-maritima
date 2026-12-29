@@ -10,6 +10,7 @@ import { createGulls } from './gulls.js';
 import { createSonar } from './sonar.js';
 import { createAlarm } from './alarm.js';
 import { createSigns } from './signs.js';
+import { zoneAt } from './waters.js';
 import { CUBAS } from './tow.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
@@ -92,6 +93,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let drawn = 1;       // parte do peixe que vem à luz: menos com ela longe do cardume ou as cubas juntas
   let blinking = 0;    // s que ainda pisca
 
+  /** Peixe novo neste sítio, conforme a zona e a sorte do dia. */
+  const born = ({ x, z }, kind) => ({ x, z, ...rollFish({ luck: clock.luck, zone: zoneAt(x, z), ...kind }) });
+
   /** Nova saída: o peixe já não está onde estava, e há bandos que não têm nada por baixo. */
   function begin() {
     scared = think = gather = blinking = 0;
@@ -100,7 +104,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     alarm.reset();
     signs.reset();
     sonar.forget();
-    shoal.move(rollFish({ luck: clock.luck }), { x: boat.position.x, z: boat.position.z });
+    shoal.move(born, { x: boat.position.x, z: boat.position.z });
     fishing.place(shoal);
     const taken = [{ x: shoal.x, z: shoal.z }];
     for (const decoy of decoys) {
@@ -119,7 +123,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     for (let i = 0; i < count * 3 && hidden.length < count; i++) {
       const spot = shoal.spotNear(start, clock.area.range.map((m, i) => m + AROUND[i]), (at) => seabedAt(at.x, at.z) > DEEP && apart(at, [school], 110) && apart(at, birds, 70)
         && apart(at, hidden, 80) && distanceTo(boat, at) > LEFT && distanceTo({ position: mooring.mapMarker }, at) > OFFSHORE);
-      if (spot) hidden.push({ ...spot, ...rollFish({ scattered: true }) });
+      if (spot) hidden.push(born(spot, { scattered: true }));
     }
   }
 
@@ -129,8 +133,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const free = (at) => seabedAt(at.x, at.z) > DEEP && far(mooring.mapMarker, at) > OFFSHORE + BUOY_ROOM && [shoal, ...hidden].every((fish) => far(fish, at) > ROOM)
       && !cubas?.places.some((place) => far(place, at) < LIT);
     const ahead = (range, width, fits = free) => shoal.spotNear(boat.position, range, fits, { heading: boat.heading, width });
-    const hide = (spot, fish) => {
-      if (spot) hidden.push({ ...spot, ...fish });
+    const hide = (spot, kind) => {
+      if (spot) hidden.push(born(spot, kind));
       if (hidden.length > MOST) hidden = hidden.sort((a, b) => distanceTo(boat, a) - distanceTo(boat, b)).slice(0, MOST);
       return Boolean(spot);
     };
@@ -141,15 +145,15 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
         return Boolean(spot);
       }
       const low = Math.random() < 0.5 && ahead(ROUTE, ON_ROUTE, (at) => free(at) && seabedAt(at.x, at.z) > TOO_DEEP);
-      return low ? hide(low, rollFish({ luck: clock.luck, layer: 'fundo' })) : hide(ahead(ROUTE, ON_ROUTE), rollFish({ scattered: true }));
+      return low ? hide(low, { layer: 'fundo' }) : hide(ahead(ROUTE, ON_ROUTE), { scattered: true });
     }
-    const fish = rollFish({ luck: clock.luck, layer: kind === 'bom' ? 'certo' : '' });
+    const fish = { layer: kind === 'bom' ? 'certo' : '' };
     if (clock.dark || light || shoal.fleeing || distanceTo(boat, shoal) < LET_GO) return hide(ahead(ROUTE, ON_ROUTE), fish);
     // As aves mudam-se para o cardume novo; o que ficou para trás continua lá, sem sinais.
     const spot = ahead(VIEW, ASIDE);
     if (!spot) return false;
-    hide({ x: shoal.x, z: shoal.z }, shoal.traits);
-    shoal.settle({ ...spot, ...fish });
+    hidden.push({ x: shoal.x, z: shoal.z, ...shoal.traits });
+    shoal.settle(born(spot, fish));
     alarm.reset();
     fishing.head(shoal);
     return true;
@@ -208,7 +212,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const spot = shoal.spotNear(light, OTHER, (at) => seabedAt(at.x, at.z) > DEEP && distanceTo(boat, at) > AWAY
       && cubas.posts.every((post) => Math.hypot(post.x - at.x, post.z - at.z) >= OTHER[0]));
     hidden = hidden.filter(({ spare }) => !spare); // o de outra largada das cubas
-    if (spot) hidden.push({ ...spot, ...rollFish({ luck: clock.luck }), spare: true });
+    if (spot) hidden.push({ ...born(spot), spare: true });
   }
 
   /** Da arte à beira do cardume, em m, para a sonda: um cardume largo apanha-se de mais longe. */
@@ -274,7 +278,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const turn = dt > 0 && boat.helm ? wrap(boat.heading - heading) / dt : 0; // só o que o jogador vira
     heading = boat.heading;
     if (mooring.tied || shoal.fleeing) alarm.reset();
-    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, ringed: paused });
+    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, hearing: zoneAt(shoal.x, shoal.z).hearing, ringed: paused });
     shoal.alarm = alarm.level;
     if (alarm.full && !paused) scare();
   }
@@ -416,7 +420,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
         fishing.update(dt, elsewhere || shoal.surface > 0.3 ? Math.max(0.1, shoal.shallow * (1 - shoal.alarm)) : 0, eye, ocean);
         for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
       }
-      boil.update(dt, shoal, eye, boat.position);
+      boil.update(dt, shoal, eye, boat.position, zoneAt(shoal.x, shoal.z).clear);
       if (light) fishing.head(shoal);
       if (paused) {
         if (!shoal.fleeing && !elsewhere) fishing.head(shoal);
@@ -430,7 +434,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
         turnTo(near.spot);
         near = null;
       }
-      if (seeking()) signs.update(dt, Boolean(light) && drawn > WELL_SET, show);
+      if (seeking()) signs.update(dt * zoneAt(boat.position.x, boat.position.z).signs, Boolean(light) && drawn > WELL_SET, show);
       showButton();
 
       think -= dt;

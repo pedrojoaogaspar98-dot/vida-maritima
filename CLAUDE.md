@@ -119,7 +119,12 @@
 - **Peixe e caixas (feito):** uma caixa são 20 kg, o dourado leva 135 e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
   - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
-  - **Por fazer, só com pedido:** as zonas boas (foz, pedra e linha de corrente).
+- **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios, sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
+  - **Foz:** água barrenta, encostada à praia, a sul. 25% mais peixe e mais sinais, união +0,08, mais 5% de pejados (menos numa saída fraca) e o peixe assusta-se 40% menos. A mancha do cardume não se vê na água. Fundo de 11 a 27 m: a rede arrasta em areia.
+  - **Pedra:** vê-se na sonda (ver Dureza do fundo) e conta até 25 m à volta. 30% mais peixe e mais sinais, união +0,1, e o risco de engate da pedra.
+  - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós (0,8 nos três primeiros lanços): quem demora a volta fica com o cerco aberto.
+  - **Limite:** nenhum cardume passa dos 4.000 kg da tabela.
+  - **Por fazer, só com pedido:** banco de areia e meia-água costeira.
 - **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (60 caixas) e união 0,8.
   - **União:** de 0,6 a 0,95; no peixe espalhado, 0,1 a 0,3.
   - **Raio:** 15 a 25 m, maior com mais peixe e com menos união.
@@ -304,6 +309,7 @@
 - `js/runout.js`: saída da rede: cunho, tensão, guinadas, monte atravessado e risco de hélice
 - `js/ringman.js`: o arguleiro: conta das argolas e desvio do fecho
 - `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
+- `js/waters.js`: as zonas boas de pesca: onde são e o que mudam no peixe, nos sinais e na água
 - `js/ground.js`: de que é feito o fundo do mar e o risco de a rede lá engatar
 - `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
 - `js/reach.js`: altura da rede e peixe que foge por baixo

@@ -17,6 +17,7 @@ const LOW = 0.55;           // o peixe fundo começa a esta parte da fundura do 
 const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
 const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
 const COMPACT = [0.6, 0.95]; // quanto anda junto um cardume, de 0 a 1
+const PLAIN = { fish: 1, compact: 0, loaded: 0 }; // mar aberto
 const LOOSE = [0.1, 0.3];   // e o peixe espalhado
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
@@ -35,10 +36,10 @@ export function seabedAt(x, z) {
 const between = ([from, to]) => from + (to - from) * Math.random();
 
 /** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito).
- * layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
-export function rollFish({ scattered = false, luck = 'normal', layer = '' } = {}) {
-  const { boxes, big } = weigh({ scattered, luck });
-  const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : between(COMPACT);
+ * zone: o que muda neste sítio (ver waters.js). layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
+export function rollFish({ scattered = false, luck = 'normal', layer = '', zone = PLAIN } = {}) {
+  const { boxes, big } = weigh({ scattered, luck, zone });
+  const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : Math.max(COMPACT[0], Math.min(COMPACT[1], between(COMPACT) + zone.compact));
   const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
   return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4, layer };
 }
@@ -114,10 +115,10 @@ export function createShoal(from, range) {
     },
     get fleeing() { return refuge !== null; },
 
-    /** Outro cardume, noutro sítio, longe do anterior. fish: o que ele é (ver rollFish). */
-    move(fish, ...others) {
+    /** Outro cardume, noutro sítio, longe do anterior. fishAt({ x, z }): o que ele é nesse sítio (ver rollFish). */
+    move(fishAt, ...others) {
       home = pickSpot([home, ...others]);
-      Object.assign(shoal, fish);
+      Object.assign(shoal, fishAt(home));
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;

@@ -1,4 +1,5 @@
 // Oceano: ondas partilhadas entre a GPU (malha) e a CPU (flutuação do barco).
+import { LINE, PLUME } from './waters.js';
 
 const GRAVITY = 9.81;
 const CELL = 2;            // tamanho da célula perto do barco (m)
@@ -37,6 +38,8 @@ void main() {
   vPos = p;
   gl_Position = viewProjection * vec4(p, 1.0);
 }`;
+
+const glsl = (n) => n.toFixed(3); // número com ponto, como a GPU pede
 
 const FRAGMENT = `
 precision highp float;
@@ -104,10 +107,24 @@ void main() {
   float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
   vec3 water = mix(vec3(0.15, 0.30, 0.37), vec3(0.30, 0.50, 0.55), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
+  // Água barrenta da foz e linha de corrente, nos mesmos sítios de waters.js.
+  vec2 fromMouth = (vPos.xz - vec2(${glsl(PLUME.x)}, ${glsl(PLUME.z)})) / vec2(${glsl(PLUME.out)}, ${glsl(PLUME.along)});
+  float mud = 1.0 - smoothstep(${glsl(PLUME.edge)}, 1.0, length(fromMouth) + (texture2D(ripples, vPos.xz * 0.006).z - 0.5) * 0.35);
+  water = mix(water, vec3(0.42, 0.38, 0.24) * (0.8 + 0.4 * a.z + vPos.y * 0.15), mud * 0.8);
+  float fromLine = vPos.x - (${glsl(LINE.x)}) - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
+  float stream = 1.0 - smoothstep(${glsl(LINE.half[0])}, ${glsl(LINE.half[1])}, abs(fromLine));
+  water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
   vec3 color;
   float day = mix(1.0, 0.3, night);
   color = mix(water * mix(1.0, 0.24, night), sky, fresnel);
   color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50), night) * pow(max(dot(R, sunDir), 0.0), 220.0) * 0.9;
+
+  // A espuma que a corrente junta, em fios ao comprido.
+  if (stream > 0.0) {
+    vec3 s = texture2D(ripples, vec2(vPos.x * 0.07, vPos.z * 0.011)).xyz;
+    float thread = smoothstep(9.0, 1.0, abs(fromLine + (s.x - 0.5) * 24.0)) + 0.7 * smoothstep(4.5, 0.5, abs(abs(fromLine) - 27.0 + (s.y - 0.5) * 18.0));
+    color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * 0.7);
+  }
 
   // Cardume: mancha escura com brilhos de peixe e água a ferver à superfície.
   float fromShoal = distance(vPos.xz, shoal.xy) / shoalSize;
