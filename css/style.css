@@ -908,6 +908,7 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 #day-night { background: linear-gradient(#2b4a86, #14264d); }
 .day-end { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-end .go { font-size: 18px; white-space: nowrap; }
+#day .day-end .go:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
 #day-shop { background: linear-gradient(#b8620c, #8a4504); }
 #day-move { background: linear-gradient(#1f7f86, #0f5359); }
 

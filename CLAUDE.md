@@ -194,7 +194,7 @@
   - Sonda melhor (90.000 Kz): apanha o peixe a 55 m, em vez de 42 m.
   - Luz do fundo (150.000 Kz): ver Luz do fundo, nas Cubas.
   - Pano reforçado (120.000 Kz): metade das falhas que rasgam a rede.
-- **Calendário (feito):** trabalha-se de segunda a sábado; o domingo é folga e passa à frente. Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
+- **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: 40.000 Kz pagos pelo dono e 2 h de atraso.
@@ -213,7 +213,7 @@
   - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras dos motores são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
-  - **Sábado:** ao terminar o dia, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
+  - **Fim da semana** (depois da noite de sexta ou do sábado de dia): ao terminar, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
   - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%, e não se volta a largar a rede. Cada rasgo novo soma; pescar com ela rasgada tem 30% de risco de abrir mais um grau. Forçar um empacho ou apanhar a hélice abre dois.
   - **Coser a bordo (feito, `js/sewing.js`):** leve ou moderado, no mar, com a arte parada e entre lanços, em 🪡 COSER A REDE: 15 ou 35 s, menos com mais homens na rede. Andar interrompe, sem perder o que já se coseu.

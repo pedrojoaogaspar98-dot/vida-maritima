@@ -270,6 +270,7 @@ async function start() {
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
   let preparation = null;
+  const today = () => (stage === 'sea' ? calendar.nameAt(clock.hour) : calendar.name); // no mar, o dia muda à meia-noite
   /** Largada a boia num dia de mudança, o mar já é o da outra praia. */
   const depart = () => {
     const litres = mooring.tied ? 0 : bases.depart();
@@ -387,7 +388,7 @@ async function start() {
     whenMenuCloses(() => {
       if (stage === 'prep') prepare();
       else if (stage === 'morning') week.morning();
-      if (saved) hud.showMessage(`Progresso recuperado: ${calendar.name.toLowerCase()}, semana ${calendar.week}`, true);
+      if (saved) hud.showMessage(`Progresso recuperado: ${today().toLowerCase()}, semana ${calendar.week}`, true);
     });
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
@@ -513,7 +514,7 @@ async function start() {
       account: player.money,
     });
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.short}` : `${clock.dark ? '🌙' : '☀️'} ${calendar.short} ${sayHour(clock.hour)}` });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);
     if (!preparation && !week?.open) refuel.update();

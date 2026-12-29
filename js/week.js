@@ -32,6 +32,15 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
     return cell;
   }));
 
+  /** Escolha que hoje não há: fica cinzenta e diz porquê. */
+  function allow(id, can, why) {
+    const button = $(id);
+    const small = button.querySelector('small');
+    button.dataset.says ??= small.textContent;
+    button.disabled = !can;
+    small.textContent = can ? button.dataset.says : why;
+  }
+
   let headlines = []; // as notícias desta manhã, que se fazem uma vez só
 
   function news() {
@@ -45,8 +54,10 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
       lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
     }
     if (stamina.mood !== 'boa') lines.push(`Moral dos homens: ${stamina.mood}.`);
-    if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Trabalha-se até sábado.');
-    if (calendar.saturday) lines.unshift('Último dia da semana. Amanhã é folga.');
+    if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Domingo é folga.');
+    if (calendar.late) lines.unshift('A faina acabou já hoje: os homens descansam até à tarde.');
+    if (calendar.friday) lines.unshift('Última noite da semana: acaba no sábado de manhã e segue-se a folga.');
+    if (calendar.saturday) lines.unshift('Último dia da semana. Esta noite já é folga, e domingo também.');
     const wind = windOf(clock.sea);
     lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
     if (anchorage.news) lines.unshift(anchorage.news);
@@ -73,6 +84,8 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
       item.textContent = text;
       return item;
     }));
+    allow('day-start', calendar.canDay, 'chegaste hoje');
+    allow('day-night', calendar.canNight, 'esta noite é folga');
     card.showModal();
   }
 
@@ -108,13 +121,13 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
     const sleep = () => {
       ledger.closeDay();
       clock.endDay();
-      calendar.next();
+      calendar.next(clock.hour);
       back = roster.nextDay();
       stamina.nextDay();
       onMoor();
       morning();
     };
-    anchorage.choose(() => (calendar.saturday ? carry(false, sleep) : sleep()));
+    anchorage.choose(() => (calendar.endsWeek(clock.hour) ? carry(false, sleep) : sleep()));
   }
   end.addEventListener('click', () => { if (!end.hidden) endDay(); });
 
