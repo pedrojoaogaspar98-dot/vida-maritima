@@ -14,10 +14,10 @@ const WORST = 0.7;
 const between = ([a, b]) => a + (b - a) * Math.random();
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 
-/** Risco de a boia escapar. sea e current: de 0 a 1; speed: m/s; clumsy: 1, ou menos com quem ajude na popa. */
-export function missChance({ sea, current, speed, clumsy }) {
+/** Risco de a boia escapar. spared: este lanço já teve o seu azar, e só conta a pressa. sea e current: de 0 a 1; speed: m/s; clumsy: 1, ou menos com quem ajude na popa. */
+export function missChance({ sea, current, speed, clumsy, spared }) {
   const rush = clamp01((Math.abs(speed) - SLOW) / (FAST - SLOW));
-  return Math.min(WORST, (0.05 + 0.2 * sea + 0.1 * current + 0.35 * rush) * clumsy);
+  return Math.min(WORST, ((spared ? 0 : 0.01 + 0.15 * sea + 0.06 * current) + 0.35 * rush) * clumsy);
 }
 
 export function createPickup() {

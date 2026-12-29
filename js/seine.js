@@ -253,17 +253,6 @@ export function createSeine(scene, ocean) {
       return { x: out.reduce((s, n) => s + n.x, 0) / out.length, z: out.reduce((s, n) => s + n.z, 0) / out.length };
     },
 
-    /** Encolhe o cerco no sentido da corrente (share: parte por segundo já multiplicada por dt). */
-    squash({ x, z }, share) {
-      const c = seine.center();
-      for (const node of nodes) {
-        if (node.age < 0) continue;
-        const along = (node.x - c.x) * x + (node.z - c.z) * z;
-        node.x -= along * x * share;
-        node.z -= along * z * share;
-      }
-    },
-
     /** Está este ponto dentro do cerco? */
     contains(x, z) {
       const line = nodes.filter((n) => n.age >= 0);

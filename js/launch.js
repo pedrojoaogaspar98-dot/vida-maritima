@@ -1,7 +1,7 @@
 // Fase do lançamento e do cerco: safa (só a boia, ver safa.js), "arreia!", arco para bombordo, volta à boia, fecho do fundo pelas duas pontas.
 // Acaba com o cerco fechado e o peixe dentro; daí passa para a alagem (haul.js).
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
-import { currentAt, driftOf, windOf } from './current.js';
+import { STRONG, seaOf, currentAt, driftOf, windOf } from './current.js';
 import { play } from './effects.js';
 import { TEARS } from './faults.js';
 import { sayBoxes } from './fish.js';
@@ -26,8 +26,8 @@ const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sob
 const TIGHTEST = 1 / 14;       // 1/m, curva mais apertada
 const HELM = 1 / 26;           // 1/m que ◀ e ▶ mudam a curva
 const LIMIT = 0.55;            // força do motor com a rede na água
-const BEST = [4, 7];           // nós certos para largar
-const HURRY = BEST[1] / 1.944; // m/s: mais depressa do que isto é pressa
+const LAP = 110;               // s de uma volta normal: mais depressa, sai menos peixe antes de fechar
+const QUICKEST = 0.4;          // o que ainda sai, no mínimo, na volta mais rápida
 const HOME = 14;               // m da boia: mais longe, com a rede toda fora, o cerco está aberto
 const BUOY_SIDE = 5;           // m: a arte passa por fora da boia
 const SCARE = 0.6;             // do raio do cardume
@@ -93,8 +93,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let astray = 0;       // argolas de engano no fecho: a artinida demora mais
   let sea = 0;          // mar deste lanço, de 0 a 1
   let lap = 0;          // s que a volta já leva
-  let hurry = 0;
-  let deform = 0;       // 0 a 1: quanto a corrente entortou o cerco
+  let hurry = 0;        // 0 a 1: quanto da rede saiu às guinadas
   let kept = 1;         // parte do peixe que ainda não escapou
   let holds = 1;        // parte do peixe que a rede segura; já rasgada, menos
   let leaked = 0;
@@ -159,7 +158,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!search.canLaunch(RADIUS)) return;
     stage = 'call';
     crew = roster.effects;
-    time = lap = hurry = deform = leaked = towed = starboard = caught = 0;
+    time = lap = hurry = leaked = towed = starboard = caught = 0;
     kept = 1;
     holds = faults.netHolds;
     winchBroken = above = aimed = free = false;
@@ -175,16 +174,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     search.pause(true);
     document.body.classList.add('launching');
     scope.hidden = viewButton.hidden = false;
-    // As condições pioram com a experiência: no princípio, pouca corrente e mar manso.
-    sea = clamp(0.1 + 0.08 * count + 0.3 * Math.random(), 0, 1);
+    sea = seaOf(clock.sea, count);
     ocean.setSea(sea);
     const carried = Math.min(1, HELD / Math.max(0.01, water.speed));
     current = { x: water.x * carried, z: water.z * carried, speed: water.speed * carried, knots: water.knots };
     ocean.setCurrent(current);
-    runout.begin(count);
+    runout.begin();
     tilt.begin();
     ringman.begin({ sea, dark: clock.darkness, careful: crew.careful });
-    mishaps.begin({ level: count, sea, current: water.speed / STRONGEST, crew });
+    mishaps.begin({ hard: water.knots > STRONG, crew });
     trace();
     count += 1;
     saveCount(count);
@@ -344,7 +342,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       return { throttle, steer: given.steer, limit: FREE_LIMIT };
     }
     // Perto da boia o contramestre corta o motor.
-    if (seine.paid > LENGTH * 0.6 && buoyDistance() < 24 && boat.speed > 2.2) throttle = -1;
+    if (seine.paid > LENGTH * 0.6 && buoyDistance() < 24 + 6 * Math.max(0, boat.speed - 3) && boat.speed > 2.2) throttle = -1;
     if (homing() && pickup.arrived(buoyDistance())) throttle = -1; // e pára ao pé dela, para não ir para cima da rede
     if (throttle < 0 && boat.speed < 0.15) throttle = 0;
     if (free) return { throttle, steer: given.steer, limit: FREE_LIMIT };
@@ -359,19 +357,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const jerky = mishaps.active?.id === 'monte';
     const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : 1;
     seine.pay(speed * dt * flow);
-    ringman.update(seine.ringsOut, clamp((speed * 1.944 - 5.5) / 3, 0, 1), jerky);
-    const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before, best: BEST });
+    ringman.update(seine.ringsOut, runout.swerving ? clamp((speed * 1.944 - 5.5) / 3, 0, 1) : 0, jerky);
+    const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before });
     if (trouble) mishaps.strike(trouble);
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
-    if (speed > HURRY) hurry = Math.min(1, hurry + dt * 0.12 * (speed - HURRY));
-
-    // Corrente: depressa contra ela, o cerco entorta e encolhe.
-    const against = 0.5 * (1 - Math.cos(boat.heading - Math.atan2(current.x, current.z)));
-    const bend = Math.max(0, speed - HURRY) * Math.max(0, current.speed - 0.13) * 0.3 * (0.3 + 0.9 * against);
-    if (bend > 0 && progress > 0.08) {
-      if (deform < 1) seine.squash({ x: current.x / current.speed, z: current.z / current.speed }, bend * dt * 0.4);
-      deform = Math.min(1, deform + bend * dt);
-    }
+    if (runout.swerving) hurry = Math.min(1, hurry + dt * 0.12);
 
     mishaps.check('set', progress, hurry);
     starboard = seine.paid < LENGTH && input.steer > 0 && curve(1) === 0 ? starboard + dt : 0;
@@ -403,10 +393,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       return undefined;
     }
     if (!homing()) return undefined;
-    const result = pickup.update(dt, distance, { sea, current: water.speed / STRONGEST, speed, clumsy: crew.clumsy });
+    const result = pickup.update(dt, distance, { sea, current: water.speed / STRONGEST, speed, clumsy: crew.clumsy, spared: mishaps.spent });
     if (!result) return undefined;
     lose(result.lost);
-    if (result.missed) tell('A boia escapou da mão!', '!', 'bad');
+    if (result.missed) {
+      mishaps.spend();
+      tell('A boia escapou da mão!', '!', 'bad');
+    }
     return result.got ? closeRing() : undefined;
   }
 
@@ -442,15 +435,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
     // O perigo maior: o peixe assustado sai pela abertura antes de a volta fechar.
     if (aimed && share > 0) {
-      const { lost, reason } = search.alarm;
+      const { reason } = search.alarm;
+      const lost = search.alarm.lost * clamp(lap / LAP, QUICKEST, 1); // quanto mais depressa se fecha, menos sai
       if (reason) note(`Peixe assustado com ${reason}: ${Math.round(lost * 100)}% saiu pela abertura antes de fechares a volta.`);
       lose(lost);
     }
     search.alarm.close();
-    if (deform > 0.15) {
-      note('Largaste depressa contra a corrente: o cerco ficou torto e encolheu antes da hora.');
-      lose(deform * 0.5);
-    }
     // A corrente que se leu na boia: afasta as pontas durante a volta.
     const apart = closingError(water, lap, crew.grip);
     astray = ringman.astray;
@@ -473,8 +463,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.winchOn = pulling;
     if (heads.update(dt, pulling ? 1 : 0)) {
       // Os chumbos estão no sítio: é agora que se decide se a rede ficou presa no fundo.
-      const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry });
+      const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry, spared: mishaps.spent });
       snag = Math.random() < risk ? { depth } : null;
+      if (snag) mishaps.spend();
       if (heads.twisted) {
         note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
         tell('Cubas a bordo, torcidas!', '!', 'bad');
@@ -664,11 +655,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (starboard > 0.8) return order.say('A rede só sai por bombordo', '!', 'bad');
     if (tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
     if (tilt.steep) return order.say('A arte está a adernar muito', '!', 'bad');
-    if (speed > HURRY && current.speed > 0.13) return order.say('Corrente forte: o cerco entorta', '!', 'bad');
-    if (speed > HURRY) return order.say('A rede sai depressa de mais', '!', 'bad');
     if (seine.tow) return order.say('O cerco está aberto', '!', 'bad');
     if (!runout.held) return order.say('O pano saltou do cunho', '!', 'bad');
-    if (runout.slack) return order.say('Rede frouxa junto à popa', '!', 'bad');
     return ringman.counted && speed > 0.5 ? order.say(`Argola ${ringman.counted}!`, '◉', 'ok') : order.quiet();
   }
 
@@ -800,7 +788,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         if (Math.abs(boat.speed) < 0.3) boat.motorOff = true; // com a boia na mão e a arte parada, já não faz falta
       }
       speak();
-      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, current, best: BEST, adrift: serrador.loose ? serrador.tip : null });
+      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, current, adrift: serrador.loose ? serrador.tip : null });
     },
   };
 }

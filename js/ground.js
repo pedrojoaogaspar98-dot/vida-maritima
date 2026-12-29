@@ -31,16 +31,17 @@ export function groundAt(x, z) {
   return seabedAt(x, z) > MUDDY ? MUD : SAND;
 }
 
-function riskAt({ x, z }) {
+function riskAt({ x, z }, spared) {
   const above = seabedAt(x, z) - NET_HEIGHT;
   if (above > CLEAR) return [0, 0];
   const [, soft, mixed, rock] = RISKS.find(([to]) => above <= to);
-  return [soft, soft, mixed, rock][groundAt(x, z)];
+  const ground = groundAt(x, z);
+  return spared && ground < MIXED ? [0, 0] : [soft, soft, mixed, rock][ground];
 }
 
-/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */
-export function snagRisk(points, { torn, hurry }) {
-  const worst = points.map((point) => ({ point, risk: riskAt(point) })).sort((a, b) => b.risk[1] - a.risk[1]).slice(0, Math.ceil(points.length * WORST));
+/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1; spared: este lanço já teve o seu azar, e só a pedra prende. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */
+export function snagRisk(points, { torn, hurry, spared }) {
+  const worst = points.map((point) => ({ point, risk: riskAt(point, spared) })).sort((a, b) => b.risk[1] - a.risk[1]).slice(0, Math.ceil(points.length * WORST));
   const [low, high] = [0, 1].map((i) => worst.reduce((sum, { risk }) => sum + risk[i], 0) / Math.max(1, worst.length));
   const risk = (low + (high - low) * Math.random()) * (torn ? TORN : 1) * (1 + HASTE * hurry);
   const depth = worst.length ? seabedAt(worst[0].point.x, worst[0].point.z) : Infinity;

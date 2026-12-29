@@ -51,7 +51,7 @@
     - **Peixe fundo de mais:** só com 33 m de fundo ou mais. Vê-se na sonda, cá em baixo, e fogem-lhe 40% ou mais por baixo da rede.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Alarme (feito, `js/alarm.js`):** o cardume vai de 0 (calmo) a 1 (assustado). O perigo maior é ele sair pela abertura antes de a volta fechar.
-    - **Sobe:** a menos de 65 m, com o motor a fundo, a mais de 7 nós ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
+    - **Sobe:** a menos de 65 m, com o motor a fundo ou a mais de 7 nós (só antes de arrear), ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
     - **Desce:** devagar, deixado em paz (cerca de 80 s de 1 a 0); com a rede a sair, muito menos.
     - **Sinais, sem barra nem palavras:** a água deixa de ferver, as aves mergulham menos e, na sonda, o cimo da mancha afunda e ela abre-se.
     - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à fuga por baixo, à da corrente e à dos atrasos. O resumo diz o que o assustou e quanto saiu.
@@ -71,12 +71,12 @@
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
   - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
   - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
-  - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
+  - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos dias normais e nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
   - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
-  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 2 nós, e até 0,8 nos três primeiros lanços. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
-  - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem.
+  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 0,8 nós na maioria dos dias, em que a volta fecha limpa, e até 2 em 1 dia em cada 6. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
+  - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem. O mar vai com ele: quase sempre manso, picado só com o vento mais forte (15% dos dias).
   - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
@@ -87,29 +87,31 @@
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
     - **Na sonda, sem palavras:** areia, risca amarela lisa; pedra, risca vermelha, grossa e aos bicos, com um segundo eco por baixo; lodo, risca fina e apagada.
-    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Vezes 1,5 com a rede já rasgada e até 2 com pressa.
+    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Vezes 1,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
     - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. Enquanto dura, sai 0,4% do peixe por segundo. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
       - **Aliviar e voltar atrás:** 65% de soltar, 10 s, 12% de rasgo grande. **Outro lado:** 60%, 8 s, 20%. **À mão, devagar:** 75%, 20 s, 5%. **Forçar no guincho:** 85%, 3 s, 55%; se falhar, abre um grau.
       - Com pouco fundo e muitas argolas presas, o risco de rasgo sobe.
   - **Na sonda:** a mancha vai do cimo ao fundo do cardume, à escala. A escala passa de 30 para 60 m quando o fundo o pede. É assim que o mestre vê se a rede lhe chega, sem palavras.
 - **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
-  - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre. Velocidade certa: 4 a 7 nós.
+  - **Condução:** a arte segue o arco sozinha; ◀ aperta a curva, ▶ abre.
+  - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
+  - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
   - **Rede:** 334 m por 26 de altura, com 39 argolas. O cerco tem 50 m de raio; nunca pode passar dos 53, porque a rede não chega. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
   - **Serrador (feito, `js/serrador.js`):** cabo de **12 braças** (26,4 m), cor de corda, que a tripulação deixa amarrado à borda de **estibordo**, junto à popa. Prende a ponta final da rede e passa por trás da popa, longe da hélice. Trabalha sozinho: o jogador não o prende nem confirma nada.
     - **Estados:** `em_espera` enquanto há rede no convés; `ativo_sob_tensao` quando ela sai toda; alivia aos poucos no fecho e na alagem; no fim volta a `em_espera`.
     - **Solta-se só com o cerco aberto e o cabo esticado:** depressa de mais, com corrente forte ou muito tempo assim. Avisa antes, e abrandar dá-lhe folga.
     - **Solto:** a ponta fica à deriva, sai 0,6% do peixe por segundo e o jogador escolhe: RECUPERAR PONTA (arte a menos de 8 m e quase parada, a governar para os dois lados) ou ABANDONAR LANÇO (dois toques, sem estragar a rede).
   - **Pegar a boia (feito, `js/pickup.js`):** o botão PEGAR BOIA está à mão desde meio da volta; só resulta a menos de 9 m da boia ou do cabo. O homem da popa (um dos da rede, a bombordo) apanha-a à mão e o guincho puxa o cabo.
-    - **Pode escapar:** 5 a 35% com a arte quase parada, conforme o mar e a corrente; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
+    - **Pode escapar:** cerca de 5% com a arte quase parada e mar manso, até 20% com ele picado; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
     - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.
     - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre pára a arte ao pé da boia, para não ir para cima da rede.
   - **Saída junto à popa (feita, `js/runout.js`):** a rede sai por bombordo, encostada ao cunho, em pé na borracha, com o homem da popa a segurá-la.
-    - **Risco de hélice:** 2 a 6% por cada 60 m de rede. Com o pano no cunho, 0,2 disso; em guinada, 2,5 vezes; entre 4 e 7 nós, metade; frouxa ou depressa de mais, 1,8. Mais de 2 s seguidos de leme fazem o pano saltar do cunho.
-    - **Pano a correr para a hélice:** aparece PANO NA HÉLICE e há 6 s para tocar. Se não se tocar, perde-se o lanço e a rede rasga. Com o pano no cunho, sem guinadas e entre 4 e 7 nós, nunca acontece.
+    - **Risco de hélice:** só às guinadas: 3% por cada 60 m de rede. Com o pano no cunho, 0,2 disso; em guinada, 2,5 vezes; a guinar a mais de 7 nós, 1,8, e a menos, metade. Mais de 2 s seguidos de leme fazem o pano saltar do cunho.
+    - **Pano a correr para a hélice:** aparece PANO NA HÉLICE e há 6 s para tocar. Se não se tocar, perde-se o lanço e a rede rasga. Sem guinadas nunca acontece, a qualquer velocidade.
     - **Ordem de saída (feita):** boias, pano em camadas e por fim chumbos e argolas. A rede abre primeiro à superfície e só depois afunda com os chumbos.
-    - **Monte atravessado (feito):** nunca numa largada certa; com pressa ou guinada, 5% por cada 60 m de rede; com as duas, 10%. A rede sai aos soluços e o arguleiro acerta só 60% das argolas. Resolve-se no botão EMPACHO, com a arte a andar. Não acudir rasga e perde 25% do peixe; depressa, a rede salta o cunho, vai à hélice e perde-se o lanço.
-  - **Arguleiro (feito, `js/ringman.js`):** conta as argolas a correr na pistola, a bombordo, com 85 a 99% de acerto: pior com mar, de noite e com pressa; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
+    - **Monte atravessado (feito):** nunca sem guinadas; a guinar, 5% por cada 60 m de rede; a guinar depressa, 10%. A rede sai aos soluços e o arguleiro acerta só 60% das argolas. Resolve-se no botão EMPACHO, com a arte a andar. Não acudir rasga e perde 25% do peixe; depressa, a rede salta o cunho, vai à hélice e perde-se o lanço.
+  - **Arguleiro (feito, `js/ringman.js`):** conta as argolas a correr na pistola, a bombordo, com 85 a 99% de acerto: pior com mar, de noite e às guinadas; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
   - **Cubas da rede (feitas, `js/heads.js`):** são as duas cabeças da rede; não confundir com as cubas da luz. Com a boia na mão, o guincho puxa o cabo da safa (esforço ×1) até elas chegarem a bordo, por bombordo. É aí que acaba esse cabo e o guincho passa para a artinida: nunca se salta esta etapa.
     - **Torcidas:** se a boia escapou, há 40% de risco (mais 20% por cada outra vez). Um dos cabos da artinida puxa a 0,6 do outro, e vai saindo peixe até fechar.
   - **Fecho duplo:** primeiro o perímetro, com as cubas a bordo; depois o fundo, com o guincho a puxar os dois cabos da artinida ao mesmo tempo, num só botão PUXAR, que junta as 39 argolas (esforço ×1,25). Só fecha torto se as cubas vierem torcidas.
@@ -119,9 +121,9 @@
     - **Motor da arte desligado:** da boia na mão até a rede estar arrumada. Com o saco cheio (pejada) volta a pegar mais cedo, para o arrastar.
   - **Empachos (corrigido pelo utilizador, `js/mishaps.js`):** o aviso e o botão dizem só **EMPACHO**, ou **PANO NA HÉLICE** e **COCA NO CABO** (artinida torcida, na volta) quando é isso. A palavra SAFAR não volta. O resumo do lanço é que explica o que foi.
     - **Na volta nunca é preciso parar:** um toque no botão e a tripulação resolve em 2 s, com a arte a andar.
-    - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 10, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
+    - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 20, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
     - **Por erro de manobra:** pano na hélice, monte atravessado e rede enrolada com água a bordo. Sem acudir, pode perder-se o lanço.
-    - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros no princípio, mais frequentes depois.
+    - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros, e sempre com o mesmo risco: cerca de 1 em cada 20. Às guinadas na largada, mais.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
@@ -159,9 +161,9 @@
   - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (3.375 kg), afunda 37 cm, anda menos 34% e a volta gasta mais 68%.
   - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta.
   - **Adernar a arrear (feito, `js/tilt.js`):** a rede que sai por bombordo puxa a arte para esse lado.
-    - **Aumenta:** depressa (60 kg por cada nó acima de 4), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
+    - **Aumenta:** depressa (60 kg por cada nó acima de 4, só até aos 7; daí em diante só às guinadas), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
     - **Tripulação:** chega-se sozinha para estibordo, com um instante de atraso; mais gente na rede e nas argolas compensa mais.
-    - **Entre 4 e 7 nós não entra água.** Acima de cerca de 5,5° avisa-se; de cerca de 7°, embarca água, que pesa e a faz adernar mais. Abrandando, os homens tiram-na.
+    - **Sem guinadas não entra água, a qualquer velocidade.** Acima de cerca de 5,5° avisa-se; de cerca de 7°, embarca água, que pesa e a faz adernar mais. Abrandando, os homens tiram-na.
     - **Com meia carga de água:** a rede começa a enrolar-se. Resolve-se no botão EMPACHO; não acudir perde o lanço. **A arte nunca vira.**
   - **Adernar a alar (feito, `js/tilt.js`):** a rede molhada a entrar (110 kg com mar manso, 183 com mar picado) e o peixe no saco (até 420 kg, que o resto segura-o a água) puxam para bombordo, mais com mais quilos.
     - **Parar de alar endireita-a:** a rede deixa de puxar e os homens chegam-se todos para estibordo; a alar, só compensam 0,4 disso. Parada, nunca entra água.

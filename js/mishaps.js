@@ -2,7 +2,8 @@
 // Na largada resolvem-se com um toque, sem parar a arte; no fecho e na alagem, é preciso não puxar.
 
 const CLEARING = { set: 2, purse: 1.6, haul: 1.6 }; // s que a tripulação leva a resolver
-const UNLUCKY = 0.035;   // risco de cada um dos três empachos por acaso da largada: cerca de 1 volta em 10
+const UNLUCKY = 0.015;   // risco de cada um dos seis empachos por acaso, igual em todos os lanços: ao todo, cerca de 1 lanço em 12
+const HURRIED = 0.4;     // a mais, no fecho e na alagem, com a rede largada com toda a pressa
 const SLIP = 0.1;        // peixe que foge se não se acudir a um deles
 const SET_TIME = 9;      // s para acudir na largada
 
@@ -61,42 +62,48 @@ const KINDS = [
   },
 ];
 
-/** level: lanços já feitos; sea e current: 0 a 1; crew: efeitos da tripulação (ver roster.js). */
+/** Um azar por lanço, no máximo: o que é por erro de manobra não conta para isso. */
 export function createMishaps() {
   let conditions = null;
   let pending = [];
-  let allowed = 0;
+  let spent = false; // este lanço já teve o seu azar
   let active = null;
 
   function start(kind) {
-    const time = (kind.stage === 'set' ? SET_TIME : conditions.level < 3 ? 9 : 6.5) * (kind.quick ?? 1);
+    const time = (kind.stage === 'set' ? SET_TIME : 9) * (kind.quick ?? 1);
     active = { ...kind, name: kind.name ?? 'Empacho', time, left: time, clearing: 0 };
   }
 
   return {
     get active() { return active; },
     /** O que não é por acaso: provocou-o a manobra. */
-    strike(id) { if (!active) start(KINDS.find((kind) => kind.id === id)); },
+    strike(id) {
+      if (active) return;
+      spent = true;
+      start(KINDS.find((kind) => kind.id === id));
+    },
 
+    /** Já houve um azar neste lanço: não vem outro. */
+    get spent() { return spent; },
+    spend() { spent = true; },
+
+    /** hard: a corrente forte já é o azar deste lanço; crew: efeitos da tripulação (ver roster.js). */
     begin(given) {
       conditions = given;
       pending = KINDS.filter((kind) => kind.at !== undefined);
       active = null;
-      allowed = given.level < 2 ? 1 : given.level < 5 ? 2 : 4;
+      spent = given.hard;
     },
 
-    /** Vê se está na altura de algum empacho. hurry: pressa com que se largou, 0 a 1. Na largada é só azar, igual para todos, e um por volta. */
+    /** Vê se está na altura de algum empacho. hurry: pressa com que se largou, 0 a 1. */
     check(stage, progress, hurry) {
       if (active) return;
       const due = pending.filter((kind) => kind.stage === stage && progress >= kind.at);
       for (const kind of due) {
         pending.splice(pending.indexOf(kind), 1);
-        const { level, sea, current, crew } = conditions;
-        const danger = 0.05 + 0.035 * Math.min(8, level) + 0.4 * hurry + 0.12 * sea + 0.15 * current;
-        const risk = (stage === 'set' ? UNLUCKY : Math.min(0.8, danger)) * (crew.risks[kind.id] ?? 1);
-        if (allowed <= 0 || Math.random() >= risk) continue;
-        allowed--;
-        if (stage === 'set') pending = pending.filter((other) => other.stage !== 'set');
+        const risk = (UNLUCKY + (stage === 'set' ? 0 : HURRIED * hurry)) * (conditions.crew.risks[kind.id] ?? 1);
+        if (spent || Math.random() >= risk) continue;
+        spent = true;
         start(kind);
         return;
       }

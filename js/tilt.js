@@ -7,6 +7,7 @@ const ARM = 1.3;         // m do meio à borda por onde a rede sai
 const HANG = 135;        // kg de rede entre a borda e a água, a puxar
 const RUSH = 60;         // kg a mais por cada nó acima de EASY
 const EASY = 4;          // nós
+const MOST = 3;          // nós acima de EASY que contam a direito; daí em diante, só às guinadas
 const HEAPED = 1.5;      // quanto puxa mais com o monte atravessado, todo daquele lado
 const HELM = [130, 100]; // kg·m: ◀ aumenta, ▶ alivia
 const ROUGH = 130;       // kg·m que a vaga acrescenta, com mar picado
@@ -54,8 +55,10 @@ export function createTilt() {
     /** A arrear: a rede a sair. heaped: monte atravessado; men: quantos se podem chegar para estibordo. */
     paying({ speed, steer, heaped, sea, men }) {
       const run = clamp01(speed / 2);
+      const over = Math.max(0, speed * 1.944 - EASY);
+      const rush = Math.min(MOST, over) + Math.max(0, over - MOST) * Math.abs(steer);
       return {
-        moment: (HANG * run + RUSH * Math.max(0, speed * 1.944 - EASY)) * ARM * (heaped ? HEAPED : 1)
+        moment: (HANG * run + RUSH * rush) * ARM * (heaped ? HEAPED : 1)
           + (steer < 0 ? HELM[0] : -HELM[1]) * Math.abs(steer) * run
           + ROUGH * sea * run * (0.5 + 0.5 * Math.sin(time * 1.1)),
         help: men * REACH * MAN,

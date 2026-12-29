@@ -39,11 +39,11 @@ export function createAlarm() {
       level = 0;
       closed = true;
     },
-    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; dazzle: alarme que a luz do fundo mantém com luar; hearing: quanto o peixe dá pela arte (na água turva, menos); ringed: a rede está a sair à volta dele. */
+    /** distance: m da arte ao peixe; power e speed: motor e m/s; turn: rad/s, só o que o jogador vira; drawn: quanto rende a luz, 1 se não há; dazzle: alarme que a luz do fundo mantém com luar; hearing: quanto o peixe dá pela arte (na água turva, menos); ringed: a rede está a sair à volta dele, e o motor já não o assusta mais. */
     update(dt, { distance, power, speed, turn, drawn, dazzle, hearing, ringed }) {
       if (closed) return;
       const near = hearing * (1 - between(HEARS, distance));
-      const motor = NOISE * near * Math.max(between([REVS, 1], power), between(RACING, Math.abs(speed)));
+      const motor = ringed ? 0 : NOISE * near * Math.max(between([REVS, 1], power), between(RACING, Math.abs(speed)));
       const guinada = JOLT * near * between(SWERVE, Math.abs(turn));
       const badly = (GLARE * (1 - drawn)) / DARKEST;
       const floor = badly + dazzle;

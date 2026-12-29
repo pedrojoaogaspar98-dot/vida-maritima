@@ -15,9 +15,9 @@ export function createPlan() {
   let elapsed = 0;
 
   // Rede e argolas são as que o arguleiro conta.
-  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots }, best: [min, max] nós } */
+  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots } } */
   return {
-    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, best, adrift = null }) {
+    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, adrift = null }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -94,7 +94,7 @@ export function createPlan() {
       ctx.restore();
 
       drawCurrent(current, sin, cos, height);
-      if (!seine.closed) drawSpeed(boat.knots, best, height);
+      if (!seine.closed) drawSpeed(boat.knots, height);
       else drawPulls(pulls, height);
     },
   };
@@ -116,15 +116,15 @@ export function createPlan() {
     ctx.restore();
   }
 
-  /** Mostrador da velocidade, com a faixa certa a verde. */
-  function drawSpeed(knots, [low, high], height) {
+  /** Mostrador da velocidade. */
+  function drawSpeed(knots, height) {
     const [x, y, w] = [12, height - 15, 118];
     const at = (n) => x + (Math.min(KNOTS, n) / KNOTS) * w;
     ctx.fillStyle = 'rgba(255, 255, 255, .22)';
     ctx.fillRect(x, y, w, 7);
     ctx.fillStyle = '#4fc25a';
-    ctx.fillRect(at(low), y, at(high) - at(low), 7);
-    ctx.fillStyle = knots > high ? '#ff5a3a' : '#fff';
+    ctx.fillRect(x, y, at(knots) - x, 7);
+    ctx.fillStyle = '#fff';
     ctx.fillRect(at(knots) - 2, y - 5, 4, 17);
   }
 

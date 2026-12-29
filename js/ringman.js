@@ -20,7 +20,7 @@ export function createRingman() {
     /** out: argolas que já saíram mesmo; rush: 0 a 1, pressa com que saem; jerky: a rede sai aos soluços e ele perde-se. */
     update(out, rush, jerky) {
       for (; seen < out; seen++) {
-        const right = jerky ? JERKY : Math.max(PRECISION[0], PRECISION[1] - 0.07 * given.sea - 0.04 * given.dark - 0.04 * rush);
+        const right = jerky ? JERKY : Math.max(PRECISION[0], PRECISION[1] - 0.03 * given.sea - 0.01 * given.dark - 0.1 * rush);
         const wrong = Math.random() < (1 - right) * given.careful;
         this.counted = Math.min(SEINE.rings, this.counted + (wrong ? (Math.random() < TWICE ? 2 : 0) : 1));
       }
