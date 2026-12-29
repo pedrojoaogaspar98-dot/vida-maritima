@@ -11,7 +11,8 @@ const OPEN = 1;                              // a do costume, quando não há ou
 export const EMBARK = { day: [6, 7], night: [14, 15, 16] }; // horas que o mestre pode dar
 const HOME = { day: 17, night: 31 };         // hora de voltar; 31 são as 7 da manhã seguinte
 const HALFWAY = { day: 7, night: 19 };       // hora a que se continua, sem relógio guardado
-const HOUR = 60;                             // s de jogo por hora, já no mar
+const DAYLIGHT = [6, 18];                    // horas do dia; o resto é a noite
+const HOUR = { day: 100, night: 150 };       // s por hora, já no mar: 20 min o dia inteiro, 30 a noite, que é o tempo principal de pesca
 const DUSK = [17.5, 18.75];                  // horas entre o pôr do sol e o escuro
 const DAWN = [5, 6.25];
 const DARK = 0.6;                            // escuridão a partir da qual já é noite
@@ -28,6 +29,10 @@ const darknessAt = (hour) => {
 export const sayHour = (hour) => {
   const tens = Math.floor(hour * 6 + 1e-6);
   return `${Math.floor(tens / 6) % 24}:${tens % 6}0`;
+};
+const secondsPerHour = (hour) => {
+  const h = hour % 24;
+  return h >= DAYLIGHT[0] && h < DAYLIGHT[1] ? HOUR.day : HOUR.night;
 };
 export const isDark = (hour) => darknessAt(hour) > DARK;
 
@@ -68,7 +73,7 @@ export function createClock(night, saved) {
       const done = Math.max(way, Math.min(1, away / AREAS[area].range[0]));
       const travelled = (done - way) * AREAS[area].travel;
       way = done;
-      hour += travelled + dt / HOUR;
+      hour += travelled + dt / secondsPerHour(hour);
       return travelled;
     },
   };

@@ -38,7 +38,7 @@
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda ou com a luz das cubas.
-  - **Sonda:** (maquete 10) só apanha o que está quase por baixo.
+  - **Sonda:** (maquete 10) só apanha o que está quase por baixo. Dá uma leitura nova a cada 4 s e entre elas fica parada, para dar tempo de ler. **Nunca se desliga ao arrear:** durante a volta e o fecho passa para cima, à esquerda, e mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
   - **Peixe espalhado (feito):** 3 a 5 sítios novos em cada saída, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume dá 10 a 45. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
@@ -49,7 +49,7 @@
   - **Melhor posição:** arte quase parada, com o cardume 15 a 60 m a bombordo.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
   - **Onde está a morrer o peixe:** sabe-se de manhã e muda todos os dias: perto (1 h de viagem), ao largo (2 h) ou longe (4 h). Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível.
-  - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 minuto. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+  - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 min 40 s das 6 às 18 (o dia inteiro, 20 minutos) e 2 min 30 s das 18 às 6 (a noite inteira, 30 minutos), porque a noite é o tempo principal de pesca. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.

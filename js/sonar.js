@@ -1,13 +1,17 @@
 // Sonda: fundura, temperatura da água, fundo do mar e ecos de peixe a passar da direita para a esquerda.
-// Não diz nada por palavras: só mostra o sinal, mais forte ou mais fraco. Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
+// Não diz nada por palavras: só mostra o sinal, mais forte ou mais fraco.
+// Dá uma leitura nova de poucos em poucos segundos e entre elas fica parada, para dar tempo de a ler. Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
 import { MIXED, ROCK, groundAt } from './ground.js';
 import { seabedAt } from './shoal.js';
 
-const SPAN = 13;        // s que cabem no ecrã da sonda
-const REFRESH = 0.07;   // s entre desenhos
+const SPAN = 24;        // s que cabem no ecrã da sonda: seis leituras
+const READ = 4;         // s entre leituras
+const SLIDE = 0.35;     // s que o ecrã demora a andar para a leitura nova
+const SLOW = SPAN / 13; // quanto se alargam os ecos e o recorte do fundo, para a mancha não encolher
 const SCALES = [30, 60]; // m no fundo do ecrã, conforme a fundura
 const CHANGE = [25, 28]; // m a que muda para a escala menor e para a maior
 const MARGIN = 24;      // px para a escala
+const LAP_REACH = 62;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 // Como se vê cada fundo, do lodo à pedra: aspereza em m, traço e cor. A pedra devolve um segundo eco, mais abaixo.
 const FLOORS = [
@@ -36,9 +40,11 @@ export function createSonar(upgrades) {
   const floor = [];    // { time, depth, kind }
   const echoes = [];   // { time, depth, size, thick, color }
   let time = 0;
-  let elapsed = 0;
+  let elapsed = READ;  // s desde a última leitura; a primeira é logo
+  let [from, shown] = [0, 0]; // hora da leitura anterior e da que está no ecrã
   let wide = null;     // está na escala maior
   let scale = SCALES[0]; // m no fundo do ecrã
+  let drawnWidth = 0;
   let nextEcho = 0;
   let nextStray = 2;
   let certain = 0;     // 0 a 1: quanto os ecos já mostram que é cardume
@@ -48,14 +54,12 @@ export function createSonar(upgrades) {
     time += dt;
     const depth = seabedAt(position.x, position.z);
     const kind = groundAt(position.x, position.z);
-    if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9), kind }); // a sonda já vinha ligada
-    wide = depth > CHANGE[wide ? 0 : 1];
-    scale += (SCALES[wide ? 1 : 0] - scale) * (1 - Math.exp(-3 * dt));
-    if (time - floor[floor.length - 1].time > 0.09) {
-      const rough = FLOORS[kind].rough * (0.55 * Math.sin(time * 9) + 0.45 * Math.sin(time * 23));
+    if (!floor.length) for (let t = SPAN + READ; t > 0; t -= 0.1 * SLOW) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin((t * 9) / SLOW), kind }); // a sonda já vinha ligada
+    if (time - floor[floor.length - 1].time > 0.09 * SLOW) {
+      const rough = FLOORS[kind].rough * (0.55 * Math.sin((time * 9) / SLOW) + 0.45 * Math.sin((time * 23) / SLOW));
       floor.push({ time, depth: depth + rough, kind });
     }
-    const strength = echoAt(fish.distance, upgrades.reach);
+    const strength = echoAt(fish.distance, fish.circled ? Math.max(LAP_REACH, upgrades.reach) : upgrades.reach);
     certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
     if (certain >= 1) marks = true;
     else if (certain === 0) marks = false;
@@ -66,7 +70,7 @@ export function createSonar(upgrades) {
       const [top, belly] = [Math.max(1.5, fish.scattered ? 2 : fish.top - 1.5), Math.max(fish.top + 1, fish.belly)];
       // Alta ou baixa, a mancha é igualmente junta; a do cardume grande é cerrada.
       const packed = fish.scattered ? 1 : Math.max(0.35, Math.min(1, 9 / (belly - top))) * (fish.big ? 0.4 : 1);
-      nextEcho = ((fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2) * packed;
+      nextEcho = ((fish.scattered ? 0.2 : 0.06) + 1.1 * (1 - strength) ** 2) * packed * SLOW;
       echoes.push({
         time,
         depth: Math.min(depth - 1, top + Math.random() * (belly - top)),
@@ -78,16 +82,18 @@ export function createSonar(upgrades) {
     // Peixe solto, que não é cardume.
     nextStray -= dt;
     if (nextStray <= 0) {
-      nextStray = (3 + Math.random() * 5) * (passing ? 0.3 : 1);
+      nextStray = (3 + Math.random() * 5) * SLOW * (passing ? 0.3 : 1);
       if (depth > 5) echoes.push({ time, depth: 2 + Math.random() * (depth - 4), size: 1.1, thick: 2, color: '#2fa844' });
     }
-    while (floor.length > 2 && time - floor[1].time > SPAN) floor.shift();
-    while (echoes.length && time - echoes[0].time > SPAN + 1) echoes.shift();
+    while (floor.length > 2 && time - floor[1].time > SPAN + READ) floor.shift();
+    while (echoes.length && time - echoes[0].time > SPAN + READ + 1) echoes.shift();
     return depth;
   }
 
-  function draw() {
+  /** now: hora que fica à direita do ecrã. */
+  function draw(now) {
     const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    drawnWidth = width;
     if (!width) return;
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
@@ -95,7 +101,7 @@ export function createSonar(upgrades) {
       canvas.height = Math.round(height * ratio);
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const toX = (t) => width - ((time - t) / SPAN) * (width - MARGIN);
+    const toX = (t) => width - ((now - t) / SPAN) * (width - MARGIN);
     const toY = (depth) => (depth / scale) * height;
 
     const water = ctx.createLinearGradient(0, 0, 0, height);
@@ -181,15 +187,21 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, top, belly, scattered, big }; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
+    /** fish: o que está mais perto, { distance, top, belly, scattered, big, circled }; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
     update(dt, position, fish, passing) {
       const depth = record(dt, position, fish, passing);
+      const sliding = elapsed < SLIDE;
       elapsed += dt;
-      if (elapsed < REFRESH) return;
-      elapsed = 0;
-      setText(depthText, `${Math.round(depth)} m`);
-      setText(waterText, `${Math.round(26 - depth * 0.12)} °C`);
-      draw();
+      if (elapsed >= READ) {
+        elapsed = 0;
+        [from, shown] = [shown, time];
+        wide = depth > CHANGE[wide ? 0 : 1];
+        scale = SCALES[wide ? 1 : 0];
+        setText(depthText, `${Math.round(depth)} m`);
+        setText(waterText, `${Math.round(26 - depth * 0.12)} °C`);
+      }
+      // Fora disso só se volta a desenhar se o ecrã mudou de tamanho.
+      if (sliding || elapsed === 0 || canvas.clientWidth !== drawnWidth) draw(from + (shown - from) * Math.min(1, elapsed / SLIDE));
     },
   };
 }

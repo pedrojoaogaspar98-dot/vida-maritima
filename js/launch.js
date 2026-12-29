@@ -583,6 +583,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       const label = { off: 'SAFA', safa: 'ARREAR REDE', set: 'PEGAR BOIA', purse: 'ALAR JÁ', done: 'ALAR A REDE' }[stage] ?? 'NOVO LANÇO';
       if (action.textContent !== label) action.textContent = label;
       if (stage === 'off') return;
+      if (search.paused) search.sound(stage === 'call' || stage === 'set' || stage === 'purse');
 
       const before = time;
       time += dt;

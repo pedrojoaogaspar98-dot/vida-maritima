@@ -273,18 +273,22 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     get light() { return light; },
     /** Já subiu muito peixe nessa luz. */
     get full() { return full(); },
+    get paused() { return paused; },
     /** A luz pisca, a chamar a arte. */
     get blinking() { return blinking > 0; },
 
     /** Pára a procura durante o lanço. moved: ao voltar, o cardume está noutro sítio; num lanço longe do peixe, fica onde estava. */
     pause(on, moved = true) {
       paused = on;
-      panel.hidden = on;
+      if (!on) panel.hidden = false;
       phone.hangUp();
       dropButton.hidden = true;
       think = 0;
       if (!on && moved) begin();
     },
+
+    /** Durante o lanço a sonda continua a marcar: vê-se se o peixe está dentro ou fora do cerco. */
+    sound(on) { if (panel.hidden === on) panel.hidden = !on; },
 
     /** Fim do cerco: com o peixe preso, a água continua a ferver; sem peixe, acalma. */
     keep(fish) { if (!fish) shoal.calm(); },
@@ -341,11 +345,12 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       if (light) fishing.head(shoal);
       if (paused) {
         if (!shoal.fleeing && !elsewhere) fishing.head(shoal);
-        return;
+        if (panel.hidden) return;
       }
       near = nearest(distance);
       const fish = near.spot ?? shoal;
-      sonar.update(dt, boat.position, { distance: near.distance, top: shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, big: fish.big }, Boolean(light));
+      sonar.update(dt, boat.position, { distance: near.distance, top: shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, big: fish.big, circled: paused }, Boolean(light));
+      if (paused) return;
       if (sonar.marks && near.spot && near.distance < upgrades.reach) {
         turnTo(near.spot);
         near = null;

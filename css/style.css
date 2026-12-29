@@ -187,7 +187,7 @@ button {
 
 /* Deitado há pouca altura: o mini-mapa passa para o lado do botão de ecrã inteiro. */
 @media (orientation: landscape) {
-  :root { --button: min(92px, 25vh); }
+  :root { --button: min(92px, 25vh); --sonar: min(110px, 30vh); }
   #hud { right: calc(70px + min(116px, 34vh) + var(--safe-r)); } /* nunca por baixo do mini-mapa */
   #minimap {
     top: calc(10px + var(--safe-t));
@@ -436,6 +436,10 @@ button {
 #plan p, #deck p { left: 8px; font-size: 11px; }
 #plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
+/* Ao arrear, o plano fica em baixo e a sonda passa para cima, à esquerda, por baixo dos números. */
+.launching #sonar { top: calc(64px + var(--safe-t)); bottom: auto; right: auto; left: calc(10px + var(--safe-l)); width: min(250px, 36vw); height: var(--sonar, 110px); }
+.launching #sonar p { left: 24px; gap: 3px; font-size: min(10px, 1.6vw); white-space: nowrap; }
+.launching #sonar p span { padding: 1px 4px; }
 #btn-launch, #btn-recall, #btn-clear, #btn-cubas, #btn-free {
   position: absolute;
   top: calc(190px + var(--safe-t));
@@ -539,6 +543,12 @@ button {
   /* Na safa, as duas escolhas ficam uma por baixo da outra, para se ver a boia ao meio. */
   #btn-recall { top: calc(162px + var(--safe-t)); }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
+  /* Ao arrear, por baixo da sonda. */
+  body.launching:has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(68px + var(--sonar) + var(--safe-t)); }
+  @media (max-height: 340px) {
+    :root { --sonar: 26vh; }
+    body.launching:has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { height: 42px; }
+  }
   /* Longe da SAFA, que de noite pode aparecer ao mesmo tempo. */
   #btn-cubas, #btn-free { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(116px + var(--safe-t)); }
