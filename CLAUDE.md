@@ -289,7 +289,7 @@
 - **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso.
 - **Meio:** um banco atravessado, de borda a borda, com um pé ao centro, e um segundo banco mais à proa.
 - **Lado direito:** uma tábua larga e comprida encostada à borda, pousada nos dois bancos e no piso da proa.
-- **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor.
+- **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor e as mesmas duas tábuas largas: uma por cima da divisão e outra à frente do corte do motor.
 - Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com as caixas em altura e para os lados, a popa e a proa. 17 caixas cobrem o fundo ao meio, 45 chegam perto do banco, 135 enchem o interior, sempre abaixo da borda.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.

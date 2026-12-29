@@ -51,7 +51,7 @@ const STERN_RAKE = 0.22;
 export const FLOAT_Y = 0.25;
 
 // Corte quadrado no painel de popa, onde o motor encaixa (NOTCH.half: meia-largura).
-const STERN_PLANK = 0.36; // m: as duas tábuas largas da popa da arte, a da divisão e a de diante do motor (fotografia real)
+export const STERN_PLANK = 0.36; // m: as duas tábuas largas da popa, nos dois barcos: a da divisão e a de diante do motor (fotografia real)
 const NOTCH = { half: 0.4, sill: 0.46, front: -4.14 };
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);

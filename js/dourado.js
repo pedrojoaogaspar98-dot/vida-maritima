@@ -4,7 +4,7 @@
 // flutuar, virada para o mar. Segura-o um cabo da popa a um poste. Na alagem é chamado, encosta à arte por
 // bombordo, recebe o peixe e volta para a beira.
 import {
-  BALLAST, FLOAT_Y, FOOTREST, HOLD_Y, MOTOR_MOUNT, STERN_BEARING_Y, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
+  BALLAST, FLOAT_Y, FOOTREST, HOLD_Y, MOTOR_MOUNT, STERN_BEARING_Y, STERN_PLANK, boatMaterials, bowDeckY, buildBallast, buildBowFloor, buildHull, buildOutboard,
   buildStern, closestSection, createFuelHose, createWorkshop, crossPlank, paintHull, widthAt,
 } from './arte.js';
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
@@ -230,8 +230,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   root.scaling.setAll(SCALE);
 
   const shop = createWorkshop(scene);
-  buildHull(shop, mats, { sternWall: STERN_WALL, bowWall: false });
-  buildStern(shop, mats);
+  buildHull(shop, mats, { sternWall: STERN_WALL, sternPlank: STERN_PLANK, bowWall: false });
+  buildStern(shop, mats, { wide: true });
   buildBattens(shop, mats);
   buildWoodwork(shop, mats);
   buildBallast(shop, mats, BALLAST);
