@@ -3,14 +3,14 @@
 
 const BASE = [0.02, 0.06];    // risco de um lanço, antes do que o mestre faz
 const STRETCH = 60;           // m de rede a que esse risco diz respeito
-const POST = 0.2;             // quanto resta do risco com o pano seguro no cunho
+const POST = 0.2;             // quanto resta do risco com o pano seguro no cunho; com a tensão certa e sem guinar, nada
 const JERK = 2.5;             // guinada
 const [TIGHT, LOOSE] = [0.5, 1.8]; // tensão certa junto à borracha, ou não
 const SWERVE = 1.2;           // s de leme até ser guinada
 const JUMP = 2;               // s de leme até o pano saltar do cunho
 const MOVING = 1.5;           // m/s
-// Risco de o monte se atravessar, por cada STRETCH de rede: bem levado, com pressa ou guinada, e com as duas.
-const CROSSED = [0.003, 0.05, 0.1];
+// Risco de o monte se atravessar, por cada STRETCH de rede: bem levado, nenhum; com pressa ou guinada; e com as duas.
+const CROSSED = [0, 0.05, 0.1];
 
 export function createRunout() {
   let base = BASE[0];
@@ -34,7 +34,8 @@ export function createRunout() {
       else if (helm === 0) held = true; // o homem da popa volta a encostá-lo
       slack = knots < low - 0.3 && metres > 0 && speed > 0.5 ? slack + dt : 0;
       const tight = knots >= low - 0.3 && knots <= high + 0.3;
-      const risk = base * (held ? POST : 1) * (helm > SWERVE ? JERK : 1) * (tight ? TIGHT : LOOSE);
+      const clean = held && tight && helm <= SWERVE;
+      const risk = clean ? 0 : base * (held ? POST : 1) * (helm > SWERVE ? JERK : 1) * (tight ? TIGHT : LOOSE);
       const happens = (chance) => Math.random() < (chance * metres) / STRETCH;
       if (happens(risk)) return 'helice';
       return happens(CROSSED[Number(knots > high + 0.3) + Number(helm > SWERVE)]) ? 'monte' : null;

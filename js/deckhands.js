@@ -77,7 +77,7 @@ function createFront() {
     sew: () => [-1, 1].map((side) => ({
       x: side * 0.5, z: 0.1, turn: Math.PI - side * 0.12, lean: 0.3, left: v3(side * 0.5 + 0.17, 1.2, -0.42), right: v3(side * 0.5 - 0.17, 1.2, -0.42),
     })),
-    /** A safar: os dois a puxar o pano encravado para fora. */
+    /** Num empacho: os dois a puxar o pano encravado para fora. */
     clear: (t) => [
       { x: -0.55, z: 0.1, turn: -2.4, lean: 0.35, ...handOver(v3(-1.05, 1.42, -0.42), v3(-0.5, 1.15, -0.3), t * 1.4) },
       { x: 0.3, z: 0.1, turn: -2.8, lean: 0.35, ...handOver(v3(-0.2, 1.05, -0.55), v3(0.4, 1.12, -0.4), t * 1.4 + 0.6) },

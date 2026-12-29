@@ -32,7 +32,7 @@
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
   - **Com uma só:** 2 homens a pagar em vez de 4, também nos 40%. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e poste verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
-- **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só o SAFAR avisa e diz o que fazer.
+- **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
   - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
@@ -73,7 +73,7 @@
   - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
   - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
   - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
-- **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem o SAFAR dos empachos.
+- **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 2 nós, e até 0,8 nos três primeiros lanços. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. Diz-se de manhã, no cartão do dia, donde vem.
@@ -106,15 +106,19 @@
     - **Parado ao pé dela mais de 8 s:** o peixe vai saindo. O contramestre pára a arte ao pé da boia, para não ir para cima da rede.
   - **Saída junto à popa (feita, `js/runout.js`):** a rede sai por bombordo, encostada ao cunho, em pé na borracha, com o homem da popa a segurá-la.
     - **Risco de hélice:** 2 a 6% por cada 60 m de rede. Com o pano no cunho, 0,2 disso; em guinada, 2,5 vezes; entre 4 e 7 nós, metade; frouxa ou depressa de mais, 1,8. Mais de 2 s seguidos de leme fazem o pano saltar do cunho.
-    - **Pano a correr para a hélice:** avisa e dá tempo para SAFAR. Se se forçar, perde-se o lanço e a rede rasga.
+    - **Pano a correr para a hélice:** aparece PANO NA HÉLICE e há 6 s para tocar. Se não se tocar, perde-se o lanço e a rede rasga. Com o pano no cunho, sem guinadas e entre 4 e 7 nós, nunca acontece.
     - **Ordem de saída (feita):** boias, pano em camadas e por fim chumbos e argolas. A rede abre primeiro à superfície e só depois afunda com os chumbos.
-    - **Monte atravessado (feito):** quase nunca numa largada certa; com pressa ou guinada, 5% por cada 60 m de rede; com as duas, 10%. A rede sai aos soluços e o arguleiro acerta só 60% das argolas. Safa-se com SAFAR. Forçar rasga e perde 25% do peixe; depressa, a rede salta o cunho, vai à hélice e perde-se o lanço.
+    - **Monte atravessado (feito):** nunca numa largada certa; com pressa ou guinada, 5% por cada 60 m de rede; com as duas, 10%. A rede sai aos soluços e o arguleiro acerta só 60% das argolas. Resolve-se no botão EMPACHO, com a arte a andar. Não acudir rasga e perde 25% do peixe; depressa, a rede salta o cunho, vai à hélice e perde-se o lanço.
   - **Arguleiro (feito, `js/ringman.js`):** conta as argolas a correr na pistola, a bombordo, com 85 a 99% de acerto: pior com mar, de noite e com pressa; o segundo homem nas argolas corta os enganos para metade. O plano mostra a conta dele, não a verdade. Até 2 argolas de engano não faz mal; cada uma a mais desvia o fecho 8,8 m e atrasa a artinida 10%. O resumo diz o que contou e o que era.
   - **Cubas da rede (feitas, `js/heads.js`):** são as duas cabeças da rede; não confundir com as cubas da luz. Com a boia na mão, o guincho puxa o cabo da safa (esforço ×1) até elas chegarem a bordo, por bombordo. É aí que acaba esse cabo e o guincho passa para a artinida: nunca se salta esta etapa.
     - **Torcidas:** se a boia escapou, há 40% de risco (mais 20% por cada outra vez). Um dos cabos da artinida puxa a 0,6 do outro, e vai saindo peixe até fechar.
   - **Fecho duplo:** primeiro o perímetro, com as cubas a bordo; depois o fundo, a puxar as duas pontas da artinida, que junta as 39 argolas (esforço ×1,25). Só uma fecha torto.
     - **A 95%:** o que falta entra devagar. Pode começar-se logo a alar, em ALAR JÁ, mas ainda sai algum peixe.
-  - **Falhas:** corrente, ponta de caça e empacho na amurada, no cabo, nas argolas e no guincho. Raras no princípio, mais frequentes depois. Sempre com aviso e tempo para SAFAR. No fim, o resumo diz o que correu mal e porquê.
+  - **Empachos (corrigido pelo utilizador, `js/mishaps.js`):** o aviso e o botão dizem só **EMPACHO**, ou **PANO NA HÉLICE** quando é isso. A palavra SAFAR não volta. O resumo do lanço é que explica o que foi.
+    - **Na volta nunca é preciso parar:** um toque no botão e a tripulação resolve em 2 s, com a arte a andar.
+    - **Por azar:** no máximo um por volta (amurada, cabo ou ponta de caça), em cerca de 1 em cada 10, sem piorar com a experiência. Sem acudir em 9 s, foge 10% do peixe; não rasga nem perde o lanço.
+    - **Por erro de manobra:** pano na hélice, monte atravessado e rede enrolada com água a bordo. Sem acudir, pode perder-se o lanço.
+    - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros no princípio, mais frequentes depois.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
   - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo. O peso faz a arte adernar.
@@ -123,7 +127,7 @@
     - **Cansaço:** de 45 para 25, o ritmo cai aos poucos até 0,6 e a fuga sobe até 1% do peixe por segundo. Abaixo de 25 estão exaustos. Avisa-se com factos ("Homens cansados", "Homens exaustos").
     - **Descanso:** parar de alar recupera até 50; entre lanços, até 75; de um dia para o outro, tudo.
     - **Moral:** sobe com 20 caixas ou mais, desce com o saco vazio e com a exaustão, e muda um pouco a pressa a alar. Só se diz no cartão da manhã, se estiver alta ou em baixo.
-  - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Safar: parar de alar e rearrumar em camadas.
+  - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Resolve-se a parar de alar e tocar em EMPACHO, e os homens rearrumam em camadas.
   - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
@@ -155,7 +159,7 @@
     - **Aumenta:** depressa (60 kg por cada nó acima de 4), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
     - **Tripulação:** chega-se sozinha para estibordo, com um instante de atraso; mais gente na rede e nas argolas compensa mais.
     - **Entre 4 e 7 nós não entra água.** Acima de cerca de 5,5° avisa-se; de cerca de 7°, embarca água, que pesa e a faz adernar mais. Abrandando, os homens tiram-na.
-    - **Com meia carga de água:** a rede começa a enrolar-se. Safa-se com SAFAR; forçar perde o lanço. **A arte nunca vira.**
+    - **Com meia carga de água:** a rede começa a enrolar-se. Resolve-se no botão EMPACHO; não acudir perde o lanço. **A arte nunca vira.**
   - **Adernar a alar (feito, `js/tilt.js`):** a rede molhada a entrar (110 kg com mar manso, 183 com mar picado) e o peixe no saco (até 420 kg, que o resto segura-o a água) puxam para bombordo, mais com mais quilos.
     - **Parar de alar endireita-a:** a rede deixa de puxar e os homens chegam-se todos para estibordo; a alar, só compensam 0,4 disso. Parada, nunca entra água.
     - **Alar sem parar com muito peixe:** embarca água. Com meia carga, folgam a rede e foge 15% do peixe; cheia, só se volta a alar com metade da água tirada.
@@ -290,7 +294,7 @@
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
-  - **Acompanha o lanço de pé (feito, `js/master.js`):** a navegar vai sentado e aponta o rumo com o braço. Da safa ao fim da alagem levanta-se, à frente do banco: manda largar, mostra a curva da volta e olha para a rede a sair, aponta a boia, manda puxar com a mão à roda, manda parar com os dois braços num empacho, marca o ritmo da alagem e conta as salabardadas. Senta-se com a rede arrumada.
+  - **Acompanha o lanço de pé (feito, `js/master.js`):** a navegar vai sentado e aponta o rumo com o braço. Da safa ao fim da alagem levanta-se, à frente do banco: manda largar, mostra a curva da volta e olha para a rede a sair, aponta a boia, manda puxar com a mão à roda, manda parar com os dois braços num empacho do fecho ou da alagem, marca o ritmo da alagem e conta as salabardadas. Senta-se com a rede arrumada.
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
@@ -301,7 +305,7 @@
 - **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se todos, menos o guincheiro. **Peso equilibrado (feito, em todos os barcos):** uns nos bancos ou nas divisões e outros nas bordas, dos dois lados.
   - **Rede (6 a 8):** um na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
-  - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, safar um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
+  - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, resolver um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
   - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com as mãos nas alavancas.
   - **Proa e vigia (1 a 2):** o primeiro na ponta da proa; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
@@ -351,7 +355,7 @@
 - `js/reach.js`: altura da rede e peixe que foge por baixo
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
-- `js/mishaps.js`: falhas e empachos: quando acontecem, avisos, como se safam e o que custam
+- `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
 - `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
@@ -388,7 +392,7 @@
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
 - `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
 - `js/hold.js`: botões que se mantêm premidos
-- `js/order.js`: frase curta no ecrã: factos e avisos de SAFAR, nunca ordens
+- `js/order.js`: frase curta no ecrã: factos e avisos de empacho, nunca ordens
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, a do fundo e a caixa delas na lobá
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar

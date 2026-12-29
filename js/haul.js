@@ -52,7 +52,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   const { gear } = boat;
   const fish = createCatch(scene, ocean);
   const work = createHoldButtons(['work-first', 'work-second']);
-  const [buttons, first, second, clearButton, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
+  const [buttons, first, second, clearButton, clearName, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-name', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
   const freeButton = $('btn-free');
   const [netText, bagText, loadText, forceText, netBar, loadBar, forceBar, list] = ['deck-net', 'deck-bag', 'deck-load', 'deck-force', 'deck-net-bar', 'deck-load-bar', 'deck-force-bar', 'deck-list'].map($);
   const chips = TIDY.map(({ name }) => {
@@ -90,8 +90,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
   clearButton.addEventListener('click', () => {
     if (stage !== 'haul') return;
-    if (given.mishaps.canClear(0, work.read()[0])) given.mishaps.clear();
-    else tell('Pára de alar primeiro!', '!', 'bad', 1.5);
+    if (given.mishaps.canClear(work.read()[0])) given.mishaps.clear();
+    else tell('A alar não se resolve', '!', 'bad', 1.5);
   });
   viewButton.addEventListener('click', () => { deck = !deck; });
   dialog.addEventListener('close', () => { if (stage === 'done') finish(); });
@@ -221,12 +221,12 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (fresh && stamina.spent) given.log.push({ text: `Os homens ficaram exaustos a alar${whole > 0 ? ': foi mais devagar e fugiu peixe' : ''}.`, good: false });
     } else stamina.rest(dt);
     mishaps.check('haul', share / BAG, given.hurry);
-    // Pano dobrado: o monte cresce torto até se safar.
+    // Pano dobrado: o monte cresce torto até se resolver.
     crooked += ((mishaps.active ? 1 : 0) - crooked) * (1 - Math.exp(-(mishaps.active ? 1.2 : 2.5) * dt));
     const result = mishaps.update(dt, 0, pulling);
     if (result?.fixed) {
       given.log.push({ text: result.fixed, good: true });
-      tell('Safo! Continua a alar', '✓', 'ok');
+      tell('Resolvido', '✓', 'ok');
     } else if (result) {
       given.log.push({ text: result.failed.text, good: false });
       faults.add(result.failed.broken, result.failed.tears);
@@ -333,9 +333,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   function speak() {
     const { active } = given.mishaps;
     if (stage === 'haul' && active) {
-      if (active.clearing > 0) return order.say('A rearrumar em camadas...', '✓', 'ok');
-      if (!work.read()[0]) return order.say('Agora: toca em SAFAR', '!', 'bad');
-      return order.say(time % 3 < 1.6 ? active.warn : active.fix, '!', 'bad');
+      return active.clearing > 0 ? order.say('A rearrumar em camadas...', '✓', 'ok') : order.say(`${active.name}!`, '!', 'bad');
     }
     if (stage === 'haul' && given.tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
@@ -513,6 +511,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       const { active } = given.mishaps;
       clearButton.hidden = !(stage === 'haul' && active);
       if (active) {
+        clearName.textContent = active.name.toUpperCase();
         clearButton.classList.toggle('calm', !main);
         clearBar.style.transform = `scaleX(${(active.clearing > 0 ? active.clearing : active.left / active.time).toFixed(3)})`;
       }

@@ -78,7 +78,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const pulls = createHoldButtons(['pull-first', 'pull-second']);
   const { shoal } = search;
   const [firstPull, secondPull] = ['pull-first', 'pull-second'].map($);
-  const [action, recall, clearButton, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
+  const [action, recall, clearButton, clearName, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-name', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
   let stage = 'off';    // off, safa (boia na água), recall (a recolhê-la), call, set, purse, done, lost, handed (já na alagem)
   let crew = roster.effects; // o que a tripulação contratada muda
   let count = loadCount();
@@ -127,8 +127,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   });
   clearButton.addEventListener('click', () => {
     if (stage !== 'set' && stage !== 'purse') return;
-    if (mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean))) mishaps.clear();
-    else tell(mishaps.active?.stage === 'set' ? 'Abranda primeiro!' : 'Larga o cabo primeiro!', '!', 'bad', 1.5);
+    if (mishaps.canClear(pulls.read().some(Boolean))) mishaps.clear();
+    else tell('Com o guincho a puxar não se resolve', '!', 'bad', 1.5);
   });
   viewButton.addEventListener('click', () => { above = !above; });
 
@@ -262,7 +262,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const trouble = (stage === 'set' || stage === 'purse') && (mishaps.active || stuck.active);
     const [hands, chief] = trouble ? [
       stuck.byHand ? 'haul' : stuck.trying || mishaps.active?.stage === 'purse' ? 'purse' : mishaps.active?.clearing > 0 ? 'clear' : stage === 'set' ? 'set' : 'ready',
-      stuck.trying ? 'purse' : 'stop',
+      stuck.trying ? 'purse' : stage === 'set' ? 'set' : 'stop', // na volta a arte não pára
     ] : {
       off: [null, null],
       safa: throwing > 0 ? ['throw', 'signal'] : ['ready', 'watch'],
@@ -355,7 +355,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const progress = seine.paid / LENGTH;
     const before = seine.paid;
     const jerky = mishaps.active?.id === 'monte';
-    const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : mishaps.active ? 0.6 : 1;
+    const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : 1;
     seine.pay(speed * dt * flow);
     ringman.update(seine.ringsOut, clamp((speed * 1.944 - 5.5) / 3, 0, 1), jerky);
     const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before, best: BEST });
@@ -589,7 +589,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!result) return;
     if (result.fixed) {
       note(result.fixed, true);
-      tell('Safo! Pode seguir', '✓', 'ok');
+      tell('Resolvido', '✓', 'ok');
       return;
     }
     const { lost, loss = 0, broken, tears = 1, text } = result.failed;
@@ -602,7 +602,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     note(text);
     lose(loss);
     if (winch) winchBroken = true;
-    tell(winch ? 'Guincho avariado: puxa-se à mão' : 'Rebentou! Está a fugir peixe', '!', 'bad', 3);
+    tell(winch ? 'Guincho avariado: puxa-se à mão' : broken ? 'Rebentou! Está a fugir peixe' : 'Está a fugir peixe', '!', 'bad', 3);
   }
 
   function showSummary() {
@@ -639,9 +639,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function speak() {
     const { active } = mishaps;
     if (active && (stage === 'set' || stage === 'purse')) {
-      const forcing = !mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean));
-      if (active.clearing > 0) return order.say('A safar...', '✓', 'ok');
-      return order.say(time % 3 < 1.6 || !forcing ? (forcing ? active.warn : 'Agora: toca em SAFAR') : active.fix, '!', 'bad');
+      return active.clearing > 0 ? order.say('A resolver...', '✓', 'ok') : order.say(`${active.name}!`, '!', 'bad');
     }
     if (stuck.trying) return order.say(stuck.words, '⚓', '');
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
@@ -785,7 +783,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       const jammed = Boolean(active) && (stage === 'set' || stage === 'purse');
       clearButton.hidden = !jammed;
       if (jammed) {
-        clearButton.classList.toggle('calm', mishaps.canClear(Math.abs(boat.speed), pulls.read().some(Boolean)));
+        clearName.textContent = active.name.toUpperCase();
+        clearButton.classList.toggle('calm', mishaps.canClear(pulls.read().some(Boolean)));
         clearBar.style.transform = `scaleX(${(active.clearing > 0 ? active.clearing : active.left / active.time).toFixed(3)})`;
       }
       purse.hidden = stage !== 'purse' || stuck.active;
