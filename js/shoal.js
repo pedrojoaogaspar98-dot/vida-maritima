@@ -12,6 +12,8 @@ const SHY = 0.6;            // parte do cardume, do cimo para baixo, que o susto
 const BELLY = [0.3, 0.85];  // até onde desce o cardume, em parte da fundura do sítio
 const SHALLOWEST = 8;       // m: nunca menos do que isto, nem quando sobe à luz
 const HUGE = [0.9, 24];     // o cardume grande é alto e cerrado, mas a rede quase sempre lhe chega
+const SNUG = [4, 15];       // m, do cimo ao fundo, de um cardume à fundura certa para a rede
+const LOW = 0.55;           // o peixe fundo começa a esta parte da fundura do sítio e vai até quase ao fundo
 const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
 const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
 const COMPACT = [0.6, 0.95]; // quanto anda junto um cardume, de 0 a 1
@@ -32,19 +34,26 @@ export function seabedAt(x, z) {
 
 const between = ([from, to]) => from + (to - from) * Math.random();
 
-/** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito). */
-export function rollFish({ scattered = false, luck = 'normal' } = {}) {
+/** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito).
+ * layer: 'certo', junto e à fundura certa; 'fundo', fundo de mais; vazio, onde calhar. */
+export function rollFish({ scattered = false, luck = 'normal', layer = '' } = {}) {
   const { boxes, big } = weigh({ scattered, luck });
-  const compact = scattered ? between(LOOSE) : big ? COMPACT[1] : between(COMPACT);
+  const compact = scattered ? between(LOOSE) : big || layer === 'certo' ? COMPACT[1] : between(COMPACT);
   const spread = Math.max(RADIUS[0], Math.min(RADIUS[1], 13 + 0.1 * boxes + 12 * (1 - compact)));
-  return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4 };
+  return { scattered, big, boxes, compact, spread, dig: Math.random() ** 1.4, layer };
 }
 
 /** Até que fundura vai o peixe neste sítio, em m. */
-export function bellyAt({ x, z, dig = 0.5, big = false }) {
+export function bellyAt({ x, z, dig = 0.5, big = false, layer = '' }) {
   const sea = seabedAt(x, z);
+  if (layer) return Math.min(sea - 1.5, layer === 'certo' ? SNUG[1] : sea);
   const reach = big ? Math.min(HUGE[1], sea * HUGE[0]) : sea * (BELLY[0] + (BELLY[1] - BELLY[0]) * dig);
   return Math.min(sea - 1.5, Math.max(SHALLOWEST, reach));
+}
+
+/** A que fundura anda o cimo deste peixe, em m. depth: a que andaria perto da superfície. */
+export function topAt({ x, z, layer = '' }, depth) {
+  return layer === 'fundo' ? LOW * seabedAt(x, z) + depth / 2 : layer === 'certo' ? Math.max(SNUG[0], depth) : depth;
 }
 
 /** from: de onde a arte sai. range(): m, de e até, a que está hoje o peixe. */
@@ -83,6 +92,7 @@ export function createShoal(from, range) {
     belly: SHALLOWEST, // m até onde vai
     margin: MARGIN[0], // m que ainda afunda quando a rede o cerca
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
+    layer: '',      // fundura fora do costume: 'certo' ou 'fundo' (ver rollFish)
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
     alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
@@ -90,13 +100,13 @@ export function createShoal(from, range) {
     pickSpot,
     /** O que este peixe é, onde quer que esteja. */
     get traits() {
-      const { scattered, big, boxes, compact, spread, dig } = shoal;
-      return { scattered, big, boxes, compact, spread, dig };
+      const { scattered, big, boxes, compact, spread, dig, layer } = shoal;
+      return { scattered, big, boxes, compact, spread, dig, layer };
     },
-    /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. */
-    spotNear({ x, z }, [from, to], fits) {
+    /** Um sítio ao largo, a esta distância [de, até] deste ponto e aceite por fits; null se não houver. aim: { heading, width }, só para esse lado. */
+    spotNear({ x, z }, [from, to], fits, { heading, width } = { heading: 0, width: Math.PI }) {
       for (let i = 0; i < 40; i++) {
-        const [angle, away] = [Math.random() * 2 * Math.PI, from + Math.random() * (to - from)];
+        const [angle, away] = [heading + (Math.random() * 2 - 1) * width, from + Math.random() * (to - from)];
         const spot = { x: x + Math.sin(angle) * away, z: z + Math.cos(angle) * away };
         if (spot.x < SEA.maxX && spot.z > SEA.minZ && spot.z < SEA.maxZ && fits(spot)) return spot;
       }
@@ -119,8 +129,8 @@ export function createShoal(from, range) {
     },
 
     /** Outro peixe, já parado neste sítio, que vem à superfície: { x, z } e o que ele é (ver traits). */
-    settle({ x, z, scattered, big, boxes, compact, spread, dig }) {
-      Object.assign(shoal, { scattered, big, boxes, compact, spread, dig });
+    settle({ x, z, scattered, big, boxes, compact, spread, dig, layer = '' }) {
+      Object.assign(shoal, { scattered, big, boxes, compact, spread, dig, layer });
       shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       home = { x, z };
       refuge = lured = null;
@@ -190,7 +200,7 @@ export function createShoal(from, range) {
       shoal.x = home.x + wander * Math.sin(time * 0.05);
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
-      shoal.depth = DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow;
+      shoal.depth = topAt(shoal, DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow);
       // Debaixo da luz, sobe todo; assustado, o cimo afunda.
       const belly = bellyAt(shoal);
       shoal.belly = lured ? belly + (Math.min(belly, SHALLOWEST) - belly) * rising : belly;
