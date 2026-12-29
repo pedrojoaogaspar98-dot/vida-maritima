@@ -11,6 +11,8 @@ const FRESH = [0.35, 1];       // parte do intervalo de preço que o fresco paga
 const NOBLE = ['grande', 'caxuxu', 'pescada', 'corvina', 'garoupa']; // o que os empresários procuram
 const RAISE = 1.05;            // quanto sobe a oferta de cada vez que se pede mais
 const REST = 0.9;             // ao quilo, o resto vai a menos do que a última oferta recusada
+const PATIENCE = 2;            // h: por cada tantas de atraso, menos um comprador à espera
+const LEAVING = ['estrangeiro', 'nacional', 'fresco', 'carros']; // por que ordem se vão embora; a seca fica sempre
 const SECOND_BUYER = 0.9;      // o segundo comprador já sabe que o primeiro se foi embora
 
 /**
@@ -57,10 +59,12 @@ function createHaggle({ price: [low, high] }, demand) {
   return haggle;
 }
 
-/** O dia de mercado: abre quando o dourado chega à beira com peixe. */
-export function openMarket() {
+/** O dia de mercado: abre quando o dourado chega à beira com peixe. late: horas depois da hora a que se costuma voltar. */
+export function openMarket(late = 0) {
   const demand = Object.fromEntries(SPECIES.map(({ id }) => [id, Math.random()]));
-  const buyers = BUYERS.filter(({ comes = 1 }) => Math.random() < comes).map((buyer) => ({
+  const came = BUYERS.filter(({ comes = 1 }) => Math.random() < comes);
+  const gone = LEAVING.filter((id) => came.some((buyer) => buyer.id === id)).slice(0, Math.floor(late / PATIENCE));
+  const buyers = came.filter(({ id }) => !gone.includes(id)).map((buyer) => ({
     ...buyer, left: between(buyer.takes), cut: buyer.less ? round(between(buyer.less), 100) : 0,
   }));
   const haggles = Object.fromEntries(SPECIES.filter(({ perKg }) => perKg).map((species) => [species.id, createHaggle(species, demand[species.id])]));
@@ -75,6 +79,8 @@ export function openMarket() {
 
   return {
     buyers,
+    /** Quantos já se tinham ido embora. */
+    gone: gone.length,
     haggles,
     /** 0: fraca, 1: normal, 2: boa. */
     demandOf: (id) => Math.min(2, Math.floor(demand[id] * 3)),

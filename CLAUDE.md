@@ -69,7 +69,10 @@
   - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 min 40 s das 6 às 18 (o dia inteiro, 20 minutos) e 2 min 30 s das 18 às 6 (a noite inteira, 30 minutos), porque a noite é o tempo principal de pesca. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
-  - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar.
+  - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
+    - **Voltar mais cedo:** sem castigo.
+    - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
+    - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral. O cartão da manhã diz o que se perdeu.
   - **Por fazer, só com pedido (lote 3):** vender de noite, com luzes na praia, descansar e voltar ao mar no mesmo dia.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão da manhã, como facto. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).

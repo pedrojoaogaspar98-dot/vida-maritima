@@ -14,6 +14,8 @@ const SLUGGISH = 0.6;     // rapidez a alar, exaustos
 const LATE_LEAK = 0.01;   // parte do peixe que foge por segundo, exaustos
 const STEADY = 60;        // moral normal, para onde ela volta de um dia para o outro
 const GOOD = 20;          // caixas de um bom lanço
+const LATE = { mood: 3, breath: 5, least: 30 }; // por cada hora no mar depois da do costume: moral que desce e força que já não se recupera, até um mínimo
+const NO_REST = { force: 60, mood: -10 }; // semana que começa sem ter havido folga
 const MOOD = { good: 8, empty: -8, spent: -10 };
 
 const clamp = (n) => Math.max(0, Math.min(100, n));
@@ -26,10 +28,14 @@ export function createStamina(men, saved) {
   let force = safeNumber(saved?.force, 0, 100, 100);
   let morale = safeNumber(saved?.morale, 0, 100, STEADY);
   let toll = 0;       // resistência que gasta alar a rede toda
+  let over = safeNumber(saved?.over, 0, 1000, 0); // horas a mais, hoje, já sentidas
   let spent = false;  // já ficaram exaustos neste lanço
   /** Cansaço: 0 até WEARY, 1 exaustos. */
   const fatigue = () => Math.max(0, Math.min(1, (WEARY - force) / (WEARY - TIRED)));
-  const recover = (dt, [rate, limit]) => { if (force < limit) force = Math.min(limit, force + rate * dt); };
+  const recover = (dt, [rate, most]) => {
+    const limit = Math.min(most, Math.max(LATE.least, BREATHER[1] - LATE.breath * over));
+    if (force < limit) force = Math.min(limit, force + rate * dt);
+  };
   return {
     get force() { return force; },
     get morale() { return morale; },
@@ -37,7 +43,7 @@ export function createStamina(men, saved) {
     get weary() { return force < WEARY; },
     /** Ficaram exaustos neste lanço. */
     get spent() { return spent; },
-    get state() { return { force: Math.round(force), morale: Math.round(morale) }; },
+    get state() { return { force: Math.round(force), morale: Math.round(morale * 100) / 100, over: Math.round(over * 100) / 100 }; },
     get mood() { return morale >= 75 ? 'alta' : morale >= 45 ? 'boa' : 'em baixo'; },
     /** Rapidez a alar, comparada com a normal. */
     get pace() { return (0.82 + 0.003 * morale) * (1 - (1 - SLUGGISH) * fatigue()); },
@@ -64,9 +70,18 @@ export function createStamina(men, saved) {
       if (boxes >= GOOD) morale = clamp(morale + MOOD.good);
       else if (!boxes) morale = clamp(morale + MOOD.empty);
     },
-    nextDay() {
-      force = 100;
+    /** hours: há quantas horas passou a de voltar. */
+    overtime(hours) {
+      if (hours <= over) return;
+      morale = clamp(morale - LATE.mood * (hours - over));
+      over = hours;
+    },
+    /** restless: passaram a folga no mar. */
+    nextDay(restless) {
+      over = 0;
+      force = restless ? NO_REST.force : 100;
       morale += (STEADY - morale) * 0.3;
+      if (restless) morale = clamp(morale + NO_REST.mood);
     },
   };
 }

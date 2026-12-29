@@ -46,7 +46,7 @@ export function createClock(night, saved) {
   const known = AREAS[saved?.area] !== undefined;
   let area = known ? saved.area : OPEN;
   let rolled = known && saved.rolled === true; // já se sabe onde está hoje o peixe
-  let hour = safeNumber(saved?.hour, 0, 48, HALFWAY[kind()]);
+  let hour = safeNumber(saved?.hour, 0, 1000, HALFWAY[kind()]);
   let sea = safeNumber(saved?.sea, 0, 1, Math.random()); // de onde saem o vento e as correntes do dia (current.js)
   let fortune = safeNumber(saved?.fortune, 0, 1, 0.5); // de onde sai a sorte do dia
   let lean = safeNumber(saved?.lean, 0, 1, Math.random()); // de onde sai como hoje se encontra o peixe
@@ -70,6 +70,8 @@ export function createClock(night, saved) {
     get home() { return HOME[kind()]; },
     /** Já passa da hora a que se costuma voltar. */
     get late() { return hour >= HOME[kind()]; },
+    /** Horas no mar para lá dessa. */
+    get extra() { return Math.max(0, hour - HOME[kind()]); },
     get state() { return { area, rolled, hour: Math.round(hour * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune, lean }; },
     /** De manhã sabe-se onde está a morrer o peixe e que vento faz; são os mesmos o dia todo. */
     morning() {

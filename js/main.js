@@ -348,7 +348,7 @@ async function start() {
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
     embark: (then) => embark.start(then),
-    carry: (load, then) => store.start({ load, all: !load || calendar.monday, night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
+    carry: (load, then) => store.start({ load, all: !load || calendar.opening, night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       mooring.moor();
@@ -373,6 +373,7 @@ async function start() {
     dourado,
     yard: () => (yard ??= createYard(scene, beach.douradoSpot, beach.groundAt)),
     canSell: () => (free() || haul.laden) && !week.open && !repair.open && !netway.open,
+    late: () => clock.extra,
     onSold: (sales, left) => accounts.settle(sales, left, haul.laden ? haul.bag : 0),
   });
 
@@ -384,7 +385,7 @@ async function start() {
       dourado.board();
       tow.gather();
     }
-    if (stage === 'sea' || (stage === 'morning' && !calendar.monday)) search.start(); // a arte já está preparada
+    if (stage === 'sea' || (stage === 'morning' && !calendar.opening)) search.start(); // a arte já está preparada
     whenMenuCloses(() => {
       if (stage === 'prep') prepare();
       else if (stage === 'morning') week.morning();
@@ -482,6 +483,7 @@ async function start() {
       const { x, z } = mooring.mapMarker;
       const hours = clock.update(dt, Math.hypot(boat.position.x - x, boat.position.z - z));
       ledger.burn(boat.spend(hours * TRAVEL_FUEL));
+      stamina.overtime(clock.extra);
       const soon = clock.hour > clock.home - 1 && !clock.late;
       if (soon && !warned) hud.showMessage(`Falta uma hora para as ${clock.home % 24}`, true);
       warned = soon;

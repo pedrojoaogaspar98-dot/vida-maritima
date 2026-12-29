@@ -17,8 +17,8 @@ const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
 const ARRIVE = 1.6; // s a ver a beira antes de o gerente abrir as contas
 
-/** yard: a gente e as caixas na areia. canSell: a arte está livre? onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
-export function createSale({ hold, dourado, yard, canSell, onSold }) {
+/** yard: a gente e as caixas na areia. canSell: a arte está livre? late(): horas de atraso, que os compradores não esperam. onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
+export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
   const dialog = $('sale');
   const skip = $('btn-skip');
   const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
@@ -168,7 +168,8 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
   function start() {
     go('dealing');
     const best = SPECIES.filter(({ id }) => hold.boxes[id] > 0).sort((a, b) => market.demandOf(b.id) - market.demandOf(a.id))[0];
-    say(market.demandOf(best.id) === 2 ? `Gerente: hoje há boa procura de ${best.name.toLowerCase()}.` : 'Gerente: hoje há pouca procura, mas vende-se.');
+    if (market.gone) say(`Gerente: já é tarde, ${market.gone === 1 ? 'um comprador foi-se' : `${market.gone} compradores foram-se`} embora.`);
+    else say(market.demandOf(best.id) === 2 ? `Gerente: hoje há boa procura de ${best.name.toLowerCase()}.` : 'Gerente: hoje há pouca procura, mas vende-se.');
     refresh();
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -189,7 +190,7 @@ export function createSale({ hold, dourado, yard, canSell, onSold }) {
       if (arrived && !landed) market = null;
       landed = arrived;
       const ready = stage === 'closed' && arrived && hold.fish > 0 && canSell();
-      if (ready) market ??= openMarket();
+      if (ready) market ??= openMarket(late());
       if (button.hidden === ready) button.hidden = !ready;
       if (ready && button.dataset.boxes !== String(hold.fish)) {
         button.dataset.boxes = hold.fish;

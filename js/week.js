@@ -17,7 +17,7 @@ const $ = (id) => document.getElementById(id);
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * bases: a praia da base e a mudança para outra.
- * onSail(prepare): começa a faina; prepare: segunda-feira, com a arte por preparar.
+ * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
 export function createWeek({ calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
@@ -54,7 +54,10 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
       lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
     }
     if (stamina.mood !== 'boa') lines.push(`Moral dos homens: ${stamina.mood}.`);
-    if (calendar.monday) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Domingo é folga.');
+    const { away } = calendar;
+    if (away.missed.length) lines.unshift(`Dias perdidos no mar: ${away.missed.join(', ').toLowerCase()}.`);
+    if (away.restless) lines.unshift('A faina entrou pelo domingo: os homens não tiveram folga e estão cansados.');
+    else if (calendar.opening) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Domingo é folga.');
     if (calendar.late) lines.unshift('A faina acabou já hoje: os homens descansam até à tarde.');
     if (calendar.friday) lines.unshift('Última noite da semana: acaba no sábado de manhã e segue-se a folga.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Esta noite já é folga, e domingo também.');
@@ -92,7 +95,7 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
   function sail() {
     const leave = () => {
       open = false;
-      onSail(calendar.monday);
+      onSail(calendar.opening);
     };
     carry(true, () => embark(leave));
   }
@@ -121,9 +124,10 @@ export function createWeek({ calendar, bases, moon, ledger, clock, roster, stami
     const sleep = () => {
       ledger.closeDay();
       clock.endDay();
+      stamina.overtime(clock.extra);
       calendar.next(clock.hour);
       back = roster.nextDay();
-      stamina.nextDay();
+      stamina.nextDay(calendar.away.restless);
       onMoor();
       morning();
     };
