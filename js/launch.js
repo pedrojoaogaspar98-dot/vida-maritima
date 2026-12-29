@@ -3,6 +3,7 @@
 import { CABLE, CLEAN, OPEN, closingError, lossAt } from './closing.js';
 import { currentAt, driftOf, windOf } from './current.js';
 import { rollLance, sayBoxes } from './fish.js';
+import { snagRisk } from './ground.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
@@ -30,6 +31,9 @@ const STRONGEST = 1.03;        // m/s da corrente mais forte, 2 nós
 const NEARLY = 0.95;           // fundo quase fechado: já se pode alar, mas sai peixe
 const LAST_PULL = 0.15;        // rapidez do que falta daí em diante, com as argolas todas ao bordo
 const EARLY_LEAK = 1.5;        // parte do peixe que sai por cada parte do fundo que ficou aberta
+const SNAG_AT = 0.12;          // parte da artinida que já entrou quando se dá pela rede engatada
+const UNSNAG_LEAK = 0.08;      // parte do peixe que sai enquanto se solta
+const ROCK_TEAR = 0.35;        // risco de a pedra rasgar o pano, mesmo safando
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const KEY = 'vida-maritima-lancos';
 
@@ -80,6 +84,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let leaked = 0;
   let towed = 0;
   let starboard = 0;    // s a pedir curva para estibordo
+  let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { rock }
+  let onRock = false;   // foi pedra que a prendeu
   let winchBroken = false;
   let caught = 0;
   let log = [];
@@ -133,7 +139,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     time = lap = hurry = deform = uneven = leaked = towed = starboard = caught = 0;
     kept = 1;
     holds = faults.netHolds;
-    winchBroken = above = aimed = false;
+    winchBroken = above = aimed = onRock = false;
+    snag = null;
     pickup.reset();
     enclosed = [];
     log = [];
@@ -346,6 +353,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function reelHeads(dt, pulling) {
     boat.winchOn = pulling;
     if (heads.update(dt, pulling ? 1 : 0)) {
+      // Os chumbos estão no sítio: é agora que se decide se a rede ficou presa no fundo.
+      const { risk, rock } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry });
+      snag = Math.random() < risk ? { rock } : null;
       if (heads.twisted) {
         note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
         tell('Cubas a bordo, torcidas!', '!', 'bad');
@@ -384,6 +394,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         seine.pulls[i] = Math.min(1, seine.pulls[i] + speed * heads.ease(i) * (ahead > crew.uneven ? 0.1 : seine.pulls[i] >= NEARLY ? LAST_PULL : 1));
         if (ahead > crew.uneven && seine.pulls[i] < 1) uneven += dt;
       });
+    }
+    if (snag && a + b > 2 * SNAG_AT && !mishaps.active) {
+      onRock = snag.rock;
+      snag = null;
+      mishaps.strike('engate');
     }
     mishaps.check('purse', (a + b) / 2, hurry);
     if (heads.twisted) lose(dt * TWIST_LEAK);
@@ -430,12 +445,19 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!result) return;
     if (result.fixed) {
       note(result.fixed, true);
+      if (result.id === 'engate') {
+        lose(UNSNAG_LEAK);
+        if (onRock && Math.random() < ROCK_TEAR) {
+          faults.add('net');
+          note('A pedra ainda rasgou o pano.');
+        }
+      }
       tell('Safo! Pode seguir', '✓', 'ok');
       return;
     }
-    const { lost, loss = 0, broken, text } = result.failed;
+    const { lost, loss = 0, broken, tears = 1, text } = result.failed;
     const winch = broken === 'winch';
-    faults.add(broken);
+    for (let i = 0; i < tears; i++) faults.add(broken);
     if (lost) {
       fail(text);
       return;

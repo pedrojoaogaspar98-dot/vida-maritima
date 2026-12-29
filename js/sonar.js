@@ -1,5 +1,6 @@
 // Sonda: fundura, temperatura da água, fundo do mar e ecos de peixe a passar da direita para a esquerda.
 // Não diz nada por palavras: só mostra o sinal, mais forte ou mais fraco. Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
+import { MIXED, ROCK, groundAt } from './ground.js';
 import { seabedAt } from './shoal.js';
 
 const SPAN = 13;        // s que cabem no ecrã da sonda
@@ -8,6 +9,14 @@ const SCALES = [30, 60]; // m no fundo do ecrã, conforme a fundura
 const CHANGE = [25, 28]; // m a que muda para a escala menor e para a maior
 const MARGIN = 24;      // px para a escala
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
+// Como se vê cada fundo, do lodo à pedra: aspereza em m, traço e cor. A pedra devolve um segundo eco, mais abaixo.
+const FLOORS = [
+  { rough: 0.15, thick: 1.5, color: '#b9853a' },
+  { rough: 0.35, thick: 3, color: '#ffc43a' },
+  { rough: 0.9, thick: 4, color: '#ff9a3a' },
+  { rough: 1.8, thick: 5.5, color: '#ff5a2e' },
+];
+const SECOND = 1.22;    // fundura do segundo eco, comparada com a do primeiro
 const FADE = 8;         // s sem eco até deixar de marcar
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +33,7 @@ export function createSonar(upgrades) {
   const canvas = $('sonar-screen');
   const ctx = canvas.getContext('2d');
   const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
-  const floor = [];    // { time, depth }
+  const floor = [];    // { time, depth, kind }
   const echoes = [];   // { time, depth, size, thick, color }
   let time = 0;
   let elapsed = 0;
@@ -38,12 +47,13 @@ export function createSonar(upgrades) {
   function record(dt, position, fish, passing) {
     time += dt;
     const depth = seabedAt(position.x, position.z);
-    if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9) }); // a sonda já vinha ligada
+    const kind = groundAt(position.x, position.z);
+    if (!floor.length) for (let t = SPAN; t > 0; t -= 0.1) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin(t * 9), kind }); // a sonda já vinha ligada
     wide = depth > CHANGE[wide ? 0 : 1];
     scale += (SCALES[wide ? 1 : 0] - scale) * (1 - Math.exp(-3 * dt));
     if (time - floor[floor.length - 1].time > 0.09) {
-      const rough = 0.25 * Math.sin(time * 9) + 0.2 * Math.sin(time * 23);
-      floor.push({ time, depth: depth + rough });
+      const rough = FLOORS[kind].rough * (0.55 * Math.sin(time * 9) + 0.45 * Math.sin(time * 23));
+      floor.push({ time, depth: depth + rough, kind });
     }
     const strength = echoAt(fish.distance, upgrades.reach);
     certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
@@ -128,9 +138,6 @@ export function createSonar(upgrades) {
       ctx.beginPath();
       floor.forEach(({ time: at, depth }, i) => (i ? ctx.lineTo(toX(at), toY(depth)) : ctx.moveTo(toX(at), toY(depth))));
       ctx.lineTo(width, toY(floor[floor.length - 1].depth));
-      ctx.strokeStyle = '#ffc43a';
-      ctx.lineWidth = 3;
-      ctx.stroke();
       ctx.lineTo(width, height);
       ctx.lineTo(toX(floor[0].time), height);
       ctx.closePath();
@@ -139,8 +146,31 @@ export function createSonar(upgrades) {
       sand.addColorStop(1, '#3a1c08');
       ctx.fillStyle = sand;
       ctx.fill();
+      drawFloor(toX, toY);
     }
     ctx.restore();
+  }
+
+  /** O fundo, com o traço de cada dureza; em pedra e misto, o segundo eco. */
+  function drawFloor(toX, toY) {
+    for (let i = 1; i < floor.length; i++) {
+      const [a, b] = [floor[i - 1], floor[i]];
+      const { thick, color } = FLOORS[b.kind];
+      const line = (down) => {
+        ctx.beginPath();
+        ctx.moveTo(toX(a.time), toY(a.depth * down));
+        ctx.lineTo(toX(b.time), toY(b.depth * down));
+        ctx.stroke();
+      };
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      line(1);
+      if (b.kind < MIXED) continue;
+      ctx.globalAlpha = b.kind === ROCK ? 0.75 : 0.35;
+      ctx.lineWidth = thick * 0.6;
+      line(SECOND);
+      ctx.globalAlpha = 1;
+    }
   }
 
   return {

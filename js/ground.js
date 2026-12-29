@@ -1,0 +1,47 @@
+// De que é feito o fundo do mar e o risco de a rede lá engatar. Areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo.
+// O fundo é sempre o mesmo: quem o conhece sabe onde não deve arrear. Lê-se na sonda.
+import { NET_HEIGHT } from './reach.js';
+import { seabedAt } from './shoal.js';
+
+export const [MUD, SAND, MIXED, ROCK] = [0, 1, 2, 3];
+const BEACH = -215;   // x: daqui para a praia é só areia
+const MUDDY = 42;     // m de fundura: daqui para baixo, sem pedra, é lodo
+const PATCH = 0.62;    // de -1 a 1: quanto mais baixo, mais pedra
+const EDGE = 0.13;    // largura da faixa de areia com pedra à volta de cada mancha
+
+// Risco por cerco: m dos chumbos ao fundo (até este valor) e, para lodo ou areia, misto e pedra, de quanto a quanto.
+const RISKS = [
+  [0, [0.1, 0.2], [0.45, 0.65], [0.75, 0.95]],
+  [2, [0.05, 0.1], [0.2, 0.35], [0.4, 0.6]],
+  [4, [0.03, 0.06], [0.08, 0.15], [0.15, 0.25]],
+  [Infinity, [0.01, 0.03], [0.02, 0.05], [0.03, 0.08]],
+];
+const CLEAR = 12;     // m acima do fundo: já não há risco nenhum
+const WORST = 0.25;   // parte da rede que conta: a que está em pior sítio
+const TORN = 1.5;     // vezes, com a rede já rasgada
+const HASTE = 1;      // vezes a mais, largada com toda a pressa
+
+/** Dureza do fundo neste sítio: MUD, SAND, MIXED ou ROCK. */
+export function groundAt(x, z) {
+  if (x < BEACH) {
+    const bumps = (Math.sin(x / 31 + 1.7 * Math.sin(z / 83)) + Math.sin(z / 36 + 1.3 * Math.sin(x / 64 + 2))) / 2;
+    if (bumps > PATCH + EDGE) return ROCK;
+    if (bumps > PATCH) return MIXED;
+  }
+  return seabedAt(x, z) > MUDDY ? MUD : SAND;
+}
+
+function riskAt({ x, z }) {
+  const above = seabedAt(x, z) - NET_HEIGHT;
+  if (above > CLEAR) return [0, 0];
+  const [, soft, mixed, rock] = RISKS.find(([to]) => above <= to);
+  return [soft, soft, mixed, rock][groundAt(x, z)];
+}
+
+/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1. Devolve { risk, rock }: rock, se é pedra que a prende. */
+export function snagRisk(points, { torn, hurry }) {
+  const worst = points.map((point) => ({ point, risk: riskAt(point) })).sort((a, b) => b.risk[1] - a.risk[1]).slice(0, Math.ceil(points.length * WORST));
+  const [low, high] = [0, 1].map((i) => worst.reduce((sum, { risk }) => sum + risk[i], 0) / Math.max(1, worst.length));
+  const risk = (low + (high - low) * Math.random()) * (torn ? TORN : 1) * (1 + HASTE * hurry);
+  return { risk: Math.min(0.95, risk), rock: worst.length > 0 && groundAt(worst[0].point.x, worst[0].point.z) >= MIXED };
+}

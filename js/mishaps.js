@@ -6,7 +6,7 @@ const CLEARING = 1.6;    // s a safar
 /**
  * Sem at, não acontece sozinha: provoca-se com strike(). quick: há menos tempo para safar.
  * stage: 'set' (largada), 'purse' (fecho) ou 'haul' (alagem). at: altura do lanço em que pode acontecer (0 a 1).
- * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js).
+ * fail(speed): o que acontece a quem força. loss: parte do peixe; lost: perde-se o cerco; broken: o que fica por consertar (ver faults.js); tears: quantos rasgões.
  */
 const KINDS = [
   {
@@ -36,6 +36,12 @@ const KINDS = [
     warn: 'Pano a correr para a hélice!', fix: 'Abranda e toca em SAFAR',
     good: 'O pano fugia para a hélice: abrandaste e voltou a encostar-se ao poste.',
     fail: () => ({ lost: true, broken: 'net', text: 'O pano enrolou-se na hélice: o motor parou e perdeu-se o cerco.' }),
+  },
+  {
+    id: 'engate', stage: 'purse',
+    warn: 'Rede engatada no fundo!', fix: 'Pára de puxar e toca em SAFAR',
+    good: 'Rede engatada no fundo: paraste a artinida, aliviaste e ela soltou-se.',
+    fail: () => ({ lost: true, broken: 'net', tears: 2, text: 'Forçaste a artinida com a rede engatada no fundo: rasgão grande e cerco perdido.' }),
   },
   {
     id: 'argolas', stage: 'purse', at: 0.3,
@@ -102,7 +108,7 @@ export function createMishaps() {
 
     clear() { if (active && !active.clearing) active.clearing = 0.001; },
 
-    /** Devolve { fixed: texto } ou { failed: {...} } quando a falha se resolve. */
+    /** Devolve { fixed: texto, id } ou { failed: {...} } quando a falha se resolve. */
     update(dt, speed, pulling) {
       if (!active) return null;
       const calm = this.canClear(speed, pulling);
@@ -111,9 +117,9 @@ export function createMishaps() {
         else {
           active.clearing += dt / CLEARING;
           if (active.clearing >= 1) {
-            const { good } = active;
+            const { good, id } = active;
             active = null;
-            return { fixed: good };
+            return { fixed: good, id };
           }
         }
       }
