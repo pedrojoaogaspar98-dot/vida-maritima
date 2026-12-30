@@ -3,6 +3,8 @@
 
 /** Nós a que se viaja: a arte, com as cubas atrás, e o dourado sozinho com o peixe. */
 export const KNOTS = { arte: 6.5, dourado: 17 };
+/** O mesmo da arte, com o jogador a carregar em ACELERAR e em TRAVAR. */
+export const PUSHED = { fast: 9, astern: -4 };
 export const MILE = 1852;                      // m
 /** A noite, em horas: 29 são as 5 da manhã seguinte. */
 export const NIGHT = { from: 19, to: 29 };
