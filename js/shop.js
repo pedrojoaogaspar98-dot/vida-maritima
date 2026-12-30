@@ -3,6 +3,7 @@ import { UPGRADES } from './upgrades.js';
 import { PARTS, NEW_NET, sayParts } from './parts.js';
 import { BIG_PRICE, CAN_PRICE, MOST_CANS } from './tanks.js';
 import { HULLS } from './hulls.js';
+import { BOATS, sayDays } from './shipyard.js';
 import { TEARS } from './faults.js';
 import { formatNumber } from './hud.js';
 
@@ -16,7 +17,7 @@ const element = (tag, className, text = '') => {
 const COUNTERS = ['net', 'engine', 'winch', 'lights', 'wood'];
 
 /** onBuy: mudou o material. onTanks: mudaram os bidões. */
-export function createShop({ upgrades, parts, faults, ledger, tanks, engine, winch, hulls, onBuy, onTanks }) {
+export function createShop({ upgrades, parts, faults, ledger, tanks, engine, winch, hulls, shipyard, onBuy, onTanks }) {
   const [dialog, list, money, note] = ['shop', 'shop-list', 'shop-money', 'shop-note'].map($);
   let sure = null; // à espera do segundo toque
   const rows = [];
@@ -120,12 +121,21 @@ export function createShop({ upgrades, parts, faults, ledger, tanks, engine, win
       const offer = hulls.offer(hull, ledger.cash);
       const count = `${hulls.left(id)}%`;
       if (!offer) return { text: '✓ Bom', off: true, owned: true, count, says: 'Casco em bom estado' };
-      const slower = `${percent(1 - hulls.pace(id))} menos`;
+      const slower = `${percent(hulls.drag(id))} menos`;
       const says = `Casco estragado: ${id === 'cubas' ? `a ginga anda ${slower}` : `anda ${slower} e gasta mais ${percent(hulls.thirst(id) - 1)}`}`;
       if (sure === id && offer.points) return { text: 'CONSERTAR?', count, says };
       const price = cost(offer.price);
       return { ...price, ...(offer.points && !offer.whole ? { small: `fica a ${hulls.left(id) + offer.points}%` } : {}), count, says };
     }, twice(id, () => hulls.mend(hull, ledger)));
+  }
+  for (const boat of BOATS) {
+    const id = `new-${boat.id}`;
+    addRow('wood', { ...boat, wide: true }, () => {
+      if (hulls.isNew(boat.id)) return { text: '✓ Já há', off: true, owned: true, says: boat.says };
+      const left = shipyard.left(boat.id);
+      if (left) return { text: 'Em obra', small: `faltam ${sayDays(left)}`.replace('faltam 1 ', 'falta 1 '), off: true, owned: true };
+      return { ...(sure === id ? { text: 'CONSTRUIR?' } : cost(boat.price)), says: `${boat.says}. Demora ${sayDays(boat.days)}` };
+    }, twice(id, () => shipyard.order(boat, ledger)));
   }
   for (const upgrade of UPGRADES.filter(({ counter }) => counter)) {
     const { id, price } = upgrade;

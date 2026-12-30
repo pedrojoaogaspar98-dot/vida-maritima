@@ -21,10 +21,11 @@ const $ = (id) => document.getElementById(id);
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * player: o dinheiro do mestre.
  * machines: o motor da arte, o guincho e os cascos, com o que está gasto.
+ * shipyard: os barcos em obra, que chegam de manhã.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ player, machines, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ player, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -60,7 +61,8 @@ export function createWeek({ player, machines, calendar, bases, moon, ledger, cl
       ledger.ownerPays(RENT);
       lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
     }
-    lines.push(...machines.map(({ news }) => news).filter(Boolean));
+    const boats = shipyard.morning();
+    lines.push(...[boats.coming, ...machines.map(({ news }) => news)].filter(Boolean));
     if (stamina.mood !== 'boa') lines.push(`Moral dos homens: ${stamina.mood}.`);
     const { away } = calendar;
     if (away.missed.length) lines.unshift(`Dias perdidos no mar: ${away.missed.join(', ').toLowerCase()}.`);
@@ -72,6 +74,7 @@ export function createWeek({ player, machines, calendar, bases, moon, ledger, cl
     const wind = windOf(clock.sea);
     lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
     if (anchorage.news) lines.unshift(anchorage.news);
+    if (boats.arrived) lines.unshift(boats.arrived);
     if (waited) lines.unshift(`${waited === 1 ? 'Passou 1 dia' : `Passaram ${waited} dias`}: o dono pagou e a rede está consertada.`);
     lines.push(sayGoal(player.money));
     return lines;

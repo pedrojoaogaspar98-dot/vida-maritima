@@ -52,6 +52,7 @@ import { createEngine } from './engine.js';
 import { AGROUND, createHulls } from './hulls.js';
 import { createWinchParts } from './winchparts.js';
 import { CAN, createTanks } from './tanks.js';
+import { createShipyard } from './shipyard.js';
 import { createUpgrades } from './upgrades.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
@@ -255,6 +256,7 @@ async function start() {
     Object.assign(dourado.hull, { pace: hulls.pace('dourado'), thirst: hulls.thirst('dourado') });
     boat.winch.lag = winchParts.share('crank');
   };
+  const shipyard = createShipyard({ hulls, today: () => calendar.date, onArrive: tune, saved: saved?.shipyard });
   const crewUp = () => {
     boat.response = roster.effects.response;
     tune();
@@ -382,7 +384,7 @@ async function start() {
     sailed = false;
     boat.fill(); // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts, hulls], moon, bases,
+  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts, hulls], shipyard, moon, bases,
     calendar,
     ledger,
     clock,
@@ -409,7 +411,7 @@ async function start() {
     },
   });
   if (week) createShop({
-    upgrades, parts, faults, ledger, tanks, engine: engineParts, winch: winchParts, hulls, onBuy: crewUp,
+    upgrades, parts, faults, ledger, tanks, engine: engineParts, winch: winchParts, hulls, shipyard, onBuy: crewUp,
     onTanks() {
       boat.fitOut(tanks);
       boat.fill();
@@ -453,7 +455,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
