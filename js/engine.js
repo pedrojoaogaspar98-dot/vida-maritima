@@ -7,7 +7,7 @@ const PARTS = [
   { id: 'line', icon: '➰', name: 'Mangueira', price: 5000, lasts: 18, thirst: 0.05 },
   { id: 'gaskets', icon: '⭕', name: 'Juntas', price: 6000, lasts: 24, thirst: 0.05 },
   { id: 'seals', icon: '🔘', name: 'Retentores', price: 6000, lasts: 24, force: 0.03 },
-  { id: 'coil', icon: '🔌', name: 'Bobine e CDI', short: 'bobine', price: 15000, lasts: 30, thirst: 0.08 },
+  { id: 'coil', icon: '🔌', name: 'Bobine e CDI', price: 15000, lasts: 30, thirst: 0.08 },
   { id: 'carburettor', icon: '💨', name: 'Carburador', price: 18000, lasts: 30, thirst: 0.1 },
   { id: 'propeller', icon: '🌀', name: 'Hélice', price: 20000, lasts: 20, force: 0.06 },
   { id: 'shafts', icon: '🔩', name: 'Eixos', price: 25000, lasts: 40, force: 0.05 },
@@ -16,4 +16,4 @@ const PARTS = [
 ];
 const NEW_ENGINE = 200000; // Kz: traz as peças todas novas
 
-export const createEngine = (saved) => createWear({ name: 'Motor', parts: PARTS, price: NEW_ENGINE }, saved);
+export const createEngine = (saved) => createWear({ parts: PARTS, price: NEW_ENGINE }, saved);

@@ -1,11 +1,11 @@
 // Os cascos dos barcos: o que os estraga, o que isso lhes tira e o conserto na carpintaria. Estragados, andam menos; nunca metem água nem se perdem.
 import { safeNumber } from './save.js';
 
-// wear: pontos que cada saída ao mar tira, de 100. rate: Kz por ponto consertado. news: como se diz na notícia da manhã.
+// wear: pontos que cada saída ao mar tira, de 100. rate: Kz por ponto consertado.
 export const HULLS = [
-  { id: 'arte', icon: '🛥️', name: 'A arte', news: 'arte', wear: 1, rate: 1000 },
-  { id: 'dourado', icon: '🚤', name: 'O dourado', news: 'dourado', wear: 1, rate: 1000 },
-  { id: 'cubas', icon: '🛶', name: 'As cubas', news: 'cubas', wear: 2, rate: 500 },
+  { id: 'arte', icon: '🛥️', name: 'A arte', wear: 1, rate: 1000 },
+  { id: 'dourado', icon: '🚤', name: 'O dourado', wear: 1, rate: 1000 },
+  { id: 'cubas', icon: '🛶', name: 'As cubas', wear: 2, rate: 500 },
 ];
 export const AGROUND = 40; // pontos que tira um encalhe
 export const ADRIFT = 20;  // e a âncora a arrastar
@@ -17,7 +17,6 @@ const WORST_BANG = 15;
 const LEAST = 5;           // pontos: menos do que isto não vale a pena consertar
 const STURDY = 0.5;        // parte do estrago que um barco novo sofre (ver shipyard.js)
 const FASTER = { arte: 1.05, dourado: 1.05, cubas: 1.1 }; // e o que anda, comparado com o velho
-const POOR = 30;           // pontos a partir dos quais se dá a notícia
 
 const half = (points) => Math.round(points * 2) / 2;
 
@@ -69,11 +68,6 @@ export function createHulls(saved) {
       ledger.ownerPays(offer.price);
       harm[hull.id] -= offer.points;
       return true;
-    },
-    /** Notícia para o cartão do jogo; '' se estão bons. */
-    get news() {
-      const poor = HULLS.filter(({ id }) => harm[id] >= POOR).map(({ id, news }) => `${news} a ${hulls.left(id)}%`);
-      return poor.length ? `Casco estragado: ${poor.join(', ')}.` : '';
     },
     get state() { return { ...harm, built: { ...built } }; },
   };

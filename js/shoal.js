@@ -37,16 +37,6 @@ export function seabedAt(x, z, base = here, miles = here.miles) {
   return Math.min(DEEPEST, sea + swells + bumps);
 }
 
-/** Entre que funduras anda quase todo o fundo do pesqueiro, a esta distância [de, até] deste ponto e a estas milhas da costa: [menos, mais], em m. */
-export function depthsOf({ x, z }, [from, to], base, miles) {
-  const depths = [];
-  for (let away = from; away <= to; away += (to - from) / 6) {
-    for (let angle = -SPREAD; angle <= SPREAD; angle += SPREAD / 8) depths.push(seabedAt(x - Math.cos(angle) * away, z + Math.sin(angle) * away, base, miles));
-  }
-  depths.sort((a, b) => a - b);
-  return [0.2, 0.8].map((k) => Math.round(depths[Math.floor(k * (depths.length - 1))]));
-}
-
 const between = ([from, to]) => from + (to - from) * Math.random();
 
 /** Um cardume novo, conforme a sorte do dia: peso em caixas, quanto anda junto, raio em m e quanto desce, de 0 a 1 (mais vezes pouco do que muito).

@@ -13,25 +13,22 @@ export function createCalendar() {
   let settled = 0; // dia de trabalho em que já se tratou da renda
   let late = false; // a última saída acabou já hoje, de madrugada ou de manhã
   let opening = 0;  // dia de trabalho que abriu esta semana: a segunda, ou outro se se voltou do mar mais tarde
-  let away = { missed: [], restless: false }; // o que a última saída custou: dias perdidos no mar e a folga
+  let away = { restless: false }; // o que a última saída custou: a folga
   /** O que vem a seguir, se este dia acabar a esta hora: contam-se os dias que passaram no mar. */
   function after(hour) {
     const landed = calendar.day + Math.floor(hour / 24); // dia em que se chegou; 6 é domingo e 7 a segunda seguinte
     const isLate = hour >= 24 && hour % 24 <= NOON;
     let target = landed + (isLate ? 0 : 1);
-    const missed = [];
-    for (let day = calendar.day + 1; day < target; day += 1) if (day % DAYS.length <= LAST_NIGHT) missed.push(DAYS[day % DAYS.length]);
     const weekday = target % DAYS.length;
     // Voltar no sábado de manhã, ou da noite de sexta, dá logo a folga.
     const off = weekday === WORKDAYS || (weekday === WORKDAYS - 1 && (isLate || (calendar.friday && calendar.night)));
     if (off) target += DAYS.length - weekday;
     const week = Math.floor(target / DAYS.length);
-    return { ends: week > 0, day: target % DAYS.length, week, isLate: isLate && !off, missed, restless: landed >= WORKDAYS };
+    return { ends: week > 0, day: target % DAYS.length, week, isLate: isLate && !off, restless: landed >= WORKDAYS };
   }
   const calendar = {
     /** Hoje pesca-se de noite. Escolhe-se todas as manhãs. */
     night: false,
-    get worked() { return worked; },
     /** Dias passados desde o princípio, com os domingos. */
     get date() { return worked + Math.floor(worked / WORKDAYS); },
     get day() { return worked % WORKDAYS; },
@@ -44,18 +41,17 @@ export function createCalendar() {
     get saturday() { return calendar.day === WORKDAYS - 1; },
     get friday() { return calendar.day === LAST_NIGHT; },
     /** Quem chegou hoje do mar só volta a embarcar à tarde. */
-    get late() { return late; },
     get canDay() { return !late; },
     get canNight() { return !calendar.saturday; },
     /** Acabando a esta hora, acabou a semana? */
     endsWeek: (hour) => after(hour).ends,
     /** Passa ao próximo dia em que se embarca. hour: a que horas acabou este. O que se perdeu fica em away. */
     next(hour) {
-      const { ends, day, week, isLate, missed, restless } = after(hour);
+      const { ends, day, week, isLate, restless } = after(hour);
       worked = (calendar.week - 1 + week) * WORKDAYS + day;
       if (ends) opening = worked;
       late = isLate;
-      away = { missed, restless };
+      away = { restless };
     },
     /** Dias de trabalho parados em terra, a seguir ao que acabou. */
     skip(days) {
@@ -80,7 +76,7 @@ export function createCalendar() {
       worked = Math.floor(safeNumber(saved?.worked, 0, 1e6, 0));
       settled = Math.floor(safeNumber(saved?.settled, 0, worked, 0));
       opening = Math.floor(safeNumber(saved?.opening, worked - calendar.day, worked, worked - calendar.day));
-      away = { missed: Array.isArray(saved?.away?.missed) ? saved.away.missed.filter((name) => DAYS.includes(name)) : [], restless: saved?.away?.restless === true };
+      away = { restless: saved?.away?.restless === true };
       late = saved?.late === true && !calendar.saturday;
       calendar.night = saved?.night === true;
     },

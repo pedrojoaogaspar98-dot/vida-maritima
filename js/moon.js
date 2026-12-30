@@ -8,12 +8,8 @@ const FULL = 11;           // daqui em diante é Lua Cheia
 /** Dias da Lua Nova → vezes os sinais do costume (45 a 100 s): 28 a 62 na escura, 75 a 167 na Lua Cheia. */
 const PACE = [[1, 1.61], [3.75, 1.27], [8, 0.81], [12.5, 0.6]];
 const TIDE = [0.8, 1.3];   // vezes a corrente do dia, da maré morta à viva
-const LIVELY = 0.7;        // força a partir da qual a maré é viva
-const SLACK = 0.3;         // e abaixo da qual é morta
-const NAMES = ['Lua nova', 'Lua crescente', 'Quarto crescente', 'Lua crescente', 'Lua cheia', 'Lua minguante', 'Quarto minguante', 'Lua minguante'];
 /** As quatro fases do cartão do jogo: o nome e como se diz quando é a seguinte. */
 const PHASES = [['nova', 'nova lua'], ['crescente', 'crescente'], ['cheia', 'cheia'], ['minguante', 'minguante']];
-const SIGNS = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
 
 const smooth = (k) => {
   const t = Math.max(0, Math.min(1, k));
@@ -32,8 +28,6 @@ export function moonAt(age) {
     const [from, before] = PACE[i - 1];
     pace = before + (value - before) * Math.min(1, (away - from) / (day - from));
   });
-  const eighth = Math.round((phase / CYCLE) * 8) % 8;
-  const tide = pull >= LIVELY ? 'maré viva' : pull <= SLACK ? 'maré morta' : 'maré média';
   return {
     phase: phase / CYCLE,
     /** Quanto alumia, de 0 a 1. */
@@ -45,9 +39,6 @@ export function moonAt(age) {
     pace,
     /** Vezes a corrente. */
     tide: TIDE[0] + (TIDE[1] - TIDE[0]) * pull,
-    sign: SIGNS[eighth],
-    name: NAMES[eighth],
-    tideName: tide,
   };
 }
 

@@ -15,7 +15,6 @@ const STRONGEST = 2;                 // nós, no máximo, com maré viva
 const WIND = [0.5, 2];               // m/s: vento fraco, o de quem sai a pescar
 const ROUGH_WIND = 0.85;             // de 0 a 1: só com o vento mais forte dos dias é que o mar fica picado
 const LEEWAY = 0.3;                  // parte do vento que a boia leva
-const POINTS = ['norte', 'nordeste', 'leste', 'sueste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
 
 const mix = ([low, high], k) => low + (high - low) * k;
 /** Um número de 0 a 1, sempre o mesmo para o mesmo dia e a mesma pergunta. */
@@ -24,11 +23,11 @@ const pick = (seed, n) => {
   return x - Math.floor(x);
 };
 
-/** O vento do dia. x, z: para onde sopra, em m/s; from: de onde vem. */
+/** O vento do dia. x, z: para onde sopra, em m/s. */
 export function windOf(seed) {
   const [turn, speed] = [pick(seed, 1), mix(WIND, pick(seed, 2))];
   const angle = turn * 2 * Math.PI;
-  return { x: -Math.sin(angle) * speed, z: -Math.cos(angle) * speed, speed, from: POINTS[Math.round(turn * 8) % 8] };
+  return { x: -Math.sin(angle) * speed, z: -Math.cos(angle) * speed };
 }
 
 /** O mar do dia, de 0 (manso) a 1 (picado): vai com o vento, e não com a experiência. */

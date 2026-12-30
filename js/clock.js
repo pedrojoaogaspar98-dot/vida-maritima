@@ -9,8 +9,6 @@ export const AREAS = [
   { name: 'ao largo', miles: 10, range: [220, 340], litres: 50, pay: 1 },
   { name: 'longe', miles: 15, range: [340, 480], litres: 100, pay: 1.25 },
 ];
-/** "4-6": uma milha para cada lado. */
-export const sayMiles = ({ miles }) => `${miles - 1}-${miles + 1}`;
 const OPEN = 1;                              // a do costume, quando não há outra guardada
 export const EMBARK = { day: [6, 7], night: [NIGHT.from] }; // horas que o mestre pode dar
 const HOME = { day: 17, night: NIGHT.to };   // hora de voltar; 29 são as 5 da manhã seguinte

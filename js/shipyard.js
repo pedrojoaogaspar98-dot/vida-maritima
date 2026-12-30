@@ -26,7 +26,7 @@ export function createShipyard({ hulls, today, onArrive, saved }) {
       orders[id] = today() + days;
       return true;
     },
-    /** De manhã: entrega o que ficou pronto e dá as notícias: { arrived, coming }, '' se não há. */
+    /** De manhã: entrega o que ficou pronto e diz o que chegou; '' se não chegou nada. */
     morning() {
       const ready = BOATS.filter(({ id }) => orders[id] <= today());
       for (const { id } of ready) {
@@ -34,10 +34,8 @@ export function createShipyard({ hulls, today, onArrive, saved }) {
         hulls.renew(id, today());
       }
       if (ready.length) onArrive();
-      const say = (boats, tell) => boats.map(tell).join(', ');
-      const here = say(BOATS.filter(({ id }) => hulls.isNew(id) && hulls.since(id) === today()), ({ name }) => name.toLowerCase());
-      const coming = say(BOATS.filter(({ id }) => id in orders), ({ id, name }) => `${name.toLowerCase()} (${sayDays(yard.left(id))})`);
-      return { arrived: here && `Chegou do estaleiro: ${here}.`, coming: coming && `No estaleiro: ${coming}.` };
+      const here = BOATS.filter(({ id }) => hulls.isNew(id) && hulls.since(id) === today()).map(({ name }) => name.toLowerCase()).join(', ');
+      return here && `Chegou do estaleiro: ${here}.`;
     },
     get state() { return { ...orders }; },
   };

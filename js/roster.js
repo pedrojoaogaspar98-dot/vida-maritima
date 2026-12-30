@@ -38,9 +38,7 @@ export function createRoster(improve = (effects) => effects) {
     },
     most,
     away,
-    /** Quem está de castigo: não vai ao mar nem entra na divisão das contas. */
-    get grounded() { return grounded; },
-    /** Castiga alguém, sem deixar nenhum posto abaixo do mínimo. Devolve quem foi, ou null se não há folga. */
+    /** Castiga alguém, que não vai ao mar nem entra na divisão das contas, sem deixar nenhum posto abaixo do mínimo. Devolve quem foi, ou null se não há folga. */
     punish(days) {
       const spare = POSTS.filter(({ id, min }) => counts[id] > min);
       if (!spare.length) return null;
@@ -49,13 +47,12 @@ export function createRoster(improve = (effects) => effects) {
       grounded.push({ id, who, left: days });
       return who;
     },
-    /** Passou um dia: quem acabou o castigo volta ao seu posto. Devolve quem voltou. */
+    /** Passou um dia: quem acabou o castigo volta ao seu posto. */
     nextDay() {
       for (const man of grounded) man.left -= 1;
       const back = grounded.filter(({ left }) => left < 0);
       grounded = grounded.filter(({ left }) => left >= 0);
       for (const { id } of back) this.change(id, 1);
-      return back;
     },
     /** Quem vai em cada posto e quem está de castigo. */
     get state() { return { counts, grounded }; },

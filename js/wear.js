@@ -3,8 +3,8 @@ import { safeNumber } from './save.js';
 
 const TIRED = 0.5; // parte da vida a partir da qual já se pode trocar
 
-/** parts: { id, name, short, price, lasts, ... }, com lasts em saídas ao mar. price: Kz da máquina nova. name: como se chama nas notícias. */
-export function createWear({ name, parts, price }, saved) {
+/** parts: { id, name, price, lasts, ... }, com lasts em saídas ao mar. price: Kz da máquina nova. */
+export function createWear({ parts, price }, saved) {
   const used = Object.fromEntries(parts.map(({ id }) => [id, Math.floor(safeNumber(saved?.[id], 0, 1e4, 0))]));
   const worn = ({ id, lasts }) => used[id] >= lasts;
   const pay = (cost, ledger) => {
@@ -35,11 +35,6 @@ export function createWear({ name, parts, price }, saved) {
       if (!pay(price, ledger)) return false;
       for (const { id } of parts) used[id] = 0;
       return true;
-    },
-    /** Notícia para o cartão do jogo; '' se está tudo bom. */
-    get news() {
-      const names = parts.filter(worn).map((part) => part.short ?? part.name.toLowerCase());
-      return names.length ? `${name} com peças gastas: ${names.join(', ')}.` : '';
     },
     get state() { return { ...used }; },
   };

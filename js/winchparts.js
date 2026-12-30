@@ -3,7 +3,7 @@ import { createWear } from './wear.js';
 
 // lasts: saídas ao mar que aguenta. slow: parte do tempo que o fecho demora a mais, já gasta. crank: s a mais para pegar.
 const PARTS = [
-  { id: 'nuts', icon: '🔩', name: 'Parafusos, porcas', short: 'parafusos', price: 3000, lasts: 14, slow: 0.02 },
+  { id: 'nuts', icon: '🔩', name: 'Parafusos, porcas', price: 3000, lasts: 14, slow: 0.02 },
   { id: 'filter', icon: '🧽', name: 'Filtro', price: 4000, lasts: 10, slow: 0.03 },
   { id: 'hoses', icon: '➰', name: 'Mangueiras', price: 6000, lasts: 18, slow: 0.04 },
   { id: 'exhaust', icon: '💨', name: 'Escape', price: 10000, lasts: 30, slow: 0.03 },
@@ -19,4 +19,4 @@ const PARTS = [
 ];
 const NEW_WINCH = 180000; // Kz: traz as peças todas novas
 
-export const createWinchParts = (saved) => createWear({ name: 'Guincho', parts: PARTS, price: NEW_WINCH }, saved);
+export const createWinchParts = (saved) => createWear({ parts: PARTS, price: NEW_WINCH }, saved);

@@ -45,7 +45,6 @@ export function createStamina(men, saved) {
     /** Ficaram exaustos neste lanço. */
     get spent() { return spent; },
     get state() { return { force: Math.round(force), morale: Math.round(morale * 100) / 100, over: Math.round(over * 100) / 100 }; },
-    get mood() { return morale >= 75 ? 'alta' : morale >= 45 ? 'boa' : 'em baixo'; },
     /** Rapidez a alar, comparada com a normal. */
     get pace() { return (0.82 + 0.003 * morale) * (1 - (1 - SLUGGISH) * fatigue()); },
     /** boxes: caixas no cerco; sea: mar, de 0 a 1. */

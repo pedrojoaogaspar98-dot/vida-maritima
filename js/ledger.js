@@ -18,7 +18,6 @@ const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubas: 0, cubaMen: 4, winch: 0
 export function createLedger(roster, saved) {
   let debt = safeNumber(saved?.debt, 0, 1e12, 0); // Kz que o dono adiantou
   let cash = safeNumber(saved?.cash, 0, 1e12, 0); // Kz que o dono pôs de lado para o barco
-  let advanced = 0;                               // Kz adiantados no fim do último dia
   const bill = Object.fromEntries(Object.entries(EMPTY).map(([key, none]) => [key, key === 'sold' ? saved?.bill?.sold === true : safeNumber(saved?.bill?.[key], 0, 1e9, none)]));
   const material = () => [Math.round(bill.litres) * LITRE, bill.lanterns, bill.boxes * BOX];
 
@@ -39,11 +38,9 @@ export function createLedger(roster, saved) {
     addNight() { bill.lanterns += between(LANTERNS, 500); },
     /** Sem venda nesse dia, o dono adianta as despesas e fica dívida. Se se vendeu, o que ficou por pagar (combustível e lanternas) passa para as contas seguintes. */
     closeDay() {
-      advanced = bill.sold ? 0 : material().reduce((sum, cost) => sum + cost, 0);
-      debt += advanced;
+      if (!bill.sold) debt += material().reduce((sum, cost) => sum + cost, 0);
       Object.assign(bill, EMPTY, bill.sold ? { litres: bill.litres, lanterns: bill.lanterns } : {});
     },
-    get advanced() { return advanced; },
 
     /** Divide uma venda, em Kz. O que já se pagou hoje não se paga outra vez. */
     settle(total) {

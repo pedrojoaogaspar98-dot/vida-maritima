@@ -36,7 +36,7 @@ export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, cloc
   /** De manhã: paga-se a renda, entregam-se os barcos novos e junta-se o que é urgente. */
   function overnight() {
     if (calendar.rentDue()) ledger.ownerPays(RENT);
-    urgent = [anchorage.news, shipyard.morning().arrived].filter(Boolean);
+    urgent = [anchorage.news, shipyard.morning()].filter(Boolean);
   }
 
   function morning() {
