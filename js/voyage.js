@@ -1,6 +1,6 @@
 // A viagem entre a boia e o pesqueiro: as milhas são as verdadeiras e 1 segundo é 1 minuto (ver scale.js). O contramestre leva a arte a 6,5 nós.
 import { here } from './bases.js';
-import { KNOTS, MILE, PUSHED, eventsOf, milesIn, sayMinutes, tripMinutes } from './scale.js';
+import { KNOTS, MILE, PUSHED, eventsOf, milesIn, offingAfter, sayMinutes, tripMinutes } from './scale.js';
 import { createPassing } from './passing.js';
 
 const CLEAR = 22;         // m da boia: a viagem começa
@@ -9,6 +9,7 @@ const PACE = KNOTS.arte / 1.943844; // m/s
 const FULL = 11.3;        // m/s com o motor a fundo
 const ASTERN = 2.6;       // m/s com ele a fundo à ré
 const CHANGE = 0.7;       // quanto muda o andamento num segundo, a acelerar ou a travar
+const HASTE = 60 / MILE;    // milhas verdadeiras por metro andado no mar do jogo, em viagem
 const EASE = 0.4;         // milhas em que a costa começa a afastar-se devagar
 const STOP = 13;          // m da boia a que o contramestre pára
 const LATE = 12;          // s a mais, no regresso, até o jogador ficar com a arte
@@ -27,6 +28,8 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
   const passing = createPassing(scene, ocean);
   let mode = '';      // '' na boia ou ao pé dela, out (a ir), sea (no pesqueiro), home (a voltar)
   let minutes = 0;    // já feitos desta viagem: os que ela leva a 6,5 nós até aqui
+  let offing = 0;     // milhas à costa, no fim do que já se andou da ida: a direito para o largo, são as mesmas
+  let last = boat.position.x; // o da imagem anterior
   let pace = 1;       // andamento pedido ao contramestre: 1 são 6,5 nós; abaixo de 0, à ré
   let pushed = 0;     // 1 a acelerar, -1 a travar
   let events = [];
@@ -45,12 +48,14 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
     get share() { return share(); },
     /** No pesqueiro. */
     get there() { return mode === 'sea'; },
-    /** Milhas a que a arte está da costa. */
+    /** Milhas a que a arte está da costa: só contam as andadas para o largo. */
+    get offing() { return mode === 'home' ? offing * (1 - share()) : mode ? offing : 0; },
+    /** Milhas a que está da boia, pelo caminho que fez. */
     get miles() { return mode === 'out' ? Math.min(clock.area.miles, milesIn(minutes)) : mode === 'sea' ? clock.area.miles : mode === 'home' ? clock.area.miles * (1 - share()) : 0; },
     /** O mesmo em m; ao princípio, a costa afasta-se devagar. */
     get coast() {
-      const { miles } = voyage;
-      return (miles * miles * MILE) / (miles + EASE);
+      const out = voyage.offing;
+      return (out * out * MILE) / (out + EASE);
     },
     /** Horas daqui à boia, a reboque. */
     get back() { return tripMinutes(voyage.miles) / 60; },
@@ -89,6 +94,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
         pace += clamp(aim - pace, -CHANGE * dt, CHANGE * dt);
         const rate = mode === 'out' ? boat.speed / PACE : pace; // na ida conta o que a arte anda; na volta, o pedido, que o mar do jogo é mais curto
         minutes = Math.max(0, minutes + rate * dt);
+        if (mode === 'out') offing = offingAfter(offing, (last - boat.position.x) * HASTE, voyage.miles);
         if (minutes <= total()) {
           const hurry = rate > 1 ? ((rate * rate - 1) * rate * dt * clock.area.litres) / total() : 0; // depressa gasta-se mais por milha
           onBurn(boat.spend(clock.sail(dt, mode === 'out' ? share() : undefined) + hurry));
@@ -103,9 +109,10 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
           arrived = true;
         }
       } else if (mode === 'sea') clock.work(dt, phase);
+      last = boat.position.x;
       passing.update(dt);
-      here.miles = clock.area.miles;
-      here.out = voyage.miles;
+      here.miles = mode ? voyage.offing : clock.area.miles;
+      here.out = voyage.offing;
     },
     /** Botões e palavras, uma vez por imagem. busy: há um ecrã aberto. */
     show(dt, busy) {
@@ -126,7 +133,9 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
     minutes = marked = pushed = 0;
     pace = 1;
     events = eventsOf((clock.sea + (next === 'home' ? 0.5 : 0)) % 1, total());
-    if (next === 'out') hud.showMessage('A caminho do peixe', true);
+    if (next !== 'out') return;
+    offing = 0;
+    hud.showMessage('A caminho do peixe', true);
   }
 
   function end(next) {

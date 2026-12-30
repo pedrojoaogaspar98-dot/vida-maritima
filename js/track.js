@@ -4,7 +4,7 @@ import { MILE } from './scale.js';
 
 const HASTE = 60 / MILE; // milhas do mapa por metro andado em viagem
 const STEP = 0.06;       // milhas entre pontos guardados do rasto
-const OFFING = 0.12;     // milhas: em viagem nunca se desenha mais perto da costa do que isto
+const OFFING = 0.12;     // milhas: no pesqueiro nunca se desenha mais perto da costa do que isto
 
 /** buoy: { x, z }: donde se sai. shore: x da beira da água, no mar do jogo. */
 export function createTrack(buoy, shore) {
@@ -18,7 +18,7 @@ export function createTrack(buoy, shore) {
     at: { x: 0, z: 0 },
     /** Por onde se passou nesta saída, do princípio para o fim. */
     trail: [],
-    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.share: 0 a 1, quanto dela já se fez. */
+    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.share: 0 a 1, quanto dela já se fez; voyage.offing: milhas à costa. */
     update({ x, z }, voyage) {
       const next = voyage?.leg ?? '';
       const { at } = track;
@@ -30,9 +30,8 @@ export function createTrack(buoy, shore) {
       if (leg === '') [at.x, at.z] = [(x - buoy.x) / MILE, (z - buoy.z) / MILE];
       else if (leg === 'home') [at.x, at.z] = [from.x * (1 - voyage.share), from.z * (1 - voyage.share)];
       else if (last) {
-        const scale = leg === 'out' ? HASTE : 1 / MILE;
-        at.x = Math.min(beach - OFFING, at.x + (x - last.x) * scale);
-        at.z += (z - last.z) * scale;
+        at.x = leg === 'out' ? -voyage.offing : Math.min(beach - OFFING, at.x + (x - last.x) / MILE);
+        at.z += (z - last.z) * (leg === 'out' ? HASTE : 1 / MILE);
       }
       last = { x, z };
       const end = track.trail.at(-1);

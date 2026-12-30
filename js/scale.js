@@ -28,6 +28,10 @@ export const sayMinutes = (minutes) => {
 /** Metros de fundo a estas milhas da costa: 10 na costa, 23 às 5, 40 às 10 e 60 às 15. */
 export const depthAt = (miles) => COAST + FALL[0] * miles + FALL[1] * miles * miles;
 
+const OFFING = [1, 0.2]; // milhas: ao longo da costa, o contramestre afasta-se até aqui, e quanto por cada milha andada
+/** Milhas à costa depois de um troço da viagem. offing: as de antes; west: milhas andadas nele para oeste; sailed: todas as que já se andou. */
+export const offingAfter = (offing, west, sailed) => Math.min(sailed, Math.max(Math.min(OFFING[0], OFFING[1] * sailed), offing + west));
+
 export const phaseMinutes = (phase, oldWinch = false) => (phase === 'alar' && oldWinch ? OLD_WINCH : PHASES[phase]);
 /** Minutos desta fase até ao fim do lanço, com ela. */
 export const minutesFrom = (phase, oldWinch = false) => ORDER.slice(ORDER.indexOf(phase)).reduce((sum, name) => sum + phaseMinutes(name, oldWinch), 0);
