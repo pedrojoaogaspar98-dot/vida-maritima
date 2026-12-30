@@ -88,8 +88,8 @@ export function createMinimap({ areas, destination, buoy }, zones) {
   }
 
   return {
-    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. */
-    update(dt, boat, lights = [], calling = null) {
+    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. coast: m a que a costa ficou para trás. */
+    update(dt, boat, lights = [], calling = null, coast = 0) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
@@ -106,13 +106,13 @@ export function createMinimap({ areas, destination, buoy }, zones) {
       ctx.fillRect(0, 0, size, size);
       for (const area of areas) {
         ctx.fillStyle = COLORS[area.type];
-        ctx.fillRect(toX(area.minX), toY(area.maxZ),
+        ctx.fillRect(toX(area.minX + coast), toY(area.maxZ),
           (area.maxX - area.minX) * scale, (area.maxZ - area.minZ) * scale);
       }
 
       // Longe, os marcadores ficam na margem a indicar a direção.
       const clamp = (value) => Math.max(10, Math.min(size - 10, value));
-      const markerX = Math.max(17, Math.min(size - 17, toX(destination.x)));
+      const markerX = Math.max(17, Math.min(size - 17, toX(destination.x + coast)));
       const markerY = Math.max(24, Math.min(size - 24, toY(destination.z)));
       drawDestination(destination, markerX, markerY);
       for (const zone of zones) {
@@ -120,7 +120,7 @@ export function createMinimap({ areas, destination, buoy }, zones) {
         const y = toY(zone.z);
         drawZone(zone, x, y, clamp(x), clamp(y), zone.radius * scale);
       }
-      drawBuoy(clamp(toX(buoy.x)), clamp(toY(buoy.z)));
+      drawBuoy(clamp(toX(buoy.x + coast)), clamp(toY(buoy.z)));
       for (const light of lights) drawLight(clamp(toX(light.x)), clamp(toY(light.z)), light === calling);
       drawBoat(center, boat.heading);
 

@@ -383,6 +383,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let pace = 0;         // m/s
   let berth = null;     // onde está fundeado: { x, z }
   let manned = false;   // fundeado, mas já com os homens dele
+  let concealed = false; // na beira ou fundeado, com a arte tão longe que não se vê
   let time = 0;
   let settled = 0;
   const cargo = { boxes: 0, net: 0 };
@@ -575,6 +576,16 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       trip = pace = 0;
       mode = 'leaving';
     },
+    /** Longe da costa não se vê o que lá ficou. */
+    conceal(on) {
+      if (on === concealed) return;
+      concealed = on;
+      root.setEnabled(!on);
+      cable.show(!on && mode === 'moored');
+      chain.show(!on && mode === 'anchored');
+    },
+    /** Vai para a beira, com o peixe. */
+    get leaving() { return mode === 'leaving'; },
     /** Já na beira, seguro pelo cabo. */
     land() { if (mode !== 'moored') land(); },
     /** boxes: caixas de peixe a bordo. */

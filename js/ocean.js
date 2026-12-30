@@ -66,6 +66,7 @@ uniform float shoalTime;
 uniform float shoalSize;   // raio do cardume, em vezes 9 m
 uniform vec4 mouth;        // foz: x e z do meio, m para fora e ao comprido
 uniform float line;        // x da linha de corrente
+uniform float coast;       // m a que a praia ficou para trás
 uniform float night;       // 0 de dia, 1 de noite
 uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
 uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
@@ -146,7 +147,7 @@ void main() {
   water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
   // Junto à areia a água é baixa e clara, com a espuma a ir e a vir.
   float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
-  float edge = (${glsl(SHORE.x)} + sin(vPos.z * 0.045) * 1.6 + sin(vPos.z * 0.11 + 1.0) * 0.7) - vPos.x; // m até à areia
+  float edge = (${glsl(SHORE.x)} + sin(vPos.z * 0.045) * 1.6 + sin(vPos.z * 0.11 + 1.0) * 0.7) + coast - vPos.x; // m até à areia
   water = mix(water, vec3(0.33, 0.66, 0.64), beach * (1.0 - smoothstep(2.0, 34.0, edge)) * 0.65);
   // A luz atravessa a crista da onda virada contra o sol.
   float through = pow(max(dot(-V, sunDir), 0.0), 3.0) * clamp(vPos.y + 0.25, 0.0, 1.0);
@@ -324,7 +325,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -344,6 +345,7 @@ export function createOcean(scene, environment) {
   material.setFloat('moonlight', 0.5);
   material.setFloat('glow', 0);
   material.setFloat('silver', 0);
+  material.setFloat('coast', 0);
   const fireData = new BABYLON.Vector4(0, 0, 1, 0);
   material.setVector4('fire', fireData);
   const lampData = new Array(8).fill(0);
@@ -410,6 +412,8 @@ export function createOcean(scene, environment) {
       lampData.splice(i * 4, 4, x, z, strength, deep);
       material.setArray4('lamps', lampData);
     },
+    /** m a que a praia ficou para trás, em viagem. */
+    setCoast(away) { material.setFloat('coast', away); },
     /** Mar mexido, de 0 (manso) a 1. */
     setSea(value) { seaTarget = value; },
 

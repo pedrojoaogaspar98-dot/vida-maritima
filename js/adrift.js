@@ -1,6 +1,7 @@
 // Sem combustível: o motor cala-se e a arte vai para onde a corrente e o vento a levam. Arreia-se a âncora ou pede-se reboque; senão, encalha.
 import { bowDeckY, boatMaterials, createWorkshop } from './arte.js';
 import { createRope } from './ropes.js';
+import { sayMinutes } from './scale.js';
 
 const AT = { x: -0.34, z: 2.74 };  // onde a âncora vai: no piso da proa, debaixo do banco do mestre
 const BOW = { y: 1.95, z: 4.48 };  // por onde sai o cabo
@@ -17,7 +18,7 @@ const ENDS = [4.4, 0, -4.2];       // m, da proa à popa
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
-const sayHours = (hours) => `${Math.max(1, Math.round(hours))} h`;
+const sayHours = (hours) => sayMinutes(hours * 60);
 
 /** Âncora da arte, mais pequena do que a do dourado, deitada e com a argola para a proa. */
 function buildAnchor(scene, root) {
@@ -35,8 +36,8 @@ function buildAnchor(scene, root) {
   return { node, cable: createRope(scene, mats.rope, 0.022) };
 }
 
-/** onAground(): encalhou. free(): nada em curso no mar? flow(): para onde a água leva a arte, em m/s. solids: terra e cais. */
-export function createAdrift({ scene, boat, mooring, dourado, clock, hud, onAground, free, flow, solids, fade }) {
+/** onAground(): encalhou. free(): nada em curso no mar? flow(): para onde a água leva a arte, em m/s. solids(): terra e cais, se estão ao pé. voyage: a que distância está a boia. */
+export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud, onAground, free, flow, solids, fade }) {
   const [anchorButton, towButton] = ['btn-anchor', 'btn-tow'].map((id) => document.getElementById(id));
   const { node, cable } = buildAnchor(scene, boat.root);
   let down = false;
@@ -74,7 +75,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, hud, onAgro
 
   function touching() {
     const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
-    return ENDS.some((ahead) => solids.some((c) => {
+    return ENDS.some((ahead) => solids().some((c) => {
       const [x, z] = [boat.position.x + sin * ahead, boat.position.z + cos * ahead];
       return Math.hypot(x - Math.max(c.minX, Math.min(c.maxX, x)), z - Math.max(c.minZ, Math.min(c.maxZ, z))) < TOUCH;
     }));
@@ -132,7 +133,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, hud, onAgro
       }
       if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));
       if (called && dourado.beside) {
-        const hours = clock.back;
+        const hours = voyage.back;
         home(hours, `O dourado rebocou a arte até à boia: ${sayHours(hours)}`);
       }
     },

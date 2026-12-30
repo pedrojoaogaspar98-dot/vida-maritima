@@ -311,6 +311,13 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     },
     /** De um dia para o outro: uma volta para a areia. */
     part() { beach(cubas[0]); },
+    /** Vai-se embora do pesqueiro: as que estão no mar voltam todas ao reboque. */
+    regroup() {
+      for (const cuba of going()) if (!train.includes(cuba)) join(cuba);
+      line();
+    },
+    /** A que ficou na areia não se vê do pesqueiro. */
+    conceal(on) { for (const cuba of cubas) cuba.root.setEnabled(!(on && cuba.state === 'shore')); },
     /** O mestre quer mudá-la de lugar: volta para o reboque. */
     take(cuba) { join(cuba); },
 

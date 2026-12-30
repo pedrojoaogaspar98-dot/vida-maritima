@@ -417,6 +417,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   return {
     begin,
     get active() { return stage !== 'off'; },
+    /** Ainda se está a alar a rede. */
+    get hauling() { return stage === 'haul'; },
     /** A arte anda com o saco cheio ao lado, enquanto o dourado vai vender. */
     get laden() { return stage === 'laden'; },
     /** Caixas ainda no saco. */

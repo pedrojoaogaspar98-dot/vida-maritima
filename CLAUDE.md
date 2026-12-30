@@ -37,7 +37,7 @@
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
-  - **SAFA sempre à mão:** no mar, a mais de 90 m da boia de amarração, com fundo para a volta toda e o guincho bom, em qualquer hora ou velocidade. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
+  - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade, se de noite o lanço ainda couber antes das 5. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
@@ -68,16 +68,22 @@
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
   - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
-  - **Onde está a morrer o peixe:** sabe-se de manhã e muda todos os dias: perto (1 h de viagem), ao largo (2 h) ou longe (4 h). Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível.
-  - **Horas:** de noite, 14, 15 ou 16; de dia, 6 ou 7. As horas de viagem passam à medida que a arte se afasta da boia; já no mar, cada hora dura 1 min 40 s das 6 às 18 (o dia inteiro, 20 minutos) e 2 min 30 s das 18 às 6 (a noite inteira, 30 minutos), porque a noite é o tempo principal de pesca. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+  - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
+    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), ao largo (10) ou longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte e o rumo é do jogador. ⏩ ×4 só existe em viagem e acaba à chegada. A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
+    - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
+    - **Limite, só de noite:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
+    - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
+    - **O dourado sozinho com o peixe:** 17 nós.
+    - Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível (25, 50 ou 100 L na ida).
+  - **Horas:** de noite sai-se às 19 e volta-se às 5; de dia, sai-se às 6 ou 7. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
-  - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
+  - **Voltar:** é às 5 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes. De dia pode continuar-se a pescar; de noite, só até ao último lanço que cabe. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
     - **Voltar mais cedo:** sem castigo.
     - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral. O cartão do jogo diz o que se perdeu.
   - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
-    - **Horas:** só aparecem as que deixam 2 horas de pesca até à hora de voltar (de noite, sai-se até às 4 com o peixe perto, 3 ao largo e 1 longe). Quem pescou de dia sai outra vez de dia, se der, ou de noite a partir das 14, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
+    - **Horas:** de noite só aparecem as em que ainda cabe um lanço; de dia, as que deixam 2 horas de pesca até às 17. Quem pescou de dia sai outra vez de dia, se der, ou de noite às 19, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
     - **O resto do dia continua:** mesma tripulação, mesmo valor combinado, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão do jogo, como facto. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
@@ -94,7 +100,7 @@
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 a 4 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. O 3, dureza do fundo, e o 4, fecho a 95%, também estão feitos. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lotes A, B e C feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`.
-- **Fundura (feita, `js/reach.js`):** o mar vai de 9 m na boia de amarração a 55 m ao largo: à volta de 22 m perto, 27 ao largo e 39 longe. A rede tem 26 m de altura.
+- **Fundura (feita, `js/reach.js`; valores do utilizador):** vem da distância verdadeira à costa: 10 m junto a ela, 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
@@ -223,7 +229,7 @@
   - **Quadro, uma linha para cada coisa:** peixe em milhas (perto 5, ao largo 10, longe 15, uma para cada lado), fundo, vento e mar; lua e maré; gasóleo, cubas e rede, a vermelho com menos de 25% ou rede rasgada; contramestre; o que cada botão faz e a dívida, se houver; meta com barra; por baixo, a deslizar, as notícias.
   - **Não há gelo nem gasolina da cuba** (anda à ginga): "Cubas" é o casco.
   - **Contramestre:** só repete o que está à vista. Nunca dá ordens nem denuncia a sorte do dia.
-  - **Lanços da noite:** 3, 2 ou 1, pela viagem e pelas horas. É uma conta, não um limite.
+  - **Lanços da noite:** 3, 2 ou 1, a conta de `js/scale.js`.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
@@ -231,7 +237,7 @@
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: casco com menos 20% e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão do jogo. Perder o dourado de vez não está feito.
 - **Mudar de base (feito, pedido do utilizador; `js/bases.js`, `js/moving.js`):** de manhã, em 🧭 MUDAR, escolhe-se outra praia. São 12: Zaire (Ponta do Padrão, Soyo, N'Zeto), Luanda (Ilha de Luanda, Mussulo, Cabo Ledo), Cuanza Sul (Porto Amboim, Quicombo, Sumbe) e Benguela (Praia Morena, Baía Azul, Caotinha). Começa-se na Ilha de Luanda.
-  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 7 da manhã). Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
+  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 5 da manhã). Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
   - **Peixe:** em viagem fica no dourado, que segue com a arte, e vende-se à chegada. Só com o dourado cheio é que ele vai à frente vender.
   - **Combustível:** mais 20 L, e mais 40 L por cada província que se passa. Nesse dia sai tudo da lobá, também as luzes.
   - **Cada praia** tem a sua fundura, pedra, foz, linha de corrente, corrente e espécies que mais calham.
@@ -432,6 +438,10 @@
 - `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
+- `js/scale.js`: contas puras do tempo, da distância e da fundura; testes em `tests/`
+- `js/voyage.js`: a viagem entre a boia e o pesqueiro, o ×4 e o regresso
+- `js/coast.js`: a terra a ficar para trás em viagem
+- `js/passing.js`: a outra arte que passa ao longe
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
 - `js/hours.js`: ecrã da hora de embarque, de manhã e depois de descansar
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam

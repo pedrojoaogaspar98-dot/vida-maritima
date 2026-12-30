@@ -1,6 +1,7 @@
 // Sonda: fundura, temperatura da água, fundo do mar e ecos de peixe a passar da direita para a esquerda.
 // Não diz nada por palavras: só mostra o sinal, mais forte ou mais fraco.
 // Dá uma leitura nova de poucos em poucos segundos e entre elas fica parada, para dar tempo de a ler. Ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos.
+import { here } from './bases.js';
 import { MIXED, ROCK, groundAt } from './ground.js';
 import { seabedAt } from './shoal.js';
 
@@ -55,7 +56,7 @@ export function createSonar(upgrades) {
 
   function record(dt, position, fish, passing) {
     time += dt;
-    const depth = seabedAt(position.x, position.z);
+    const depth = seabedAt(position.x, position.z, here, here.out);
     const kind = groundAt(position.x, position.z);
     if (!floor.length) for (let t = SPAN + READ; t > 0; t -= 0.1 * SLOW) floor.push({ time: time - t, depth: depth + 0.25 * Math.sin((t * 9) / SLOW), kind }); // a sonda já vinha ligada
     if (time - floor[floor.length - 1].time > 0.09 * SLOW) {

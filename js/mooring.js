@@ -13,6 +13,7 @@ const TIE_RANGE = 15;              // m, do centro da arte à boia
 const TIE_SPEED = 1;               // m/s: quase parado
 const TIE_DELAY = 1.2;             // s sem acelerar
 const HANDLING = 1.5;              // s a passar o cabo entre a boia e a proa
+const HORIZON = 600;               // m: mais longe do que isto, a boia não se vê
 const EYE = 0.72;                  // altura do olhal da boia
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -140,13 +141,18 @@ export function createMooring(scene, boat, hud) {
       leaving = true;
     },
 
-    update(dt, { throttle }, ocean) {
+    /** coast: m a que a costa já ficou para trás; longe, a boia não se vê nem se apanha. */
+    update(dt, { throttle }, ocean, coast = 0) {
       time += dt;
+      const gone = coast > HORIZON;
+      node.setEnabled(!gone);
+      rope.show(!gone);
+      if (gone) return;
       const distance = Math.hypot(SPOT.x - boat.position.x, SPOT.z - boat.position.z);
       if (tied && (throttle !== 0 || distance > TIE_RANGE * 2)) letGo();
       if (!tied) {
         if (distance > TIE_RANGE * 1.5) leaving = false;
-        const near = !leaving && throttle === 0 && Math.abs(boat.speed) < TIE_SPEED && distance < TIE_RANGE;
+        const near = !leaving && coast === 0 && throttle === 0 && Math.abs(boat.speed) < TIE_SPEED && distance < TIE_RANGE;
         waiting = near ? waiting + dt : 0;
         if (waiting > TIE_DELAY) tie();
       }
@@ -158,7 +164,7 @@ export function createMooring(scene, boat, hud) {
       aside += (amount - aside) * (1 - Math.exp(-(amount ? 12 : 1.5) * dt));
       if (Math.abs(aside) < 0.01) aside = 0;
       const [x, z] = [SPOT.x + right.x * aside, SPOT.z + right.z * aside];
-      node.position.set(x, ocean.heightAt(x, z), z);
+      node.position.set(x + coast, ocean.heightAt(x, z), z);
       node.rotation.x = (ocean.heightAt(x, z - 1) - ocean.heightAt(x, z + 1)) * 0.7;
       node.rotation.z = (ocean.heightAt(x + 1, z) - ocean.heightAt(x - 1, z)) * 0.7;
       drawRope(ocean, BABYLON.Vector3.TransformCoordinates(v3(0, EYE + 0.14, 0), node.computeWorldMatrix(true)));

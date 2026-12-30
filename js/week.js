@@ -15,6 +15,7 @@ const $ = (id) => document.getElementById(id);
  * onRest: a arte e o dourado voltam ao lugar deles, a meio do dia.
  * hours: a hora de embarque, antes da contratação.
  * kit: quantas cubas vão ao mar e com que luz.
+ * away: horas que a arte ainda leva daqui à boia (hours) e passá-las (pass), se o dia acaba com ela no mar.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * status: o que o cartão do jogo mostra, além do que está aqui (ver morning.js).
@@ -23,7 +24,7 @@ const $ = (id) => document.getElementById(id);
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ status, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ status, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -100,7 +101,7 @@ export function createWeek({ status, machines, shipyard, calendar, bases, moon, 
   });
   card.addEventListener('cancel', (event) => event.preventDefault());
 
-  const slots = () => (bases.travelling ? [] : clock.rests(calendar.canNight));
+  const slots = () => (bases.travelling ? [] : clock.rests(calendar.canNight, away.hours));
 
   /** Vendido o peixe, os homens descansam umas horas em casa e voltam ao mar no mesmo dia. */
   function rest() {
@@ -130,6 +131,7 @@ export function createWeek({ status, machines, shipyard, calendar, bases, moon, 
   function endDay() {
     end.hidden = true;
     open = true;
+    away.pass();
     const sleep = () => {
       ledger.closeDay();
       clock.endDay();

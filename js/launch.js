@@ -677,6 +677,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     get flow() { return driftOf(currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide), windOf(clock.sea)); },
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },
+    /** Lanço perdido, com a rede a voltar para bordo. */
+    get failed() { return stage === 'lost'; },
     /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */
     get marking() { return stage === 'safa' || stage === 'recall'; },
     drive(given) {

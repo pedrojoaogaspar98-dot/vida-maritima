@@ -41,6 +41,9 @@ import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createClock, sayHour } from './clock.js';
+import { createCoast } from './coast.js';
+import { KNOTS, sayMinutes, tripMinutes } from './scale.js';
+import { createVoyage } from './voyage.js';
 import { createDeal } from './deal.js';
 import { createHours } from './hours.js';
 import { createLedger } from './ledger.js';
@@ -64,7 +67,8 @@ import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
 const START_MONEY = 15000; // Kz
-const TRAVEL_FUEL = 25;      // L por hora de viagem até ao peixe
+const OLD_WINCH = 0.1;       // parte do tempo a mais que as peças gastas dão ao guincho: daí para cima está velho e demora mais a alar
+const OUT_OF_SIGHT = 600;    // m da costa: daí para fora não se vê o que lá ficou
 const DOURADO_THIRST = 0.12; // L/m (acelerado, como o da arte)
 const OLD_HOLD = 200; // kg de peixe, só na pesca antiga
 const MAX_PIXEL_RATIO = 1.5;
@@ -284,10 +288,19 @@ async function start() {
     port.showCity(here.city);
   });
   dourado.journey = bases.travelling;
-  const clock = createClock(() => calendar.night, saved?.clock);
+  const clock = createClock(() => calendar.night, saved?.clock, () => winchParts.share('slow') >= OLD_WINCH || faults.has('winch'));
   const moon = createMoon(calendar);
   const kit = createKit(upgrades, saved?.kit);
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades);
+  const voyage = SAILING ? null : createVoyage({
+    scene, boat, mooring, clock, ocean, hud, order,
+    free: () => free() && !dourado.called && !sewing.busy,
+    onLeave() {
+      tow.regroup();
+      fade();
+    },
+    onBurn: (litres) => ledger.burn(litres),
+  });
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades, voyage);
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance),
   });
@@ -331,6 +344,7 @@ async function start() {
 
   const loba = createLoba(scene, beach.groundAt);
   const shade = createShade(scene, environment.sun);
+  const coast = createCoast(scene, ocean);
   const store = createStore(scene, loba);
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
@@ -347,6 +361,12 @@ async function start() {
     return repair.start('winch', then);
   };
   const free = () => !preparation && launch.idle && !haul.active; // nada em curso no mar
+  /** A fase do lanço em que se está, para o relógio (ver scale.js). */
+  const phaseNow = () => {
+    if (haul.active) return haul.hauling ? 'alar' : 'arrumar';
+    if (launch.idle || launch.marking) return search.light ? 'luz' : 'procura';
+    return launch.open ? 'cerco' : launch.failed ? 'arrumar' : 'alar';
+  };
   // A rede rasgada só se conserta quando o jogador decide, com a arte na boia.
   const mendButton = document.getElementById('btn-mend');
   const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.resting && hold.fish === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
@@ -358,8 +378,8 @@ async function start() {
     onDone: (snapped) => hud.showMessage(`Rede remendada: o rasgo continua lá${snapped ? '. Partiu-se uma agulha' : ''}`, true),
   });
   const adrift = SAILING ? null : createAdrift({
-    scene, boat, mooring, dourado, clock, hud, free,
-    flow: () => launch.flow, solids: [...port.colliders, beach.collider], fade: () => fade(),
+    scene, boat, mooring, dourado, clock, voyage, hud, free,
+    flow: () => launch.flow, solids: () => (voyage.coast ? [] : [...port.colliders, beach.collider]), fade: () => fade(),
     onAground() {
       hulls.hurt('arte', AGROUND);
       tune();
@@ -392,6 +412,7 @@ async function start() {
     stamina,
     hours: createHours(clock, anchorage, bases),
     anchorage,
+    away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,
     hiring: createHiring(roster, crewUp),
     deal: createDeal(),
@@ -455,7 +476,8 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: { ...clock.state, hour: clock.state.hour + (voyage?.back ?? 0) }, // ao voltar ao jogo a arte está na boia: o regresso conta
+    base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
@@ -464,6 +486,7 @@ async function start() {
   let dusk = 0;       // escuridão que se vê, de 0 a 1
   let warned = false; // já se disse que falta uma hora para voltar
   let wet = false;    // a rede já foi hoje à água
+  let bringing = false; // o dourado vai a caminho da beira, com o peixe
   let reach = 0; // m a que o dourado foi, nesta viagem
   const countTrip = () => {
     if (!dourado.resting) reach = Math.max(reach, Math.hypot(boat.position.x - beach.douradoSpot.stern.x, boat.position.z - beach.douradoSpot.stern.z));
@@ -506,20 +529,23 @@ async function start() {
     shade.update(dt, ashore !== null);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
-    const input = haul?.laden ? haul.drive(given) : launch ? launch.drive(given) : given;
+    const input = haul?.laden ? haul.drive(given) : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;
+    const turns = waiting || !voyage ? 1 : voyage.turns; // em viagem pode andar tudo mais depressa
     boat.helm = given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
       if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
-      boat.update(dt, input, ocean, colliders);
-      ledger.burn(boat.burnt);
-      mooring.update(dt, input, ocean);
+      for (let i = 0; i < turns; i++) {
+        boat.update(dt, input, ocean, voyage?.coast ? tow.colliders : colliders);
+        ledger.burn(boat.burnt);
+        mooring.update(dt, input, ocean, voyage?.coast);
+      }
       if (stage === 'sea' && bases.to) depart();
       else if (bases.travelling && mooring.tied) arrive();
     }
-    dourado.update(dt);
+    for (let i = 0; i < turns; i++) dourado.update(dt);
     if (!netway.open) countTrip(); // a rede vai a consertar por conta do dono
     netway.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
@@ -537,18 +563,26 @@ async function start() {
       if (mooring.tied && dourado.escorting) dourado.land();
       if (!mooring.tied && dourado.resting && hold.fish === 0 && free() && !waiting) dourado.follow(() => boat, moored);
       dourado.lance = lance;
-      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
+      for (let i = 0; i < turns; i++) tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
     sailed ||= !mooring.tied;
-    if (!SAILING && !waiting && !preparation && !mooring.tied) {
-      const { x, z } = mooring.mapMarker;
-      const hours = clock.update(dt, Math.hypot(boat.position.x - x, boat.position.z - z));
-      ledger.burn(boat.spend(hours * TRAVEL_FUEL));
+    if (voyage && !waiting && !preparation) for (let i = 0; i < turns; i++) voyage.update(dt, phaseNow());
+    if (voyage) {
+      voyage.show(dt, waiting || Boolean(preparation));
+      const far = !ashore && voyage.coast > OUT_OF_SIGHT;
+      coast.set(ashore ? 0 : voyage.coast);
+      dourado.conceal(far && dourado.resting);
+      tow.conceal(far);
+      boat.root.setEnabled(!ashore || voyage.coast < OUT_OF_SIGHT); // da praia também não se vê a arte
+      if (dourado.leaving && !bringing) hud.showMessage(`O dourado leva o peixe: ${clock.area.miles} milhas, ${sayMinutes(tripMinutes(clock.area.miles, KNOTS.dourado))}`, true);
+      bringing = dourado.leaving;
+    }
+    if (voyage && !waiting && !preparation && !mooring.tied) {
       stamina.overtime(clock.extra);
-      const soon = clock.hour > clock.home - 1 && !clock.late;
-      if (soon && !warned) hud.showMessage(`Falta uma hora para as ${clock.home % 24}`, true);
+      const soon = clock.hour + voyage.back > clock.home - 1 && !clock.late;
+      if (soon && !warned) hud.showMessage(`${voyage.back ? `Com ${sayMinutes(voyage.back * 60)} de regresso, falta` : 'Falta'} uma hora para as ${clock.home % 24}`, true);
       warned = soon;
     }
     sale?.update(dt);
@@ -584,8 +618,8 @@ async function start() {
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
-    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null);
-    if (!preparation && !week?.open) refuel.update();
+    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage?.coast);
+    if (!preparation && !week?.open && !voyage?.coast) refuel.update();
     if (fishing) {
       fishing.update(dt);
       boat.winchOn = fishing.isHauling();

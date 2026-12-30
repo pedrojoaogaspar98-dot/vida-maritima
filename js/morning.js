@@ -12,7 +12,7 @@ const LOW = 25;             // %: daí para baixo fica a vermelho
 const KNOT = 1.944;         // nós por m/s
 const [STIRRED, ROUGH] = [0.3, 0.45]; // mar, de 0 a 1: mexido e picado
 const HELPS = 0.3;          // quanto a noite tem de escura, ou de luar, para se notar na luz da cuba
-const FAR = 4;              // horas de viagem a partir das quais o peixe está longe
+const FAR = 15;             // milhas a partir das quais o peixe está longe
 const $ = (id) => document.getElementById(id);
 
 /** Uma linha do quadro. parts: textos, ou [texto, vermelho]; juntam-se com um ponto a meio. */
@@ -48,7 +48,7 @@ export function createMorning({ player, boat, faults, hulls, ledger, calendar, c
 
   function drawSea() {
     const { area } = clock;
-    const [low, high] = depthsOf(home, area.range, bases.to ?? here);
+    const [low, high] = depthsOf(home, area.range, bases.to ?? here, area.miles);
     const wind = windOf(clock.sea);
     const swell = sea();
     const { dark, glare, name, tideName: tide } = moon.today;
@@ -58,8 +58,8 @@ export function createMorning({ player, boat, faults, hulls, ledger, calendar, c
     line('day-sea', [`Peixe ${area.name}: ${sayMiles(area)} milhas, fundo ${low}-${high} m. Vento ${wind.from} ${knots} ${knots === 1 ? 'nó' : 'nós'}, mar ${water}`]);
     line('day-moon', [`${name}, ${tide}: luz da cuba rende ${lamp ?? 'o costume'}`]);
     // Só repete o que está à vista: a sorte do dia nunca se diz.
-    const against = [area.travel >= FAR && 'peixe longe', water === 'picado' && 'mar picado', calendar.canNight && lamp === 'menos' && 'muito luar para a cuba'].filter(Boolean);
-    const good = [area.travel < FAR && `peixe ${area.name}`, water === 'calmo' && 'mar calmo', calendar.canNight && lamp === 'mais' && 'a lua ajuda a cuba'].filter(Boolean);
+    const against = [area.miles >= FAR && 'peixe longe', water === 'picado' && 'mar picado', calendar.canNight && lamp === 'menos' && 'muito luar para a cuba'].filter(Boolean);
+    const good = [area.miles < FAR && `peixe ${area.name}`, water === 'calmo' && 'mar calmo', calendar.canNight && lamp === 'mais' && 'a lua ajuda a cuba'].filter(Boolean);
     const words = against.length ? `atenção, ${against.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : `${good.join(', ') || 'dia normal'}.`;
     $('day-word').textContent = `Contramestre: ${words}`;
   }
@@ -72,7 +72,8 @@ export function createMorning({ player, boat, faults, hulls, ledger, calendar, c
 
   /** O que cada botão faz, dito no quadro e a quem ouve o ecrã; o que hoje não há fica cinzento e diz-se porquê. */
   function drawChoices(to) {
-    const { lances, homes } = clock;
+    const { homes } = clock;
+    const lances = clock.lancesAt();
     const { canDay, canNight } = calendar;
     const day = canDay ? `Dia regressa ${homes.day}h` : 'Dia: chegaste hoje';
     const night = canNight ? `Noite dá ${lances} ${lances === 1 ? 'lanço' : 'lanços'}` : 'Noite: folga';
