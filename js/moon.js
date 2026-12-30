@@ -11,6 +11,8 @@ const TIDE = [0.8, 1.3];   // vezes a corrente do dia, da maré morta à viva
 const LIVELY = 0.7;        // força a partir da qual a maré é viva
 const SLACK = 0.3;         // e abaixo da qual é morta
 const NAMES = ['Lua nova', 'Lua crescente', 'Quarto crescente', 'Lua crescente', 'Lua cheia', 'Lua minguante', 'Quarto minguante', 'Lua minguante'];
+/** As quatro fases do cartão do jogo: o nome e como se diz quando é a seguinte. */
+const PHASES = [['nova', 'nova lua'], ['crescente', 'crescente'], ['cheia', 'cheia'], ['minguante', 'minguante']];
 const SIGNS = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
 
 const smooth = (k) => {
@@ -49,6 +51,18 @@ export function moonAt(age) {
   };
 }
 
+/** A lua por palavras: a fase em que se está e os dias inteiros até à seguinte. */
+export function sayMoon(age) {
+  const quarter = CYCLE / 4;
+  const daysTo = (n) => Math.round(n * quarter - age);
+  let at = Math.floor(age / quarter);
+  if (daysTo(at + 1) <= 0) at += 1; // é hoje, umas horas mais tarde
+  const [name] = PHASES[at % 4];
+  if (daysTo(at) === 0) return `Lua ${name} hoje.`;
+  const left = daysTo(at + 1);
+  return `Lua ${name}, ${left === 1 ? 'falta 1 dia' : `faltam ${left} dias`} para a ${PHASES[(at + 1) % 4][1]}.`;
+}
+
 /** A lua de cada dia do calendário. */
 export function createMoon(calendar) {
   let day = -1;
@@ -61,5 +75,7 @@ export function createMoon(calendar) {
       }
       return moon;
     },
+    /** A de hoje, para o cartão do jogo. */
+    get words() { return sayMoon(FIRST + calendar.date); },
   };
 }

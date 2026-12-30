@@ -2,7 +2,6 @@
 import { createMoving } from './moving.js';
 import { RENT } from './calendar.js';
 import { CUBA_MEN } from './deal.js';
-import { formatNumber } from './hud.js';
 import { createMorning } from './morning.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,59 +17,38 @@ const $ = (id) => document.getElementById(id);
  * away: horas que a arte ainda leva daqui à boia (hours) e passá-las (pass), se o dia acaba com ela no mar.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
- * status: o que o cartão do jogo mostra, além do que está aqui (ver morning.js).
- * machines: o motor da arte, o guincho e os cascos, com o que está gasto.
+ * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ status, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
   let resting = false; // a voltar ao mar no mesmo dia, à hora que for
   const moving = createMoving(bases, () => calendar.week, () => show());
-  let back = []; // quem acabou o castigo esta manhã
 
-  const sheet = createMorning({ ...status, calendar, bases, moon, ledger, clock });
+  const sheet = createMorning({ calendar, bases, moon, clock });
 
-  let headlines = []; // as notícias desta manhã, que se fazem uma vez só
+  let urgent = []; // o que aconteceu de noite e não pode passar sem se dizer
 
-  function news() {
-    const lines = [];
-    for (const { who } of back) lines.push(`Acabou o castigo do homem ${who}.`);
-    for (const { who, left } of roster.grounded) lines.push(`De castigo em terra: homem ${who}${left ? `, até ${left === 1 ? 'amanhã' : `daqui a ${left} dias`}` : ', último dia'}.`);
-    if (ledger.advanced > 0) lines.push(`Não houve venda: o dono adiantou ${formatNumber(ledger.advanced)} Kz de despesas.`);
-    if (calendar.rentDue()) {
-      ledger.ownerPays(RENT);
-      lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
-    }
-    const boats = shipyard.morning();
-    lines.push(...[boats.coming, ...machines.map(({ news }) => news)].filter(Boolean));
-    if (stamina.mood !== 'boa') lines.push(`Moral dos homens: ${stamina.mood}.`);
-    const { away } = calendar;
-    if (away.missed.length) lines.unshift(`Dias perdidos no mar: ${away.missed.join(', ').toLowerCase()}.`);
-    if (away.restless) lines.unshift('A faina entrou pelo domingo: os homens não tiveram folga e estão cansados.');
-    else if (calendar.opening) lines.unshift(calendar.worked ? 'Domingo foi folga. Começa outra semana.' : 'Primeiro dia da semana. Domingo é folga.');
-    if (calendar.late) lines.unshift('A faina acabou já hoje: os homens descansam até à tarde.');
-    if (calendar.friday) lines.unshift('Última noite da semana: acaba no sábado de manhã e segue-se a folga.');
-    if (calendar.saturday) lines.unshift('Último dia da semana. Esta noite já é folga, e domingo também.');
-    if (anchorage.news) lines.unshift(anchorage.news);
-    if (boats.arrived) lines.unshift(boats.arrived);
-    if (waited) lines.unshift(`${waited === 1 ? 'Passou 1 dia' : `Passaram ${waited} dias`}: o dono pagou e a rede está consertada.`);
-    return lines;
+  /** De manhã: paga-se a renda, entregam-se os barcos novos e junta-se o que é urgente. */
+  function overnight() {
+    if (calendar.rentDue()) ledger.ownerPays(RENT);
+    urgent = [anchorage.news, shipyard.morning().arrived].filter(Boolean);
   }
 
   function morning() {
     open = true;
     clock.morning();
     bases.morning();
-    headlines = news();
+    overnight();
     show();
   }
 
   function show() {
-    sheet.draw(headlines);
+    sheet.draw();
     card.showModal();
   }
 
@@ -78,6 +56,7 @@ export function createWeek({ status, machines, shipyard, calendar, bases, moon, 
     const leave = () => {
       open = false;
       onSail(calendar.opening);
+      if (urgent.length) tell(urgent.join(' '), !anchorage.news);
     };
     carry(true, () => embark(leave));
   }
@@ -94,7 +73,6 @@ export function createWeek({ status, machines, shipyard, calendar, bases, moon, 
       when();
     });
   }
-  $('shop').addEventListener('close', () => { if (card.open) sheet.draw(headlines); }); // o que se comprou ou consertou
   $('day-move').addEventListener('click', () => {
     card.close();
     moving.open();
@@ -137,10 +115,10 @@ export function createWeek({ status, machines, shipyard, calendar, bases, moon, 
       clock.endDay();
       stamina.overtime(clock.extra);
       calendar.next(clock.hour);
-      back = roster.nextDay();
+      roster.nextDay();
       if (waited) {
         calendar.skip(waited);
-        for (let day = 0; day < waited; day += 1) back.push(...roster.nextDay());
+        for (let day = 0; day < waited; day += 1) roster.nextDay();
         onWaited();
       }
       stamina.nextDay(calendar.away.restless);
