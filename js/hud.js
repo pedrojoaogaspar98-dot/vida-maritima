@@ -1,7 +1,7 @@
 // Informação no ecrã: velocidade, combustível, dinheiro, avisos e ecrã inteiro.
 import { canFullscreen, goLandscape, isFullscreen, leaveFullscreen } from './landscape.js';
 
-const DRUM_LITRES = 60; // um bidão
+const DRUMS = 6; // bidões que vão na arte
 const MESSAGE_TIME = 4000; // ms que uma mensagem fica no ecrã
 const LOW_FUEL = 0.2; // fração do depósito
 
@@ -67,7 +67,7 @@ export function createHud() {
       const ratio = state.fuel / state.fuelCapacity;
       setText(speed, state.knots.toFixed(1).replace('.', ','));
       setText(fuel, String(Math.ceil(state.fuel)));
-      setText(drums, formatDrums(Math.ceil(state.fuel) / DRUM_LITRES));
+      setText(drums, formatDrums((DRUMS * Math.ceil(state.fuel)) / state.fuelCapacity));
       setText(money, formatNumber(state.money));
       setText(fish, String(state.fish));
       setText(unit, state.unit);

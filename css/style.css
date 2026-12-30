@@ -931,9 +931,12 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
   #moving-list button { min-height: 44px; margin-bottom: 3px; padding: 1px 3px; line-height: 1.15; }
   #moving-back { height: 40px; }
 }
-#shop { width: min(720px, calc(100vw - 16px)); }
-#shop-list { display: grid; align-content: start; min-height: 204px; grid-template-columns: 1fr 1fr; gap: 4px 5px; margin: 0; padding: 0; list-style: none; }
+#shop { width: min(720px, calc(100vw - 16px)); height: min(calc(100dvh - 12px), 356px); overflow: hidden; }
+#shop[open] { display: flex; flex-direction: column; }
+.shop-head, #shop-counters, #shop-note { flex: none; }
+#shop-list { display: grid; align-content: start; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 5px; margin: 0; padding: 0; list-style: none; }
 #shop-list .hire-post { min-height: 46px; }
+#shop-list .hire-count { font-size: 16px; }
 .shop-buy {
   min-width: 96px;
   height: 44px;

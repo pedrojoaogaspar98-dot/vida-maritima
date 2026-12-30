@@ -69,7 +69,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
     if (dourado.called) dourado.land();
     mooring.moor();
     clock.pass(hours);
-    boat.fuel = boat.fuelCapacity;
+    boat.fill();
     hud.showMessage(words, false);
   }
 

@@ -1,4 +1,5 @@
 // Abastecimento na praia e no cais: quando é possível e o que dizer ao jogador. O que se gasta paga-se nas contas (ledger.js).
+import { CAN } from './tanks.js';
 
 const MAX_DISTANCE = 12;  // m do centro do barco à margem
 const SHOW_SPEED = 1;     // m/s: quase parado
@@ -13,8 +14,8 @@ function distanceTo(area, { x, z }) {
 export function createRefuel(areas, boat, hud) {
   const button = document.getElementById('btn-refuel');
   button.addEventListener('click', () => {
-    const litres = Math.round(boat.fuelCapacity - boat.fuel);
-    boat.fuel = boat.fuelCapacity;
+    const litres = Math.round(boat.fuelCapacity - boat.fuel) + (boat.cans - boat.reserve) * CAN;
+    boat.fill();
     hud.showMessage(litres > 0 ? `Mais ${litres} L: paga-se nas contas` : 'Tanque cheio', true);
   });
 

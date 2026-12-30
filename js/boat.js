@@ -2,6 +2,7 @@
 import { FLOAT_Y, createArte } from './arte.js';
 import { createBilge } from './bilge.js';
 import { restOnWaves } from './ocean.js';
+import { CAN } from './tanks.js';
 import { createWinch } from './winch.js';
 
 const KNOTS_PER_MS = 1.943844;
@@ -10,7 +11,7 @@ const MAX_REVERSE = 2.6;       // m/s, cerca de 5 nós
 const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
 const TURN_RATE = 0.6;         // rad/s
-const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte
+const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte (com os de 80, mais: ver tanks.js)
 const FUEL_IDLE = 0.01;        // L/s
 const FUEL_FULL = 0.5;         // L/s (acelerado face à realidade, para se notar)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
@@ -56,15 +57,36 @@ export function createBoat(scene, { position, heading }, sun) {
     winchOn: false, // o guincho está a puxar (só aparência)
     night: false, // está escuro: o pilo-pilo do mastro pisca
     motorOff: false, // o motor da arte está desligado: do cerco fechado até a rede estar arrumada
-    thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js)
+    thirst: 1, // combustível que gasta, comparado com o normal (ver upgrades.js e engine.js)
+    force: 1, // parte do andamento que o motor ainda dá (ver engine.js)
     fuel: FUEL_CAPACITY,
     burnt: 0, // L gastos neste fotograma
     fuelCapacity: FUEL_CAPACITY,
+    cans: 0, // bidões de reserva que vão a bordo
+    reserve: 0, // os que ainda estão cheios
+    onReserve: null, // (cheios que ficam): abriu-se um
     /** Força do motor, de 0 a 1. */
     get power() { return Math.abs(power); },
     get knots() { return Math.abs(boat.speed) * KNOTS_PER_MS; },
 
+    /** Os bidões que vão a bordo (ver tanks.js). */
+    fitOut({ capacity, cans }) {
+      boat.fuelCapacity = capacity;
+      boat.cans = cans;
+      model.fitOut(capacity > FUEL_CAPACITY, cans);
+    },
+    /** Enche tudo. */
+    fill() {
+      boat.fuel = boat.fuelCapacity;
+      boat.reserve = boat.cans;
+    },
+
     update(dt, input, ocean, colliders) {
+      if (boat.fuel <= 0 && boat.reserve > 0) { // acabaram os grandes: deita-se um de reserva
+        boat.reserve -= 1;
+        boat.fuel = CAN;
+        boat.onReserve?.(boat.reserve);
+      }
       boat.winch.update(dt);
       drive(dt, input);
       collide(colliders);
@@ -94,7 +116,7 @@ export function createBoat(scene, { position, heading }, sun) {
 
     const braking = throttle * boat.speed < 0;
     const drag = DRAG + (braking ? BRAKE_DRAG : 0);
-    boat.speed = smooth(boat.speed, (power * MAX_SPEED * weight.pace * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
+    boat.speed = smooth(boat.speed, (power * MAX_SPEED * boat.force * weight.pace * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
     if (throttle === 0 && Math.abs(boat.speed) < 0.03) boat.speed = 0;
 
     // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.

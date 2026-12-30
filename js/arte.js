@@ -1076,23 +1076,25 @@ function createSmoke(scene, parent) {
 // O de trás fica mais ao centro, porque ali o fundo do casco aperta.
 const FUEL = { xs: [0.39, 0.48, 0.5], zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
 
+const TALL = 1.15; // vezes a altura: os de 80 L, que assim ainda cabem debaixo da tábua da popa
+
 export const FOOTREST = { y: 0.52, z: -3.55 };
 
-/** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. */
-export function buildStern(shop, mats, { wide = false } = {}) {
+/** Popa: piso curto à frente do motor; o resto fica aberto, com os bidões à vista. drums: a oficina deles, se mudarem de tamanho. */
+export function buildStern(shop, mats, { wide = false, drums = shop } = {}) {
   for (const side of [-1, 1]) {
     FUEL.zs.forEach((z, i) => {
       const x = side * FUEL.xs[i];
       const mouth = x - side * FUEL.mouth;
-      shop.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
-      shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
-      shop.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
+      drums.cylinder(mats.blue, [0.36, 0.38, 0.6], [x, HOLD_Y + 0.3, z], [0, 0, 0], 18);
+      drums.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.2, z]);
+      drums.ring(mats.blue, 0.37, 0.035, [x, HOLD_Y + 0.42, z]);
       if (side < 0 && i === FUEL.inUse) {
         // Em uso: sem tampa, com a boca aberta por onde entra a mangueira.
-        shop.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
-        shop.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
+        drums.cylinder(mats.rubber, [0.08, 0.08, 0.02], [mouth, FUEL.top, z]);
+        drums.ring(mats.white, 0.09, 0.02, [mouth, FUEL.top + 0.012, z], [0, 0, 0], 14);
       } else {
-        shop.cylinder(mats.white, [0.09, 0.09, 0.06], [mouth, FUEL.top + 0.02, z]);
+        drums.cylinder(mats.white, [0.09, 0.09, 0.06], [mouth, FUEL.top + 0.02, z]);
       }
     });
   }
@@ -1247,11 +1249,12 @@ export const MOTOR_MOUNT = [0, 0.25, SECTIONS[0][0] - 0.02];
 export function createFuelHose(scene, mats, root, { node, lift, raised }) {
   const [x, z] = [FUEL.mouth - FUEL.xs[FUEL.inUse], FUEL.zs[FUEL.inUse]];
   const floor = DECK_Y + 0.042;
+  let top = FUEL.top;
   const path = () => {
     const matrix = lift.computeWorldMatrix(true).multiply(BABYLON.Matrix.Invert(root.computeWorldMatrix(true)));
     const onMotor = (dz) => BABYLON.Vector3.TransformCoordinates(v3(...FUEL_INLET).add(v3(0, 0, dz)), matrix);
     return BABYLON.Curve3.CreateCatmullRomSpline([
-      v3(x, FUEL.top - 0.25, z), v3(x, FUEL.top + 0.04, z), v3(x + 0.02, floor + 0.06, z - 0.1),
+      v3(x, top - 0.25, z), v3(x, top + 0.04, z), v3(x + 0.02, floor + 0.06, z - 0.1),
       v3(-0.27, floor, -3.72), v3(-0.24, floor, -3.98),
       ...(raised ? [v3(-0.2, floor - 0.03, -4.18)] : [onMotor(0.17)]), onMotor(0),
     ], 7).getPoints();
@@ -1263,6 +1266,11 @@ export function createFuelHose(scene, mats, root, { node, lift, raised }) {
   let drawn = node.rotation.y;
   return {
     mesh: hose,
+    /** Bidões mais altos, estas vezes. */
+    stretch(times) {
+      top = HOLD_Y + (FUEL.top - HOLD_Y) * times;
+      drawn = Infinity;
+    },
     /** Acompanha o motor quando ele vira. */
     follow() {
       if (Math.abs(node.rotation.y - drawn) < 0.004) return;
@@ -1423,6 +1431,21 @@ function createShadows(sun, meshes) {
   }
 }
 
+// Bidões de 20 L de reserva: deitados no piso da proa, debaixo do banco do mestre, do lado contrário ao da âncora.
+const CANS = [0.17, 0.43];
+function buildCan(scene, mats, root, x) {
+  const node = new BABYLON.TransformNode('fuel-can', scene);
+  node.parent = root;
+  node.position.set(x, bowDeckY(2.72) + 0.02, 2.72);
+  const shop = createWorkshop(scene);
+  shop.rounded(mats.blue, [0.23, 0.13, 0.32], [0, 0.065, 0], 0.3);
+  shop.cylinder(mats.white, [0.05, 0.05, 0.04], [0.06, 0.075, 0.175], [Math.PI / 2, 0, 0], 10);
+  shop.tube(mats.blue, [v3(-0.09, 0.075, 0.15), v3(-0.07, 0.075, 0.195), v3(0, 0.075, 0.195), v3(0.02, 0.075, 0.15)], 0.012, 6);
+  shop.finish(node);
+  node.setEnabled(false);
+  return node;
+}
+
 export function createArte(scene, sun) {
   const root = new BABYLON.TransformNode('boat', scene);
   const mats = boatMaterials(scene);
@@ -1443,14 +1466,18 @@ export function createArte(scene, sun) {
   buildCoaming(shop, mats);
   buildFairlead(shop, mats, BABYLON.Vector3.TransformCoordinates(v3(0, WINCH.axis, WINCH.headZ), winch.getWorldMatrix()));
   winch.parent = root;
-  buildStern(shop, mats, { wide: true });
+  const drumShop = createWorkshop(scene);
+  buildStern(shop, mats, { wide: true, drums: drumShop });
   buildBallast(shop, mats, BALLAST);
   buildRailHose(shop, mats);
   buildGun(shop, mats);
   buildCleat(shop, mats);
   buildGear(shop, mats);
   const piloPilo = createPiloPilo(scene, shop, mats, root, MAST_Z);
-  const meshes = shop.finish(root);
+  const drumNode = new BABYLON.TransformNode('fuel-drums', scene);
+  drumNode.parent = root;
+  const meshes = [...shop.finish(root), ...drumShop.finish(drumNode)];
+  const cans = CANS.map((x) => buildCan(scene, mats, root, x));
   // A rede vira-se para o lado certo: os cabos das argolas ficam a bombordo.
   const flip = new BABYLON.TransformNode('net-flip', scene);
   flip.scaling.x = -1;
@@ -1481,6 +1508,14 @@ export function createArte(scene, sun) {
     root,
     gear,
     deckhands,
+    /** big: bidões de 80 L; count: quantos de reserva. */
+    fitOut(big, count) {
+      const times = big ? TALL : 1;
+      drumNode.scaling.y = times;
+      drumNode.position.y = HOLD_Y * (1 - times);
+      hose.stretch(times);
+      cans.forEach((can, i) => can.setEnabled(i < count));
+    },
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
     animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief }) {

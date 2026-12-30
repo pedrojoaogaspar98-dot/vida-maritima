@@ -1,6 +1,8 @@
 // A Loja: de manhã, o mestre pede e o dono paga, do que põe de lado para o barco. Um balcão para cada coisa.
 import { UPGRADES } from './upgrades.js';
 import { PARTS, NEW_NET, sayParts } from './parts.js';
+import { ENGINE_PARTS, NEW_ENGINE } from './engine.js';
+import { BIG_PRICE, CAN_PRICE, MOST_CANS } from './tanks.js';
 import { TEARS } from './faults.js';
 import { formatNumber } from './hud.js';
 
@@ -13,8 +15,8 @@ const element = (tag, className, text = '') => {
 };
 const COUNTERS = ['net', 'engine', 'winch', 'lights'];
 
-/** onBuy: mudou o material. */
-export function createShop({ upgrades, parts, faults, ledger, onBuy }) {
+/** onBuy: mudou o material. onTanks: mudaram os bidões. */
+export function createShop({ upgrades, parts, faults, ledger, tanks, engine, onBuy, onTanks }) {
   const [dialog, list, money, note] = ['shop', 'shop-list', 'shop-money', 'shop-note'].map($);
   let sure = null; // à espera do segundo toque
   const rows = [];
@@ -66,6 +68,39 @@ export function createShop({ upgrades, parts, faults, ledger, onBuy }) {
     faults.mend('net');
     return true;
   }));
+  addRow('engine', { icon: '🚤', name: 'Motor novo', says: '40 cavalos, com as peças todas novas. Gasta menos 30% de combustível', wide: true }, () => {
+    if (upgrades.has('engine') && engine.fresh) return { text: '✓ Já há', off: true, owned: true };
+    return sure === 'engine' ? { text: 'PEDIR?' } : cost(NEW_ENGINE);
+  }, twice('engine', () => {
+    if (!engine.replace(ledger)) return false;
+    upgrades.gain('engine');
+    return true;
+  }));
+  addRow('engine', { icon: '🛢️', name: 'Bidões de 80 L', says: '' }, () => {
+    if (tanks.owned) return { text: `USAR ${tanks.spare} L`, says: `A bordo: 6 de ${tanks.litres} L` };
+    return { ...(sure === 'big' ? { text: 'PEDIR?' } : cost(BIG_PRICE)), says: 'Seis: 480 L, mais pesados' };
+  }, () => {
+    if (tanks.owned) {
+      sure = null;
+      tanks.swap();
+      onTanks();
+    } else twice('big', () => tanks.buyBig(ledger) && (onTanks(), true))();
+  });
+  addRow('engine', { icon: '🧴', name: 'Bidão de 20 L', says: 'De reserva, se os outros acabam' },
+    () => ({ ...(tanks.cans >= MOST_CANS ? { text: '✓ Já há', off: true, owned: true } : cost(CAN_PRICE)), count: `×${tanks.cans}` }),
+    () => {
+      sure = null;
+      if (tanks.buyCan(ledger)) onTanks();
+    });
+  for (const part of ENGINE_PARTS) {
+    const { id, price, thirst, force } = part;
+    const loss = thirst ? `gasta mais ${Math.round(thirst * 100)}%` : `anda menos ${Math.round(force * 100)}%`;
+    addRow('engine', part, () => {
+      const left = engine.left(part);
+      const now = engine.canChange(part) ? (sure === id ? { text: 'TROCAR?' } : cost(price)) : { text: `${formatNumber(price)} Kz`, small: 'ainda serve', off: true, owned: true };
+      return { ...now, count: `${Math.round(left * 100)}%`, says: left ? `No fim, ${loss}` : `Já no fim: ${loss}` };
+    }, twice(id, () => engine.change(part, ledger)));
+  }
   for (const upgrade of UPGRADES.filter(({ counter }) => counter)) {
     const { id, price } = upgrade;
     addRow(upgrade.counter, upgrade, () => {

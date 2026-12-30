@@ -48,6 +48,8 @@ import { createYard } from './yard.js';
 import { createSale } from './sale.js';
 import { createShop } from './shop.js';
 import { createParts } from './parts.js';
+import { createEngine } from './engine.js';
+import { CAN, createTanks } from './tanks.js';
 import { createUpgrades } from './upgrades.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
@@ -230,16 +232,26 @@ async function start() {
   const player = { money: safeNumber(saved?.money, 0, 1e12, START_MONEY) };
   const upgrades = createUpgrades(saved?.upgrades);
   const parts = createParts(saved?.parts);
+  const engineParts = createEngine(saved?.engine);
+  const tanks = createTanks(saved?.tanks);
+  boat.fitOut(tanks);
+  boat.fill();
   const roster = createRoster(upgrades.improve);
   if (saved) roster.restore(saved.crew);
   const stamina = createStamina(() => roster.haulers, saved?.stamina);
   const ledger = createLedger(roster, saved?.ledger);
+  /** O que o motor bebe e anda, conforme as peças. */
+  const tune = () => {
+    boat.thirst = upgrades.thirst * engineParts.thirst;
+    boat.force = engineParts.force;
+  };
   const crewUp = () => {
     boat.response = roster.effects.response;
-    boat.thirst = upgrades.thirst;
+    tune();
     boat.deckhands.board(roster.counts);
   };
   crewUp();
+  boat.onReserve = (left) => hud.showMessage(`Bidões vazios: entrou a reserva de ${CAN} L${left ? `. Fica ${left}` : ''}`, true);
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, hud);
   const hold = SAILING ? { fish: 0, capacity: OLD_HOLD } : createCargo();
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
@@ -247,6 +259,7 @@ async function start() {
   const faults = createFaults();
   if (saved) {
     boat.fuel = safeNumber(saved.fuel, 0, boat.fuelCapacity, boat.fuelCapacity);
+    boat.reserve = Math.floor(safeNumber(saved.reserve, 0, boat.cans, boat.cans));
     hold.restore(saved.boxes);
     dourado.setLoad(hold.fish);
     faults.restore(saved.faults);
@@ -350,10 +363,12 @@ async function start() {
     dourado.anchor(anchorage.spot);
     tow.part();
     boat.people(false);
+    if (sailed) engineParts.wear();
+    tune();
     sailed = false;
-    boat.fuel = boat.fuelCapacity; // os bidões enchem-se enquanto se descansa
+    boat.fill(); // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ player, moon, bases,
+  const week = SAILING ? null : createWeek({ player, engine: engineParts, moon, bases,
     calendar,
     ledger,
     clock,
@@ -379,7 +394,13 @@ async function start() {
       else stage = 'sea';
     },
   });
-  if (week) createShop({ upgrades, parts, faults, ledger, onBuy: crewUp });
+  if (week) createShop({
+    upgrades, parts, faults, ledger, tanks, engine: engineParts, onBuy: crewUp,
+    onTanks() {
+      boat.fitOut(tanks);
+      boat.fill();
+    },
+  });
   const accounts = createAccounts(ledger, player, () => week.canRest, (choice) => mendFirst(() => {
     if (choice === 'day') week.endDay();
     else if (choice === 'rest') week.rest();
@@ -418,7 +439,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
@@ -473,7 +494,7 @@ async function start() {
     boat.helm = given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
-      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
+      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
       boat.update(dt, input, ocean, colliders);

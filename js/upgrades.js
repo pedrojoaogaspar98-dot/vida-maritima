@@ -1,13 +1,13 @@
 // Material que o mestre pede e o dono paga, com a parte dele das vendas. Fica para sempre: preços e o que cada um muda na faina.
-// counter: o balcão da Loja onde se vende (ver shop.js). A rede nova não se vende: forma-se com as peças (ver parts.js).
+// counter: o balcão da Loja onde se vende (ver shop.js). A rede nova forma-se com as peças (ver parts.js) e o motor novo compra-se com elas (ver engine.js).
 
 export const UPGRADES = [
   { id: 'winch', counter: 'winch', icon: '🪢', name: 'Peças do guincho', says: 'Fecha a rede mais depressa e encrava menos', price: 45000 },
-  { id: 'engine', counter: 'engine', icon: '⚙️', name: 'Revisão do motor', says: 'Gasta menos 30% de combustível', price: 60000 },
   { id: 'lights', counter: 'lights', icon: '💡', name: 'Luzes mais fortes', says: 'De noite, o peixe junta-se mais depressa', price: 75000 },
   { id: 'sonar', counter: 'engine', icon: '📟', name: 'Sonda melhor', says: 'Apanha o peixe de mais longe', price: 90000 },
   { id: 'deep', counter: 'lights', icon: '🔦', name: 'Luz do fundo', says: 'Debaixo de água, na escura junta o peixe e fá-lo subir', price: 150000 },
   { id: 'net' },
+  { id: 'engine' },
 ];
 
 export function createUpgrades(saved) {
