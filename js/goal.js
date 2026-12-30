@@ -1,4 +1,4 @@
-// A meta do Mestre de Rapa: o dinheiro que tem de juntar até Capitão, em degraus. Os degraus são só para a barra do cartão da manhã.
+// A meta do Mestre de Rapa: o dinheiro que tem de juntar até Capitão, em degraus. Os degraus são só para a barra do cartão do jogo.
 
 /** need: Kz para chegar a este degrau. */
 const RANKS = [

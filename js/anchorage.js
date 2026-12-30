@@ -37,7 +37,7 @@ export function createAnchorage({ hulls, tide, saved }) {
     get state() { return { at, trouble }; },
     /** Horas a mais no embarque de hoje. */
     get delay() { return BERTHS[at].delay + (trouble ? TROUBLES[at].hours : 0); },
-    /** Notícia da noite, para o cartão da manhã; '' se correu bem. */
+    /** Notícia da noite, para o cartão do jogo; '' se correu bem. */
     get news() {
       if (!trouble) return '';
       const { words, hours } = TROUBLES[at];

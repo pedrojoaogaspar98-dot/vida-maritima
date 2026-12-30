@@ -4,7 +4,7 @@ import { BASES, PROVINCES, here, seasonOf } from './bases.js';
 const $ = (id) => document.getElementById(id);
 const sayFish = (season) => (season > 1 ? 'muito peixe' : season === 1 ? 'peixe normal' : 'pouco peixe');
 
-/** week(): a semana de hoje. onClose(): voltar ao cartão da manhã. */
+/** week(): a semana de hoje. onClose(): voltar ao cartão do jogo. */
 export function createMoving(bases, week, onClose) {
   const [dialog, list] = ['moving', 'moving-list'].map($);
 

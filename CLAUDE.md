@@ -25,7 +25,7 @@
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
 - **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: as fases 2 a 4.
-  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. O cartão da manhã tem uma barra até ao próximo degrau: Marinheiro (50.000), Contramestre (1.000.000), Mestre (10.000.000) e Capitão. Os degraus não mudam mais nada no jogo. Atingida, Capitão continua fechado, porque ainda não existe.
+  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. O cartão do jogo tem uma barra até ao próximo degrau: Marinheiro (50.000), Contramestre (1.000.000), Mestre (10.000.000) e Capitão. Os degraus não mudam mais nada no jogo. Atingida, Capitão continua fechado, porque ainda não existe.
   - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
   - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
@@ -75,11 +75,11 @@
   - **Voltar:** é costume às 7 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes e pode continuar-se a pescar. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
     - **Voltar mais cedo:** sem castigo.
     - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
-    - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral. O cartão da manhã diz o que se perdeu.
+    - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral. O cartão do jogo diz o que se perdeu.
   - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
     - **Horas:** só aparecem as que deixam 2 horas de pesca até à hora de voltar (de noite, sai-se até às 4 com o peixe perto, 3 ao largo e 1 longe). Quem pescou de dia sai outra vez de dia, se der, ou de noite a partir das 14, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
     - **O resto do dia continua:** mesma tripulação, mesmo valor combinado, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
-- **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão da manhã, como facto. Tudo muda aos poucos, sem corte.
+- **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua e a maré do dia dizem-se no cartão do jogo, como facto. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
   - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
   - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
@@ -143,7 +143,7 @@
     - **Força (0 a 100):** gasta-se com a fórmula do utilizador: 39 argolas × (1 + kg de peixe no saco ÷ 1000) × rede molhada (1,5 com mar manso a 2,5 com mar picado) ÷ homens que alam. Cada unidade custa 1,4 pontos: com 1.200 kg e 8 homens, à volta de 30. Um lanço grande com pouca gente deixa-os exaustos.
     - **Cansaço:** de 45 para 25, o ritmo cai aos poucos até 0,6 e a fuga sobe até 1% do peixe por segundo. Abaixo de 25 estão exaustos. Avisa-se com factos ("Homens cansados", "Homens exaustos").
     - **Descanso:** parar de alar recupera até 50; entre lanços, até 75; de um dia para o outro, tudo.
-    - **Moral:** sobe com 20 caixas ou mais, desce com o saco vazio e com a exaustão, e muda um pouco a pressa a alar. Só se diz no cartão da manhã, se estiver alta ou em baixo.
+    - **Moral:** sobe com 20 caixas ou mais, desce com o saco vazio e com a exaustão, e muda um pouco a pressa a alar. Só se diz no cartão do jogo, se estiver alta ou em baixo.
   - **Empacho na alagem:** pano dobrado ou peixe a mais. Sinal: o monte cresce torto. Resolve-se a parar de alar e tocar em EMPACHO, e os homens rearrumam em camadas.
   - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
@@ -195,12 +195,12 @@
   - **Combinar:** depois da contratação, regateia-se com as cubas e o guincho. À segunda recusa paga-se o que pedem. De noite pedem mais.
   - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
   - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
-- **Loja (feita, 5 lotes, lista do utilizador; `js/shop.js`):** no cartão da manhã, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA. **Só se vende o que faz diferença na faina.**
+- **Loja (feita, 5 lotes, lista do utilizador; `js/shop.js`):** no cartão do jogo, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA. **Só se vende o que faz diferença na faina.**
   - **Rede (`js/parts.js`):** peças que se gastam, um toque por cada uma, até 12 de cada: agulhas (2.000 Kz), bobinas (3.000), balões de rede (15.000), cabos (10.000), cortiças (8.000 o saco) e chumbos (10.000 o saco). Começa-se com 2 agulhas e 4 bobinas.
     - **Coser a bordo:** 1, 2 ou 3 bobinas, conforme o rasgo; em 1 de cada 4 costuras parte-se uma agulha. Sem elas não se cose.
     - **Conserto na lobá:** leve, 1 balão e 1 bobina; moderado, 2, 2 e 1 cabo; grande, 3, 3, 1 cabo, 1 saco de cortiças e 1 de chumbos; mais aberto, mais. Com as peças todas gastam-se essas, e o dono não paga nada. Faltando alguma, não se gasta nenhuma e decide o dono.
     - **Rede nova:** forma-se com 4 balões, 4 bobinas, 2 cabos, 2 sacos de cortiças, 2 de chumbos e 1 agulha (130.000 Kz ao todo). Fica para sempre, tira o rasgo que houver e tem o efeito do antigo pano reforçado: metade dos rasgos no fecho, na alagem, na rapa presa e com o esforço sobre um rasgo antigo. Não conta na hélice nem no monte atravessado, que são erro de manobra.
-  - **Motor (`js/engine.js`):** as peças da arte gastam-se com as saídas ao mar. **Gasta, uma peça nunca pára o motor nem dá azar:** ele bebe mais ou anda menos, até se trocar. O cartão da manhã diz quais estão gastas. Só se trocam a partir de metade da vida, com dois toques.
+  - **Motor (`js/engine.js`):** as peças da arte gastam-se com as saídas ao mar. **Gasta, uma peça nunca pára o motor nem dá azar:** ele bebe mais ou anda menos, até se trocar. O cartão do jogo diz quais estão gastas. Só se trocam a partir de metade da vida, com dois toques.
     - **Bebe mais:** velas (5.000 Kz, 12 saídas, 5%), mangueira (5.000, 18, 5%), juntas (6.000, 24, 5%), bobine e CDI (15.000, 30, 8%), carburador (18.000, 30, 10%).
     - **Anda menos:** retentores (6.000, 24, 3%), hélice (20.000, 20, 6%), eixos (25.000, 40, 5%), engrenagens (35.000, 45, 6%), bloco (70.000, 60, 8%).
     - **Motor novo (200.000 Kz):** traz as peças todas novas e, para sempre, o efeito da antiga revisão: menos 30% de combustível. Pode comprar-se outra vez.
@@ -214,23 +214,22 @@
     - **Luzes:** luzes mais fortes (75.000), de noite o peixe junta-se em menos 35% do tempo; luz do fundo (150.000), ver Luz do fundo, nas Cubas.
   - **Carpintaria, consertar (`js/hulls.js`):** cada casco vai de 100 a 0%. **Estragado, nunca mete água nem se perde:** anda até menos 25% e, na arte e no dourado, gasta até mais 30%; nas cubas é a ginga que fica mais lenta. Não se vê no barco, que está sempre pintado.
     - **O que estraga:** cada saída ao mar (arte e dourado 1%, cubas 2%), encalhar (40%), a âncora do dourado a arrastar (20%) e bater a mais de 3 m/s, cerca de 6 nós (até 15%).
-    - **Conserto:** 1.000 Kz por cada 1% na arte e no dourado, 500 nas duas cubas, com dois toques, pronto nessa manhã. O mestre é que decide quando. Se o dinheiro do dono não chega para tudo, conserta-se uma parte. O cartão da manhã avisa abaixo de 70%.
+    - **Conserto:** 1.000 Kz por cada 1% na arte e no dourado, 500 nas duas cubas, com dois toques, pronto nessa manhã. O mestre é que decide quando. Se o dinheiro do dono não chega para tudo, conserta-se uma parte. O cartão do jogo avisa abaixo de 70%.
   - **Carpintaria, construir novo (`js/shipyard.js`):** uma vez cada, com dois toques. O dono paga ao pedir e pesca-se com o barco velho até o novo chegar, de manhã. O velho não se vende. Motor, guincho e rede passam para o novo; forma, medidas e pintura não mudam.
     - **Arte:** 1.500.000 Kz, 12 dias. **Dourado:** 1.000.000 Kz, 8 dias. **As duas cubas:** 300.000 Kz, 4 dias. Contam-se todos os dias, também os domingos.
     - **Para sempre:** o casco sofre metade do estrago, a arte e o dourado andam mais 5% e a ginga das cubas mais 10%.
-    - O cartão da manhã diz quantos dias faltam e o que chegou.
-- **Cartão da manhã (redesenhado, pedido do utilizador; `js/morning.js`):** só mostra o estado do jogo, nada escrito à mão. Duas colunas, porque o jogo é deitado: à esquerda o que há hoje, à direita DIA e NOITE, grandes, e LOJA e MUDAR, pequenos. Com ele aberto o fundo fica escuro e desfocado, e o HUD escondido e sem toques.
-  - **Estado:** gasóleo da arte, casco das cubas, rede e dinheiro. A vermelho: menos de 25% e rede rasgada. **Não há gelo nem gasolina da cuba** (anda à ginga).
-  - **Condições, sempre com números:** peixe em milhas (perto 5, ao largo 10, longe 15, uma para cada lado) e fundo em metros, medido no mapa da praia; vento em nós, mar e maré; lua e quanto rende a luz da cuba.
-  - **Contramestre:** uma linha que só repete o que está à vista. Nunca dá ordens nem denuncia a sorte do dia.
-  - **Lanços possíveis (NOITE):** 3, 2 ou 1, pela viagem e pelas horas da noite. É uma conta, não um limite.
-  - **Notícias:** numa linha que se abre com um toque.
+    - O cartão do jogo diz quantos dias faltam e o que chegou.
+- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e só mostra o estado do jogo, nada escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco e quatro botões só com o desenho (sol, lua, carrinho e bússola). **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
+  - **Quadro, uma linha para cada coisa:** peixe em milhas (perto 5, ao largo 10, longe 15, uma para cada lado), fundo, vento e mar; lua e maré; gasóleo, cubas e rede, a vermelho com menos de 25% ou rede rasgada; contramestre; o que cada botão faz e a dívida, se houver; meta com barra; por baixo, a deslizar, as notícias.
+  - **Não há gelo nem gasolina da cuba** (anda à ginga): "Cubas" é o casco.
+  - **Contramestre:** só repete o que está à vista. Nunca dá ordens nem denuncia a sorte do dia.
+  - **Lanços da noite:** 3, 2 ou 1, pela viagem e pelas horas. É uma conta, não um limite.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: casco com menos 40% e 2 h de atraso.
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: casco com menos 20% e mais 3 h.
-  - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão da manhã. Perder o dourado de vez não está feito.
+  - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se no cartão do jogo. Perder o dourado de vez não está feito.
 - **Mudar de base (feito, pedido do utilizador; `js/bases.js`, `js/moving.js`):** de manhã, em 🧭 MUDAR, escolhe-se outra praia. São 12: Zaire (Ponta do Padrão, Soyo, N'Zeto), Luanda (Ilha de Luanda, Mussulo, Cabo Ledo), Cuanza Sul (Porto Amboim, Quicombo, Sumbe) e Benguela (Praia Morena, Baía Azul, Caotinha). Começa-se na Ilha de Luanda.
   - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 7 da manhã). Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
   - **Peixe:** em viagem fica no dourado, que segue com a arte, e vende-se à chegada. Só com o dourado cheio é que ele vai à frente vender.
@@ -439,7 +438,7 @@
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: notícias da manhã, contratação e fim do dia
-- `js/morning.js`: o que o cartão da manhã mostra
+- `js/morning.js`: o que o cartão do jogo mostra
 - `js/parts.js`: peças da rede: preços, quantas há e o que gasta cada costura, conserto e rede nova
 - `js/wear.js`: peças que se gastam com as saídas ao mar: quanto resta, trocar e máquina nova
 - `js/engine.js`, `js/winchparts.js`: peças do motor e do guincho: preços, quanto duram e o que custa andar com elas gastas

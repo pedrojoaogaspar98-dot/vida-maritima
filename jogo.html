@@ -117,28 +117,23 @@
   </dialog>
 
   <dialog id="day" class="cream" aria-labelledby="day-title">
-    <div class="day-head">
-      <div>
-        <h2 id="day-title" tabindex="-1" autofocus></h2>
-        <p id="day-place"></p>
-      </div>
-      <div id="day-week"></div>
+    <h2 id="day-title" tabindex="-1" autofocus></h2>
+    <p id="day-place"></p>
+    <div id="day-week"></div>
+    <div id="day-facts" tabindex="0">
+      <p id="day-sea"></p>
+      <p id="day-moon"></p>
+      <p id="day-state"></p>
+      <p id="day-word"></p>
+      <p id="day-choices"></p>
+      <p id="day-goal"><span id="day-rank"></span><span class="bar"><i id="day-bar"></i></span></p>
+      <ul id="day-news" aria-label="Notícias"></ul>
     </div>
-    <div class="day-body">
-      <div id="day-facts">
-        <ul id="day-state" aria-label="Estado da arte"></ul>
-        <ul id="day-sea" aria-label="Condições do dia"></ul>
-        <p id="day-word"></p>
-        <div id="day-goal"><span id="day-rank"></span><b id="day-sum"></b><span class="bar"><i id="day-bar"></i></span></div>
-        <ul id="day-news" aria-label="Notícias"></ul>
-        <button id="day-more" type="button"></button>
-      </div>
-      <div class="day-end">
-        <button id="day-start" class="go" type="button">☀️ DIA <small></small></button>
-        <button id="day-night" class="go" type="button">🌙 NOITE <small></small></button>
-        <button id="day-shop" type="button">🛒 LOJA <small></small></button>
-        <button id="day-move" type="button">🧭 MUDAR <small></small></button>
-      </div>
+    <div class="day-end">
+      <button id="day-start" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#ffc21a"><path d="M24 1l3.4 9h-6.8z" transform="rotate(0 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(30 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(60 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(90 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(120 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(150 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(180 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(210 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(240 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(270 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(300 24 24)"/><path d="M24 1l3.4 9h-6.8z" transform="rotate(330 24 24)"/></g><circle cx="24" cy="24" r="13" fill="#ffe23d" stroke="#ffb300" stroke-width="1.5"/></svg></button>
+      <button id="day-night" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 5a19.5 19.5 0 1 0 16 29A17 17 0 0 1 27 5z" fill="#dfeaf0"/></svg></button>
+      <button id="day-shop" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6l6 25h22l5-19H12M14.5 22.5h26M21 13l2 19M30 13v19M37 13l-3 19"/></g><circle cx="19" cy="40" r="3.6" fill="#fff"/><circle cx="35" cy="40" r="3.6" fill="#fff"/></svg></button>
+      <button id="day-move" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#12344d" stroke="#d5dde2" stroke-width="4"/><path d="M24 8v4M24 36v4M8 24h4M36 24h4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M34 13l-7 14-6-6z" fill="#ff9d2e"/><path d="M14 35l7-14 6 6z" fill="#f2f5f7"/><circle cx="24" cy="24" r="2" fill="#12344d"/></svg></button>
     </div>
   </dialog>
 
@@ -302,7 +297,7 @@
       <h3>O teu trabalho</h3>
       <ul>
         <li><b>O mestre és tu:</b> lês o mar e a sonda e decides quando arrear, onde deixar as luzes e quando voltar. Ninguém te manda.</li>
-        <li><b>Meta:</b> juntar 100.000.000 Kz para chegares a Capitão. O cartão da manhã diz quanto já tens.</li>
+        <li><b>Meta:</b> juntar 100.000.000 Kz para chegares a Capitão. O cartão do jogo diz quanto já tens.</li>
         <li><b>De manhã:</b> escolhes dia ou noite, a hora, as cubas e a tripulação, e combinas o valor dos homens das cubas e do guincho. Mais gente trabalha melhor.</li>
         <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material e depois no sítio dele. A artinida só entra com as argolas na pistola. Na borracha e no mastro basta um toque.</li>
       </ul>

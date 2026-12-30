@@ -36,7 +36,7 @@ export function createWear({ name, parts, price }, saved) {
       for (const { id } of parts) used[id] = 0;
       return true;
     },
-    /** Notícia para o cartão da manhã; '' se está tudo bom. */
+    /** Notícia para o cartão do jogo; '' se está tudo bom. */
     get news() {
       const names = parts.filter(worn).map((part) => part.short ?? part.name.toLowerCase());
       return names.length ? `${name} com peças gastas: ${names.join(', ')}.` : '';

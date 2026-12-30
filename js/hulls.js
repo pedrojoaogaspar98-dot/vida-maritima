@@ -70,7 +70,7 @@ export function createHulls(saved) {
       harm[hull.id] -= offer.points;
       return true;
     },
-    /** Notícia para o cartão da manhã; '' se estão bons. */
+    /** Notícia para o cartão do jogo; '' se estão bons. */
     get news() {
       const poor = HULLS.filter(({ id }) => harm[id] >= POOR).map(({ id, news }) => `${news} a ${hulls.left(id)}%`);
       return poor.length ? `Casco estragado: ${poor.join(', ')}.` : '';

@@ -17,7 +17,7 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
- * status: o que o cartão da manhã mostra, além do que está aqui (ver morning.js).
+ * status: o que o cartão do jogo mostra, além do que está aqui (ver morning.js).
  * machines: o motor da arte, o guincho e os cascos, com o que está gasto.
  * shipyard: os barcos em obra, que chegam de manhã.
  * bases: a praia da base e a mudança para outra.

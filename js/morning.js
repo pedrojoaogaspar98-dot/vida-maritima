@@ -1,5 +1,5 @@
-// O cartão da manhã: mostra o dia, o estado da arte, as condições do mar e a meta. Só lê o estado do jogo; o que cada botão faz está em week.js.
-import { here } from './bases.js';
+// O cartão do jogo: mostra o dia, o estado da arte, as condições do mar e a meta. Só lê o estado do jogo; o que cada botão faz está em week.js.
+import { PROVINCES, here } from './bases.js';
 import { DAYS } from './calendar.js';
 import { sayMiles } from './clock.js';
 import { windOf } from './current.js';
@@ -13,62 +13,37 @@ const KNOT = 1.944;         // nós por m/s
 const [STIRRED, ROUGH] = [0.3, 0.45]; // mar, de 0 a 1: mexido e picado
 const HELPS = 0.3;          // quanto a noite tem de escura, ou de luar, para se notar na luz da cuba
 const FAR = 4;              // horas de viagem a partir das quais o peixe está longe
-const PULLS = { 'maré viva': ' puxa mais', 'maré morta': ' puxa menos' };
 const $ = (id) => document.getElementById(id);
 
-const item = (icon, text, bad = false) => {
-  const node = document.createElement('li');
-  const sign = document.createElement('span');
-  sign.textContent = icon;
-  sign.setAttribute('aria-hidden', 'true');
-  node.append(sign, ` ${text}`);
-  node.classList.toggle('bad', bad);
-  return node;
-};
-const capital = (text) => text[0].toUpperCase() + text.slice(1);
+/** Uma linha do quadro. parts: textos, ou [texto, vermelho]; juntam-se com um ponto a meio. */
+function line(id, parts) {
+  $(id).replaceChildren(...parts.flatMap((part, i) => {
+    const [text, bad] = [part].flat();
+    const node = document.createElement(bad ? 'b' : 'span');
+    node.textContent = text;
+    return i ? [' · ', node] : [node];
+  }), '.');
+}
 
 /** sea(): o mar de hoje, de 0 a 1. home: a boia de amarração, de onde se contam as distâncias. */
 export function createMorning({ player, boat, faults, hulls, ledger, calendar, clock, moon, bases, sea, home }) {
-  const [facts, more, news] = ['day-facts', 'day-more', 'day-news'].map($);
   const cells = DAYS.map((name, i) => {
     const cell = document.createElement('span');
     cell.textContent = SHORT[i];
     cell.setAttribute('aria-label', name);
-    if (i === DAYS.length - 1) {
-      const off = document.createElement('small');
-      off.textContent = 'folga';
-      cell.append(off);
-      cell.setAttribute('aria-disabled', 'true');
-    }
+    if (i === DAYS.length - 1) cell.setAttribute('aria-disabled', 'true');
     return cell;
   });
   $('day-week').replaceChildren(...cells);
-  let headlines = [];
-
-  /** Abre ou fecha as notícias, no lugar das condições. */
-  function read(open) {
-    facts.classList.toggle('reading', open);
-    more.setAttribute('aria-expanded', String(open));
-    const others = headlines.length - 1;
-    more.textContent = open ? '◂ Voltar às condições' : `📰 ${headlines[0]}`;
-    if (!open && others > 0) {
-      const count = document.createElement('b');
-      count.textContent = `+${others}`;
-      more.append(count);
-    }
-  }
-  more.addEventListener('click', () => read(!facts.classList.contains('reading')));
-
   function drawState() {
     const fuel = Math.round((boat.fuel / boat.fuelCapacity) * 100);
     const cubas = hulls.left('cubas');
     const torn = faults.net > 0 && !faults.patched;
-    $('day-state').replaceChildren(
-      item('⛽', `Gasóleo ${fuel}%`, fuel < LOW),
-      item('🛶', `Cubas ${cubas}%`, cubas < LOW),
-      item('🕸️', `Rede ${torn ? 'rasgada' : faults.net ? 'remendada' : 'boa'}`, torn),
-      item('💰', `${formatNumber(Math.floor(player.money))} Kz`),
-    );
+    line('day-state', [
+      [`Gasóleo ${fuel}%`, fuel < LOW],
+      [`Cubas ${cubas}%`, cubas < LOW],
+      [`Rede ${torn ? 'rasgada' : faults.net ? 'remendada' : 'boa'}`, torn],
+    ]);
   }
 
   function drawSea() {
@@ -76,62 +51,59 @@ export function createMorning({ player, boat, faults, hulls, ledger, calendar, c
     const [low, high] = depthsOf(home, area.range, bases.to ?? here);
     const wind = windOf(clock.sea);
     const swell = sea();
-    const { dark, glare, sign, name, tideName: tide } = moon.today;
+    const { dark, glare, name, tideName: tide } = moon.today;
     const lamp = glare > HELPS ? 'menos' : dark > HELPS ? 'mais' : null;
     const knots = Math.max(1, Math.round(wind.speed * KNOT));
     const water = swell >= ROUGH ? 'picado' : swell >= STIRRED ? 'mexido' : 'calmo';
-    $('day-sea').replaceChildren(
-      item('🐟', `Peixe ${area.name}: ${sayMiles(area)} milhas · fundo ${low}-${high} m`),
-      item('💨', `Vento ${wind.from} ${knots} ${knots === 1 ? 'nó' : 'nós'}, mar ${water} · ${tide}${PULLS[tide] ?? ''}`),
-      item(sign, `${name}: luz da cuba rende ${lamp ?? 'o costume'}`),
-    );
+    line('day-sea', [`Peixe ${area.name}: ${sayMiles(area)} milhas, fundo ${low}-${high} m. Vento ${wind.from} ${knots} ${knots === 1 ? 'nó' : 'nós'}, mar ${water}`]);
+    line('day-moon', [`${name}, ${tide}: luz da cuba rende ${lamp ?? 'o costume'}`]);
     // Só repete o que está à vista: a sorte do dia nunca se diz.
     const against = [area.travel >= FAR && 'peixe longe', water === 'picado' && 'mar picado', calendar.canNight && lamp === 'menos' && 'muito luar para a cuba'].filter(Boolean);
-    const good = [area.travel < FAR && `peixe ${area.name}`, water === 'calmo' && 'mar calmo', calendar.canNight && lamp === 'mais' && 'noite escura, a lua ajuda a cuba'].filter(Boolean);
+    const good = [area.travel < FAR && `peixe ${area.name}`, water === 'calmo' && 'mar calmo', calendar.canNight && lamp === 'mais' && 'a lua ajuda a cuba'].filter(Boolean);
     const words = against.length ? `atenção, ${against.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : `${good.join(', ') || 'dia normal'}.`;
     $('day-word').textContent = `Contramestre: ${words}`;
   }
 
   function drawGoal() {
     const { from, to, target, share } = rankOf(player.money);
-    $('day-rank').textContent = to ? `${from} → ${to}: ` : `${from}: `;
-    $('day-sum').textContent = to ? `${formatNumber(Math.floor(player.money))} / ${formatNumber(target)} Kz` : `já tens os ${formatNumber(target)} Kz`;
+    $('day-rank').textContent = to ? `${to}: ${formatNumber(Math.floor(player.money))} / ${formatNumber(target)} Kz` : `${from}: já tens os ${formatNumber(target)} Kz`;
     $('day-bar').style.width = `${share * 100}%`;
   }
 
-  /** O que se diz por baixo do nome de um botão. */
-  const says = (id, text) => { $(id).querySelector('small').textContent = text; };
-  /** Escolha que hoje não há: fica cinzenta e diz porquê. */
-  function choice(id, can, text, why) {
-    $(id).disabled = !can;
-    says(id, can ? text : why);
+  /** O que cada botão faz, dito no quadro e a quem ouve o ecrã; o que hoje não há fica cinzento e diz-se porquê. */
+  function drawChoices(to) {
+    const { lances, homes } = clock;
+    const { canDay, canNight } = calendar;
+    const day = canDay ? `Dia regressa ${homes.day}h` : 'Dia: chegaste hoje';
+    const night = canNight ? `Noite dá ${lances} ${lances === 1 ? 'lanço' : 'lanços'}` : 'Noite: folga';
+    const move = to ? `Vais para ${to.name}` : 'Mudar perde 1 dia';
+    const debt = ledger.debt > 0 && `Deves ${formatNumber(Math.ceil(ledger.debt))} Kz ao dono`;
+    line('day-choices', [day, night, move, debt].filter(Boolean));
+    $('day-start').disabled = !canDay;
+    $('day-night').disabled = !canNight;
+    for (const [id, text] of [['day-start', day], ['day-night', night], ['day-shop', 'Loja: paga o dono'], ['day-move', move]]) $(id).setAttribute('aria-label', text);
   }
 
   return {
     /** lines: as notícias desta manhã. */
     draw(lines) {
       const { to } = bases;
-      headlines = to ? [`Viagem para ${to.name}: o dia todo e mais ${bases.litresTo(to)} L. Pesca-se pelo caminho.`, ...lines] : lines;
-      $('day-title').textContent = `${capital(calendar.name.toLowerCase())} · Semana ${calendar.week}`;
-      $('day-place').textContent = to ? `${here.name} → ${to.name}` : here.name;
+      const headlines = to ? [`Viagem para ${to.name}: o dia todo e mais ${bases.litresTo(to)} L. Pesca-se pelo caminho.`, ...lines] : lines;
+      $('day-title').textContent = calendar.name.toUpperCase();
+      $('day-place').textContent = to ? `${here.name} → ${to.name}` : `${here.name}, ${PROVINCES[here.province]}`;
       cells.forEach((cell, i) => {
         cell.className = i === calendar.day ? 'today' : i === DAYS.length - 1 ? 'off' : i < calendar.day ? 'past' : '';
       });
       drawState();
       drawSea();
       drawGoal();
-      more.hidden = !headlines.length;
-      news.replaceChildren(...headlines.map((text) => {
-        const line = document.createElement('li');
-        line.textContent = text;
-        return line;
+      drawChoices(to);
+      $('day-news').replaceChildren(...headlines.map((text) => {
+        const node = document.createElement('li');
+        node.textContent = text;
+        return node;
       }));
-      if (headlines.length) read(false);
-      const { lances, homes } = clock;
-      choice('day-start', calendar.canDay, `só à sonda · regresso ${homes.day}h`, 'chegaste hoje');
-      choice('day-night', calendar.canNight, `luz das cubas · ${lances} ${lances === 1 ? 'lanço possível' : 'lanços possíveis'}`, 'esta noite é folga');
-      says('day-shop', ledger.debt > 0 ? `deves ${formatNumber(Math.ceil(ledger.debt))} Kz` : 'paga o dono');
-      says('day-move', to ? `vais para ${to.name}` : 'perde 1 dia');
+      $('day-facts').scrollTop = 0;
     },
   };
 }
