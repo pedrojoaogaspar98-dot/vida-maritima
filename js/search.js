@@ -330,7 +330,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   /** O peixe só vem com a luz acesa e a arte longe. Quando sobe, os homens da luz avisam. */
   function lure(dt) {
     blinking = Math.max(0, blinking - dt);
-    if (gather >= 1) return;
+    if (gather >= 1) { // a cuba vai com a corrente, e o peixe com ela
+      if (cubas.shining(light)) shoal.lure(light, 1);
+      return;
+    }
     const distance = distanceTo(boat, light);
     if (cubas.shining(light) && distance > AWAY) gather = Math.min(1, gather + dt / wait);
     shoal.lure(light, gather);

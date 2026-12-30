@@ -16,6 +16,16 @@ const WIND = [0.5, 2];               // m/s: vento fraco, o de quem sai a pescar
 const ROUGH_WIND = 0.85;             // de 0 a 1: só com o vento mais forte dos dias é que o mar fica picado
 const LEEWAY = 0.3;                  // parte do vento que a boia leva
 
+// ===== DERIVA: VALORES PARA AFINAR =====
+/** Parte da corrente que leva a arte parada; a andar, cada vez menos, até aos m/s de ARTE_DEVAGAR. */
+export const DERIVA_DA_ARTE = 0.4;
+export const ARTE_DEVAGAR = 2;
+/** Parte da corrente que leva a cuba largada. */
+export const DERIVA_DA_CUBA = 0.8;
+/** O círculo da rede vai com a corrente toda até esta velocidade (m/s); do que passar disso, só com esta parte. */
+export const DERIVA_DO_CERCO = { ate: 0.4, resto: 0.25 };
+// =======================================
+
 const mix = ([low, high], k) => low + (high - low) * k;
 /** Um número de 0 a 1, sempre o mesmo para o mesmo dia e a mesma pergunta. */
 const pick = (seed, n) => {
@@ -52,6 +62,17 @@ export function currentAt(seed, x, z, level, tide = 1) {
   const speed = knots / KNOT;
   return { x: Math.sin(angle) * speed, z: Math.cos(angle) * speed, speed, knots };
 }
+
+/** Como o círculo da rede deriva. grip: 1 com um homem na proa, menos com dois. */
+export function ringDrift(water, grip = 1) {
+  const { ate, resto } = DERIVA_DO_CERCO;
+  const speed = grip * (Math.min(water.speed, ate) + resto * Math.max(0, water.speed - ate));
+  const k = speed / Math.max(0.001, water.speed);
+  return { x: water.x * k, z: water.z * k, speed, knots: water.knots };
+}
+
+/** Quanto a corrente leva a arte a este andamento, de 0 a 1: parada, toda a parte dela. */
+export const idling = (speed) => Math.max(0, 1 - Math.abs(speed) / ARTE_DEVAGAR);
 
 /** Como a boia deriva: com a corrente e parte do vento. */
 export const driftOf = (current, wind) => ({ x: current.x + LEEWAY * wind.x, z: current.z + LEEWAY * wind.z });

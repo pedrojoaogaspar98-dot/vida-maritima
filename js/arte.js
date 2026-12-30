@@ -585,7 +585,7 @@ export function crossPlank(shop, material, mats, z, y, depth, thickness = 0.045)
 
 // Rede: panagem em camadas atravessadas, no meio da arte. As boias ficam em faixa do lado da popa, porque são as
 // primeiras a sair, e o chumbo em faixa do lado da proa. É feita ao espelho (ver createArte).
-// Rede modelo: 334 m de comprimento, 26 m de altura (reach.js) e 39 argolas, uma a cada 4 braças (8,8 m). No barco vai toda dobrada.
+// Rede modelo: 334 m de comprimento, 26 m de altura (yield.js) e 39 argolas, uma a cada 4 braças (8,8 m). No barco vai toda dobrada.
 export const FATHOM = 2.2; // m de uma braça
 export const SEINE = { length: 334, rings: 39, strop: 2 * FATHOM }; // strop: cabo de cada argola, duas braças
 export const NET = { from: STERN_WALL_Z + 0.06, to: 0.65, folds: 25, bag: 20, base: FLOOR_Y + 0.12 }; // bag: dobra onde começa o saco

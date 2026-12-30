@@ -8,6 +8,7 @@ import { createPort } from './port.js';
 import { createBeach } from './beach.js';
 import { BERTH, createMooring } from './mooring.js';
 import { createControls } from './controls.js';
+import { DERIVA_DA_ARTE, idling } from './current.js';
 import { createHaul } from './haul.js';
 import { createHiring } from './hiring.js';
 import { createKit } from './kit.js';
@@ -493,6 +494,22 @@ async function start() {
       reach = 0;
     }
   };
+  let hour = clock.hour;
+  const pushed = { x: 0, z: 0 }; // milhas que a corrente levou a arte nesta imagem, à hora do jogo: é o que se vê no mapa
+  /** No pesqueiro, a corrente leva a arte parada ou devagar. Durante o lanço já vai com a rede, e sem combustível é com adrift.js. */
+  const drift = (dt) => {
+    const hours = Math.max(0, clock.hour - hour);
+    hour = clock.hour;
+    pushed.x = pushed.z = 0;
+    if (!voyage?.there || boat.fuel <= 0) return;
+    const water = launch.waterAt(boat.position.x, boat.position.z);
+    const share = DERIVA_DA_ARTE * idling(boat.speed);
+    const knots = 1.944 * share * Math.min(hours, 0.1);
+    Object.assign(pushed, { x: water.x * knots, z: water.z * knots });
+    if ((!launch.idle && !launch.marking) || haul.active) return;
+    boat.position.x += water.x * share * dt;
+    boat.position.z += water.z * share * dt;
+  };
   const fade = () => {
     canvas.classList.remove('cut');
     void canvas.offsetWidth; // recomeça a passagem do escuro
@@ -552,13 +569,14 @@ async function start() {
       haul?.update(dt);
     }
     if (adrift && !waiting && !preparation) adrift.update(dt, input);
+    if (!waiting) drift(dt);
     if (tow && !selling) {
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
       // O dourado vai com a arte e leva as cubas. Com peixe a bordo, fica na beira até à venda.
       if (mooring.tied && dourado.escorting) dourado.land();
       if (!mooring.tied && dourado.resting && hold.fish === 0 && free() && !waiting) dourado.follow(() => boat, moored);
       dourado.lance = lance;
-      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, waterAt: launch.waterAt, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
@@ -613,7 +631,7 @@ async function start() {
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
-    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage);
+    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage, pushed);
     if (!preparation && !week?.open && !voyage?.coast) refuel.update();
     if (fishing) {
       fishing.update(dt);

@@ -1,7 +1,7 @@
 // Rapa presa: a rede agarrada ao fundo e as quatro maneiras de a tirar. O jogador escolhe; cada uma tem o seu tempo e o seu risco.
 import { RINGS } from './seine.js';
+import { ALTURA_REDE } from './yield.js';
 
-const DROP = 26;          // m de rede
 const MANY = 8;           // argolas presas, ou metros de rede a mais para a fundura, a partir das quais a presa é grave
 /** free: chance de soltar; seconds: quanto demora; tears: risco de sair com rasgo grande. */
 const WAYS = {
@@ -49,8 +49,8 @@ export function createStuck() {
 
     /** depth: fundura onde agarrou. */
     begin(depth) {
-      const short = Math.max(0, DROP - depth);
-      const rings = Math.min(RINGS, 1 + Math.round((short / DROP) * RINGS * (0.4 + 0.8 * Math.random())));
+      const short = Math.max(0, ALTURA_REDE - depth);
+      const rings = Math.min(RINGS, 1 + Math.round((short / ALTURA_REDE) * RINGS * (0.4 + 0.8 * Math.random())));
       held = { rings, grave: rings >= MANY || short >= MANY, press: 1 + short / 10 + rings / RINGS, tries: 0 };
       way = null;
     },

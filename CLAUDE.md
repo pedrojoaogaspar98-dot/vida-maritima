@@ -58,8 +58,10 @@
     - **Mais às aves ou à luz:** só 1 cardume sem sinal; de dia, 25% dos novos são só da sonda; de noite, os sinais demoram mais, e a luz junta em menos 30% do tempo. A sonda nunca fica a zero.
   - **Nuvem e lanço (feito, pedido do utilizador; constantes no topo de `js/yield.js`):** a nuvem mostra o que o lanço pode dar, não o resultado certo. A cor e a densidade vêm da quantidade de peixe, em parte do lanço máximo (160 caixas); ao lado do cardume é mais rala, da mesma cor.
     - **Escalões:** só arcos, 0 a 10%; nuvem rala e verde, 10 a 35%; média, verde e amarela, 35 a 70%; densa, de núcleo amarelo, 70 a 100%.
-    - **Dentro do escalão:** posição (meio do cardume até 12 m do meio do cerco rende o topo; a 45 m, o fundo; fora do cerco, até 3%), fundura (colado ao fundo ou muito à superfície rende menos) e sorte (tira até 30%).
-    - **Só os azares passam para baixo do escalão:** susto, corrente, rasgo, atrasos, luz por acabar de juntar e peixe abaixo da rede. Os primeiros 10% da fuga pela abertura e por baixo já estão no escalão.
+    - **Ordem das contas (pedido do utilizador):** escalão da nuvem × posição do cerco, já com a deriva × fundura contra os 26 m × sorte (tira até 30%). Nunca acima de 160 caixas. Conta a nuvem de quando se arreia a rede.
+    - **Posição:** meio do cardume até 12 m do meio do cerco, na hora do fecho, rende o topo; a 45 m, o fundo; fora do cerco, até 3%.
+    - **Fundura da nuvem:** de 0 a 5 m rende metade (sai por cima); de 5 a 20, tudo; de 20 a 26, metade (foge por baixo); abaixo de 26, 0 a 10%. Uma nuvem alta conta por partes. Com o fundo acima dos 26 m a rede fecha tudo, mas pode prender.
+    - **Só os azares passam para baixo do escalão:** susto, rasgo, atrasos, rede presa e luz por acabar de juntar. Os primeiros 10% da fuga pela abertura já estão no escalão.
     - **A sonda não fala:** sem etiquetas nem palavras. Arcos de vários tamanhos; os fortes vão de amarelo a vermelho. O fundo nunca se tapa.
   - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 8 a 160. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Num dia de sonda, 40% mais depressa. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
@@ -71,7 +73,7 @@
     - **Sobe:** a menos de 65 m, com o motor a fundo ou a mais de 7 nós (só antes de arrear), ou em guinadas do jogador; e com a luz mal posta (longe do cardume ou as cubas juntas). Um toque curto no motor não o assusta. A 1, antes de arrear, foge.
     - **Desce:** devagar, deixado em paz (cerca de 80 s de 1 a 0); com a rede a sair, muito menos.
     - **Sinais, sem barra nem palavras:** a água deixa de ferver, as aves mergulham menos e, na sonda, o cimo da mancha afunda e ela abre-se.
-    - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à fuga por baixo, à da corrente e à dos atrasos. O resumo diz o que o assustou e quanto saiu.
+    - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à dos atrasos. O resumo diz o que o assustou e quanto saiu.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite vê-se no mar, na venda e no embarque de quem volta ao mar no mesmo dia; preparação, lobá e conserto são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
   - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
@@ -103,20 +105,24 @@
   - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
-  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia, e é essa que o cerco apanha: até 0,8 nós na maioria dos dias, em que a volta fecha limpa, e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
+  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia: até 0,8 nós na maioria dos dias e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. O mar vai com ele: quase sempre manso, picado só com o vento mais forte (15% dos dias).
-  - **Erro de fecho (`js/closing.js`):** a corrente afasta as pontas durante a volta. Conta a corrente, o tempo da volta e o segundo homem na proa. Menos de 5% do perímetro, fecho limpo; de 5 a 15%, sai 10 a 40% do peixe pela abertura; acima, as pontas não se encontram e sai mais, até 70%. O resumo diz a corrente que fazia.
+  - **Deriva (feita, pedido do utilizador; constantes no topo de `js/current.js`):** a corrente nunca se diz, nem em seta nem em texto. Vê-se pela boia, pela arte e pela cuba.
+    - **O cerco:** enquanto a rede sai, o círculo vai com a corrente e o cardume fica. Largar contra ela, para a deriva o trazer para cima do peixe, rende mais. Vai com ela toda até 0,4 m/s; do que passar, um quarto. O segundo homem na proa tira 20%.
+    - **A arte:** parada leva 0,4 da corrente; a andar, cada vez menos, até aos 4 nós. No mapa anda à hora do jogo.
+    - **A cuba largada:** leva 0,8, e o peixe junto na luz vai com ela.
+    - A corrente já não abre o cerco. O erro de fecho (`js/closing.js`) é só o do arguleiro.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 a 4 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. O 3, dureza do fundo, e o 4, fecho a 95%, também estão feitos. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lotes A, B e C feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`.
-- **Fundura (feita, `js/reach.js`; valores do utilizador):** vem da distância verdadeira à costa: 10 m junto a ela, 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
-  - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Cercado, afunda mais 1 a 4 m. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
-  - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
+- **Fundura (feita, `js/shoal.js`; valores do utilizador):** vem da distância verdadeira à costa: 10 m junto a ela, 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
+  - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Sobe e desce até 3 m, devagar, em cerca de 3 minutos. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
+  - **Fuga por baixo e por cima:** ver Nuvem e lanço. O resumo diz porquê.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
     - **Na sonda, sem palavras:** areia, risca laranja lisa; pedra, risca vermelha, grossa e aos bicos, com um segundo eco por baixo; lodo, risca fina e apagada.
-    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Desses valores conta só uma parte, para os azares ficarem raros: 0,35 em areia e lodo, 0,6 no misto e 0,75 na pedra. Vezes 1,5 a 2,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
-    - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. Enquanto dura, sai 0,4% do peixe por segundo. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
+    - **Risco de engate:** o da tabela do módulo, conforme a dureza, e só com menos de 26 m de fundo: 10 a 20% em areia ou lodo, 45 a 65% no misto e 75 a 95% em pedra. Conta o quarto da rede que está em pior sítio. Desses valores conta só uma parte, para os azares ficarem raros: 0,35 em areia e lodo, 0,6 no misto e 0,75 na pedra. Vezes 1,5 a 2,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
+    - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. O lanço rende metade e a rede fica sempre rasgada, pelo menos leve. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
       - **Aliviar e voltar atrás:** 65% de soltar, 10 s, 12% de rasgo grande. **Outro lado:** 60%, 8 s, 20%. **À mão, devagar:** 75%, 20 s, 5%. **Forçar no guincho:** 85%, 3 s, 55%; se falhar, abre um grau.
       - Com pouco fundo e muitas argolas presas, o risco de rasgo sobe.
   - **Na sonda:** a mancha vai do cimo ao fundo do cardume, à escala. A escala abre aos poucos quando o fundo passa dos 30 m. É assim que o mestre vê se a rede lhe chega, sem palavras.
@@ -171,7 +177,7 @@
 - **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios em cada praia (nem todas têm as três), sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
   - **Foz:** água barrenta, encostada à praia, a sul. 25% mais peixe e mais sinais, união +0,08, mais 5% de pejados (menos numa saída fraca) e o peixe assusta-se 40% menos. A mancha do cardume não se vê na água. Fundo de 11 a 27 m: a rede arrasta em areia.
   - **Pedra:** vê-se na sonda (ver Dureza do fundo) e conta até 25 m à volta. 30% mais peixe e mais sinais, união +0,1, e o risco de engate da pedra.
-  - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós em 1 dia em cada 4 (nos outros, e nos três primeiros lanços, até 0,8): nesses dias, quem demora a volta fica com o cerco aberto.
+  - **Linha de corrente:** faixa ao largo, de norte a sul, com fios de espuma, onde o fundo anda pelos 38 m. 20% mais peixe e mais sinais, união -0,05. Corrente de 1,8 nós em 1 dia em cada 4 (nos outros, e nos três primeiros lanços, até 0,8): nesses dias o cerco deriva mais.
   - **Limite:** nenhum cardume passa dos 4.000 kg da tabela.
   - **Por fazer, só com pedido:** banco de areia e meia-água costeira.
 - **Cardume (feito, `js/shoal.js`):** cada um nasce com peso, união e raio seus, e guarda-os até ser pescado, mesmo que fuja ou a arte se vá embora. O exemplo do utilizador é 1.200 kg (48 caixas) e união 0,8.
@@ -287,7 +293,7 @@
   - **Espera:** com todas as que vieram no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** as cubas que ficam dentro do cerco saem sozinhas pela abertura, antes de a volta fechar (`js/gate.js`): apagam a luz, passam à frente da cabeça da rede e esperam do lado de fora, sem se prenderem à arte. A hora de partir conta com a distância e a pressa da arte. Se não der tempo, saem depois por cima das boias. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
-  - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
+  - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço, só com a deriva da corrente. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
@@ -418,11 +424,10 @@
 - `js/gulls.js`: bandos de aves, o do cardume e os que enganam
 - `js/boil.js`: água a ferver e mancha do cardume (desenhada em `ocean.js`)
 - `js/sonar.js`: ecrã da sonda e quando ela marca peixe
-- `js/yield.js`: quanto dá um lanço: escalões, posição, fundura e sorte (constantes no topo)
 - `js/serrador.js`: o serrador: cabo a estibordo que segura a ponta final da rede, esforço e quando se solta
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
-- `js/current.js`: vento do dia e corrente de cada sítio do mar
-- `js/closing.js`: erro de fecho: cabo da boia (10 braças), quanto as pontas se afastam e o peixe que sai
+- `js/current.js`: vento do dia, corrente de cada sítio do mar e quanto ela leva a arte, a cuba e o cerco (constantes no topo)
+- `js/closing.js`: erro de fecho: cabo da boia (10 braças) e o peixe que sai com as pontas desviadas
 - `js/runout.js`: saída da rede: cunho, tensão, guinadas, monte atravessado e risco de hélice
 - `js/ringman.js`: o arguleiro: conta das argolas e desvio do fecho
 - `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
@@ -430,12 +435,12 @@
 - `js/ground.js`: de que é feito o fundo do mar e o risco de a rede lá engatar
 - `js/gate.js`: a abertura do cerco, por onde a cuba sai antes de a volta fechar
 - `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
-- `js/reach.js`: altura da rede e peixe que foge por baixo
+- `js/yield.js`: quanto dá um lanço: altura da rede, escalões, posição, fundura e sorte (constantes no topo)
 - `js/launch.js`: fase do lançamento e do cerco: etapas, arco, fecho, câmara e resumo do lanço
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
 - `js/winch.js`: o motor do guincho: arranque com a bateria, puxar, ralenti e desligado
 - `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
-- `js/plan.js`: plano do lanço visto de cima, corrente e velocidade
+- `js/plan.js`: plano do lanço visto de cima e velocidade
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão

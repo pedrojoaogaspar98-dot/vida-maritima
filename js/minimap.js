@@ -10,7 +10,7 @@ const SHORE = 0.8;       // onde fica a beira, da esquerda para a direita
 const GRID = 2;          // milhas de cada quadrado e da barra
 const DOT = 4;           // px entre pontos do rasto
 const NEAR = 260;        // m a que ainda se mostram a boia e as cubas à volta da arte
-const [RING, SPAN] = [11, 9]; // px da arte a que ficam: o mais perto, e quanto mais longe
+const [RING, SPAN] = [11, 22]; // px da arte a que ficam: o mais perto, e quanto mais longe. Vê-se a cuba a afastar-se com a corrente
 const COLORS = { sea: '#0b3f6b', grid: 'rgba(255, 255, 255, .13)', shallow: '#1b7f96', foam: '#e8f6f5', sand: '#e3c48d', green: '#5d7a34', bush: '#3f5c22', boat: '#e0261c', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a' };
 
 /** Recorte da costa: milhas para leste, a esta distância para norte da boia. Na boia é 0. */
@@ -145,9 +145,9 @@ export function createMinimap({ buoy, shore }) {
   }
 
   return {
-    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. voyage: a viagem, só para ler. */
-    update(dt, boat, lights = [], calling = null, voyage = null) {
-      track.update(boat.position, voyage);
+    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. voyage: a viagem, só para ler. pushed: milhas que a corrente levou a arte. */
+    update(dt, boat, lights = [], calling = null, voyage = null, pushed = null) {
+      track.update(boat.position, voyage, pushed);
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;

@@ -16,7 +16,7 @@ const SHALLOWEST = 8;       // m: nunca menos do que isto, nem quando sobe à lu
 const HUGE = [0.9, 24];     // o cardume grande é alto e cerrado, mas a rede quase sempre lhe chega
 const SNUG = [4, 15];       // m, do cimo ao fundo, de um cardume à fundura certa para a rede
 const LOW = 0.55;           // o peixe fundo começa a esta parte da fundura do sítio e vai até quase ao fundo
-const MARGIN = [1, 4];      // m que o cardume ainda afunda quando a rede o cerca
+const SWIM = [3, 0.035];     // m que o cardume sobe e desce, devagar, e quão depressa (rad/s: uma volta em 3 minutos)
 const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
 const COMPACT = [0.6, 0.95]; // quanto anda junto um cardume, de 0 a 1
 const PLAIN = { fish: 1, compact: 0, loaded: 0, sink: 0 }; // mar aberto
@@ -96,7 +96,6 @@ export function createShoal(from, range) {
     depth: DEPTH[1], // m a que anda o cimo
     dig: 0.5,       // quanto desce (ver bellyAt)
     belly: SHALLOWEST, // m até onde vai
-    margin: MARGIN[0], // m que ainda afunda quando a rede o cerca
     shallow: 0,     // 0: peixe mais fundo; 1: à superfície
     layer: '',      // fundura fora do costume: 'certo' ou 'fundo' (ver rollFish)
     scattered: false, // peixe espalhado, e não um cardume
@@ -129,7 +128,6 @@ export function createShoal(from, range) {
       home = pickSpot([home, ...others]);
       Object.assign(shoal, fishAt(home));
       loose = { compact: shoal.compact, spread: shoal.spread };
-      shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       refuge = lured = null;
       calm = false;
       rising = 1;
@@ -143,7 +141,6 @@ export function createShoal(from, range) {
     settle({ x, z, scattered, quiet = false, big, boxes, compact, spread, dig, layer = '' }) {
       Object.assign(shoal, { scattered, quiet, big, boxes, compact, spread, dig, layer });
       loose = { compact, spread };
-      shoal.margin = MARGIN[0] + (MARGIN[1] - MARGIN[0]) * Math.random();
       home = { x, z };
       refuge = lured = null;
       calm = false;
@@ -221,7 +218,9 @@ export function createShoal(from, range) {
       shoal.shallow = 0.5 + 0.5 * Math.sin(time * 0.3);
       shoal.depth = topAt(shoal, DEPTH[1] + (DEPTH[0] - DEPTH[1]) * shoal.shallow);
       // Debaixo da luz, sobe todo; assustado, o cimo afunda.
-      const belly = bellyAt(shoal);
+      const swim = lured ? 0 : SWIM[0] * Math.sin(time * SWIM[1] + 40 * shoal.dig);
+      shoal.depth = Math.max(1.5, shoal.depth + swim);
+      const belly = Math.min(seabedAt(shoal.x, shoal.z) - 1, Math.max(shoal.depth + 3, bellyAt(shoal) + swim));
       shoal.belly = lured ? belly + (Math.min(belly, SHALLOWEST) - belly) * rising : belly;
       if (lured) shoal.belly = Math.max(shoal.depth + 3, shoal.belly - shoal.lift * rising);
       shoal.depth += SHY * shoal.alarm * Math.max(0, shoal.belly - shoal.depth);

@@ -18,8 +18,8 @@ export function createTrack(buoy, shore) {
     at: { x: 0, z: 0 },
     /** Por onde se passou nesta saída, do princípio para o fim. */
     trail: [],
-    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.share: 0 a 1, quanto dela já se fez; voyage.offing: milhas à costa. */
-    update({ x, z }, voyage) {
+    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.share: 0 a 1, quanto dela já se fez; voyage.offing: milhas à costa. pushed: milhas que a corrente levou a arte, no pesqueiro. */
+    update({ x, z }, voyage, pushed = null) {
       const next = voyage?.leg ?? '';
       const { at } = track;
       if (next !== leg) {
@@ -32,6 +32,10 @@ export function createTrack(buoy, shore) {
       else if (last) {
         at.x = leg === 'out' ? -voyage.offing : Math.min(beach - OFFING, at.x + (x - last.x) / MILE);
         at.z += (z - last.z) * (leg === 'out' ? HASTE : 1 / MILE);
+      }
+      if (leg === 'sea' && pushed) {
+        at.x = Math.min(beach - OFFING, at.x + pushed.x);
+        at.z += pushed.z;
       }
       last = { x, z };
       const end = track.trail.at(-1);

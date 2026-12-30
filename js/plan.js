@@ -1,4 +1,4 @@
-// Plano do lanço visto de cima: rede, cardume, boia, arte, corrente e velocidade certa para largar.
+// Plano do lanço visto de cima: rede, cardume, boia, arte e velocidade. A corrente não se diz: vê-se na boia, na arte e nas cubas.
 import { RINGS } from './seine.js';
 
 const REFRESH = 0.08;   // s
@@ -11,19 +11,18 @@ const setText = (element, text) => { if (element.textContent !== text) element.t
 export function createPlan() {
   const canvas = $('plan-screen');
   const ctx = canvas.getContext('2d');
-  const [netText, ringText, currentText] = ['plan-net', 'plan-rings', 'plan-current'].map($);
+  const [netText, ringText] = ['plan-net', 'plan-rings'].map($);
   let elapsed = 0;
 
   // Rede e argolas são as que o arguleiro conta.
-  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius }, current: { x, z, knots } } */
+  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius } } */
   return {
-    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, current, adrift = null }) {
+    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, adrift = null }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
       setText(netText, `${Math.round(ringman.metres)} m`);
       setText(ringText, `${ringman.counted}/${RINGS}`);
-      setText(currentText, `${current.knots.toFixed(1).replace('.', ',')} nós`);
 
       const [width, height] = [canvas.clientWidth, canvas.clientHeight];
       if (!width) return;
@@ -93,28 +92,10 @@ export function createPlan() {
       ctx.fill();
       ctx.restore();
 
-      drawCurrent(current, sin, cos, height);
       if (!seine.closed) drawSpeed(boat.knots, height);
       else drawPulls(pulls, height);
     },
   };
-
-  function drawCurrent(current, sin, cos, height) {
-    const [x, y] = [152, height - 24];
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.atan2(current.x * cos - current.z * sin, current.x * sin + current.z * cos));
-    ctx.strokeStyle = current.knots > 0.35 ? '#ff9a5a' : '#8fd0ff';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, 13);
-    ctx.lineTo(0, -12);
-    ctx.moveTo(-6, -5);
-    ctx.lineTo(0, -13);
-    ctx.lineTo(6, -5);
-    ctx.stroke();
-    ctx.restore();
-  }
 
   /** Mostrador da velocidade. */
   function drawSpeed(knots, height) {

@@ -6,8 +6,10 @@
 // se o mestre as levar outra vez a reboque.
 import { FLOAT_Y, boatMaterials } from './arte.js';
 import { CUBA_SCALE, createCuba } from './cuba.js';
+import { DERIVA_DA_CUBA } from './current.js';
 import { play } from './effects.js';
 import { createRope, hang } from './ropes.js';
+import { seabedAt } from './shoal.js';
 import { weighCuba } from './weight.js';
 
 export const CUBAS = 2;
@@ -22,6 +24,7 @@ const TURN = 0.7;                    // rad/s
 const REEL = 2.6;                    // m/s, a chegarem-se quando voltam a ser rebocadas
 const JUMP = 8;                      // m numa só imagem: a arte mudou de sítio, não navegou
 const SETTLING = 3;                  // s até acender, depois de largada
+const AGROUND = 9;                   // m de fundo: daqui para a praia os homens já não a deixam ir
 const LOST = 70;                     // m da arte: o reboque já não a vai buscar, volta por si
 const FAR = 1e6;                     // onde ficam os sólidos quando não contam
 const BLINK = 0.45;                  // s acesa e s apagada, a chamar a arte
@@ -325,9 +328,9 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
      * moored: a arte está na boia. lance: '' (sem rede na água), 'open' (rede a sair), 'closed' (cerco fechado) ou
      * 'laden' (a arte leva o saco cheio).
      * enclosed: as cubas à volta das quais a rede saiu; gate: por onde podem sair, com ele aberto. light: a cuba que tem o peixe; blinking: a chamar a arte.
-     * night: levam gerador e luzes. isDark: já escureceu. eye: a câmara.
+     * waterAt(x, z): a corrente, em m/s. night: levam gerador e luzes. isDark: já escureceu. eye: a câmara.
      */
-    update(dt, { moored, lance, enclosed, gate, light, blinking, night, isDark, eye }) {
+    update(dt, { moored, lance, enclosed, gate, light, blinking, night, isDark, eye, waterAt }) {
       dark = isDark;
       if (boat === dourado && !dourado.escorting) handOver();
       time += dt;
@@ -376,7 +379,12 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
           cuba.z += ocean.current.z * dt;
           if (gate && cuba.state !== 'leave' && mustGo(cuba, gate)) enter(cuba, 'leave');
           if (gate && cuba.state === 'leave') slipOut(cuba, gate, dt);
-        } else if (cuba.state === 'post' && lance !== 'open') { // assenta no lugar certo
+        } else if (cuba.state === 'post') { // assenta no lugar certo, que a corrente leva
+          const water = waterAt(cuba.place.x, cuba.place.z);
+          if (seabedAt(cuba.place.x, cuba.place.z) > AGROUND) {
+            cuba.place.x += water.x * DERIVA_DA_CUBA * dt;
+            cuba.place.z += water.z * DERIVA_DA_CUBA * dt;
+          }
           const ease = 1 - Math.exp(-dt);
           cuba.x += (cuba.place.x - cuba.x) * ease;
           cuba.z += (cuba.place.z - cuba.z) * ease;
