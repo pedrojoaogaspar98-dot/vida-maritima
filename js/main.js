@@ -230,9 +230,7 @@ async function start() {
   const controls = createControls();
   const hud = createHud();
   const mooring = createMooring(scene, boat, hud);
-  const minimap = createMinimap({
-    areas: [...port.mapAreas, beach.mapArea], destination: beach.mapMarker, buoy: mooring.mapMarker,
-  }, zones ? zones.list : []);
+  const minimap = createMinimap({ buoy: mooring.mapMarker, shore: beach.mapArea.minX });
   const impact = createImpactFeedback();
   const sounds = createSounds();
   const saved = KEEPS ? loadGame() : null;
@@ -615,7 +613,7 @@ async function start() {
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
     hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
-    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage?.coast);
+    minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage);
     if (!preparation && !week?.open && !voyage?.coast) refuel.update();
     if (fishing) {
       fishing.update(dt);

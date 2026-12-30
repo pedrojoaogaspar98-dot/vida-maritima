@@ -1,17 +1,26 @@
-// Mini-mapa: norte para cima, barco sempre ao centro. Por baixo, o rumo escrito.
+// Mini-mapa: carta da costa em milhas verdadeiras. Norte sempre para cima; a costa fica a leste, à direita.
+// Mostra 8 milhas de largura e abre aos poucos com a distância, para a costa e a arte caberem sempre.
+import { createTrack } from './track.js';
 
-const RANGE = 260; // metros do centro à margem
-const REFRESH = 0.05; // s entre desenhos
-const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a', boat: '#ffffff' };
+const REFRESH = 0.1;     // s entre desenhos
+const WIDTH = 8;         // milhas de largura, junto à costa
+const REACH = 0.58;      // parte do mapa que pode haver entre a arte e a costa
+const SPREAD = 0.7;      // o mesmo, de norte a sul, entre a arte e a boia
+const SHORE = 0.8;       // onde fica a beira, da esquerda para a direita
+const GRID = 2;          // milhas de cada quadrado e da barra
+const DOT = 4;           // px entre pontos do rasto
+const NEAR = 260;        // m a que ainda se mostram a boia e as cubas à volta da arte
+const [RING, SPAN] = [11, 9]; // px da arte a que ficam: o mais perto, e quanto mais longe
+const COLORS = { sea: '#0b3f6b', grid: 'rgba(255, 255, 255, .13)', shallow: '#1b7f96', foam: '#e8f6f5', sand: '#e3c48d', green: '#5d7a34', bush: '#3f5c22', boat: '#e0261c', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a' };
 
-const COURSES = ['norte', 'norte-nordeste', 'nordeste', 'este-nordeste', 'este', 'este-sudeste', 'sudeste', 'sul-sudeste', 'sul', 'sul-sudoeste', 'sudoeste', 'oeste-sudoeste', 'oeste', 'oeste-noroeste', 'noroeste', 'norte-noroeste'];
-/** Rumo em radianos, com 0 a norte e a crescer para leste → um dos 16 rumos. */
-export const courseOf = (heading) => COURSES[((Math.round((heading * 8) / Math.PI) % 16) + 16) % 16];
+/** Recorte da costa: milhas para leste, a esta distância para norte da boia. Na boia é 0. */
+const bend = (z) => 0.38 * (Math.sin(z * 0.8 + 2.2) - Math.sin(2.2)) + 0.13 * (Math.sin(z * 2.3 + 1) - Math.sin(1));
 
-export function createMinimap({ areas, destination, buoy }, zones) {
+/** buoy: a boia da arte, { x, z }. shore: x da beira da água. */
+export function createMinimap({ buoy, shore }) {
   const canvas = document.getElementById('minimap');
   const ctx = canvas.getContext('2d');
-  const course = document.getElementById('course');
+  const track = createTrack(buoy, shore);
   let elapsed = REFRESH;
 
   /** Ajusta a resolução ao tamanho no ecrã e devolve o lado em píxeis CSS. */
@@ -24,117 +33,161 @@ export function createMinimap({ areas, destination, buoy }, zones) {
     return size;
   }
 
-  function drawDestination({ icon, name }, x, y) {
-    ctx.beginPath();
-    ctx.arc(x, y, 9, 0, 2 * Math.PI);
-    ctx.fillStyle = COLORS.destination;
-    ctx.fill();
-    ctx.font = '12px sans-serif';
-    ctx.fillText(icon, x, y + 1);
-    ctx.font = 'bold 10px system-ui, sans-serif';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#0a2c3d';
-    ctx.strokeText(name, x, y + 15);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(name, x, y + 15);
-  }
-
-  /** Boia de amarração da arte. */
-  function drawBuoy(x, y) {
-    ctx.beginPath();
-    ctx.arc(x, y, 5, 0, 2 * Math.PI);
-    ctx.fillStyle = COLORS.buoy;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#fff';
-    ctx.stroke();
-  }
-
-  /** Uma cuba com a luz; verde quando tem muito peixe. */
-  function drawLight(x, y, calling) {
-    ctx.beginPath();
-    ctx.arc(x, y, 8, 0, 2 * Math.PI);
-    ctx.fillStyle = calling ? COLORS.calling : COLORS.light;
-    ctx.fill();
-    ctx.font = '11px sans-serif';
-    ctx.fillStyle = '#000';
-    ctx.fillText('💡', x, y + 1);
-  }
-
-  /** Círculo da zona e 🐟; apagado enquanto a zona descansa. */
-  function drawZone(zone, x, y, markerX, markerY, radius) {
-    ctx.globalAlpha = zone.cooldown > 0 ? 0.45 : 1;
+  function dot(x, y, radius, color) {
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = 'rgba(95, 211, 138, .55)';
+    ctx.fillStyle = color;
     ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = '13px sans-serif';
-    ctx.fillText('🐟', markerX, markerY);
-    ctx.globalAlpha = 1;
   }
 
-  function drawBoat(center, heading) {
+  /** Quadrados de 2 milhas, presos ao mar: andam com ele. */
+  function drawGrid(size, scale, toX, toY) {
+    ctx.beginPath();
+    for (let x = toX(0) % (GRID * scale); x < size; x += GRID * scale) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, size);
+    }
+    for (let y = toY(0) % (GRID * scale); y < size; y += GRID * scale) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+    }
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  /** A terra, do mar para dentro: água baixa, espuma, areia e verde. */
+  function drawCoast(size, scale, toX, toY) {
+    const line = [];
+    for (let y = -4; y <= size + 4; y += 2) line.push([toX(track.beach + bend((toY(0) - y) / scale)), y]);
+    const land = (inland, color, ripple = 0) => {
+      ctx.beginPath();
+      line.forEach(([x, y]) => ctx.lineTo(x + inland + ripple * Math.sin(y * 0.45), y));
+      ctx.lineTo(size + 20, size + 4);
+      ctx.lineTo(size + 20, -4);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    ctx.globalAlpha = 0.45;
+    land(-7, COLORS.shallow);
+    land(-4, COLORS.shallow);
+    ctx.globalAlpha = 1;
+    land(-1.2, COLORS.foam, 0.5);
+    land(0, COLORS.sand);
+    land(size * 0.095, COLORS.green, 1.2);
+    for (let y = 3; y < size; y += 7) dot(toX(track.beach + bend((toY(0) - y) / scale)) + size * 0.14 + 3 * Math.sin(y), y, 2, COLORS.bush);
+  }
+
+  /** Pontinhos sempre à mesma distância uns dos outros, seja qual for a escala. */
+  function drawTrail(toX, toY) {
+    const points = [...track.trail, track.at];
+    let left = DOT;
+    for (let i = points.length - 1; i > 0; i--) {
+      const [ax, ay, bx, by] = [toX(points[i].x), toY(points[i].z), toX(points[i - 1].x), toY(points[i - 1].z)];
+      const length = Math.hypot(bx - ax, by - ay);
+      for (; left <= length; left += DOT) dot(ax + ((bx - ax) * left) / length, ay + ((by - ay) * left) / length, 0.9, '#fff');
+      left -= length;
+    }
+  }
+
+  function drawBoat(x, y, heading) {
     ctx.save();
-    ctx.translate(center, center);
+    ctx.translate(x, y);
     ctx.rotate(heading);
     ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.lineTo(5.5, 6);
-    ctx.lineTo(0, 3);
-    ctx.lineTo(-5.5, 6);
+    ctx.moveTo(0, -9.5);
+    ctx.lineTo(6.5, 7);
+    ctx.lineTo(0, 3.8);
+    ctx.lineTo(-6.5, 7);
     ctx.closePath();
-    ctx.fillStyle = COLORS.boat;
-    ctx.strokeStyle = '#c4302a';
-    ctx.lineWidth = 1.5;
-    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fff';
     ctx.stroke();
+    ctx.fillStyle = COLORS.boat;
+    ctx.fill();
     ctx.restore();
   }
 
+  /** O que está a poucos metros cabe todo debaixo da seta: fica à volta dela, no lado certo. */
+  function around(x, y, dx, dz) {
+    const metres = Math.hypot(dx, dz);
+    const radius = RING + SPAN * Math.min(1, metres / NEAR);
+    return [x + (dx / metres) * radius, y - (dz / metres) * radius];
+  }
+
+  function write(text, x, y, size = 9) {
+    ctx.font = `bold ${size}px system-ui, sans-serif`;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(6, 30, 52, .75)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, x, y);
+  }
+
+  /** 0 a 2 milhas, com o tamanho verdadeiro. */
+  function drawScale(size, scale) {
+    const [x, y, length] = [6, size - 6, GRID * scale];
+    ctx.beginPath();
+    ctx.moveTo(x, y - 3);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x + length, y);
+    ctx.lineTo(x + length, y - 3);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    write('0', x - 2, y - 8, 8);
+    write('2 milhas', x + Math.max(length - 4, 5), y - 8, 8);
+    ctx.textAlign = 'center';
+  }
+
   return {
-    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. coast: m a que a costa ficou para trás. */
-    update(dt, boat, lights = [], calling = null, coast = 0) {
+    /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. voyage: a viagem, só para ler. */
+    update(dt, boat, lights = [], calling = null, voyage = null) {
+      track.update(boat.position, voyage);
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
 
-      const words = `Rumo: ${courseOf(boat.heading)}`;
-      if (course.textContent !== words) course.textContent = words;
-
       const size = fit();
-      const center = size / 2;
-      const scale = center / RANGE;
-      const toX = (x) => center + (x - boat.position.x) * scale;
-      const toY = (z) => center - (z - boat.position.z) * scale;
+      const { at, beach } = track;
+      const width = Math.max(WIDTH, (beach - at.x) / REACH, Math.abs(at.z) / SPREAD);
+      const scale = size / width;
+      const toX = (x) => size * SHORE + (x - beach) * scale;
+      const toY = (z) => size / 2 - (z - at.z / 2) * scale;
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = COLORS.water;
+      ctx.fillStyle = COLORS.sea;
       ctx.fillRect(0, 0, size, size);
-      for (const area of areas) {
-        ctx.fillStyle = COLORS[area.type];
-        ctx.fillRect(toX(area.minX + coast), toY(area.maxZ),
-          (area.maxX - area.minX) * scale, (area.maxZ - area.minZ) * scale);
-      }
+      drawGrid(size, scale, toX, toY);
+      drawCoast(size, scale, toX, toY);
+      drawTrail(toX, toY);
+      write('N', size / 2, 7);
+      write('S', size / 2, size - 6);
+      write('E', size - 6, size / 2);
+      write('O', 7, size / 2);
+      drawScale(size, scale);
 
-      // Longe, os marcadores ficam na margem a indicar a direção.
-      const clamp = (value) => Math.max(10, Math.min(size - 10, value));
-      const markerX = Math.max(17, Math.min(size - 17, toX(destination.x + coast)));
-      const markerY = Math.max(24, Math.min(size - 24, toY(destination.z)));
-      drawDestination(destination, markerX, markerY);
-      for (const zone of zones) {
-        const x = toX(zone.x);
-        const y = toY(zone.z);
-        drawZone(zone, x, y, clamp(x), clamp(y), zone.radius * scale);
+      // Junto à boia está a metros da areia: a seta desenha-se na água, e não em cima da terra.
+      const [x, y] = [Math.min(toX(at.x), toX(beach + bend(at.z)) - 9), toY(at.z)];
+      drawBoat(x, y, boat.heading);
+      const [dx, dz] = [buoy.x - boat.position.x, buoy.z - boat.position.z];
+      if (!voyage?.leg && Math.hypot(dx, dz) > 12) {
+        const [bx, by] = around(x, y, dx, dz);
+        dot(bx, by, 4, '#fff');
+        dot(bx, by, 2.8, COLORS.buoy);
       }
-      drawBuoy(clamp(toX(buoy.x + coast)), clamp(toY(buoy.z)));
-      for (const light of lights) drawLight(clamp(toX(light.x)), clamp(toY(light.z)), light === calling);
-      drawBoat(center, boat.heading);
-
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 10px system-ui, sans-serif';
-      ctx.fillText('N', center, 8);
+      for (const light of lights) {
+        const [lx, ly] = around(x, y, light.x - boat.position.x, light.z - boat.position.z);
+        dot(lx, ly, 5.5, light === calling ? COLORS.calling : COLORS.light);
+        ctx.font = '8px sans-serif';
+        ctx.fillStyle = '#000';
+        ctx.fillText('💡', lx, ly + 0.5);
+      }
     },
   };
 }

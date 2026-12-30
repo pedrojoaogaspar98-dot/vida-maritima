@@ -226,7 +226,5 @@ export function createPort(scene) {
     showCity(on) { city.show(on); },
     colliders: [QUAY, LAND],
     refuelArea: QUAY,
-    /** Áreas a desenhar no mini-mapa, de baixo para cima. */
-    mapAreas: [{ ...LAND, type: 'land' }, { ...QUAY, type: 'quay' }],
   };
 }

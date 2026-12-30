@@ -40,6 +40,9 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
   const voyage = {
     /** A caminho, a ir ou a voltar. */
     get under() { return mode === 'out' || mode === 'home'; },
+    /** Para o mapa: '' junto à boia, out, sea ou home, e quanto da viagem já se fez, de 0 a 1. */
+    get leg() { return mode; },
+    get share() { return share(); },
     /** No pesqueiro. */
     get there() { return mode === 'sea'; },
     /** Milhas a que a arte está da costa. */

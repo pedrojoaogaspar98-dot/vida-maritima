@@ -40,8 +40,11 @@
   - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade, se de noite o lanço ainda couber antes das 5. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
-- **Tela de navegação (feita, pedido do utilizador):** muito mar à vista e nada a tapar o meio. Em cima, à esquerda, só duas caixas: dia e hora, e combustível. À direita, o mapa pequeno com o rumo escrito por baixo (16 rumos), ecrã inteiro e pausa. Em baixo, setas, sonda (só os valores, sem palavras nem escala) e ACELERAR e TRAVAR/ré, com a velocidade por cima. Os avisos passam em cima, entre as caixas e o mapa.
+- **Tela de navegação (feita, pedido do utilizador):** muito mar à vista e nada a tapar o meio. Em cima, à esquerda, só duas caixas: dia e hora, e combustível. À direita, o mapa, ecrã inteiro e pausa. Em baixo, setas, sonda (só os valores, sem palavras nem escala) e ACELERAR e TRAVAR/ré, com a velocidade por cima. Os avisos passam em cima, entre as caixas e o mapa.
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
+  - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, rasto aos pontinhos desde a boia (apaga-se em cada saída) e barra "0 — 2 milhas". Sem palavras de sítio, sem texto de rumo e sem peixe.
+    - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e o rasto caberem sempre.
+    - As cubas (💡) e a boia estão a metros da arte: ficam à volta da seta, no lado certo, sem escala.
   - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, na alagem e na venda.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
@@ -53,7 +56,7 @@
     - **De dia:** 65% dos dias é mais à sonda, 25% mais às aves e 10% as duas coisas. **De noite:** 45% mais à sonda, 45% mais à luz e 10% as duas. Nestes 10%, troca a cada 3 horas do jogo.
     - **Mais à sonda:** 3 cardumes sem sinal no mar em cada saída, além do principal, que em 70% das vezes também não o dá; 85% dos cardumes novos ficam no caminho da arte, também de dia; sinais 40% mais depressa. A luz demora mais 30% e chama 0,7 do peixe.
     - **Mais às aves ou à luz:** só 1 cardume sem sinal; de dia, 25% dos novos são só da sonda; de noite, os sinais demoram mais, e a luz junta em menos 30% do tempo. A sonda nunca fica a zero.
-  - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta; peixe espalhado, ecos soltos em várias funduras.
+  - **Marca forte (feito):** ao chegar perto do peixe os ecos passam de verde a laranja; por cima dele são vermelhos, grossos e juntos. **A sonda não fala:** sem etiquetas nem palavras, só o sinal. Cardume é uma mancha junta, de arcos que se distinguem e sem tapar a risca do fundo; peixe espalhado, ecos soltos em várias funduras.
   - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 8 a 160. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
   - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Num dia de sonda, 40% mais depressa. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
     - **O que são:** 40% falsos ou fracos (aves sem peixe, peixe espalhado ou peixe fundo de mais para a rede), 45% um cardume normal e 15% um bom, junto e entre 4 e 15 m. Com as cubas bem postas, o bom sobe a 25%.
@@ -498,7 +501,8 @@
 - `js/port.js`: cais e, nas praias que a têm, a cidade com contentores e grua
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: dia e hora, combustível, velocidade, avisos, ecrã inteiro
-- `js/minimap.js`: mini-mapa e rumo escrito (áreas do porto e da praia, destino Praia)
+- `js/minimap.js`: mini-mapa: carta da costa em milhas, com a arte e o rasto
+- `js/track.js`: o caminho da arte em milhas, para o mapa
 - `js/audio.js`: a saída de som, uma só para tudo: abre no primeiro toque e cala-se na pausa
 - `js/effects.js`: sons curtos: água, argola, gaivota, peixe, aviso e dinheiro
 - `js/sounds.js`: sons contínuos: mar, motores, guincho, gerador e carro
