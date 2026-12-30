@@ -1,7 +1,6 @@
-// Informação no ecrã: velocidade, combustível, dinheiro, avisos e ecrã inteiro.
+// Informação no ecrã: dia e hora, combustível, velocidade, avisos e ecrã inteiro.
 import { canFullscreen, goLandscape, isFullscreen, leaveFullscreen } from './landscape.js';
 
-const DRUMS = 6; // bidões que vão na arte
 const MESSAGE_TIME = 4000; // ms que uma mensagem fica no ecrã
 const LOW_FUEL = 0.2; // fração do depósito
 
@@ -9,12 +8,6 @@ const $ = (id) => document.getElementById(id);
 
 /** 30000 → "30.000" */
 export const formatNumber = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
-
-/** 11.8 → "11,8 bidões"; 1 → "1 bidão" */
-function formatDrums(count) {
-  const rounded = Math.round(count * 10) / 10;
-  return `${String(rounded).replace('.', ',')} ${rounded === 1 ? 'bidão' : 'bidões'}`;
-}
 
 function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
@@ -36,12 +29,8 @@ function setupFullscreen(button) {
 export function createHud() {
   const speed = $('hud-speed');
   const fuel = $('hud-fuel');
-  const drums = $('hud-drums');
   const fuelBar = $('hud-fuel-bar');
-  const money = $('hud-money');
-  const fish = $('hud-fish');
   const day = $('hud-day');
-  const unit = $('hud-unit');
   const notice = $('notice');
   setupFullscreen($('btn-fullscreen'));
   let message = null;
@@ -67,10 +56,6 @@ export function createHud() {
       const ratio = state.fuel / state.fuelCapacity;
       setText(speed, state.knots.toFixed(1).replace('.', ','));
       setText(fuel, String(Math.ceil(state.fuel)));
-      setText(drums, formatDrums((DRUMS * Math.ceil(state.fuel)) / state.fuelCapacity));
-      setText(money, formatNumber(state.money));
-      setText(fish, String(state.fish));
-      setText(unit, state.unit);
       setText(day, state.day);
       fuelBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
       fuelBar.classList.toggle('low', ratio < LOW_FUEL);

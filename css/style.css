@@ -49,36 +49,15 @@ button {
   pointer-events: none;
 }
 .stat {
-  min-width: 88px;
-  padding: 6px 10px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 10px;
-  background: var(--panel);
+  background: rgba(8, 32, 46, .5);
+  font-size: 13px;
+  line-height: 1.2;
   white-space: nowrap;
 }
-/* Ao alto não cabe na primeira linha e passa para baixo. */
-.stat-fish { display: flex; align-items: center; min-width: 0; padding: 4px 10px; }
-@media (orientation: landscape) and (max-width: 860px) {
-  #hud { gap: 4px; }
-  .stat { min-width: 78px; padding: 6px 8px; }
-  .stat-fish { min-width: 0; padding: 4px 8px; }
-}
-.label { display: block; font-size: 11px; opacity: .8; }
-.value { font-size: 13px; }
-.value b { font-size: 17px; font-variant-numeric: tabular-nums; }
-@media (orientation: landscape) and (max-width: 720px) {
-  .stat { min-width: 66px; padding: 6px; }
-  .stat-fish { min-width: 0; }
-  .value { font-size: 12px; }
-  .value b { font-size: 14px; }
-}
-/* Ecrãs muito pequenos: tudo mais apertado, para não chegar ao mini-mapa. */
-@media (orientation: landscape) and (max-width: 640px) {
-  #hud { gap: 3px; }
-  .stat, .stat-fish { min-width: 0; padding: 4px 5px; }
-  .label { font-size: 10px; }
-  .value { font-size: 10px; }
-  .value b { font-size: 12px; }
-}
+.stat b { font-size: 15px; font-variant-numeric: tabular-nums; }
 .bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 100%; background: #5fd38a; transform-origin: left; }
 .bar i.low { background: #ff6b4a; }
@@ -87,26 +66,28 @@ button {
   position: absolute;
   top: calc(10px + var(--safe-t));
   right: calc(10px + var(--safe-r));
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  font-size: 22px;
+  font-size: 19px;
   line-height: 1;
 }
+/* Pequenos à vista, mas com folga para o dedo. */
+#btn-fullscreen::after, #btn-pause::after { content: ''; position: absolute; inset: -3px -8px; }
 
 #btn-pause {
   position: absolute;
-  top: calc(64px + var(--safe-t));
+  top: calc(54px + var(--safe-t));
   right: calc(10px + var(--safe-r));
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  width: 46px;
-  height: 46px;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
 }
-#btn-pause i { width: 5px; height: 18px; border-radius: 2px; background: #fff; }
+#btn-pause i { width: 4px; height: 15px; border-radius: 2px; background: #fff; }
 
 #minimap {
   position: absolute;
@@ -183,19 +164,33 @@ button {
 .pad .gas { background: rgba(28, 120, 78, .7); }
 .pad .brake { background: rgba(150, 60, 35, .7); }
 .pad small { display: block; font-weight: 400; }
+.pad p { margin: 0; font-size: 13px; text-align: right; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+.pad p b { font-variant-numeric: tabular-nums; }
 .pad button.pressed { filter: brightness(1.5); transform: scale(.94); }
 
 /* Deitado há pouca altura: o mini-mapa passa para o lado do botão de ecrã inteiro. */
 @media (orientation: landscape) {
-  :root { --button: min(92px, 25vh); --sonar: min(110px, 30vh); }
-  #hud { right: calc(70px + min(116px, 34vh) + var(--safe-r)); } /* nunca por baixo do mini-mapa */
+  :root { --map: min(86px, 25vh); --button: min(92px, 25vh); --sonar: min(110px, 30vh); }
+  #hud { right: calc(62px + var(--map) + var(--safe-r)); } /* nunca por baixo do mini-mapa */
   #minimap {
     top: calc(10px + var(--safe-t));
-    right: calc(64px + var(--safe-r));
-    width: min(116px, 34vh);
-    height: min(116px, 34vh);
+    right: calc(56px + var(--safe-r));
+    width: var(--map);
+    height: var(--map);
   }
-  #notice { top: calc(76px + var(--safe-t)); right: calc(190px + var(--safe-r)); }
+  #course {
+    position: absolute;
+    top: calc(12px + var(--map) + var(--safe-t));
+    right: calc(56px + var(--map) / 2 + var(--safe-r));
+    transform: translateX(50%);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px #000, 0 0 2px #000;
+    pointer-events: none;
+  }
+  /* Em cima, entre as caixas e o mapa, para não tapar o meio. */
+  #notice { top: calc(10px + var(--safe-t)); left: calc(226px + var(--safe-l)); right: calc(66px + var(--map) + var(--safe-r)); padding: 7px 12px; font-size: 13px; }
   #btn-refuel, #btn-fish, #fishing-progress {
     top: auto;
     bottom: calc(24px + var(--button) + var(--safe-b));
@@ -203,11 +198,6 @@ button {
     transform: none;
     height: min(58px, 18vh);
   }
-}
-
-@media (max-width: 380px) {
-  .stat { min-width: 0; padding: 6px 8px; }
-  .value b { font-size: 15px; }
 }
 
 /* O cais do menu, mais escuro, com os três pontos a contar. */
@@ -232,19 +222,10 @@ button {
 @keyframes dot-2 { 0%, 44% { opacity: 0; } 45%, 100% { opacity: 1; } }
 @keyframes dot-3 { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 
-@media (max-width: 340px) {
-  #hud { gap: 4px; }
-  .stat { padding: 6px; }
-  .stat-fish { padding: 4px 5px; }
-  .value { font-size: 11px; }
-  .value b { font-size: 13px; }
-  .label { font-size: 10px; }
-}
-
 /* Preparação da arte: cartões brancos de rebordo azul, como nas maquetes */
 #prep-markers, #prep-next { display: none; }
 .preparing #prep-markers, .preparing #prep-next { display: block; }
-.preparing :is(#hud, #minimap, .pad) { display: none; }
+.preparing :is(#hud, #minimap, #course, .pad) { display: none; }
 #prep, #loba {
   position: absolute;
   top: calc(10px + var(--safe-t));
@@ -400,7 +381,7 @@ button {
 #sonar p, #plan p, #deck p {
   position: absolute;
   top: 5px;
-  left: 28px;
+  left: 6px;
   display: flex;
   gap: 5px;
   margin: 0;
@@ -425,11 +406,19 @@ button {
 #order.ok { border-color: #9be08a; background: #1f7a2c; }
 #order.bad { border-color: #ffb09a; background: #a8301c; }
 @media (orientation: landscape) {
-  .searching { --arrow: min(76px, 22vh); }
-  .searching .pad-right { left: auto; width: 150px; }
+  .searching { --arrow: min(60px, 18vh); }
+  .searching .pad-left { height: auto; gap: 16px; }
+  .searching .pad-left button { border-width: 2px; background: rgba(13, 88, 181, .75); font-size: 24px; }
+  .searching .pad-right { left: auto; width: 134px; gap: 7px; }
+  .searching .pad-right p { margin-bottom: -3px; }
+  .searching .pad-right button { height: 42px; border-width: 2px; font-size: 15px; }
+  .searching .pad-right .brake { height: 38px; }
+  .searching .pad small { font-size: 13px; }
   .searching #btn-refuel { bottom: calc(118px + var(--safe-b)); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
-  #sonar, #plan, #deck { bottom: calc(14px + var(--safe-b)); left: calc(2 * var(--arrow) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
-  #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + var(--arrow) - 71px); }
+  #sonar, #plan, #deck { bottom: calc(14px + var(--safe-b)); left: calc(2 * min(76px, 22vh) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
+  body:not(.launching) #sonar { left: calc(2 * var(--arrow) + 48px + var(--safe-l)); right: calc(164px + var(--safe-r)); max-width: 450px; height: 72px; margin: 0 auto; border-width: 2px; }
+  body:not(.launching) #order { bottom: calc(80px + var(--safe-b)); left: calc(50% + var(--arrow) - 58px); }
+  #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + min(76px, 22vh) - 71px); }
 }
 
 /* Lançamento e cerco */
@@ -438,7 +427,7 @@ button {
 .launching #btn-refuel { display: none; }
 /* Ao arrear, o plano fica em baixo e a sonda passa para cima, à esquerda, por baixo dos números. */
 .launching #sonar { top: calc(64px + var(--safe-t)); bottom: auto; right: auto; left: calc(10px + var(--safe-l)); width: min(250px, 36vw); height: var(--sonar, 110px); }
-.launching #sonar p { left: 24px; gap: 3px; font-size: min(10px, 1.6vw); white-space: nowrap; }
+.launching #sonar p { left: 6px; gap: 3px; font-size: min(10px, 1.6vw); white-space: nowrap; }
 .launching #sonar p span { padding: 1px 4px; }
 #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-free {
   position: absolute;
@@ -559,14 +548,14 @@ button {
 .deck-bars .bar { flex: 1; margin: 0; height: 8px; }
 #deck-list { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; gap: 5px; }
 #deck-list span { flex: auto; padding: 4px 3px; border-radius: 8px; background: rgba(255, 255, 255, .1); font-size: 11px; text-align: center; white-space: nowrap; }
-@media (max-width: 620px) {
-  /* Ecrã estreito: as caixas do dourado já estão em cima, no contador do peixe. */
-  #deck p span:nth-child(3) { display: none; }
-  #deck p { gap: 3px; font-size: 10px; }
+@media (max-width: 680px) {
+  #deck p { gap: 3px; font-size: min(10px, 1.55vw); }
   #deck p span { padding: 2px 4px; white-space: nowrap; }
   #deck-list { gap: 3px; }
   #deck-list span { padding: 4px 2px; font-size: 10px; }
 }
+/* No mais estreito, a rede alada já se vê na barra. */
+@media (max-width: 600px) { #deck p span:first-child { display: none; } }
 #deck-list .now { background: #b86f10; }
 #deck-list .ready { background: #1f7a2c; }
 #lance ul { max-height: 34vh; overflow: auto; }
@@ -829,7 +818,6 @@ button {
   #btn-sale { top: calc(120px + var(--safe-t)); }
   /* No mar a SAFA está sempre no lugar do VENDER: ele passa para cima. */
   body:has(:is(#btn-launch, #btn-anchor):not([hidden])) #btn-sale { top: calc(68px + var(--safe-t)); }
-  body:has(:is(#btn-launch, #btn-anchor):not([hidden])):has(#btn-sale:not([hidden])) #notice { left: calc(206px + var(--safe-l)); }
   #sale { width: min(720px, calc(100vw - 16px)); padding: 6px 10px 0; }
   #sale h2 { margin-bottom: 5px; padding: 1px 16px; font-size: 17px; }
   #sale #sale-fish { grid-template-columns: repeat(4, 1fr); }
@@ -891,8 +879,8 @@ button {
 .deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, #course, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, #course, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1023,7 +1011,6 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #btn-end-day { top: calc(68px + var(--safe-t)); }
-  body:has(#btn-end-day:not([hidden])) #notice { left: calc(206px + var(--safe-l)); }
 }
 @media (max-width: 430px), (orientation: landscape) and (max-height: 520px) {
   #loba .prep-icon { display: none; }

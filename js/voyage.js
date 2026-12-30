@@ -1,6 +1,5 @@
 // A viagem entre a boia e o pesqueiro: as milhas são as verdadeiras e 1 segundo é 1 minuto (ver scale.js). O contramestre leva a arte a 6,5 nós.
 import { here } from './bases.js';
-import { sayHour } from './clock.js';
 import { KNOTS, MILE, PUSHED, eventsOf, milesIn, sayMinutes, tripMinutes } from './scale.js';
 import { createPassing } from './passing.js';
 
@@ -21,10 +20,9 @@ const MARKED = { top: 6, belly: 15, scattered: false, boxes: 40, compact: 0.8, a
 const $ = (id) => document.getElementById(id);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const clamp = (n, from, to) => Math.max(from, Math.min(to, n));
-const sayMiles = (miles) => `${miles.toFixed(1).replace('.', ',')} milhas`;
 
 /** free(): nada em curso no mar. onLeave(): larga-se o pesqueiro, com as cubas outra vez a reboque. onBurn(litros). */
-export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, free, onLeave, onBurn }) {
+export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, onLeave, onBurn }) {
   const [homeButton, homeWords] = [$('btn-home'), $('home-words')];
   const passing = createPassing(scene, ocean);
   let mode = '';      // '' na boia ou ao pé dela, out (a ir), sea (no pesqueiro), home (a voltar)
@@ -96,7 +94,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
         while (events.length && events[0].minute <= minutes) happen(events.shift());
         if (mode === 'out' && minutes >= total()) {
           end('sea');
-          hud.showMessage(`Chegaste ao peixe: ${clock.area.miles} milhas da costa`, true);
+          hud.showMessage('Chegaste ao peixe', true);
         } else if (mode === 'home' && minutes >= total() && (away < STOP + 1.5 || minutes > total() + LATE)) {
           end('');
           arrived = true;
@@ -113,11 +111,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
       const trip = sayMinutes(total());
       const words = sure > 0 ? 'Voltar mesmo?' : `${clock.area.miles} milhas, ${trip}`;
       if (homeWords.textContent !== words) homeWords.textContent = words;
-      if (voyage.under && !busy) {
-        const left = Math.max(0, total() - minutes);
-        const miles = mode === 'out' ? clock.area.miles - voyage.miles : voyage.miles;
-        order.say(`${mode === 'out' ? 'Até ao peixe' : 'Até à boia'}: ${sayMiles(miles)}, às ${sayHour(clock.hour + left / 60)}`, '🧭');
-      }
       if (mode === 'sea' && clock.full && !told && free()) {
         told = true;
         hud.showMessage(`Já não cabe outro lanço antes das ${clock.home % 24}`, false);
@@ -130,7 +123,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
     minutes = marked = pushed = 0;
     pace = 1;
     events = eventsOf((clock.sea + (next === 'home' ? 0.5 : 0)) % 1, total());
-    if (next === 'out') hud.showMessage(`${clock.area.miles} milhas até ao peixe: ${sayMinutes(total())} a 6,5 nós`, true);
+    if (next === 'out') hud.showMessage('A caminho do peixe', true);
   }
 
   function end(next) {

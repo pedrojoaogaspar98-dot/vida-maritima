@@ -53,6 +53,7 @@ export function createAccounts(ledger, player, canRest, onClose) {
         ...(left > 0 ? [line('Ainda por vender hoje', sayBoxes(left))] : []),
         ...(waiting > 0 ? [line('No saco, à espera do dourado', sayBoxes(waiting))] : []),
         line('Para ti, mestre', `+${kwanzas(sum.income)}`, 'owner'),
+        line('Tens ao todo', kwanzas(player.money)),
       );
       const busy = left > 0 || waiting > 0;
       $('accounts-day').hidden = busy;

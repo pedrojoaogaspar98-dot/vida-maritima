@@ -11,7 +11,7 @@ const SLIDE = 0.35;     // s que o ecrã demora a andar para a leitura nova
 const SLOW = SPAN / 13; // quanto se alargam os ecos e o recorte do fundo, para a mancha não encolher
 const SCALES = [30, 60]; // m no fundo do ecrã, conforme a fundura
 const CHANGE = [25, 28]; // m a que muda para a escala menor e para a maior
-const MARGIN = 24;      // px para a escala
+const ARC = 14;          // px, meia largura de um arco de peixe
 const LAP_REACH = 50;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 // Como se vê cada fundo, do lodo à pedra: aspereza em m, traço e cor. A pedra devolve um segundo eco, mais abaixo.
@@ -79,7 +79,7 @@ export function createSonar(upgrades) {
         time,
         depth: Math.min(depth - 1, top + Math.random() * (belly - top)),
         size: 0.7 + 0.4 * Math.random() + 0.3 * strength,
-        thick: 2 + 2.5 * strength,
+        thick: 3.5 + 2 * strength,
         color: colorOf(strength + 0.25 * (Math.random() - 0.5)),
       });
     }
@@ -87,7 +87,7 @@ export function createSonar(upgrades) {
     nextStray -= dt;
     if (nextStray <= 0) {
       nextStray = (3 + Math.random() * 5) * SLOW * (passing ? 0.3 : 1);
-      if (depth > 5) echoes.push({ time, depth: 2 + Math.random() * (depth - 4), size: 1.1, thick: 2, color: '#2fa844' });
+      if (depth > 5) echoes.push({ time, depth: 2 + Math.random() * (depth - 4), size: 1.1, thick: 3.5, color: '#35c94f' });
     }
     while (floor.length > 2 && time - floor[1].time > SPAN + READ) floor.shift();
     while (echoes.length && time - echoes[0].time > SPAN + READ + 1) echoes.shift();
@@ -105,7 +105,7 @@ export function createSonar(upgrades) {
       canvas.height = Math.round(height * ratio);
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const toX = (t) => width - ((now - t) / SPAN) * (width - MARGIN);
+    const toX = (t) => width - ((now - t) / SPAN) * width;
     const toY = (depth) => (depth / scale) * height;
 
     const water = ctx.createLinearGradient(0, 0, 0, height);
@@ -116,31 +116,11 @@ export function createSonar(upgrades) {
 
     ctx.lineWidth = 1;
     ctx.strokeStyle = 'rgba(90, 160, 230, .22)';
-    ctx.fillStyle = '#6fc3ff';
-    ctx.font = '10px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
     const step = wide ? 20 : 10;
     for (let depth = step; depth < scale - 2; depth += step) {
       ctx.beginPath();
-      ctx.moveTo(MARGIN, toY(depth));
+      ctx.moveTo(0, toY(depth));
       ctx.lineTo(width, toY(depth));
-      ctx.stroke();
-      ctx.fillText(String(depth), MARGIN - 5, toY(depth));
-    }
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(MARGIN, 0, width - MARGIN, height);
-    ctx.clip();
-    ctx.lineCap = 'round';
-    for (const { time: at, depth, size, thick, color } of echoes) {
-      const [x, y, r] = [toX(at), toY(depth), 7 * size];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = thick;
-      ctx.beginPath();
-      ctx.moveTo(x - r, y + r * 0.7);
-      ctx.quadraticCurveTo(x, y - r * 0.8, x + r, y + r * 0.7);
       ctx.stroke();
     }
 
@@ -158,7 +138,17 @@ export function createSonar(upgrades) {
       ctx.fill();
       drawFloor(toX, toY);
     }
-    ctx.restore();
+    // Os arcos por cima do fundo, para se verem sempre inteiros.
+    ctx.lineCap = 'round';
+    for (const { time: at, depth, size, thick, color } of echoes) {
+      const [x, y, r] = [toX(at), Math.max(ARC, toY(depth)), ARC * size];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      ctx.beginPath();
+      ctx.moveTo(x - r, y + r * 0.7);
+      ctx.quadraticCurveTo(x, y - r * 0.8, x + r, y + r * 0.7);
+      ctx.stroke();
+    }
   }
 
   /** O fundo, com o traço de cada dureza; em pedra e misto, o segundo eco. */

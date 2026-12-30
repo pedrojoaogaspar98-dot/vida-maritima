@@ -19,18 +19,13 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div class="stat"><span class="label">Velocidade</span><span class="value"><b id="hud-speed">0,0</b> nós</span></div>
-    <div class="stat">
-      <span class="label">⛽ <span id="hud-drums">0 bidões</span></span><span class="value"><b id="hud-fuel">0</b> L</span>
-      <span class="bar"><i id="hud-fuel-bar"></i></span>
-    </div>
-    <div class="stat"><span class="label">Dinheiro</span><span class="value"><b id="hud-money">0</b> Kz</span></div>
-    <div class="stat stat-fish"><span class="value">🐟 <b id="hud-fish">0</b> <span id="hud-unit">cx</span></span></div>
-    <div class="stat stat-fish"><span class="value"><b id="hud-day">Seg</b></span></div>
+    <div class="stat"><b id="hud-day">Seg</b></div>
+    <div class="stat">⛽ <b id="hud-fuel">0</b> L<span class="bar"><i id="hud-fuel-bar"></i></span></div>
   </div>
   <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
   <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
+  <div id="course">Rumo: norte</div>
   <div id="notice" hidden></div>
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
@@ -46,6 +41,7 @@
     <button type="button" data-action="right" aria-label="Virar à direita">▶&#xFE0E;</button>
   </div>
   <div class="pad pad-right">
+    <p><b id="hud-speed">0,0</b> nós</p>
     <button type="button" data-action="forward" class="gas">ACELERAR</button>
     <button type="button" data-action="reverse" class="brake">TRAVAR<small>ré</small></button>
   </div>
@@ -70,7 +66,7 @@
   <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
   <section id="sonar" aria-label="Sonda" hidden>
     <canvas id="sonar-screen"></canvas>
-    <p><span>Profundidade <b id="sonar-depth">0 m</b></span><span>Água <b id="sonar-water">0 °C</b></span></p>
+    <p><span id="sonar-depth" aria-label="Profundidade">0 m</span><span id="sonar-water" aria-label="Água">0 °C</span></p>
   </section>
 
   <section id="plan" aria-label="Plano do lanço" hidden>

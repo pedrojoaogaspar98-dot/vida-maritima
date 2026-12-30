@@ -1,12 +1,17 @@
-// Mini-mapa: norte para cima, barco sempre ao centro.
+// Mini-mapa: norte para cima, barco sempre ao centro. Por baixo, o rumo escrito.
 
 const RANGE = 260; // metros do centro à margem
 const REFRESH = 0.05; // s entre desenhos
 const COLORS = { water: '#12506b', land: '#b08a5c', quay: '#c9c9c4', beach: '#ecd9a4', destination: '#ffcf4a', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a', boat: '#ffffff' };
 
+const COURSES = ['norte', 'norte-nordeste', 'nordeste', 'este-nordeste', 'este', 'este-sudeste', 'sudeste', 'sul-sudeste', 'sul', 'sul-sudoeste', 'sudoeste', 'oeste-sudoeste', 'oeste', 'oeste-noroeste', 'noroeste', 'norte-noroeste'];
+/** Rumo em radianos, com 0 a norte e a crescer para leste → um dos 16 rumos. */
+export const courseOf = (heading) => COURSES[((Math.round((heading * 8) / Math.PI) % 16) + 16) % 16];
+
 export function createMinimap({ areas, destination, buoy }, zones) {
   const canvas = document.getElementById('minimap');
   const ctx = canvas.getContext('2d');
+  const course = document.getElementById('course');
   let elapsed = REFRESH;
 
   /** Ajusta a resolução ao tamanho no ecrã e devolve o lado em píxeis CSS. */
@@ -93,6 +98,9 @@ export function createMinimap({ areas, destination, buoy }, zones) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
+
+      const words = `Rumo: ${courseOf(boat.heading)}`;
+      if (course.textContent !== words) course.textContent = words;
 
       const size = fit();
       const center = size / 2;

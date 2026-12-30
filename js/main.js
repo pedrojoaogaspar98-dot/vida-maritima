@@ -292,7 +292,7 @@ async function start() {
   const moon = createMoon(calendar);
   const kit = createKit(upgrades, saved?.kit);
   const voyage = SAILING ? null : createVoyage({
-    scene, boat, mooring, clock, ocean, hud, order,
+    scene, boat, mooring, clock, ocean, hud,
     free: () => free() && !dourado.called && !sewing.busy,
     onLeave() {
       tow.regroup();
@@ -613,7 +613,7 @@ async function start() {
       account: player.money,
     });
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, money: player.money, fish: hold.fish, unit: SAILING ? 'kg' : 'cx', day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage?.coast);
     if (!preparation && !week?.open && !voyage?.coast) refuel.update();

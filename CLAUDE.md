@@ -40,6 +40,9 @@
   - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade, se de noite o lanço ainda couber antes das 5. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
+- **Tela de navegação (feita, pedido do utilizador):** muito mar à vista e nada a tapar o meio. Em cima, à esquerda, só duas caixas: dia e hora, e combustível. À direita, o mapa pequeno com o rumo escrito por baixo (16 rumos), ecrã inteiro e pausa. Em baixo, setas, sonda (só os valores, sem palavras nem escala) e ACELERAR e TRAVAR/ré, com a velocidade por cima. Os avisos passam em cima, entre as caixas e o mapa.
+  - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
+  - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, na alagem e na venda.
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
@@ -494,8 +497,8 @@
 - `js/boat.js`: condução, combustível, flutuação, colisões
 - `js/port.js`: cais e, nas praias que a têm, a cidade com contentores e grua
 - `js/controls.js`: botões táteis e teclado
-- `js/hud.js`: velocidade, combustível, dinheiro, avisos, ecrã inteiro
-- `js/minimap.js`: mini-mapa (áreas do porto e da praia, destino Praia)
+- `js/hud.js`: dia e hora, combustível, velocidade, avisos, ecrã inteiro
+- `js/minimap.js`: mini-mapa e rumo escrito (áreas do porto e da praia, destino Praia)
 - `js/audio.js`: a saída de som, uma só para tudo: abre no primeiro toque e cala-se na pausa
 - `js/effects.js`: sons curtos: água, argola, gaivota, peixe, aviso e dinheiro
 - `js/sounds.js`: sons contínuos: mar, motores, guincho, gerador e carro
