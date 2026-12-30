@@ -1,9 +1,8 @@
-// Plano do lanço visto de cima: rede, cardume, boia, arte e velocidade. A corrente não se diz: vê-se na boia, na arte e nas cubas.
+// Plano do lanço visto de cima: rede, cardume, boia e arte. A corrente não se diz: vê-se na boia, na arte e nas cubas.
 import { RINGS } from './seine.js';
 
 const REFRESH = 0.08;   // s
 const VIEW = 131;       // m que cabem na altura
-const KNOTS = 12;       // fim do mostrador
 
 const $ = (id) => document.getElementById(id);
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
@@ -15,7 +14,7 @@ export function createPlan() {
   let elapsed = 0;
 
   // Rede e argolas são as que o arguleiro conta.
-  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius } } */
+  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius } }. Enquanto a rede sai só se vê o que se largou: o resto está na vista de cerco */
   return {
     update(dt, { pulls, seine, ringman, safa, shoal, boat, start, adrift = null }) {
       elapsed += dt;
@@ -92,22 +91,9 @@ export function createPlan() {
       ctx.fill();
       ctx.restore();
 
-      if (!seine.closed) drawSpeed(boat.knots, height);
-      else drawPulls(pulls, height);
+      if (seine.closed) drawPulls(pulls, height);
     },
   };
-
-  /** Mostrador da velocidade. */
-  function drawSpeed(knots, height) {
-    const [x, y, w] = [12, height - 15, 118];
-    const at = (n) => x + (Math.min(KNOTS, n) / KNOTS) * w;
-    ctx.fillStyle = 'rgba(255, 255, 255, .22)';
-    ctx.fillRect(x, y, w, 7);
-    ctx.fillStyle = '#4fc25a';
-    ctx.fillRect(x, y, at(knots) - x, 7);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(at(knots) - 2, y - 5, 4, 17);
-  }
 
   /** Quanto já entrou do cabo da safa, ou da artinida por cada ponta. */
   function drawPulls(pulls, height) {

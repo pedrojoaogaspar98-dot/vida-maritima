@@ -15,6 +15,8 @@ export const ESCALOES = {
 };
 /** Metros do meio do cerco ao meio do cardume: até ao primeiro rende o topo do escalão; do segundo para lá, o fundo. */
 export const POSICAO = { centro: 12, borda: 45 };
+/** Metros que se somam a essa distância por cada metro que a rede, em média, foge do círculo certo. */
+export const TORTO = 0.5;
 /** Cardume fora do cerco: parte do lanço máximo que ainda pode vir. */
 export const FORA_DO_CARDUME = [0, 0.03];
 /** Quanto do escalão rende a parte da nuvem que anda entre estes metros. Uma nuvem alta apanha várias faixas, e conta a parte que está em cada uma. */
@@ -34,6 +36,15 @@ export const PESO_DA_SORTE = 0.3;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const along = ([from, to], x) => clamp((x - from) / (to - from));
 const NAMES = Object.keys(ESCALOES);
+
+/** O cerco que a rede fez: o meio, o raio médio e quanto foge do círculo, em m. points: a linha das boias, { x, z }. */
+export function ringOf(points) {
+  const mean = (list) => list.reduce((sum, n) => sum + n, 0) / list.length;
+  const [x, z] = [mean(points.map((p) => p.x)), mean(points.map((p) => p.z))];
+  const away = points.map((p) => Math.hypot(p.x - x, p.z - z));
+  const radius = mean(away);
+  return { x, z, radius, crooked: Math.sqrt(mean(away.map((r) => (r - radius) ** 2))) };
+}
 
 /** O escalão deste peixe: 'solto', 'ralo', 'medio' ou 'denso'. boxes: caixas que lá estão. */
 export const tierOf = ({ boxes, scattered }) => (scattered ? 'solto' : NAMES.find((name) => boxes / LANCO_MAXIMO < ESCALOES[name][1]) ?? 'denso');

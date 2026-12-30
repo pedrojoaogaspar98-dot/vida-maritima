@@ -85,6 +85,7 @@ const SLOWER = 1;      // tempo a mais que a luz das cubas demora com luar
 const DULLED = 0.6;    // peixe que ela deixa de chamar
 const TIGHTER = 0.08;  // união a mais debaixo dela, na escura
 const CALMER = 0.35;   // o que a escura tira ao susto
+const GLOWS = 0.4;     // escura a partir da qual se vê, no escuro, onde ele está
 const BURNS = [130, 60]; // m a que o fogo do cardume se começa a ver e a que se vê todo
 
 /**
@@ -405,6 +406,15 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     scare,
     /** No mar do pesqueiro e com fundo. */
     get atSea() { return offshore(); },
+    /** Há peixe a menos destes metros da arte e o jogador já deu por ele: pela sonda, pela luz ou pelo que se vê no mar. */
+    sighted(range) {
+      if (!offshore() || mooring.tied || shoal.fleeing || shoal.surface < 0.5 || distanceTo(boat, shoal) > range) return false;
+      return sonar.marks || elsewhere !== null || light !== null || (!shoal.hushed && (!clock.dark || moon.today.dark > GLOWS));
+    },
+    /** O mesmo durante o lanço: visto de cima, já nada o esconde. */
+    within: (range) => !shoal.fleeing && distanceTo(boat, shoal) < range,
+    /** Quanto a água deixa ver, por cima do cardume. */
+    get clear() { return zoneAt(shoal.x, shoal.z).clear; },
     /** Há mar para largar a rede: a volta toda, a bombordo, tem fundo, e de noite o lanço ainda acaba a tempo. Se há peixe ou não, é com o mestre. */
     canLaunch(radius) {
       const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];

@@ -33,6 +33,9 @@ export function createHeads() {
       heavy = twisted ? Math.floor(Math.random() * 2) : -1;
     },
 
+    /** O cabo escorregou: volta a sair esta parte. */
+    slip(share) { if (pulled < 1) pulled = Math.max(0, pulled - share); },
+
     /** speed: 0 parado, 1 a puxar. Devolve true quando as cubas chegam a bordo. */
     update(dt, speed) {
       if (pulled >= 1) {

@@ -1,5 +1,6 @@
 // Oceano: ondas partilhadas entre a GPU (malha) e a CPU (flutuação do barco).
 import { here } from './bases.js';
+import { MARKS } from './ringview.js';
 import { LINE, PLUME } from './waters.js';
 
 const FAR = 8000; // m: fora de vista
@@ -73,6 +74,12 @@ uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
 uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
 uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
 uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do fundo
+// A vista de cerco (ver ringview.js).
+uniform vec4 cloud;        // mancha: quanto escurece, quanto é desfocada, quanto é fechada e raio
+uniform vec4 trail[${MARKS + 1}]; // por onde andou, da marca mais velha até ao cardume: x, z, raio e força
+uniform vec4 guide;        // círculo de guia: x, z, raio e força
+uniform vec4 flow;         // fios de água: para onde correm (x, z), m que já andaram e força
+uniform vec4 flowFrom;     // de onde se contam (x, z), o comprimento deles e quanto se está na vista
 uniform sampler2D ripples;
 
 // Um raio que sai da água nesta direção bate no casco? Devolve quanto (x) e a que altura, da água à borda (y).
@@ -175,7 +182,7 @@ void main() {
   if (stream > 0.0) {
     vec3 s = texture2D(ripples, vec2(vPos.x * 0.07, vPos.z * 0.011)).xyz;
     float thread = smoothstep(9.0, 1.0, abs(fromLine + (s.x - 0.5) * 24.0)) + 0.7 * smoothstep(4.5, 0.5, abs(abs(fromLine) - 27.0 + (s.y - 0.5) * 18.0));
-    color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * 0.7);
+    color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * mix(0.7, 0.2, flowFrom.w)); // vista de cima, tapava o cardume
   }
 
   // Cardume: mancha escura com brilhos de peixe e água a ferver à superfície.
@@ -189,6 +196,45 @@ void main() {
     color += day * vec3(0.75, 0.88, 0.95) * smoothstep(0.66 - 0.08 * silver, 0.74 - 0.06 * silver, g.x * 0.5 + q.y * 0.5) * inside * shoal.w * 0.7;
     float bubbles = smoothstep(0.53, 0.68, g.z * 0.55 + q.z * 0.45);
     color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);
+  }
+
+  // Vista de cima: a mancha do cardume debaixo da água e o caminho que ele fez.
+  if (cloud.x > 0.0 && fromShoal * shoalSize < 140.0) {
+    vec3 e = texture2D(ripples, vPos.xz * 0.012 + vec2(shoalTime * 0.003, shoalTime * -0.002)).xyz - 0.5;
+    vec3 f = texture2D(ripples, vPos.zx * 0.047 + e.xy * 0.4 + vec2(shoalTime * 0.009, shoalTime * 0.006)).xyz - 0.5;
+    float ragged = e.z * 0.9 + f.z * 0.45;
+    float soft = mix(0.14, 0.8, cloud.y);
+    float body = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.5, distance(vPos.xz, shoal.xy) / cloud.w + ragged);
+    float shreds = smoothstep(0.02, 0.16 + 0.2 * cloud.y, f.z + e.x * 0.3);
+    float tail = 0.0;
+    for (int i = 0; i < ${MARKS}; i++) {
+      vec2 span = trail[i + 1].xy - trail[i].xy;
+      float k = clamp(dot(vPos.xz - trail[i].xy, span) / max(dot(span, span), 0.01), 0.0, 1.0);
+      tail = max(tail, trail[i].w * (1.0 - smoothstep(0.4, 1.15, distance(vPos.xz, trail[i].xy + span * k) / max(trail[i].z, 1.0) + ragged * 0.6)));
+    }
+    float dark = max(body * mix(0.25 + 0.75 * shreds, 1.0, cloud.z) * mix(0.55, 1.0, cloud.z), tail * mix(0.6, 1.0, cloud.z));
+    // De noite é ao contrário: o peixe vê-se um pouco mais claro do que a água preta.
+    color = mix(color, mix(vec3(0.015, 0.075, 0.12), vec3(0.11, 0.26, 0.28), night), dark * cloud.x);
+    // À superfície, a água mexe e faz alguma espuma.
+    float churn = texture2D(ripples, vPos.xz * 0.11 + vec2(shoalTime * 0.05, -shoalTime * 0.04)).z + 0.6 * (texture2D(ripples, vPos.zx * 0.29 - vec2(shoalTime * 0.07)).z - 0.5);
+    color = mix(color, vec3(0.80, 0.90, 0.92) * mix(1.0, 0.35, night), body * smoothstep(0.3, 0.05, cloud.y) * smoothstep(0.66, 0.8, churn) * 0.7 * cloud.x);
+  }
+  // A água a correr: fios curtos e claros, que andam com a corrente.
+  if (flow.w > 0.0) {
+    vec2 p = vPos.xz - flowFrom.xy;
+    float across = dot(p, vec2(flow.y, -flow.x)) / 6.0;
+    float row = floor(across);
+    float cell = (dot(p, flow.xy) - flow.z) / 24.0 + fract(sin(row * 12.9898) * 437.585) * 7.0;
+    float some = step(fract(sin(row * 78.233 + floor(cell) * 37.719) * 437.585), 0.5);
+    float u = fract(cell) / flowFrom.z;
+    float thread = some * smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(0.5, 1.0, u)) * (1.0 - smoothstep(0.02, 0.07, abs(fract(across) - 0.5)));
+    color = mix(color, vec3(0.86, 0.95, 0.97) * mix(1.0, 0.45, night), thread * flow.w);
+  }
+  // O círculo de guia, aos tracinhos.
+  if (guide.w > 0.0) {
+    vec2 g = vPos.xz - guide.xy;
+    float dash = smoothstep(0.02, 0.1, abs(fract(atan(g.y, g.x) * 36.0 / 6.28318) - 0.5) - 0.22);
+    color = mix(color, vec3(1.0) * mix(1.0, 0.6, night), guide.w * dash * (1.0 - smoothstep(0.15, 0.5, abs(length(g) - guide.z))));
   }
 
   // Espuma à volta do casco e esteira atrás da popa.
@@ -325,7 +371,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'cloud', 'trail', 'guide', 'flow', 'flowFrom'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -352,6 +398,10 @@ export function createOcean(scene, environment) {
   material.setArray4('lamps', lampData);
   mesh.material = material;
 
+  const [cloudData, guideData, flowData, flowFrom] = Array.from({ length: 4 }, () => new BABYLON.Vector4(0, 0, 1, 0));
+  cloudData.set(0, 0, 0, 1);
+  const trailData = new Array((MARKS + 1) * 4).fill(0);
+  let above = 0; // quanto se está na vista de cerco, que tem a sua mancha
   const waveData = new Array(WAVES.length * 4).fill(0);
   const ripple = new BABYLON.Vector4(0, 0, 0, 0);
   const shoalData = new BABYLON.Vector4(0, 0, 0, 0);
@@ -390,6 +440,11 @@ export function createOcean(scene, environment) {
       material.setFloat('shoalTime', shoalTime);
       material.setVector4('shoal', shoalData);
       material.setFloat('shoalSize', shoalSize);
+      material.setVector4('cloud', cloudData);
+      material.setArray4('trail', trailData);
+      material.setVector4('guide', guideData);
+      material.setVector4('flow', flowData);
+      material.setVector4('flowFrom', flowFrom);
       material.setArray4('waves', waveData);
       material.setVector4('ripple', ripple);
     },
@@ -405,7 +460,7 @@ export function createOcean(scene, environment) {
     /** Fogo na água. glow: quanto há hoje; strength: quanto brilha este cardume. */
     setFire(glow, { x, z, radius }, strength) {
       material.setFloat('glow', glow);
-      material.setVector4('fire', fireData.set(x, z, radius, strength));
+      material.setVector4('fire', fireData.set(x, z, radius, strength * (1 - above * cloudData.y)));
     },
     /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa; deep: a luz do fundo. */
     setLamp(i, x, z, strength, deep = 0) {
@@ -420,8 +475,22 @@ export function createOcean(scene, environment) {
     /** Sinais do cardume na água: boil, a ferver à superfície; stain, a mancha escura e os brilhos; silver, quanto ela é prateada. */
     showShoal({ x, z, radius }, boil, stain, silver = 0) {
       material.setFloat('silver', silver);
-      shoalData.set(x, z, boil, stain);
+      shoalData.set(x, z, boil, stain * (1 - above));
       shoalSize = radius / 9;
+    },
+
+    /** A vista de cerco (ver ringview.js): a mancha, o rasto, o círculo de guia e os fios de água. */
+    showRing({ share, cloud, trail, guide, flow }) {
+      above = share;
+      cloudData.set(cloud.dark, cloud.soft, cloud.thick, cloud.radius);
+      for (let i = 0; i <= MARKS; i++) {
+        const { x, z, radius, strength } = trail[i] ?? { x: shoalData.x, z: shoalData.y, radius: 1, strength: 0 };
+        trailData.splice(i * 4, 4, x, z, radius, strength);
+      }
+      guideData.set(guide.x, guide.z, guide.radius, guide.strength);
+      const speed = Math.max(0.001, flow.speed);
+      flowData.set(flow.x / speed, flow.z / speed, flow.run, flow.strength * Math.min(1, flow.speed / 0.06));
+      flowFrom.set(flow.origin.x, flow.origin.z, Math.min(0.8, 0.2 + flow.speed), share);
     },
 
     /** Tira a água de dentro de um barco aberto que está parado na beira. */

@@ -173,6 +173,7 @@ export function createSeine(scene, ocean) {
     /** De noite a rede vê-se menos. */
     setNight(k) { for (const { material } of [curtain, stream]) material.setFloat('dim', 1 - 0.65 * k); },
     nodes,
+    grow: 1,           // vezes que as boias crescem, vistas de cima
     paid: 0,           // m largados
     pulls: [0, 0],     // quanto do cabo de fechar já entrou, por cada ponta
     haul: 0,           // parte da rede já alada
@@ -389,7 +390,7 @@ export function createSeine(scene, ocean) {
       const k = s / STEP - i;
       const [a, b] = [drawn[i], drawn[i + 1]];
       const [x, z] = [mix(a.x, b.x, k), mix(a.z, b.z, k)];
-      corks.put(c, x, ocean.heightAt(x, z) + 0.07, z, c % 9 === 4 ? 1.35 : 1.1, Math.atan2(b.x - a.x, b.z - a.z));
+      corks.put(c, x, ocean.heightAt(x, z) + 0.07, z, (c % 9 === 4 ? 1.35 : 1.1) * seine.grow, Math.atan2(b.x - a.x, b.z - a.z));
     }
     corks.flush();
   }

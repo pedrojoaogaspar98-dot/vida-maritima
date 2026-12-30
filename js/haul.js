@@ -373,7 +373,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       }
     });
     setText(netText, `${Math.round(share * LENGTH)} m`);
-    setText(bagText, `${Math.round(bag)} cx`);
+    setText(bagText, `${Math.round(stage === 'haul' ? bag * smooth(clamp01(share / BAG)) : bag)} cx`); // conta à medida que a rede entra
     setText(loadText, `${hold.fish} cx`);
     setText(forceText, String(Math.round(stamina.force)));
     forceBar.style.width = `${stamina.force.toFixed(1)}%`;

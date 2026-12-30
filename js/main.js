@@ -114,6 +114,7 @@ function createLook(canvas) {
  * são suavizados: assim não treme quando os fotogramas variam.
  */
 function createChaseCamera(scene, engine, boat, canvas) {
+  const ease = (t) => t * t * (3 - 2 * t);
   const camera = new BABYLON.FreeCamera('chase', BABYLON.Vector3.Zero(), scene);
   camera.minZ = 0.5;
   camera.maxZ = 3200;
@@ -124,6 +125,7 @@ function createChaseCamera(scene, engine, boat, canvas) {
   const [eye, aim] = [new BABYLON.Vector3(), new BABYLON.Vector3()]; // vista do lanço, suavizada
   const last = { eye: new BABYLON.Vector3(), aim: new BABYLON.Vector3() };
   let shown = 0;
+  let left = 1.5; // s a sair da última vista própria
   const look = createLook(canvas);
   let glide = null; // passagem de outra câmara para esta: { eye, aim, fov, share }
 
@@ -159,17 +161,21 @@ function createChaseCamera(scene, engine, boat, canvas) {
         last.eye.set(...view.eye);
         last.aim.set(...view.aim);
         // Muda devagar de uma vista para a outra.
-        if (shown === 0) {
-          eye.copyFrom(camera.position);
-          aim.copyFrom(target);
+        if (shown < 1) { // de onde a câmara está, mesmo a meio de voltar para trás da arte
+          const k = ease(shown);
+          BABYLON.Vector3.LerpToRef(camera.position, eye, k, eye);
+          BABYLON.Vector3.LerpToRef(target, aim, k, aim);
         }
-        BABYLON.Vector3.LerpToRef(eye, last.eye, 1 - Math.exp(-2 * dt), eye);
-        BABYLON.Vector3.LerpToRef(aim, last.aim, 1 - Math.exp(-2.6 * dt), aim);
+        const pace = view.pace ?? 2;
+        left = 3 / pace;
+        BABYLON.Vector3.LerpToRef(eye, last.eye, 1 - Math.exp(-pace * dt), eye);
+        BABYLON.Vector3.LerpToRef(aim, last.aim, 1 - Math.exp(-1.3 * pace * dt), aim);
       }
-      shown = view ? 1 : Math.max(0, shown - dt / 1.5);
+      shown = view ? 1 : Math.max(0, shown - dt / left);
       if (shown > 0) {
-        BABYLON.Vector3.LerpToRef(camera.position, eye, shown, camera.position);
-        BABYLON.Vector3.LerpToRef(target, aim, shown, target);
+        const k = ease(shown);
+        BABYLON.Vector3.LerpToRef(camera.position, eye, k, camera.position);
+        BABYLON.Vector3.LerpToRef(target, aim, k, target);
       }
       if (glide) {
         glide.share = Math.min(1, glide.share + dt / 2);
@@ -558,7 +564,7 @@ async function start() {
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = haul?.laden ? haul.drive(given) : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;
-    boat.helm = given.steer;
+    boat.helm = input.helm ?? given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
       if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });

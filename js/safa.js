@@ -130,9 +130,10 @@ export function createSafa(scene, boat, ocean) {
     }));
   }
 
-  return {
+  const safa = {
     /** Onde está a boia. */
     buoy,
+    grow: 1, // vezes que a boia cresce, vista de cima
     get out() { return state !== ''; },
     /** O cabo não dá mais: a boia vem atrás da arte. */
     get taut() { return taut; },
@@ -188,9 +189,10 @@ export function createSafa(scene, boat, ocean) {
       const fly = clamp01(time / THROW);
       const float = ocean.heightAt(buoy.x, buoy.z) + 0.14;
       mesh.position.set(mix(from.x, buoy.x, fly), mix(from.y, float, fly) + 1.3 * Math.sin(Math.PI * fly), mix(from.z, buoy.z, fly));
-      mesh.scaling.setAll(mix(STOWED.size, 1, fly));
+      mesh.scaling.setAll(mix(STOWED.size, safa.grow, fly));
       mesh.rotation.set(0.3 * Math.sin(time * 0.9), 0.4, 0.25 * Math.sin(time * 0.7));
       return drawRope(corners, Boolean(head));
     },
   };
+  return safa;
 }

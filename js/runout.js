@@ -1,5 +1,5 @@
 // Saída da rede por bombordo, junto à popa: o cunho segura o pano longe da hélice.
-// Só a guinada o tira de lá: andar depressa ou devagar, por si só, não traz risco nenhum.
+// Governar a volta com ◀ é o normal. Só a guinada o tira de lá: andar depressa ou devagar, por si só, não traz risco nenhum.
 
 const BASE = 0.03;            // risco de um lanço às guinadas, antes do que vem a seguir
 const STRETCH = 60;           // m de rede a que esse risco diz respeito
@@ -8,6 +8,7 @@ const JERK = 2.5;             // guinada
 const [EASY, FAST] = [0.5, 1.8]; // a guinar devagar e a guinar depressa
 const QUICK = 3.75;           // m/s (7,3 nós): guinar acima disto é guinar depressa
 const SWERVE = 1.2;           // s de leme até ser guinada
+const TURNING = 0.06;         // ◀ é o lado da volta: só carregado cerca de 20 s seguidos é que conta como guinada
 const JUMP = 2;               // s de leme até o pano saltar do cunho
 const MOVING = 1.5;           // m/s
 const CROSSED = [0.05, 0.1];  // risco de o monte se atravessar numa guinada, por cada STRETCH de rede: devagar e depressa
@@ -25,7 +26,7 @@ export function createRunout() {
     },
     /** metres: rede que saiu agora. Devolve 'helice' se o pano vai para lá, 'monte' se o monte se atravessou, ou null. */
     update(dt, { speed, steer, metres }) {
-      helm = Math.abs(steer) > 0.5 && speed > MOVING ? Math.min(JUMP + 1, helm + dt) : Math.max(0, helm - 1.5 * dt);
+      helm = Math.abs(steer) > 0.5 && speed > MOVING ? Math.min(JUMP + 1, helm + dt * (steer < 0 ? TURNING : 1)) : Math.max(0, helm - 1.5 * dt);
       if (helm > JUMP) held = false;
       else if (helm === 0) held = true; // o homem da popa volta a encostá-lo
       if (held && !this.swerving) return null;
