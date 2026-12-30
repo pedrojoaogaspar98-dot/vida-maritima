@@ -530,22 +530,19 @@ async function start() {
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = haul?.laden ? haul.drive(given) : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;
-    const turns = waiting || !voyage ? 1 : voyage.turns; // em viagem pode andar tudo mais depressa
     boat.helm = given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
       if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
-      for (let i = 0; i < turns; i++) {
-        boat.update(dt, input, ocean, voyage?.coast ? tow.colliders : colliders);
-        ledger.burn(boat.burnt);
-        mooring.update(dt, input, ocean, voyage?.coast);
-      }
+      boat.update(dt, input, ocean, voyage?.coast ? tow.colliders : colliders);
+      ledger.burn(boat.burnt);
+      mooring.update(dt, input, ocean, voyage?.coast);
       if (stage === 'sea' && bases.to) depart();
       else if (bases.travelling && mooring.tied) arrive();
     }
-    for (let i = 0; i < turns; i++) dourado.update(dt);
+    dourado.update(dt);
     if (!netway.open) countTrip(); // a rede vai a consertar por conta do dono
     netway.update(dt);
     if (preparation) preparation.update(dt, chase.camera);
@@ -563,12 +560,12 @@ async function start() {
       if (mooring.tied && dourado.escorting) dourado.land();
       if (!mooring.tied && dourado.resting && hold.fish === 0 && free() && !waiting) dourado.follow(() => boat, moored);
       dourado.lance = lance;
-      for (let i = 0; i < turns; i++) tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
+      tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
     }
     sailed ||= !mooring.tied;
-    if (voyage && !waiting && !preparation) for (let i = 0; i < turns; i++) voyage.update(dt, phaseNow());
+    if (voyage && !waiting && !preparation) voyage.update(dt, phaseNow());
     if (voyage) {
       voyage.show(dt, waiting || Boolean(preparation));
       const far = !ashore && voyage.coast > OUT_OF_SIGHT;

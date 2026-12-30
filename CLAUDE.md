@@ -69,7 +69,7 @@
   - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
-    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), ao largo (10) ou longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte e o rumo é do jogador. ⏩ ×4 só existe em viagem e acaba à chegada. A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
+    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), ao largo (10) ou longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte e o rumo é do jogador. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
     - **Limite, só de noite:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
     - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
@@ -439,7 +439,7 @@
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
 - `js/scale.js`: contas puras do tempo, da distância e da fundura; testes em `tests/`
-- `js/voyage.js`: a viagem entre a boia e o pesqueiro, o ×4 e o regresso
+- `js/voyage.js`: a viagem entre a boia e o pesqueiro e o regresso
 - `js/coast.js`: a terra a ficar para trás em viagem
 - `js/passing.js`: a outra arte que passa ao longe
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar

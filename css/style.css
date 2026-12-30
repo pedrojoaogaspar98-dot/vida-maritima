@@ -456,10 +456,8 @@ button {
   white-space: nowrap;
 }
 #btn-cubas, #btn-free { background: #b36b00; }
-/* Em viagem: andar mais depressa. No pesqueiro: voltar à boia, ao lado de LARGAR CUBA. */
-#btn-fast.on { background: #ffc21a; color: #2a1c00; }
-#btn-home, #btn-fast {
-  position: absolute;
+/* No pesqueiro: voltar à boia, ao lado de LARGAR CUBA. */
+#btn-home,   position: absolute;
   bottom: calc(142px + var(--safe-b));
   right: calc(168px + var(--safe-r));
   height: 42px;
@@ -472,7 +470,6 @@ button {
   line-height: 1.15;
   white-space: nowrap;
 }
-#btn-fast { right: calc(10px + var(--safe-r)); width: 150px; font-size: 16px; }
 #btn-home small { display: block; font-size: 11px; font-weight: 600; }
 #btn-recall { top: calc(256px + var(--safe-t)); background: #1767cf; }
 #btn-launch:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
@@ -893,8 +890,8 @@ button {
 .deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-fast, #btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-fast, #btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1157,8 +1154,7 @@ body.inland :is(#btn-fast, #btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-a
 }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
-  #btn-cubas, #btn-free, #btn-home, #btn-fast { bottom: calc(136px + var(--safe-b)); height: 34px; }
-  body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
+  #btn-cubas, #btn-free, #btn-home,   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
   #btn-recall, #btn-sew, #btn-tow { top: calc(157px + var(--safe-t)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }

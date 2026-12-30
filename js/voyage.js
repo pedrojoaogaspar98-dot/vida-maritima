@@ -1,7 +1,7 @@
 // A viagem entre a boia e o pesqueiro: as milhas são as verdadeiras e 1 segundo é 1 minuto (ver scale.js). O contramestre leva a arte a 6,5 nós.
 import { here } from './bases.js';
 import { sayHour } from './clock.js';
-import { FAST, KNOTS, MILE, eventsOf, milesIn, sayMinutes, tripMinutes } from './scale.js';
+import { KNOTS, MILE, eventsOf, milesIn, sayMinutes, tripMinutes } from './scale.js';
 import { createPassing } from './passing.js';
 
 const CLEAR = 22;         // m da boia: a viagem começa
@@ -23,11 +23,10 @@ const sayMiles = (miles) => `${miles.toFixed(1).replace('.', ',')} milhas`;
 
 /** free(): nada em curso no mar. onLeave(): larga-se o pesqueiro, com as cubas outra vez a reboque. onBurn(litros). */
 export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, free, onLeave, onBurn }) {
-  const [fastButton, homeButton, homeWords] = [$('btn-fast'), $('btn-home'), $('home-words')];
+  const [homeButton, homeWords] = [$('btn-home'), $('home-words')];
   const passing = createPassing(scene, ocean);
   let mode = '';      // '' na boia ou ao pé dela, out (a ir), sea (no pesqueiro), home (a voltar)
   let minutes = 0;    // já passados nesta viagem
-  let fast = false;
   let events = [];
   let marked = 0;     // minutos que a sonda ainda mostra a mancha
   let sure = 0;
@@ -57,8 +56,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
       clock.pass(back);
       end('');
     },
-    /** Quantas vezes se repete cada passo do mar. */
-    get turns() { return voyage.under && fast ? FAST : 1; },
     /** O que a sonda mostra pelo caminho. */
     get fish() { return { ...MARKED, distance: marked > 0 ? 4 : Infinity }; },
     /** Quem leva a arte: em viagem, o contramestre; na ida, o rumo é do jogador. */
@@ -99,8 +96,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
     /** Botões e palavras, uma vez por imagem. busy: há um ecrã aberto. */
     show(dt, busy) {
       sure = Math.max(0, sure - dt);
-      fastButton.hidden = !voyage.under || busy || boat.fuel <= 0;
-      fastButton.classList.toggle('on', fast);
       homeButton.hidden = mode !== 'sea' || busy || !free() || boat.fuel <= 0;
       const trip = sayMinutes(total());
       const words = sure > 0 ? 'Voltar mesmo?' : `${clock.area.miles} milhas, ${trip}`;
@@ -120,7 +115,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
   function begin(next) {
     mode = next;
     minutes = marked = 0;
-    fast = false;
     events = eventsOf((clock.sea + (next === 'home' ? 0.5 : 0)) % 1, total());
     if (next === 'out') hud.showMessage(`${clock.area.miles} milhas até ao peixe: ${sayMinutes(total())} a 6,5 nós`, true);
   }
@@ -129,7 +123,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
     if (mode === next) return;
     mode = next;
     minutes = marked = sure = 0;
-    fast = told = false;
+    told = false;
     events = [];
     passing.stop();
     ocean.setSea(0);
@@ -142,7 +136,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, order, f
     hud.showMessage(words, true);
   }
 
-  fastButton.addEventListener('click', () => { fast = !fast; });
   homeButton.addEventListener('click', () => {
     if (sure === 0) {
       sure = SURE;
