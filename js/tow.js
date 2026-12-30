@@ -35,8 +35,8 @@ const BEACHED = 0.29;                // m da origem à quilha: pousada na areia
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-/** kit: quantas vão hoje ao mar e com que luz (ver kit.js); com uma só, a de terra leva os homens e volta à areia. arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. */
-export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CUBAS, lights: 'leds' }) {
+/** kit: quantas vão hoje ao mar e com que luz (ver kit.js); com uma só, a de terra leva os homens e volta à areia. arte e dourado: quem as pode rebocar. É o dourado, se for com ela; senão, a arte. ashore: { spots, groundAt }, onde esperam em terra. worn(): parte da ginga que os cascos ainda dão (ver hulls.js). */
+export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CUBAS, lights: 'leds' }, worn = () => 1) {
   const mats = boatMaterials(scene);
   // state: 'shore' (na areia), 'berth' (presa à arte, na boia, sem ninguém), 'ferry' (a levar os homens, embark.js), 'tow' (a reboque), 'post' (fixa, com a luz), 'leave' (a sair do cerco), 'back' (a voltar
   // para o lugar) ou 'aside' (à espera, fora do cerco). place: o lugar onde o mestre a pôs.
@@ -180,7 +180,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     }
     const turn = wrap(Math.atan2(dx, dz) - cuba.heading);
     cuba.heading += Math.max(-TURN * dt, Math.min(TURN * dt, turn));
-    const speed = PACE * weighCuba(cuba.sets).pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
+    const speed = PACE * worn() * weighCuba(cuba.sets).pace * Math.max(0.15, Math.cos(turn)) * Math.min(1, far / 3);
     cuba.x += Math.sin(cuba.heading) * speed * dt;
     cuba.z += Math.cos(cuba.heading) * speed * dt;
     cuba.stroke += dt * 4.4;
@@ -193,7 +193,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     const [door] = gate.way(cuba.index);
     const [dx, dz] = [door.x - cuba.x, door.z - cuba.z];
     const turning = Math.abs(wrap(Math.atan2(dx, dz) - cuba.heading)) / TURN;
-    return gate.seconds(cuba.index) < (Math.hypot(dx, dz) + AROUND) / (PACE * weighCuba(cuba.sets).pace) + turning + MARGIN;
+    return gate.seconds(cuba.index) < (Math.hypot(dx, dz) + AROUND) / (PACE * worn() * weighCuba(cuba.sets).pace) + turning + MARGIN;
   }
 
   /** Pela abertura e um pouco para fora, à espera de que a volta feche. */

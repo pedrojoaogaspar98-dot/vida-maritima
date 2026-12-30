@@ -20,7 +20,7 @@ const $ = (id) => document.getElementById(id);
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * player: o dinheiro do mestre.
- * machines: o motor da arte e o guincho, com as peças gastas.
+ * machines: o motor da arte, o guincho e os cascos, com o que está gasto.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */

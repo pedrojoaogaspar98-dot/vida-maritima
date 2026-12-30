@@ -1,5 +1,5 @@
 // Onde o dourado passa a noite, ancorado ao largo: o mestre escolhe todos os dias, depois das vendas, perto ou longe da praia.
-import { formatNumber } from './hud.js';
+import { ADRIFT, AGROUND } from './hulls.js';
 
 // x e z: onde larga a âncora. delay: h a mais no embarque. litres: gasóleo da ida e volta. chance: de correr mal numa noite, com maré média.
 const BERTHS = {
@@ -8,14 +8,14 @@ const BERTHS = {
 };
 // O que pode correr mal: perto, a vaga leva-o para a areia; longe, a âncora arrasta e a corrente leva-o.
 const TROUBLES = {
-  near: { hours: 2, cost: 40000, words: 'O dourado encalhou de noite: o dono paga' },
-  far: { hours: 3, cost: 20000, words: 'A âncora arrastou e a corrente levou o dourado: o dono paga' },
+  near: { hours: 2, harm: AGROUND, words: 'O dourado encalhou de noite' },
+  far: { hours: 3, harm: ADRIFT, words: 'A âncora arrastou e a corrente levou o dourado' },
 };
 
 const $ = (id) => document.getElementById(id);
 
-/** tide(): força da maré de hoje, à volta de 1. */
-export function createAnchorage({ ledger, tide, saved }) {
+/** hulls: os cascos (ver hulls.js). tide(): força da maré de hoje, à volta de 1. */
+export function createAnchorage({ hulls, tide, saved }) {
   const dialog = $('anchorage');
   let at = saved?.at in BERTHS ? saved.at : 'near';
   let trouble = saved?.trouble === true;
@@ -26,7 +26,7 @@ export function createAnchorage({ ledger, tide, saved }) {
       dialog.close();
       at = choice;
       trouble = Math.random() < BERTHS[at].chance * tide();
-      if (trouble) ledger.ownerPays(TROUBLES[at].cost);
+      if (trouble) hulls.hurt('dourado', TROUBLES[at].harm);
       then();
     });
   }
@@ -40,8 +40,8 @@ export function createAnchorage({ ledger, tide, saved }) {
     /** Notícia da noite, para o cartão da manhã; '' se correu bem. */
     get news() {
       if (!trouble) return '';
-      const { words, cost, hours } = TROUBLES[at];
-      return `${words} ${formatNumber(cost)} Kz e o embarque atrasa ${hours} h.`;
+      const { words, hours } = TROUBLES[at];
+      return `${words}: o casco ficou danificado e o embarque atrasa ${hours} h.`;
     },
     /** Porque é que o embarque demora mais, para o ecrã da hora. */
     get reason() {

@@ -2,6 +2,7 @@
 import { UPGRADES } from './upgrades.js';
 import { PARTS, NEW_NET, sayParts } from './parts.js';
 import { BIG_PRICE, CAN_PRICE, MOST_CANS } from './tanks.js';
+import { HULLS } from './hulls.js';
 import { TEARS } from './faults.js';
 import { formatNumber } from './hud.js';
 
@@ -12,10 +13,10 @@ const element = (tag, className, text = '') => {
   node.textContent = text;
   return node;
 };
-const COUNTERS = ['net', 'engine', 'winch', 'lights'];
+const COUNTERS = ['net', 'engine', 'winch', 'lights', 'wood'];
 
 /** onBuy: mudou o material. onTanks: mudaram os bidões. */
-export function createShop({ upgrades, parts, faults, ledger, tanks, engine, winch, onBuy, onTanks }) {
+export function createShop({ upgrades, parts, faults, ledger, tanks, engine, winch, hulls, onBuy, onTanks }) {
   const [dialog, list, money, note] = ['shop', 'shop-list', 'shop-money', 'shop-note'].map($);
   let sure = null; // à espera do segundo toque
   const rows = [];
@@ -112,6 +113,20 @@ export function createShop({ upgrades, parts, faults, ledger, tanks, engine, win
   addWorn('engine', engine, ({ thirst, force }) => (thirst ? `gasta mais ${percent(thirst)}` : `anda menos ${percent(force)}`));
   addNew('winch', winch, { icon: '🪢', name: 'Guincho novo', says: 'Peças todas novas. Fecha 20% mais depressa e encrava metade das vezes' }, () => faults.mend('winch'));
   addWorn('winch', winch, ({ slow, crank }) => (slow ? `${percent(slow)} mais lento` : `pega ${crank} s depois`));
+  // Carpintaria: conserta-se um casco todo, ou só o que o dinheiro do dono dá.
+  for (const hull of HULLS) {
+    const { id } = hull;
+    addRow('wood', { ...hull, says: '', wide: true }, () => {
+      const offer = hulls.offer(hull, ledger.cash);
+      const count = `${hulls.left(id)}%`;
+      if (!offer) return { text: '✓ Bom', off: true, owned: true, count, says: 'Casco em bom estado' };
+      const slower = `${percent(1 - hulls.pace(id))} menos`;
+      const says = `Casco estragado: ${id === 'cubas' ? `a ginga anda ${slower}` : `anda ${slower} e gasta mais ${percent(hulls.thirst(id) - 1)}`}`;
+      if (sure === id && offer.points) return { text: 'CONSERTAR?', count, says };
+      const price = cost(offer.price);
+      return { ...price, ...(offer.points && !offer.whole ? { small: `fica a ${hulls.left(id) + offer.points}%` } : {}), count, says };
+    }, twice(id, () => hulls.mend(hull, ledger)));
+  }
   for (const upgrade of UPGRADES.filter(({ counter }) => counter)) {
     const { id, price } = upgrade;
     addRow(upgrade.counter, upgrade, () => {

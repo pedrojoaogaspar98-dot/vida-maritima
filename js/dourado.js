@@ -385,8 +385,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let manned = false;   // fundeado, mas já com os homens dele
   let time = 0;
   let settled = 0;
-  let weight = weighDourado({ boxes: 0, net: 0 });
   const cargo = { boxes: 0, net: 0 };
+  const hull = { pace: 1, thirst: 1 }; // o que o casco estragado lhe tira (ver hulls.js)
+  let weight = weighDourado(cargo);
 
   function sail(next) {
     mode = next;
@@ -440,7 +441,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     const far = Math.hypot(dx, dz);
     const turn = far > SLACK ? wrap(Math.atan2(dx, dz) - heading) : spot ? 0 : wrap(arte.heading - heading) * Math.min(1, pace / 2);
     const rudder = Math.max(-1, Math.min(1, turn * 1.5));
-    const want = far > SLACK ? Math.min(CATCH_UP * weight.pace, (far - SLACK) * 0.7 + (spot ? 0 : Math.max(0, arte.speed ?? 0) * 0.8)) * Math.max(0.15, Math.cos(turn)) : 0;
+    const want = far > SLACK ? Math.min(CATCH_UP * weight.pace * hull.pace, (far - SLACK) * 0.7 + (spot ? 0 : Math.max(0, arte.speed ?? 0) * 0.8)) * Math.max(0.15, Math.cos(turn)) : 0;
     pace += (want - pace) * (1 - Math.exp(-1.2 * dt));
     heading += rudder * WHEEL * weight.turn * Math.min(1, 0.2 + pace / 4) * dt;
     sailing.steer(rudder);
@@ -459,7 +460,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   /** Afasta-se a direito e depois dá a volta para a beira. */
   function depart(dt) {
     trip += dt;
-    pace += (CRUISE * weight.pace - pace) * (1 - Math.exp(-0.5 * dt));
+    pace += (CRUISE * weight.pace * hull.pace - pace) * (1 - Math.exp(-0.5 * dt));
     const want = Math.atan2(home.x - position.x, home.z - position.z) - heading;
     const turn = trip < 4 ? 0 : Math.max(-1, Math.min(1, Math.atan2(Math.sin(want), Math.cos(want)) * 2));
     heading += turn * TURN * weight.turn * dt;
@@ -587,8 +588,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       cargo.net = share;
       weight = weighDourado(cargo);
     },
-    /** Quanto gasta com o que leva, comparado com vazio. */
-    get burn() { return weight.burn; },
+    hull,
+    /** Quanto gasta com o que leva e com o casco que tem, comparado com vazio e bom. */
+    get burn() { return weight.burn * hull.thirst; },
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
     scoop(k, from) { scooping = { k, from }; },
 

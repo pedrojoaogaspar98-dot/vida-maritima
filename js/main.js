@@ -49,6 +49,7 @@ import { createSale } from './sale.js';
 import { createShop } from './shop.js';
 import { createParts } from './parts.js';
 import { createEngine } from './engine.js';
+import { AGROUND, createHulls } from './hulls.js';
 import { createWinchParts } from './winchparts.js';
 import { CAN, createTanks } from './tanks.js';
 import { createUpgrades } from './upgrades.js';
@@ -235,6 +236,7 @@ async function start() {
   const parts = createParts(saved?.parts);
   const engineParts = createEngine(saved?.engine);
   const winchParts = createWinchParts(saved?.winch);
+  const hulls = createHulls(saved?.hulls);
   const tanks = createTanks(saved?.tanks);
   boat.fitOut(tanks);
   boat.fill();
@@ -246,10 +248,11 @@ async function start() {
   if (saved) roster.restore(saved.crew);
   const stamina = createStamina(() => roster.haulers, saved?.stamina);
   const ledger = createLedger(roster, saved?.ledger);
-  /** O que o motor bebe e anda, e quanto o guincho demora a pegar, conforme as peças. */
+  /** O que os barcos andam e gastam, e quanto o guincho demora a pegar, conforme as peças e os cascos. */
   const tune = () => {
-    boat.thirst = upgrades.thirst * (1 + engineParts.share('thirst'));
-    boat.force = 1 - engineParts.share('force');
+    boat.thirst = upgrades.thirst * (1 + engineParts.share('thirst')) * hulls.thirst('arte');
+    boat.force = (1 - engineParts.share('force')) * hulls.pace('arte');
+    Object.assign(dourado.hull, { pace: hulls.pace('dourado'), thirst: hulls.thirst('dourado') });
     boat.winch.lag = winchParts.share('crank');
   };
   const crewUp = () => {
@@ -288,7 +291,7 @@ async function start() {
   });
   const haul = SAILING ? null : createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd: () => launch.reset() });
   await breathe();
-  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, kit);
+  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, kit, () => hulls.pace('cubas'));
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -353,8 +356,12 @@ async function start() {
     onDone: (snapped) => hud.showMessage(`Rede remendada: o rasgo continua lá${snapped ? '. Partiu-se uma agulha' : ''}`, true),
   });
   const adrift = SAILING ? null : createAdrift({
-    scene, boat, mooring, dourado, clock, ledger, hud, free,
+    scene, boat, mooring, dourado, clock, hud, free,
     flow: () => launch.flow, solids: [...port.colliders, beach.collider], fade: () => fade(),
+    onAground() {
+      hulls.hurt('arte', AGROUND);
+      tune();
+    },
   });
   const netway = createNetway({ scene, boat, dourado, spot: beach.douradoSpot, gate: loba.spot, groundAt: beach.groundAt, onCut: () => fade() });
   mendButton.addEventListener('click', () => {
@@ -362,7 +369,7 @@ async function start() {
   });
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
-  const anchorage = createAnchorage({ ledger, tide: () => moon.today.tide, saved: saved?.anchorage });
+  const anchorage = createAnchorage({ hulls, tide: () => moon.today.tide, saved: saved?.anchorage });
   const embark = SAILING ? null : createEmbark({ scene, boat, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
   /** Todos em terra: a arte na boia, o dourado fundeado e as cubas no lugar delas. */
   const layUp = () => {
@@ -370,12 +377,12 @@ async function start() {
     dourado.anchor(anchorage.spot);
     tow.part();
     boat.people(false);
-    if (sailed) for (const machine of [engineParts, winchParts]) machine.wear();
+    if (sailed) for (const machine of [engineParts, winchParts, hulls]) machine.wear();
     tune();
     sailed = false;
     boat.fill(); // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts], moon, bases,
+  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts, hulls], moon, bases,
     calendar,
     ledger,
     clock,
@@ -402,7 +409,7 @@ async function start() {
     },
   });
   if (week) createShop({
-    upgrades, parts, faults, ledger, tanks, engine: engineParts, winch: winchParts, onBuy: crewUp,
+    upgrades, parts, faults, ledger, tanks, engine: engineParts, winch: winchParts, hulls, onBuy: crewUp,
     onTanks() {
       boat.fitOut(tanks);
       boat.fill();
@@ -446,7 +453,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 
@@ -553,7 +560,10 @@ async function start() {
     if (mendButton.hidden === canMend) mendButton.hidden = !canMend;
     repair.update(dt);
     sewing.update(dt);
-    impact.update(dt, boat.impactSpeed);
+    if (impact.update(dt, boat.impactSpeed) && KEEPS && hulls.bang(boat.impactSpeed)) {
+      tune();
+      hud.showMessage(`Batida forte: o casco da arte ficou a ${hulls.left('arte')}%`, false);
+    }
     impact.shake(chase.camera);
     const { position } = boat;
     sounds.update(dt, {

@@ -9,7 +9,6 @@ const DEEP = 7;                    // m de fundura até onde se desenha
 const TURN = 0.35;                 // rad/s, no máximo, a virar a proa à corrente
 const HELP = [50, 120];            // s fundeada até passar outra arte
 const DRUM = 60;                   // L do bidão que ela deixa
-const HULL = 40000;                // Kz do conserto do casco, por conta do dono
 const HANDS = 4;                   // s a arrear ou a levantar a âncora, à vista
 const STUCK = 3;                   // h perdidas num encalhe
 const TOUCH = 1.8;                 // m da terra ou do cais: já bateu
@@ -36,8 +35,8 @@ function buildAnchor(scene, root) {
   return { node, cable: createRope(scene, mats.rope, 0.022) };
 }
 
-/** free(): nada em curso no mar? flow(): para onde a água leva a arte, em m/s. solids: terra e cais. */
-export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud, free, flow, solids, fade }) {
+/** onAground(): encalhou. free(): nada em curso no mar? flow(): para onde a água leva a arte, em m/s. solids: terra e cais. */
+export function createAdrift({ scene, boat, mooring, dourado, clock, hud, onAground, free, flow, solids, fade }) {
   const [anchorButton, towButton] = ['btn-anchor', 'btn-tow'].map((id) => document.getElementById(id));
   const { node, cable } = buildAnchor(scene, boat.root);
   let down = false;
@@ -122,7 +121,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, ledger, hud
         boat.position.x += water.x * dt;
         boat.position.z += water.z * dt;
         if (touching()) {
-          ledger.ownerPays(HULL);
+          onAground();
           home(STUCK, `A arte encalhou: o casco ficou danificado e perderam-se ${sayHours(STUCK)}`);
           return;
         }

@@ -39,13 +39,14 @@ export function createImpactFeedback() {
   }
 
   return {
-    /** impactSpeed: velocidade contra a parede neste fotograma, em m/s. */
+    /** impactSpeed: velocidade contra a parede neste fotograma, em m/s. Devolve se é uma batida nova. */
     update(dt, impactSpeed) {
       age += dt;
-      if (impactSpeed < MIN_SPEED || age < COOLDOWN) return;
+      if (impactSpeed < MIN_SPEED || age < COOLDOWN) return false;
       strength = Math.min(1, impactSpeed / FULL_SPEED);
       age = 0;
       hit();
+      return true;
     },
 
     /** Abana a câmara e inclina-a para a frente, a desvanecer. */
