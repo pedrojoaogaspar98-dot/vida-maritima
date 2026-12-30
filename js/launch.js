@@ -509,7 +509,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
     mishaps.check('purse', (a + b) / 2, hurry);
     if (heads.twisted) lose(dt * TWIST_LEAK);
-    if (time > OPEN_TIME + heads.seconds + crew.purseTime * PURSE_LOAD * 1.3 && a + b < 2) {
+    if (time > OPEN_TIME + heads.seconds + crew.purseLimit * PURSE_LOAD * 1.3 && a + b < 2) {
       leaked += dt;
       lose(dt * 0.012);
     }

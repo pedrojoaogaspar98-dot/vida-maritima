@@ -195,7 +195,7 @@
   - **Combinar:** depois da contratação, regateia-se com as cubas e o guincho. À segunda recusa paga-se o que pedem. De noite pedem mais.
   - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
   - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
-- **Loja (lotes 1 e 2 feitos, lista do utilizador; `js/shop.js`):** no cartão da manhã, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA, esta ainda fechada. **Só se vende o que faz diferença na faina.**
+- **Loja (lotes 1 a 3 feitos, lista do utilizador; `js/shop.js`):** no cartão da manhã, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA, esta ainda fechada. **Só se vende o que faz diferença na faina.**
   - **Rede (`js/parts.js`):** peças que se gastam, um toque por cada uma, até 12 de cada: agulhas (2.000 Kz), bobinas (3.000), balões de rede (15.000), cabos (10.000), cortiças (8.000 o saco) e chumbos (10.000 o saco). Começa-se com 2 agulhas e 4 bobinas.
     - **Coser a bordo:** 1, 2 ou 3 bobinas, conforme o rasgo; em 1 de cada 4 costuras parte-se uma agulha. Sem elas não se cose.
     - **Conserto na lobá:** leve, 1 balão e 1 bobina; moderado, 2, 2 e 1 cabo; grande, 3, 3, 1 cabo, 1 saco de cortiças e 1 de chumbos; mais aberto, mais. Com as peças todas gastam-se essas, e o dono não paga nada. Faltando alguma, não se gasta nenhuma e decide o dono.
@@ -204,12 +204,15 @@
     - **Bebe mais:** velas (5.000 Kz, 12 saídas, 5%), mangueira (5.000, 18, 5%), juntas (6.000, 24, 5%), bobine e CDI (15.000, 30, 8%), carburador (18.000, 30, 10%).
     - **Anda menos:** retentores (6.000, 24, 3%), hélice (20.000, 20, 6%), eixos (25.000, 40, 5%), engrenagens (35.000, 45, 6%), bloco (70.000, 60, 8%).
     - **Motor novo (200.000 Kz):** traz as peças todas novas e, para sempre, o efeito da antiga revisão: menos 30% de combustível. Pode comprar-se outra vez.
+  - **Guincho (`js/winchparts.js`):** as peças gastam-se e trocam-se como as do motor. **Gastas, nunca o avariam nem encravam o cabo.** O fecho demora mais e, se passar muito do costume, vai saindo algum peixe.
+    - **Fecha mais devagar:** parafusos e porcas (3.000 Kz, 14 saídas, 2%), filtro (4.000, 10, 3%), mangueiras (6.000, 18, 4%), escape (10.000, 30, 3%), depósito (12.000, 40, 3%), alavancas (12.000, 36, 3%), radiador (18.000, 30, 4%), embraiagens (25.000, 28, 6%), bomba injetora (25.000, 40, 5%), tambores (30.000, 45, 6%), motor a gasóleo (60.000, 60, 8%).
+    - **Demora mais 1 s a pegar:** bateria (15.000, 20), motor de arranque (20.000, 35).
+    - **Guincho novo (180.000 Kz):** traz as peças todas novas e, para sempre, o efeito das antigas peças do guincho: fecha a rede 20% mais depressa e o cabo encrava metade das vezes. Pode comprar-se outra vez.
   - **Bidões (`js/tanks.js`):** seis de 80 L (60.000 Kz), 480 L em vez de 360, mais altos e mais pesados. Depois de comprados, escolhe-se na Loja se vão esses ou os de 60. **Reserva:** até dois de 20 L (8.000 Kz cada), deitados debaixo do banco do mestre; entram sozinhos quando os grandes acabam, mesmo a meio da volta.
   - **O que fica para sempre (`js/upgrades.js`):** dois toques, uma vez cada. Não muda a forma dos barcos.
     - **Sonda (balcão do motor):** sonda melhor (90.000 Kz), apanha o peixe a 55 m, em vez de 42.
-    - **Guincho:** peças do guincho (45.000), fecha a rede 20% mais depressa e o cabo encrava metade das vezes.
     - **Luzes:** luzes mais fortes (75.000), de noite o peixe junta-se em menos 35% do tempo; luz do fundo (150.000), ver Luz do fundo, nas Cubas.
-  - **Por fazer, um lote de cada vez e só com pedido:** 3, guincho; 4, carpintaria, consertar; 5, carpintaria, construir novo. As peças destes lotes são as da lista do utilizador.
+  - **Por fazer, um lote de cada vez e só com pedido:** 4, carpintaria, consertar; 5, carpintaria, construir novo. As peças destes lotes são as da lista do utilizador.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
@@ -259,7 +262,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** as cubas que ficam dentro do cerco saem sozinhas pela abertura, antes de a volta fechar (`js/gate.js`): apagam a luz, passam à frente da cabeça da rede e esperam do lado de fora, sem se prenderem à arte. A hora de partir conta com a distância e a pressa da arte. Se não der tempo, saem depois por cima das boias. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede e do motor, bidões, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, bidões, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -425,7 +428,8 @@
 - `js/calendar.js`: dias, semanas e renda da lobá
 - `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
 - `js/parts.js`: peças da rede: preços, quantas há e o que gasta cada costura, conserto e rede nova
-- `js/engine.js`: peças do motor: preços, quanto duram e o que custa andar com elas gastas
+- `js/wear.js`: peças que se gastam com as saídas ao mar: quanto resta, trocar e máquina nova
+- `js/engine.js`, `js/winchparts.js`: peças do motor e do guincho: preços, quanto duram e o que custa andar com elas gastas
 - `js/tanks.js`: bidões da arte: de 60 ou de 80 L, e os de reserva
 - `js/upgrades.js`: material que fica para sempre: preços e o que muda na faina
 - `js/shop.js`: ecrã da Loja, com os balcões

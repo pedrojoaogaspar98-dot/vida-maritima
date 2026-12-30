@@ -49,6 +49,7 @@ import { createSale } from './sale.js';
 import { createShop } from './shop.js';
 import { createParts } from './parts.js';
 import { createEngine } from './engine.js';
+import { createWinchParts } from './winchparts.js';
 import { CAN, createTanks } from './tanks.js';
 import { createUpgrades } from './upgrades.js';
 import { createZones } from './zones.js';
@@ -233,17 +234,23 @@ async function start() {
   const upgrades = createUpgrades(saved?.upgrades);
   const parts = createParts(saved?.parts);
   const engineParts = createEngine(saved?.engine);
+  const winchParts = createWinchParts(saved?.winch);
   const tanks = createTanks(saved?.tanks);
   boat.fitOut(tanks);
   boat.fill();
-  const roster = createRoster(upgrades.improve);
+  const roster = createRoster((effects) => {
+    const better = upgrades.improve(effects);
+    // Com peças gastas fecha-se mais devagar do que o costume, e o peixe não espera mais por isso.
+    return { ...better, purseTime: better.purseTime * (1 + winchParts.share('slow')), purseLimit: better.purseTime };
+  });
   if (saved) roster.restore(saved.crew);
   const stamina = createStamina(() => roster.haulers, saved?.stamina);
   const ledger = createLedger(roster, saved?.ledger);
-  /** O que o motor bebe e anda, conforme as peças. */
+  /** O que o motor bebe e anda, e quanto o guincho demora a pegar, conforme as peças. */
   const tune = () => {
-    boat.thirst = upgrades.thirst * engineParts.thirst;
-    boat.force = engineParts.force;
+    boat.thirst = upgrades.thirst * (1 + engineParts.share('thirst'));
+    boat.force = 1 - engineParts.share('force');
+    boat.winch.lag = winchParts.share('crank');
   };
   const crewUp = () => {
     boat.response = roster.effects.response;
@@ -363,12 +370,12 @@ async function start() {
     dourado.anchor(anchorage.spot);
     tow.part();
     boat.people(false);
-    if (sailed) engineParts.wear();
+    if (sailed) for (const machine of [engineParts, winchParts]) machine.wear();
     tune();
     sailed = false;
     boat.fill(); // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ player, engine: engineParts, moon, bases,
+  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts], moon, bases,
     calendar,
     ledger,
     clock,
@@ -395,7 +402,7 @@ async function start() {
     },
   });
   if (week) createShop({
-    upgrades, parts, faults, ledger, tanks, engine: engineParts, onBuy: crewUp,
+    upgrades, parts, faults, ledger, tanks, engine: engineParts, winch: winchParts, onBuy: crewUp,
     onTanks() {
       boat.fitOut(tanks);
       boat.fill();
@@ -439,7 +446,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 

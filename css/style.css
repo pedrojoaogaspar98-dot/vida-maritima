@@ -935,7 +935,10 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 #shop[open] { display: flex; flex-direction: column; }
 .shop-head, #shop-counters, #shop-note { flex: none; }
 #shop-list { display: grid; align-content: start; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 5px; margin: 0; padding: 0; list-style: none; }
+#shop-list { grid-auto-rows: max-content; }
 #shop-list .hire-post { min-height: 46px; }
+#shop-list .shop-buy { height: 41px; }
+#shop-list .hire-about small { font-size: 11.5px; }
 #shop-list .hire-count { font-size: 16px; }
 .shop-buy {
   min-width: 96px;
