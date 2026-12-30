@@ -14,14 +14,17 @@ import { createMishaps } from './mishaps.js';
 import { REACH, createPickup } from './pickup.js';
 import { createPlan } from './plan.js';
 import { NET_HEIGHT, escapeBelow } from './reach.js';
+import { yieldOf } from './yield.js';
 import { createRingman } from './ringman.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
 import { createSerrador } from './serrador.js';
+import { seabedAt } from './shoal.js';
 import { createStuck } from './stuck.js';
 import { createTilt } from './tilt.js';
 
+const USUAL = 0.1;             // parte do peixe que sai sempre, mesmo num lanço bem feito
 const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sobra alguma para a corrente
 const TIGHTEST = 1 / 14;       // 1/m, curva mais apertada
 const HELM = 1 / 26;           // 1/m que ◀ e ▶ mudam a curva
@@ -94,6 +97,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let lap = 0;          // s que a volta já leva
   let hurry = 0;        // 0 a 1: quanto da rede saiu às guinadas
   let kept = 1;         // parte do peixe que ainda não escapou
+  let promised = 0;     // caixas que o lanço dá, antes dos azares (ver yield.js)
   let holds = 1;        // parte do peixe que a rede segura; já rasgada, menos
   let leaked = 0;
   let towed = 0;
@@ -104,6 +108,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { depth }
   let winchBroken = false;
   let caught = 0;
+  let off = 0;          // m do meio do cerco ao do cardume, com a rede a começar a sair
   let log = [];
   let above = false;
   let heading = 0;      // rumo suavizado, para a câmara
@@ -132,6 +137,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   function tell(words, sign, tone = '', left = 2.5) { notice = { words, sign, tone, left }; }
   function note(text, good = false) { log.push({ text, good }); }
+  /** Do peixe que foge, o que passa do costume: o resto já está nos escalões. */
+  const beyond = (share) => Math.max(0, share - USUAL) / (1 - USUAL);
   function lose(share) { kept *= 1 - share; }
 
   /** Safa: só a boia vai à água. A procura continua e a arte aguenta-se com o motor, enquanto a boia deriva. */
@@ -157,7 +164,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!search.canLaunch(RADIUS)) return;
     stage = 'call';
     crew = roster.effects;
-    time = lap = hurry = leaked = towed = starboard = caught = 0;
+    time = lap = hurry = leaked = towed = starboard = caught = promised = 0;
     kept = 1;
     holds = faults.netHolds;
     winchBroken = above = aimed = free = false;
@@ -199,6 +206,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     trace();
     const center = middle();
     aimed = search.surround(center, RADIUS);
+    off = Math.hypot(shoal.x - center.x, shoal.z - center.z);
     enclosed = search.posts.filter((cuba) => Math.hypot(cuba.x - center.x, cuba.z - center.z) < RADIUS);
     seine.begin();
   }
@@ -422,20 +430,23 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (share < 0.9) {
       if (!aimed && share < 0.05) note('Não havia peixe onde largaste a rede.');
       else note(share < 0.05 ? 'O cerco fechou ao lado do cardume: não ficou peixe dentro.' : 'O arco fechou por cima do cardume: parte do peixe ficou de fora.');
-      kept *= share;
+    }
+    if (share <= 0) kept = 0;
+    else {
+      const fish = { boxes: shoal.boxes * search.drawn, scattered: shoal.scattered, top: shoal.depth, belly: shoal.belly };
+      promised = yieldOf(fish, { off, radius: RADIUS, sea: seabedAt(shoal.x, shoal.z) });
     }
     if (share > 0 && shoal.surface < 0.9) {
       note('O peixe ainda estava fundo: a rede só cercou o que já tinha subido.');
       kept *= shoal.surface;
     }
     if (share > 0 && search.drawn < 0.9) {
-      note(search.dim);
-      kept *= search.drawn;
+      note(search.dim); // já conta no escalão
     }
     // O perigo maior: o peixe assustado sai pela abertura antes de a volta fechar.
     if (aimed && share > 0) {
       const { reason } = search.alarm;
-      const lost = search.alarm.lost * clamp(lap / LAP, QUICKEST, 1); // quanto mais depressa se fecha, menos sai
+      const lost = beyond(search.alarm.lost * clamp(lap / LAP, QUICKEST, 1)); // quanto mais depressa se fecha, menos sai
       if (reason) note(`Peixe assustado com ${reason}: ${Math.round(lost * 100)}% saiu pela abertura antes de fechares a volta.`);
       lose(lost);
     }
@@ -554,7 +565,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     // O cardume mais fundo do que o pano foge por baixo, mesmo com o cerco bem feito.
     const { missing, lost } = escapeBelow(shoal);
     if (aimed && kept > 0.05 && missing > 0.5) note(`O peixe afundou até aos ${Math.round(NET_HEIGHT + missing)} m e a rede só chega aos ${NET_HEIGHT}: fugiu por baixo.`);
-    lose(lost);
+    lose(beyond(lost));
     stage = 'done';
     time = 0;
     boat.winchOn = false;
@@ -564,7 +575,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       holds = faults.netHolds;
       note('O remendo rebentou com o esforço.');
     }
-    caught = Math.round(shoal.boxes * kept * holds);
+    caught = Math.round(promised * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
     if (opened) {
       faults.add('net');

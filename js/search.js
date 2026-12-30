@@ -531,7 +531,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       }
       near = nearest();
       const fish = near.spot ?? shoal;
-      sonar.update(dt, boat.position, { distance: near.distance, top: near.spot ? topAt(fish, near.spot.top ??= 3 + 3 * Math.random()) : shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, boxes: fish.boxes, compact: fish.compact, alarm: near.spot ? 0 : shoal.alarm, circled: paused }, Boolean(light));
+      sonar.update(dt, boat.position, { distance: near.distance, top: near.spot ? topAt(fish, near.spot.top ??= 3 + 3 * Math.random()) : shoal.depth, belly: near.spot ? bellyAt(fish) : shoal.belly, scattered: fish.scattered, boxes: fish.boxes * (light && !near.spot ? lit() : 1), alarm: near.spot ? 0 : shoal.alarm, circled: paused }, Boolean(light));
       burn(fish);
       if (paused) return;
       if (sonar.marks && near.spot && near.distance < upgrades.reach) {

@@ -405,8 +405,8 @@ button {
   .searching .pad small { font-size: 13px; }
   .searching #btn-refuel { bottom: calc(118px + var(--safe-b)); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
   #sonar, #plan, #deck { bottom: calc(14px + var(--safe-b)); left: calc(2 * min(76px, 22vh) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
-  body:not(.launching) #sonar { left: calc(2 * var(--arrow) + 48px + var(--safe-l)); right: calc(164px + var(--safe-r)); max-width: 450px; height: 72px; margin: 0 auto; border-width: 2px; }
-  body:not(.launching) #order { bottom: calc(80px + var(--safe-b)); left: calc(50% + var(--arrow) - 58px); }
+  body:not(.launching) #sonar { left: calc(2 * var(--arrow) + 48px + var(--safe-l)); right: calc(164px + var(--safe-r)); max-width: 450px; height: 88px; margin: 0 auto; border-width: 2px; }
+  body:not(.launching) #order { bottom: calc(96px + var(--safe-b)); left: calc(50% + var(--arrow) - 58px); }
   #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + min(76px, 22vh) - 71px); }
 }
 
