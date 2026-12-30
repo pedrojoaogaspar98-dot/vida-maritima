@@ -40,8 +40,6 @@ export function createAccounts(ledger, player, canRest, onClose) {
         ...cost(`Caixas novas, ${sum.boxes}`, sum.crates),
         ...cost('Homens do dourado, 5%', sum.dourado),
         ...cost(`Mestre, ${MASTER}%`, sum.master),
-        ...cost('Homens das cubas', sum.cubas),
-        ...cost('Homem do guincho', sum.winch),
       );
       $('accounts-split').replaceChildren(
         line('Fica', kwanzas(sum.clear), 'total'),

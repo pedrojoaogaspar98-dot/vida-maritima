@@ -3,11 +3,11 @@
 import { NIGHT, ORDER, fits, lancesFrom, lancesPerNight, minutesFrom, phaseMinutes, tripMinutes } from './scale.js';
 import { safeNumber } from './save.js';
 
-/** Onde está a morrer o peixe. miles: milhas da boia; range: m, no mar do pesqueiro, até onde ele anda; litres: gasóleo da ida; pay: quanto mais pedem os homens. */
+/** Onde está a morrer o peixe. miles: milhas da boia; range: m, no mar do pesqueiro, até onde ele anda; litres: gasóleo da ida. */
 export const AREAS = [
-  { name: 'perto', miles: 5, range: [150, 230], litres: 25, pay: 0.9 },
-  { name: 'ao largo', miles: 10, range: [220, 340], litres: 50, pay: 1 },
-  { name: 'longe', miles: 15, range: [340, 480], litres: 100, pay: 1.25 },
+  { name: 'perto', miles: 5, range: [150, 230], litres: 25 },
+  { name: 'ao largo', miles: 10, range: [220, 340], litres: 50 },
+  { name: 'longe', miles: 15, range: [340, 480], litres: 100 },
 ];
 const OPEN = 1;                              // a do costume, quando não há outra guardada
 export const EMBARK = { day: [6, 7], night: [NIGHT.from] }; // horas que o mestre pode dar

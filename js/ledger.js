@@ -13,7 +13,7 @@ const DEBT = { each: 500000, pays: 50000 }; // por cada meio milhão que fica, a
 const DOURADO_MEN = 4;                   // homens que não se contratam, com os das cubas
 
 const between = ([low, high], step = 1) => low + Math.floor(Math.random() * ((high - low) / step + 1)) * step;
-const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubas: 0, cubaMen: 4, winch: 0, sold: false };
+const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubaMen: 4, sold: false };
 
 export function createLedger(roster, saved) {
   let debt = safeNumber(saved?.debt, 0, 1e12, 0); // Kz que o dono adiantou
@@ -29,10 +29,10 @@ export function createLedger(roster, saved) {
     /** Paga o dono, do que pôs de lado: conserto, material e renda nunca saem da conta do mestre. */
     ownerPays(cost) { cash = Math.max(0, cash - cost); },
 
-    /** cubas, winch: Kz combinados com esses homens antes de sair; cubaMen: quantos vão nas cubas. */
-    openDay(night, { cubas, winch, cubaMen }) {
+    /** cubaMen: homens que vão nas cubas, para a divisão dos 40%. */
+    openDay(night, cubaMen) {
       const boxes = Math.random() < BROKEN.chance ? between(BROKEN.boxes) : 0;
-      Object.assign(bill, { cubas, winch, cubaMen, boxes, lanterns: bill.lanterns + (night ? between(LANTERNS, 500) : 0), sold: false });
+      Object.assign(bill, { cubaMen, boxes, lanterns: bill.lanterns + (night ? between(LANTERNS, 500) : 0), sold: false });
     },
     /** Voltou-se ao mar no mesmo dia, agora de noite: faltam as lanternas. */
     addNight() { bill.lanterns += between(LANTERNS, 500); },
@@ -56,8 +56,7 @@ export function createLedger(roster, saved) {
       const [fuel, lanterns, crates] = due.map(pay);
       const short = due.reduce((sum, cost) => sum + cost, 0) - fuel - lanterns - crates;
       const [dourado, master] = [DOURADO, MASTER].map((percent) => pay(Math.round((total * percent) / 100)));
-      const [cubas, winch] = [bill.cubas, bill.winch].map(pay);
-      Object.assign(bill, { litres: 0, lanterns: 0, boxes: 0, cubas: bill.cubas - cubas, winch: bill.winch - winch, sold: true });
+      Object.assign(bill, { litres: 0, lanterns: 0, boxes: 0, sold: true });
 
       const clear = left;
       const repaid = pay(Math.min(debt, Math.floor(clear / DEBT.each) * DEBT.pays));
@@ -67,7 +66,7 @@ export function createLedger(roster, saved) {
       const each = Math.floor(crew / men);
       const owner = left - crew;
       cash += Math.round(owner * KEEPS);
-      return { total, litres, fuel, lanterns, boxes, crates, dourado, master, cubas, winch, clear, short, repaid, debt, crew, men, each, owner, income: master + each };
+      return { total, litres, fuel, lanterns, boxes, crates, dourado, master, clear, short, repaid, debt, crew, men, each, owner, income: master + each };
     },
   };
 }

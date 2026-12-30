@@ -1,7 +1,7 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
 import { createMoving } from './moving.js';
 import { RENT } from './calendar.js';
-import { CUBA_MEN } from './deal.js';
+import { CUBA_MEN } from './kit.js';
 import { createMorning } from './morning.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,13 +16,12 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * away: horas que a arte ainda leva daqui à boia (hours) e passá-las (pass), se o dia acaba com ela no mar.
  * anchorage: onde o dourado passa a noite.
- * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
  * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -65,10 +64,10 @@ export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, cloc
     $(id).addEventListener('click', () => {
       calendar.night = night;
       card.close();
-      const crew = () => hiring.open(() => deal.open({ night, pay: clock.area.pay, cubas: kit.cubas }, (agreed) => {
-        ledger.openDay(night, { ...agreed, cubaMen: kit.cubas * CUBA_MEN });
+      const crew = () => hiring.open(() => {
+        ledger.openDay(night, kit.cubas * CUBA_MEN);
         sail();
-      }));
+      });
       const when = () => hours.open(night, () => kit.open(night, crew, when), () => card.showModal());
       when();
     });

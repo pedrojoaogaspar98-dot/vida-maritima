@@ -3,6 +3,7 @@ import { safeNumber } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const CUBAS = [1, 2];
+export const CUBA_MEN = 2; // homens em cada cuba
 const LIGHTS = ['leds', 'deep', 'both']; // as da borda, a do fundo ou as duas
 
 /** upgrades: diz se já se comprou a luz do fundo. */

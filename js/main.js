@@ -45,7 +45,6 @@ import { createClock, sayHour } from './clock.js';
 import { createCoast } from './coast.js';
 import { KNOTS, sayMinutes, tripMinutes } from './scale.js';
 import { createVoyage } from './voyage.js';
-import { createDeal } from './deal.js';
 import { createHours } from './hours.js';
 import { createLedger } from './ledger.js';
 import { createYard } from './yard.js';
@@ -414,7 +413,6 @@ async function start() {
     away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,
     hiring: createHiring(roster, crewUp),
-    deal: createDeal(),
     embark: (then) => embark.start(then),
     carry: (load, then, again) => store.start({ load, all: !load || (calendar.opening && !again), night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado

@@ -845,7 +845,7 @@ button {
 #hours-list small, #anchorage-list small, #owner-list small { display: block; font-size: 12px; font-weight: 600; }
 #hours-back { width: 100%; height: 44px; border: 0; border-radius: 12px; background: #1767cf; color: #fff; font-size: 16px; font-weight: 800; }
 
-/* Valor a combinar com os homens das cubas e do guincho */
+/* O que vai para o mar: cubas e luzes */
 #kit { width: min(620px, calc(100vw - 16px)); }
 #kit h3 { margin: 8px 0 6px; font-size: 15px; }
 .kit-row { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 8px; }
@@ -861,11 +861,6 @@ button {
   #kit .two { margin-top: 6px; }
   #kit .two .go { height: 44px; }
 }
-
-#deal { width: min(640px, calc(100vw - 16px)); }
-#deal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-#deal p { margin: 8px 0; font-size: 14px; text-align: center; }
-.deal-price { min-width: 62px; font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 900; text-align: center; }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
 body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }

@@ -29,7 +29,7 @@
   - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
   - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
-  - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. A seguir combina-se o valor dos homens das cubas e do guincho (ver Contas).
+  - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. Daqui segue-se logo para o embarque.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha.
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
@@ -86,7 +86,7 @@
     - **Limite, só de noite:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
     - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
     - **O dourado sozinho com o peixe:** 17 nós.
-    - Longe, os homens das cubas e do guincho pedem mais e gasta-se mais combustível (25, 50 ou 100 L na ida).
+    - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
   - **Horas:** de noite sai-se às 19 e volta-se às 5; de dia, sai-se às 6 ou 7. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
@@ -96,7 +96,7 @@
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral.
   - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
     - **Horas:** de noite só aparecem as em que ainda cabe um lanço; de dia, as que deixam 2 horas de pesca até às 17. Quem pescou de dia sai outra vez de dia, se der, ou de noite às 19, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
-    - **O resto do dia continua:** mesma tripulação, mesmo valor combinado, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
+    - **O resto do dia continua:** mesma tripulação, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua do dia diz-se no cartão do jogo, como facto; a maré não. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
   - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
@@ -210,11 +210,11 @@
   - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
   - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
 - **Contas (feitas, `js/ledger.js`):** depois de cada venda, por esta ordem:
-  1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado, 10% para o mestre e o valor combinado com os homens das cubas e do guincho. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
+  1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado e 10% para o mestre. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
   2. **Dívida ao dono:** 50 mil Kz por cada 500 mil que ficam, só enquanto existir.
   3. **Marinheiros:** 40% do que resta, a dividir por todos os que foram ao mar (arte, dourado e cubas), com o mestre. Quem está de castigo não entra. **O mestre ganha duas vezes:** é só isso que entra na conta do jogador.
   4. **Dono:** os outros 60%. Desses, põe 10% de lado para o barco, e é daí que paga material, consertos e renda; o resto é dele.
-  - **Combinar:** depois da contratação, regateia-se com as cubas e o guincho. À segunda recusa paga-se o que pedem. De noite pedem mais.
+  - **Cubas e guincho:** sem pagamento à parte (retirado a pedido do utilizador); entram só nos 40%. Como lhes pagar decide-se noutra tarefa: não inventar.
   - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
   - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
 - **Loja (feita, 5 lotes, lista do utilizador; `js/shop.js`):** no cartão do jogo, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA. **Só se vende o que faz diferença na faina.**
@@ -278,7 +278,7 @@
   - **⚓ ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Passados 50 a 120 s vem outra arte e deixa um bidão de 60 L.
   - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
   - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
-- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 2 homens cada uma: um à ginga e outro nas luzes. Recebem o valor combinado antes de sair e entram também nos 40%. Não se contratam.
+- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40%. Não se contratam.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Luz do fundo (feita, valores do utilizador):** lâmpada grande de LED, **uma só**, ligada ao gerador e sem bateria. Vai deitada no piso da proa da cuba que está sempre no mar; largada a cuba, desce para dentro de água, presa por um cabo à borda, e a água fica verde à volta.
@@ -450,7 +450,6 @@
 - `js/yard.js`: a beira durante a venda: gente, luzes da noite, carro do fresco, caixas e descarga em cadeia
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
-- `js/deal.js`: ecrã de combinar o valor dos homens das cubas e do guincho
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
 - `js/scale.js`: contas puras do tempo, da distância e da fundura; testes em `tests/`
