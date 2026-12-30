@@ -1330,8 +1330,9 @@ function buildBlade(shop, material, turn) {
 /**
  * Motor fora de borda de 40 cavalos, azul-escuro, sem marca. Roda inteiro com a cana do leme.
  * raised: levantado, com a cana dobrada para cima, para a hélice não bater no fundo junto à areia.
+ * folds: a cana fica à parte, para se dobrar com fold() quando ele anda fora do barco.
  */
-export function buildOutboard(scene, mats, { raised = false } = {}) {
+export function buildOutboard(scene, mats, { raised = false, folds = false } = {}) {
   const node = new BABYLON.TransformNode('outboard', scene);
   // Tudo o que sobe com o motor; só o aperto fica no painel de popa.
   const lift = new BABYLON.TransformNode('outboard-lift', scene);
@@ -1388,8 +1389,12 @@ export function buildOutboard(scene, mats, { raised = false } = {}) {
   const hinge = new BABYLON.TransformNode('tiller-hinge', scene);
   hinge.setPivotPoint(v3(-0.03, 0.72, 0.06));
   hinge.rotation.x = raised ? -1.85 : 0;
-  shop.place(tiller, hinge);
-  hinge.dispose();
+  const tillerMeshes = folds ? tiller.finish(hinge) : [];
+  if (folds) hinge.parent = lift;
+  else {
+    shop.place(tiller, hinge);
+    hinge.dispose();
+  }
   const whole = createWorkshop(scene);
   whole.box(mats.metal, [0.34, 0.4, 0.12], [0, 0.02, -0.08]); // aperto ao painel de popa
   for (const y of [-0.1, 0.13]) whole.box(mats.motor, [0.16, 0.1, 0.24], [0, y, -0.2]); // braços do aperto ao veio
@@ -1414,7 +1419,16 @@ export function buildOutboard(scene, mats, { raised = false } = {}) {
   const [leg] = ghost.finish(node);
   leg.name = 'leg-submerged';
   const submerged = [leg, blurred];
-  return { node, lift, raised, propeller, submerged, meshes: [...whole.finish(node), ...bladeMeshes] };
+  const meshes = [...whole.finish(node), ...bladeMeshes, ...tillerMeshes];
+  return {
+    node, lift, raised, propeller, submerged, meshes,
+    parts: () => meshes,
+    /** Cana dobrada para baixo, encostada à coluna. */
+    fold(on) {
+      hinge.rotation.x = on ? Math.PI / 2 : 0;
+      hinge.position.z = on ? -0.33 : 0;
+    },
+  };
 }
 
 /** Sombras do barco sobre si próprio: dão volume ao casco, à rede e ao guincho. */
@@ -1429,6 +1443,7 @@ function createShadows(sun, meshes) {
     shadows.addShadowCaster(mesh, false);
     mesh.receiveShadows = true;
   }
+  return shadows;
 }
 
 // Bidões de 20 L de reserva: deitados no piso da proa, debaixo do banco do mestre, do lado contrário ao da âncora.
@@ -1446,7 +1461,8 @@ function buildCan(scene, mats, root, x) {
   return node;
 }
 
-export function createArte(scene, sun) {
+/** motor: o motor dela, que nem sempre lá está (ver motor.js). */
+export function createArte(scene, sun, motor) {
   const root = new BABYLON.TransformNode('boat', scene);
   const mats = boatMaterials(scene);
   const shop = createWorkshop(scene);
@@ -1486,10 +1502,9 @@ export function createArte(scene, sun) {
   flip.dispose();
   const gear = createGear(scene, root, mats, { netMeshes: flipped.finish(root), knots: knots.map(mirror), stays, box });
 
-  const outboard = buildOutboard(scene, mats);
-  outboard.node.parent = root;
   // Encaixado no corte: o topo da tampa fica à altura da borda.
-  outboard.node.position.set(...MOTOR_MOUNT);
+  const { outboard } = motor;
+  motor.belongs(root);
   const hose = createFuelHose(scene, mats, root, outboard);
   const drum = buildDrum(scene, mats);
   drum.node.parent = winch;
@@ -1500,7 +1515,12 @@ export function createArte(scene, sun) {
   const master = createMaster(scene, root, { bench: v3(0, benchY() + 0.03, BENCH_Z), footAt: bowDeckY(BENCH_Z + 0.42), standAt: bowDeckY(3.17) });
   const mate = createMate(scene, root, outboard.node, FOOTREST);
   const deckhands = createDeckhands(scene, root);
-  createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, ...tarp.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
+  const shadows = createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, ...tarp.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
+  motor.belongs(root, (fitted) => {
+    hose.mesh.setEnabled(fitted);
+    // Longe daqui já não faz sombra na arte.
+    for (const mesh of outboard.meshes) shadows[fitted ? 'addShadowCaster' : 'removeShadowCaster'](mesh, false);
+  });
   let drumSpeed = 0;
   let engine = 'off'; // o motor do guincho no instante anterior
 
@@ -1519,10 +1539,12 @@ export function createArte(scene, sun) {
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
     animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief }) {
-      outboard.node.rotation.y = -rudder * 0.5;
-      hose.follow();
+      if (motor.fitted) {
+        outboard.node.rotation.y = -rudder * 0.5;
+        hose.follow();
+      }
       master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
-      mate.follow();
+      if (motor.fitted) mate.follow();
       deckhands.update(dt, 1 - gear.paid);
       outboard.propeller.rotation.z += dt * power * 40;
 
@@ -1530,7 +1552,7 @@ export function createArte(scene, sun) {
       const eye = scene.activeCamera.position.subtract(root.position);
       const forward = Math.sin(root.rotation.y) * eye.x + Math.cos(root.rotation.y) * eye.z;
       const behind = SECTIONS[0][0] - forward;
-      for (const mesh of outboard.submerged) mesh.setEnabled(behind > 0 && eye.y < behind);
+      for (const mesh of outboard.submerged) mesh.setEnabled(motor.fitted && behind > 0 && eye.y < behind);
 
       // O guincho arranca e para aos poucos.
       drumSpeed += ((winchOn ? 5 : 0) - drumSpeed) * (1 - Math.exp(-3 * dt));

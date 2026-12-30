@@ -21,8 +21,8 @@ const COLLISION_OFFSETS = [2.7, -0.2, -3.1]; // círculos ao longo do casco
 
 const smooth = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
 
-export function createBoat(scene, { position, heading }, sun) {
-  const model = createArte(scene, sun);
+export function createBoat(scene, { position, heading }, sun, motor) {
+  const model = createArte(scene, sun, motor);
   const { root } = model;
   root.position.copyFrom(position);
 

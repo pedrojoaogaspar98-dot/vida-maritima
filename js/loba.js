@@ -1,9 +1,10 @@
 // A lobá: a casa arrendada na praia onde se guarda o material da empresa, com um quintal onde cabe uma rede grande.
 // A casa e os muros estão sempre lá; o material e os homens só se fazem na primeira vez que se lá entra.
-import { boatMaterials, buildOutboard, createWorkshop } from './arte.js';
+import { boatMaterials, createWorkshop } from './arte.js';
 import { createWorker } from './crew.js';
 import { buildGenerator } from './cuba.js';
 import { buildLampCrate } from './lamps.js';
+import { LOBA } from './motor.js';
 import { fuseParts } from './puppets.js';
 
 const CORNER = { x: 76, z: -228 }; // canto da entrada; x para terra e z para norte
@@ -136,7 +137,7 @@ function assemble(scene, parent, build) {
 }
 
 /** Cada carga é o que dois homens, ou um só (hands 'alone'), levam de uma vez: como está arrumada e como vai nas mãos. */
-function createStock(scene, mats, parent) {
+function createStock(scene, mats, parent, motor) {
   const boat = boatMaterials(scene);
   const loads = [];
   /** rest: arrumada em casa. single: levada entre os dois; pair: uma peça igual para cada um. */
@@ -148,7 +149,7 @@ function createStock(scene, mats, parent) {
     loads.push({ id, stand, rest, nodes, hands, away: false });
   };
 
-  // Cavaletes dos motores.
+  // Cavalete do motor da arte. O do dourado nunca sai de lá.
   assemble(scene, parent, (shop) => {
     const top = 1.44;
     for (const z of [0.95, 3.05]) {
@@ -156,25 +157,19 @@ function createStock(scene, mats, parent) {
     }
     shop.box(mats.wood, [0.1, 0.24, 2.4], spot(11.7, top + 0.02, 2).asArray());
   });
-  const motor = () => {
-    const { node, submerged } = buildOutboard(scene, boat);
-    node.parent = parent;
-    for (const mesh of submerged) mesh.setEnabled(false);
-    return node;
+  // Há um só motor (motor.js): aqui só se diz onde ele fica, no cavalete, nas mãos dos homens ou à beira, à espera.
+  const rack = new BABYLON.TransformNode('motor-rack', scene);
+  const hands = new BABYLON.TransformNode('motor-carried', scene);
+  rack.parent = hands.parent = parent;
+  const turned = (x, y, z) => BABYLON.Quaternion.FromEulerAngles(x, y, z);
+  // Deitado: a tampa de um lado, a coluna do outro.
+  const PLACES = {
+    rack: [rack, spot(11.3, 1.42, 2), turned(0, PI / 2, 0)],
+    hands: [hands, v3(0, 0.76, 0.2), turned(PI / 2, 0, PI)],
+    beach: [parent, spot(OUTSIDE[0], 0.1, OUTSIDE[1]), turned(PI / 2, 0, PI)],
   };
-  for (const z of [1.45, 2.55]) {
-    const rest = motor();
-    rest.position.copyFrom(spot(11.7, 1.42, z));
-    rest.rotation.y = PI / 2;
-    // Deitado: o motor de um lado, a coluna do outro.
-    const carried = new BABYLON.TransformNode('motor-carried', scene);
-    carried.parent = parent;
-    const lying = motor();
-    lying.parent = carried;
-    lying.position.set(0.05, 0.36, 0.2);
-    lying.rotation.set(PI / 2, 0, PI);
-    add('motors', [9.9, z], rest, [carried], 'between');
-  }
+  add('motors', [9.9, 2], rack, [hands], 'between');
+  loads.at(-1).hold = (where) => motor.lay(LOBA, ...PLACES[where]);
 
   const drum = (shop, [x, y, z]) => {
     shop.cylinder(boat.blue, [0.36, 0.38, 0.6], [x, y + 0.3, z], [0, 0, 0], 16);
@@ -329,14 +324,15 @@ function createPath([x, z], lane) {
   };
 }
 
-export function createLoba(scene, groundAt) {
+/** motor: o da arte, que se guarda cá (motor.js). */
+export function createLoba(scene, groundAt, motor) {
   const mats = createMaterials(scene);
   buildHouse(scene, mats);
   let inside = null; // material e homens
 
   function furnish() {
     const root = new BABYLON.TransformNode('loba-inside', scene);
-    inside = { root, loads: createStock(scene, mats, root), carriers: createCarriers(scene, root, groundAt), queue: [], wait: 0 };
+    inside = { root, loads: createStock(scene, mats, root, motor), carriers: createCarriers(scene, root, groundAt), queue: [], wait: 0 };
     inside.carriers.teams.forEach(inside.carriers.hide);
     // Dentro de casa quase nada muda de sítio: não vale a pena calcular tudo a cada imagem.
     for (const { rest } of inside.loads) for (const mesh of rest.getChildMeshes()) mesh.freezeWorldMatrix();
@@ -347,6 +343,7 @@ export function createLoba(scene, groundAt) {
     load.away = !home;
     load.rest.setEnabled(home);
     for (const node of load.nodes) node.setEnabled(false);
+    load.hold?.(home ? 'rack' : 'beach');
   }
 
   function drive(team, dt) {
@@ -364,6 +361,7 @@ export function createLoba(scene, groundAt) {
       job.loaded = loaded;
       load.rest.setEnabled(!loaded && (!toBoat || job.time < walk));
       for (const node of load.nodes) node.setEnabled(loaded);
+      load.hold?.(loaded ? 'hands' : job.time < walk && !toBoat ? 'beach' : 'rack');
       if (!loaded && !toBoat) load.away = false;
     }
     const walked = going ? job.time * PACE : leaving > 0 ? leaving * PACE : null;
@@ -385,6 +383,7 @@ export function createLoba(scene, groundAt) {
     if (toBoat && leaving > 0 && mid < path.length * 0.55) load.away = true;
     if (leaving * PACE > path.length) {
       for (const node of load.nodes) node.setEnabled(false);
+      load.hold?.(toBoat ? 'beach' : 'rack');
       carriers.hide(team);
       team.job = null;
     } else carriers.sync(team);

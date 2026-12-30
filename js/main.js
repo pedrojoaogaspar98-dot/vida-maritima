@@ -7,6 +7,7 @@ import { createDourado } from './dourado.js';
 import { createPort } from './port.js';
 import { createBeach } from './beach.js';
 import { BERTH, createMooring } from './mooring.js';
+import { LOBA, createMotor } from './motor.js';
 import { createControls } from './controls.js';
 import { DERIVA_DA_ARTE, idling } from './current.js';
 import { createHaul } from './haul.js';
@@ -220,7 +221,8 @@ async function start() {
   const port = createPort(scene);
   const beach = createBeach(scene);
   await breathe();
-  const boat = createBoat(scene, BERTH, environment.sun);
+  const motor = createMotor(scene);
+  const boat = createBoat(scene, BERTH, environment.sun, motor);
   await breathe();
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
   await breathe();
@@ -340,10 +342,10 @@ async function start() {
     });
   };
 
-  const loba = createLoba(scene, beach.groundAt);
+  const loba = createLoba(scene, beach.groundAt, motor);
   const shade = createShade(scene, environment.sun);
   const coast = createCoast(scene, ocean);
-  const store = createStore(scene, loba);
+  const store = createStore(scene, loba, motor);
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
   const owner = createOwner({
@@ -390,7 +392,7 @@ async function start() {
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ hulls, tide: () => moon.today.tide, saved: saved?.anchorage });
-  const embark = SAILING ? null : createEmbark({ scene, boat, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
+  const embark = SAILING ? null : createEmbark({ scene, boat, motor, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
   /** Todos em terra: a arte na boia, o dourado fundeado e as cubas no lugar delas. */
   const layUp = () => {
     mooring.moor();
@@ -414,7 +416,19 @@ async function start() {
     kit,
     hiring: createHiring(roster, crewUp),
     embark: (then) => embark.start(then),
-    carry: (load, then, again) => store.start({ load, all: !load || (calendar.opening && !again), night: calendar.night || bases.to !== null, then }), // numa mudança vai tudo, também as luzes
+    carry(load, then, again) {
+      const open = () => store.start({ load, all: !load || (calendar.opening && !again), night: calendar.night || bases.to !== null, then }); // numa mudança vai tudo, também as luzes
+      if (load) return open();
+      // Fim da semana: o motor sai primeiro da arte e vem na cuba para terra.
+      if (bases.travelling) motor.reach(LOBA);
+      else {
+        mooring.moor();
+        dourado.anchor(anchorage.spot);
+        tow.part();
+        boat.people(false);
+      }
+      return embark.fetch(open);
+    },
     canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       layUp();
@@ -456,6 +470,7 @@ async function start() {
     onSold: (sales, left) => accounts.settle(sales, left, haul.laden ? haul.bag : 0),
   });
 
+  if (week && stage === 'morning' && calendar.opening) motor.begin(LOBA); // a semana ainda não abriu
   if (PREPARED) search?.start();
   else if (week) {
     if (!sailed && hold.fish === 0) dourado.anchor(anchorage.spot); // ainda não se saiu hoje

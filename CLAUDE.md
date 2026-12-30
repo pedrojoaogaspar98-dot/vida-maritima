@@ -262,8 +262,13 @@
 - **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
   - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. O lancheiro vai no banco e os outros nas bordas, dois de cada lado. Dura cerca de 25 s e PASSAR salta-a.
   - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
-- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
-  - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras dos motores são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
+- **Motor da arte (feito, pedido do utilizador; `js/motor.js`):** há um só, com um estado único que todas as cenas leem: `LOBA`, `CUBA`, `A_CARREGAR` e `MONTADO`. Nunca se salta um estado e nenhuma cena faz outro motor.
+  - **Segunda:** da lobá vai na cuba com os homens, deitado ao meio, com dois a segurá-lo; ao chegar, os dois passam-no para a popa da arte e o jogador monta-o com um toque. Até lá a arte tem a popa vazia. PASSAR faz os passos todos.
+  - **Fim da semana:** ao contrário, até à lobá. Nos outros dias fica montado, na boia.
+  - **Dourado (cor):** só enquanto se lhe pode tocar, na lobá e ao montar. Nunca na cuba, nas mãos ou montado.
+  - O motor do dourado nunca sai do dourado.
+- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda o motor da arte, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
+  - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
   - **Fim da semana** (depois da noite de sexta ou do sábado de dia): ao terminar, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
   - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%. **Nunca impede de pescar** (dito pelo utilizador): decide o mestre, e as consequências aumentam. O rasgo grande abre duas vezes mais: 25% e 10%, com a rede a prender no fundo 2 e 2,5 vezes mais (1,5 nos outros).
@@ -477,7 +482,7 @@
 - `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
 - `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
 - `js/anchorage.js`: onde o dourado passa a noite: perto ou longe, o que custa e o que pode correr mal
-- `js/embark.js`: o embarque: a cuba empurrada para a água e o chateiro a levar os homens
+- `js/embark.js`: o embarque: a cuba empurrada para a água, o chateiro a levar os homens e o motor, e o regresso do motor no fim da semana
 - `js/sewing.js`: coser a rede a bordo, entre lanços, que só a remenda
 - `js/owner.js`: o dono e o conserto da rede: quanto gasta, ou trabalhar assim ou esperar
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
@@ -495,6 +500,7 @@
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
+- `js/motor.js`: o motor da arte: onde está (lobá, cuba, nos braços ou montado) e a cor de se lhe tocar
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha)
 - `js/crew.js`: pessoas: as sentadas nos seus postos (contramestre e lancheiro) e o molde de quem trabalha de pé

@@ -1,19 +1,23 @@
 // Ecrã da lobá: na segunda de manhã leva-se o material para os barcos; no sábado, depois das vendas, guarda-se. Os geradores e as luzes
 // só saem para a primeira pesca de noite da semana.
+import { LOBA } from './motor.js';
+
 const ITEMS = [
-  { id: 'motors', icon: '⚙️', name: 'Motores' },
+  { id: 'motors', icon: '⚙️', name: 'Motor' },
   { id: 'drums', icon: '🛢️', name: 'Bidões' },
   { id: 'vests', icon: '🦺', name: 'Salva-vidas' },
   { id: 'generator', icon: '🔌', name: 'Geradores e luzes' },
   { id: 'sonar', icon: '📟', name: 'Sonda' },
   { id: 'hoses', icon: '➰', name: 'Mangueiras' },
 ];
+const MOTORS = 'motors';
 const LIGHTS = 'generator'; // com claridade não faz efeito
 const TAP_RANGE = 60; // px à volta do material
 
 const $ = (id) => document.getElementById(id);
 
-export function createStore(scene, loba) {
+/** motor: o da arte (motor.js); só se leva ou guarda se estiver em terra. */
+export function createStore(scene, loba, motor) {
   const [panel, title, list, hint, next, canvas] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'loba-next', 'game'].map($);
   let after = null;    // o que vem a seguir; null: fechado
   let toBoat = true;
@@ -42,6 +46,7 @@ export function createStore(scene, loba) {
   function send(id) {
     if (!after || sent.has(id)) return;
     sent.add(id);
+    if (id === MOTORS) motor.shine(false);
     loba.move(id);
   }
 
@@ -108,7 +113,7 @@ export function createStore(scene, loba) {
      * then: o que vem a seguir, logo se não houver nada para levar.
      */
     start({ load, all, night, then }) {
-      moving = ITEMS.map(({ id }) => id).filter((id) => (id !== LIGHTS ? all : load ? night && !lightsOut : lightsOut));
+      moving = ITEMS.map(({ id }) => id).filter((id) => (id === LIGHTS ? (load ? night && !lightsOut : lightsOut) : all && (id !== MOTORS || motor.state === LOBA)));
       if (!moving.length) return then();
       after = then;
       toBoat = load;
@@ -120,6 +125,10 @@ export function createStore(scene, loba) {
       loba.open(load, moving, lightsOut ? [] : [LIGHTS]);
       return refresh();
     },
-    update() { if (after) refresh(); },
+    update() {
+      if (!after) return;
+      motor.shine(toBoat && moving.includes(MOTORS) && !sent.has(MOTORS)); // enquanto se lhe pode tocar
+      refresh();
+    },
   };
 }

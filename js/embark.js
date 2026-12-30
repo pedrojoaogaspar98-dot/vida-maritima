@@ -1,13 +1,18 @@
 // O embarque de cada dia: os homens empurram a cuba só até ela flutuar, saltam para dentro e o chateiro leva-os à ginga, primeiro o lancheiro ao
 // dourado e depois os outros à arte. Só se constrói no primeiro embarque.
+// Quando o motor da arte está na lobá, vai com eles: deitado no meio da cuba, passado a braços para a arte e montado com um toque. No fim da semana, ao contrário.
+import { MOTOR_MOUNT } from './arte.js';
 import { createWorker } from './crew.js';
 import { play } from './effects.js';
+import { A_CARREGAR, CUBA, LOBA, MONTADO } from './motor.js';
 import { fuseParts } from './puppets.js';
 
 const FLOATS = -0.42;  // m do fundo onde a cuba já flutua com todos: daí para fora já se ginga
 const OFF = 7;        // m que se veem à ginga, a sair da beira
 const WAY = 15;       // m que se veem, à ginga, até encostar
 const LOAD = 0.375;   // t de gente a bordo da cuba
+const MOTOR = 0.08;   // t do motor
+const TAP_RANGE = 90; // px à volta do motor
 const OUTFITS = ['orange', 'bibBlue', 'blue', 'bibOrange', 'orange'];
 const HATS = ['#e9e3d2', '#d9a322', '#2f8f4a', '#b3261e', '#22242a'];
 // Nas medidas da cuba: x e z de cada homem a empurrar e, depois, a bordo. O primeiro é o lancheiro.
@@ -21,9 +26,26 @@ const SCENES = {
   dourado: { seconds: 6.5, side: 2.05, words: 'O chateiro leva o lancheiro ao dourado.' },
   board: { seconds: 2.5, side: 2.05, words: 'O lancheiro já está no dourado.' },
   arte: { seconds: 7.5, side: 2.45, words: 'O chateiro leva os homens até à arte.' },
+  // Só quando o motor vai ou vem. Estas veem-se da popa.
+  carry: { seconds: 6.5, words: 'Dois homens passam o motor para a arte.' },
+  mount: { seconds: Infinity, words: 'Toca no motor para o montar na popa.', same: true },
+  lower: { seconds: 1.6, words: 'O motor encaixa na popa.', same: true },
+  lift: { seconds: 1.6, words: 'Dois homens tiram o motor da popa.' },
+  unload: { seconds: 6.5, words: 'Passam o motor para a cuba.', same: true },
+  leave: { seconds: 4, words: 'O chateiro leva o motor para terra.', same: true },
+  land: { seconds: 4, words: 'A cuba chega à areia com o motor.' },
 };
+const ALONGSIDE = { side: 2.45, ahead: -3.6 }; // onde a cuba encosta à arte com o motor: ao pé da popa
+// Deitado de lado ao meio da cuba, com a tampa para a popa e a coluna por baixo do banco.
+const ABOARD_WITH_MOTOR = [['bench', 0], [-0.59, -0.12], [0.59, -0.12], [-0.59, 0.95], [0.59, 0.95]];
+const LYING = [0, 0.4, -0.1];
+const CARRIERS = [1, 2];        // os dois que o seguram e o passam
+const GRIPS = [0.5, -0.88];     // m ao longo do motor, da tampa à coluna: onde pega cada um
+const ON_DECK = { half: 0.52, z: -4.18, y: 0.89 }; // onde ficam, na popa da arte, um de cada lado do motor
+const HOVER = 0.55;             // m acima do encaixe, antes de descer
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const smooth = (t) => t * t * (3 - 2 * t);
 const $ = (id) => document.getElementById(id);
 /** Um ponto visto de um barco. */
@@ -33,7 +55,7 @@ const seenFrom = ({ position, heading }, side, ahead) => {
 };
 
 /** spot: onde a cuba está na areia. onCut: mudou a cena. */
-export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut }) {
+export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt, onCut }) {
   const [panel, title, list, hint, skip] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'btn-skip'].map($);
   let crowd = null;
   let men = [];
@@ -43,6 +65,7 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
   let then = null;
   let time = 0;
   let wet = false;    // a cuba já tocou na água
+  let ends = MONTADO; // onde fica o motor no fim
   let reach = 0;      // m que a empurram: até o fundo dar para flutuar
   while (groundAt(...Object.values(along(reach))) > FLOATS) reach += 0.1;
 
@@ -82,23 +105,89 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
     men.forEach((man, i) => {
       if (i < from) return hide(man);
       const { bench, benchZ, rail } = cuba.seats;
-      const [x, z] = ABOARD[i];
+      if (motor.state === A_CARREGAR && CARRIERS.includes(i)) return; // andam com o motor
+      const heavy = motor.state === CUBA || motor.state === A_CARREGAR;
+      const [x, z] = (heavy ? ABOARD_WITH_MOTOR : ABOARD)[i];
       const [at, turn] = x === 'bench' ? [v3(z, bench, benchZ), Math.PI] : [v3(x, rail, z), x < 0 ? Math.PI / 2 : -Math.PI / 2];
       const seat = BABYLON.Vector3.TransformCoordinates(at, matrix);
       man.holder.scaling.setAll(1);
       man.rest(seat.x, seat.y, seat.z, cuba.heading + turn);
+      if (motor.state !== CUBA || !CARRIERS.includes(i)) return;
+      // Seguram-no, um de cada lado.
+      const hands = [-0.24, 0.04].map((on) => BABYLON.Vector3.TransformCoordinates(v3(Math.sign(x) * 0.12, 0.52, z + on), matrix));
+      man.reach(...(x < 0 ? hands.reverse() : hands), 0.2);
     });
   }
 
+  const axes = (x, y, z) => BABYLON.Quaternion.RotationQuaternionFromAxis(v3(...x), v3(...y), v3(...z));
+  let turns = null; // como o motor vai virado: deitado na cuba, atravessado, por cima da popa e em pé
+  const facing = () => (turns ??= {
+    cuba: axes([0, 1, 0], [0, 0, -1], [-1, 0, 0]), across: axes([0, 0, 1], [-1, 0, 0], [0, -1, 0]),
+    astern: axes([1, 0, 0], [0, 0, 1], [0, -1, 0]), upright: BABYLON.Quaternion.Identity(),
+  });
+  const stowed = () => motor.lay(CUBA, cuba.root, v3(...LYING), facing().cuba);
+
+  /**
+   * O motor nos braços de dois homens. over: de 0, na cuba, a 1, por cima do encaixe da popa; down: de 0 a 1, a descer para ele.
+   * Contas nas medidas da arte.
+   */
+  function drawCarry(over, down, dt) {
+    const { cuba: flat, across, astern, upright } = facing();
+    const world = boat.root.computeWorldMatrix(true);
+    const inArte = (p) => BABYLON.Vector3.TransformCoordinates(p, BABYLON.Matrix.Invert(world));
+    const from = inArte(BABYLON.Vector3.TransformCoordinates(v3(...LYING), cuba.root.computeWorldMatrix(true)));
+    const floor = inArte(BABYLON.Vector3.TransformCoordinates(v3(0, 0.05, 0), cuba.root.getWorldMatrix())).y;
+    const [mx, my, mz] = MOTOR_MOUNT;
+    const stops = [
+      [0, from, flat], [0.2, from.add(v3(0, 0.62, 0)), flat], [0.58, v3(1.2, 1.78, -3.7), across],
+      [0.8, v3(0, 1.85, -3.75), astern], [1, v3(mx, my + HOVER, mz - 0.4), upright],
+    ];
+    const next = Math.max(1, stops.findIndex(([at]) => at >= over));
+    const [[a, p, q], [b, p2, q2]] = [stops[next - 1], stops[next]];
+    const k = smooth((over - a) / (b - a));
+    const at = BABYLON.Vector3.Lerp(p, p2, k);
+    at.y -= HOVER * smooth(down);
+    const turn = BABYLON.Quaternion.Slerp(q, q2, k);
+    const spin = BABYLON.Quaternion.FromRotationMatrix(world.getRotationMatrix());
+    motor.lay(A_CARREGAR, null, BABYLON.Vector3.TransformCoordinates(at, world), spin.multiply(turn));
+
+    // Os homens: cada um na sua ponta, enquanto ele vai deitado; um de cada lado, com ele em pé por cima da popa.
+    const along = v3(0, 1, 0).applyRotationQuaternion(turn);
+    const beside = smooth(Math.max(0, Math.min(1, (over - 0.58) / 0.22)));
+    CARRIERS.forEach((who, i) => {
+      const man = men[who];
+      const side = i ? 1 : -1;
+      const hold = at.add(along.scale(GRIPS[i]));
+      const feet = v3(hold.x + (side * ON_DECK.half - hold.x) * beside, 0, hold.z + (ON_DECK.z - hold.z) * beside);
+      const [deck, rail] = [smooth(clamp01((1.75 - feet.x) / 0.45)), Math.max(0, 1 - Math.abs(feet.x - 1.3) / 0.4)];
+      feet.y = floor + (ON_DECK.y - floor) * deck + 0.3 * rail; // passa por cima da borda
+      const body = at.add(along.scale(beside * 0.55));
+      const look = v3(body.x - feet.x, 0, body.z - feet.z).normalize();
+      const right = v3(look.z, 0, -look.x); // à direita dele
+      const grip = BABYLON.Vector3.Lerp(hold, v3(body.x + side * 0.24, body.y - 0.1, body.z), beside);
+      const hands = [-1, 1].map((n) => BABYLON.Vector3.TransformCoordinates(grip.add(right.scale(n * 0.17)), world));
+      const last = steps[i];
+      if (last && dt) steps[i].walked += Math.hypot(feet.x - last.x, feet.z - last.z);
+      steps[i] = { x: feet.x, z: feet.z, walked: last?.walked ?? 0 };
+      const moving = last && Math.hypot(feet.x - last.x, feet.z - last.z) > 0.15 * dt;
+      man.sit(false);
+      man.walk(moving ? steps[i].walked : null);
+      place(man, BABYLON.Vector3.TransformCoordinates(feet, world), boat.heading + Math.atan2(look.x, look.z), hands, 0.1);
+    });
+  }
+  const steps = [null, null]; // onde cada um pôs os pés e quanto já andou
+
   /** O barco a que a cuba encosta nesta cena. */
-  const host = () => (current === 'arte' ? boat : dourado);
+  const host = () => (current === 'dourado' || current === 'board' ? dourado : boat);
+  const astern = () => /^(carry|mount|lower|lift|unload|leave)$/.test(current) || (current === 'arte' && motor.state === CUBA);
+  const berth = () => (astern() ? ALONGSIDE : SCENES[current]);
 
   /** Encosta a estibordo, vinda da popa. */
   function rowIn(k, dt) {
-    const { side } = SCENES[current];
+    const { side, ahead = -0.9 } = berth();
     const left = WAY * (1 - smooth(k) * 0.5 - k * 0.5);
     const { heading } = host();
-    Object.assign(cuba, seenFrom(host(), side + left * 0.12, -0.9 - left), { heading: heading - 0.12 * Math.min(1, left / 5) });
+    Object.assign(cuba, seenFrom(host(), side + left * 0.12, ahead - left), { heading: heading - 0.12 * Math.min(1, left / 5) });
     cuba.stroke += dt * (k < 1 ? 4.4 : 0.9);
     cuba.scull(cuba.stroke);
   }
@@ -108,9 +197,34 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
     time = 0;
     hint.textContent = SCENES[name].words;
     if (name === 'push') cuba.scull(null);
+    if (name === 'carry' || name === 'lift') {
+      motor.to(A_CARREGAR);
+      steps.fill(null);
+      drawCarry(name === 'lift' ? 1 : 0, name === 'lift' ? 1 : 0, 0);
+    }
+    motor.shine(name === 'mount'); // só aqui se lhe pode tocar
     if (name === 'board') dourado.board();
-    else onCut();
+    else if (!SCENES[name].same) onCut();
   }
+
+  /** O que muda ao acabar uma cena. */
+  function leave(name) {
+    if (name === 'lower') motor.to(MONTADO);
+    else if (name === 'land') motor.to(LOBA);
+    else if (name === 'unload') {
+      motor.to(CUBA);
+      stowed();
+    }
+  }
+
+  // Montar o motor: um toque nele, quando está por cima da popa.
+  $('game').addEventListener('pointerup', (e) => {
+    if (current !== 'mount') return;
+    const { clientWidth, clientHeight } = e.target;
+    const camera = scene.activeCamera;
+    const p = BABYLON.Vector3.Project(motor.centre, BABYLON.Matrix.IdentityReadOnly, camera.getTransformationMatrix(), camera.viewport.toGlobal(clientWidth, clientHeight));
+    if (Math.hypot(p.x - e.clientX, p.y - e.clientY) < TAP_RANGE) enter(scenes.shift());
+  });
 
   function finish() {
     current = null;
@@ -118,10 +232,27 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
     panel.hidden = skip.hidden = true;
     list.hidden = false;
     cuba.load = 0;
-    dourado.board();
-    boat.people(true);
-    tow.gather();
+    motor.reach(ends);
+    if (ends === LOBA) tow.part(); // a cuba fica na areia; a arte e o dourado, sem ninguém
+    else {
+      dourado.board();
+      boat.people(true);
+      tow.gather();
+    }
     then();
+  }
+
+  /** Abre a cena, com a cuba de terra. */
+  function open(next, name, words) {
+    if (!crowd) furnish();
+    then = next;
+    cuba = tow.ferry();
+    cuba.load = 0;
+    crowd.mesh.setEnabled(true);
+    title.textContent = name;
+    list.hidden = true;
+    panel.hidden = skip.hidden = false;
+    scenes = words;
   }
   skip.addEventListener('click', () => {
     if (!current) return;
@@ -133,31 +264,41 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
     get open() { return Boolean(current); },
     /** next: o que vem a seguir, com todos a bordo. */
     start(next) {
-      if (!crowd) furnish();
-      then = next;
-      cuba = tow.ferry();
-      cuba.load = 0;
       wet = false;
-      crowd.mesh.setEnabled(true);
-      title.textContent = 'Embarque';
-      list.hidden = true;
-      panel.hidden = skip.hidden = false;
-      scenes = dourado.anchored ? ['push', 'off', 'dourado', 'board', 'arte'] : ['push', 'off', 'arte'];
+      ends = MONTADO;
+      open(next, 'Embarque', dourado.anchored ? ['push', 'off', 'dourado', 'board', 'arte'] : ['push', 'off', 'arte']);
+      // Se o motor está em terra, nunca se vai sem ele.
+      if (motor.state === LOBA) {
+        motor.to(CUBA);
+        stowed();
+        scenes.push('carry', 'mount', 'lower');
+      }
       enter(scenes.shift());
+    },
+    /** Fim da semana: o motor sai da arte e vem para terra. next: o que vem a seguir. */
+    fetch(next) {
+      if (motor.state !== MONTADO) return next();
+      ends = LOBA;
+      open(next, 'Regresso', ['lift', 'unload', 'leave', 'land']);
+      Object.assign(cuba, seenFrom(boat, ALONGSIDE.side, ALONGSIDE.ahead), { heading: boat.heading });
+      return enter(scenes.shift());
     },
     /** Onde o mar tem de estar mais bem desenhado. */
     get focus() { return cuba.root.position; },
     view() {
-      if (current === 'push' || current === 'off') return { eye: [cuba.x + 5.5 + (cuba.x - spot.x) * 0.25, 3.7, cuba.z + 7.5], aim: [cuba.x - 3, 0.5, cuba.z] };
+      if (current === 'push' || current === 'off' || current === 'land') return { eye: [cuba.x + 5.5 + (cuba.x - spot.x) * 0.25, 3.7, cuba.z + 7.5], aim: [cuba.x - 3, 0.5, cuba.z] };
       const at = (side, up, ahead) => { const { x, z } = seenFrom(host(), side, ahead); return [x, up, z]; };
+      if (astern() && current !== 'arte') return { eye: at(4.6, 3.9, -10.6), aim: at(0.9, 1, -3.4) };
       return { eye: at(8.6, 4.2, 6.6), aim: at(1.3, 0.8, -3.2) };
     },
     update(dt) {
       if (!current) return;
       time += dt;
       const k = Math.min(1, time / SCENES[current].seconds);
+      const heavy = motor.state === CUBA ? MOTOR : 0;
       if (current === 'push') {
         const run = reach * smooth(k);
+        cuba.load = heavy;
         Object.assign(cuba, along(run), { heading: spot.heading });
         if (!wet && groundAt(cuba.x, cuba.z) < -0.2) {
           wet = true;
@@ -165,18 +306,37 @@ export function createEmbark({ scene, boat, dourado, tow, spot, groundAt, onCut 
         }
         drawPush(run);
       } else if (current === 'off') {
-        cuba.load = LOAD;
+        cuba.load = LOAD + heavy;
         Object.assign(cuba, along(reach + OFF * k * (0.4 + 0.6 * k)), { heading: spot.heading });
         cuba.stroke += dt * 4.4;
         cuba.scull(cuba.stroke);
         drawAboard(0);
+      } else if (current === 'land') {
+        cuba.load = LOAD + heavy;
+        Object.assign(cuba, along(reach + OFF * (1 - k) * (1.4 - 0.4 * k)), { heading: spot.heading + Math.PI });
+        cuba.stroke += dt * 4.4;
+        cuba.scull(cuba.stroke);
+        drawAboard(1);
+      } else if (astern() && current !== 'arte') {
+        cuba.load = LOAD + heavy;
+        const away = current === 'leave' ? 9 * k * k : 0;
+        Object.assign(cuba, seenFrom(boat, ALONGSIDE.side + away * 0.5, ALONGSIDE.ahead + away), { heading: boat.heading + 0.45 * smooth(clamp01(away / 4)) });
+        cuba.stroke += dt * (away ? 4.4 : 0.9);
+        cuba.scull(cuba.stroke);
+        drawAboard(1);
+        if (current === 'carry') drawCarry(k, 0, dt);
+        else if (current === 'mount') drawCarry(1, 0, dt);
+        else if (current === 'lower') drawCarry(1, k, dt);
+        else if (current === 'lift') drawCarry(1, 1 - k, dt);
+        else if (current === 'unload') drawCarry(1 - k, 0, dt);
       } else {
-        cuba.load = LOAD;
+        cuba.load = LOAD + heavy;
         rowIn(current === 'board' ? 1 : k, dt);
         drawAboard(current === 'dourado' ? 0 : 1);
       }
       crowd.sync(0, men.length * men[0].meshes.length);
       if (k < 1) return;
+      leave(current);
       if (scenes.length) enter(scenes.shift());
       else {
         finish();
