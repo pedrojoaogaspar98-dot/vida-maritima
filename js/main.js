@@ -47,6 +47,7 @@ import { createLedger } from './ledger.js';
 import { createYard } from './yard.js';
 import { createSale } from './sale.js';
 import { createShop } from './shop.js';
+import { createParts } from './parts.js';
 import { createUpgrades } from './upgrades.js';
 import { createZones } from './zones.js';
 import { createFishing } from './fishing.js';
@@ -228,6 +229,7 @@ async function start() {
   const saved = KEEPS ? loadGame() : null;
   const player = { money: safeNumber(saved?.money, 0, 1e12, START_MONEY) };
   const upgrades = createUpgrades(saved?.upgrades);
+  const parts = createParts(saved?.parts);
   const roster = createRoster(upgrades.improve);
   if (saved) roster.restore(saved.crew);
   const stamina = createStamina(() => roster.haulers, saved?.stamina);
@@ -308,7 +310,7 @@ async function start() {
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
   const owner = createOwner({
-    ledger, faults,
+    ledger, faults, parts,
     onMend: () => netway.bring(() => repair.start('net', () => netway.takeBack())),
     onWait: (days) => week.wait(days),
   });
@@ -325,10 +327,10 @@ async function start() {
   const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.resting && hold.fish === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
   // Vai no dourado e no carro até à lobá e, consertada, volta pelo mesmo caminho.
   const sewing = createSewing({
-    boat, faults,
+    boat, faults, parts,
     canSew: () => search.atSea && free() && !repair.open && !week.open && !sale.open && !accounts.open,
     pace: () => roster.hands,
-    onDone: () => hud.showMessage('Rede remendada: o rasgo continua lá', true),
+    onDone: (snapped) => hud.showMessage(`Rede remendada: o rasgo continua lá${snapped ? '. Partiu-se uma agulha' : ''}`, true),
   });
   const adrift = SAILING ? null : createAdrift({
     scene, boat, mooring, dourado, clock, ledger, hud, free,
@@ -377,7 +379,7 @@ async function start() {
       else stage = 'sea';
     },
   });
-  if (week) createShop(upgrades, ledger, crewUp);
+  if (week) createShop({ upgrades, parts, faults, ledger, onBuy: crewUp });
   const accounts = createAccounts(ledger, player, () => week.canRest, (choice) => mendFirst(() => {
     if (choice === 'day') week.endDay();
     else if (choice === 'rest') week.rest();
@@ -416,7 +418,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, ledger: ledger.state, clock: clock.state, base: bases.state,
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: clock.state, base: bases.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 

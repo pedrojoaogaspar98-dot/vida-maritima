@@ -932,7 +932,8 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
   #moving-back { height: 40px; }
 }
 #shop { width: min(720px, calc(100vw - 16px)); }
-#shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
+#shop-list { display: grid; align-content: start; min-height: 204px; grid-template-columns: 1fr 1fr; gap: 4px 5px; margin: 0; padding: 0; list-style: none; }
+#shop-list .hire-post { min-height: 46px; }
 .shop-buy {
   min-width: 96px;
   height: 44px;
@@ -948,8 +949,20 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 .shop-buy.sure { background: #c2410c; }
 .shop-buy:disabled { background: #d5dde8; color: #4d5b70; }
 .shop-buy.owned:disabled { background: #dff5d6; color: #22641a; }
-.shop-end { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.shop-buy small { display: block; font-size: 11px; font-weight: 600; }
+#shop-list li[hidden], #shop-list .hire-count[hidden] { display: none; }
+.shop-wide { grid-column: 1 / -1; }
+.shop-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin-bottom: 5px; }
+.shop-head h2 { margin: 0; }
+#shop-close { width: auto; min-height: 44px; height: 44px; margin: 0; padding: 0 18px; font-size: 17px; }
 #shop-money { margin: 0; font-size: 16px; line-height: 1.15; font-weight: 800; text-align: center; }
+#shop-counters { display: grid; grid-template-columns: repeat(5, auto); gap: 5px; margin-bottom: 5px; }
+#shop-counters button { height: 44px; padding: 0 4px; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; color: #22303a; font-size: 14px; font-weight: 800; white-space: nowrap; }
+#shop-counters button[aria-pressed="true"] { border-color: #0f4da3; background: #1767cf; color: #fff; }
+#shop-counters button:disabled { background: #d5dde8; color: #4d5b70; }
+#shop-counters small { display: block; font-size: 11px; font-weight: 600; }
+#shop-note { margin: 0 0 4px; font-size: 12px; line-height: 1.2; font-weight: 700; text-align: center; }
+#btn-sew:disabled { background: #5b6673; }
 #day-number { margin: 0; font-weight: 700; text-align: center; }
 #day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
 #day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }

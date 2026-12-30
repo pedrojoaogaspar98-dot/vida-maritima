@@ -9,7 +9,7 @@ const MISSING = 0.3;        // probabilidade de alguém faltar
 const PUNISHMENT = 2;       // dias em terra, depois do dia da falta
 const $ = (id) => document.getElementById(id);
 
-/** owner: decide quanto gasta na rede. onCrew: a tripulação a bordo mudou. */
+/** owner: como se paga o conserto da rede. onCrew: a tripulação a bordo mudou. */
 export function createRepair({ mending, faults, roster, ledger, owner, onCrew }) {
   const [panel, title, list, hint, bar, fill, mend, next] = ['loba', 'loba-title', 'loba-list', 'loba-hint', 'loba-progress', 'loba-bar', 'loba-mend', 'loba-next'].map($);
   const hold = createHoldButtons(['loba-mend']);
@@ -31,7 +31,7 @@ export function createRepair({ mending, faults, roster, ledger, owner, onCrew })
   function finish() {
     const tear = faults.net;
     faults.mend(task.id);
-    if (task.id === 'net') notes.push(`${task.done}. O dono gastou ${formatNumber(owner.pays(tear))} Kz.`);
+    if (task.id === 'net') notes.push(`${task.done}. ${owner.pays(tear)}.`);
     else if (task.cost) {
       ledger.ownerPays(task.cost);
       notes.push(`${task.done}. O dono pagou as peças: ${formatNumber(task.cost)} Kz.`);

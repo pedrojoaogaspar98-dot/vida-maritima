@@ -124,7 +124,7 @@
     <div class="day-end">
       <button id="day-start" class="go" type="button">☀️ DIA <small>só à sonda</small></button>
       <button id="day-night" class="go" type="button">🌙 NOITE <small>luz das cubas ou sonda</small></button>
-      <button id="day-shop" class="go" type="button">🛒 PEDIR <small>material ao dono</small></button>
+      <button id="day-shop" class="go" type="button">🛒 LOJA <small>paga o dono</small></button>
       <button id="day-move" class="go" type="button">🧭 MUDAR <small>de praia, um dia</small></button>
     </div>
   </dialog>
@@ -137,12 +137,20 @@
   </dialog>
 
   <dialog id="shop" class="cream" aria-labelledby="shop-title">
-    <h2 id="shop-title" tabindex="-1" autofocus>MATERIAL</h2>
-    <ul id="shop-list"></ul>
-    <div class="shop-end">
+    <div class="shop-head">
+      <h2 id="shop-title" tabindex="-1" autofocus>LOJA</h2>
       <p id="shop-money" role="status"></p>
       <button id="shop-close" class="go" type="button">VOLTAR</button>
     </div>
+    <div id="shop-counters">
+      <button id="shop-net" type="button">🕸️ REDE</button>
+      <button id="shop-engine" type="button">⚙️ MOTOR</button>
+      <button id="shop-winch" type="button">🪢 GUINCHO</button>
+      <button id="shop-lights" type="button">💡 LUZES</button>
+      <button type="button" disabled>🔨 CARPINTARIA<small>fechada</small></button>
+    </div>
+    <p id="shop-note" hidden></p>
+    <ul id="shop-list"></ul>
   </dialog>
 
   <dialog id="hiring" class="cream" aria-labelledby="hire-title">
@@ -308,7 +316,7 @@
         <li><b>Empacho:</b> na volta, toca no botão, sem parares a arte. No fecho e na alagem, larga primeiro o cabo.</li>
         <li><b>Rapa presa:</b> escolhes a manobra: à mão é lento e rasga menos; no guincho é rápido e rasga mais.</li>
         <li><b>Serrador solto:</b> leva a arte devagar até à ponta e toca em RECUPERAR PONTA, ou abandona o lanço.</li>
-        <li><b>Rede rasgada:</b> foge mais peixe e o rasgo pode abrir em cada lanço. Cosida no mar, com a arte parada, fica só remendada. Conserta-se na lobá, com a arte na boia e o peixe vendido. O dono decide quanto gasta; se não tiver, trabalhas assim ou esperas.</li>
+        <li><b>Rede rasgada:</b> foge mais peixe e o rasgo pode abrir em cada lanço. Cosida no mar, com a arte parada, fica só remendada e gasta bobinas. Conserta-se na lobá, com a arte na boia e o peixe vendido. Gasta as peças que houver, ou o dono decide quanto paga; se não tiver, trabalhas assim ou esperas.</li>
         <li><b>Sem combustível:</b> arreia a âncora e espera por outra arte, ou pede reboque ao dourado.</li>
       </ul>
       <h3>Vender e acabar o dia</h3>
@@ -318,7 +326,7 @@
         <li><b>Voltar:</b> é costume às 7 da manhã (de dia, às 17). Mais tarde, a moral desce e há menos compradores. A boia é o ponto laranja no mini-mapa.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
-        <li><b>Material:</b> em 🛒 PEDIR. Paga o dono, do que põe de lado para o barco.</li>
+        <li><b>Loja:</b> de manhã, em 🛒 LOJA. Paga o dono, do que põe de lado para o barco. Com as peças todas forma-se uma rede nova.</li>
         <li><b>Mudar de praia:</b> em 🧭 MUDAR. A viagem leva o dia todo e pesca-se pelo caminho.</li>
       </ul>
       <h3>O jogo</h3>
