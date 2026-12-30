@@ -12,7 +12,7 @@ const WAYS = {
 };
 const HARDER = { free: 0.7, seconds: 1.5 }; // vezes, com presa grave
 const SMALL = 0.6;        // saindo bem, chance de ainda ficar um rasgo leve
-const RUINED = 0.5;       // do rasgo grande, chance de ser dos que param a faina
+const RUINED = 0.5;       // do rasgo grande, chance de ser logo dos grandes; se não, é moderado
 const LEARNT = 0.15;      // chance a mais por cada tentativa falhada
 
 export function createStuck() {

@@ -57,6 +57,15 @@ export function createCalendar() {
       late = isLate;
       away = { missed, restless };
     },
+    /** Dias de trabalho parados em terra, a seguir ao que acabou. */
+    skip(days) {
+      const { week, opening: fresh } = calendar;
+      worked += days;
+      if (fresh || calendar.week > week) opening = worked; // a semana só abre quando se volta a trabalhar
+      late = false;
+    },
+    /** Parando estes dias, passa-se à semana seguinte? */
+    skipEnds: (hour, days) => after(hour).day + days >= WORKDAYS,
     get away() { return away; },
     /** Semanas até se pagar outra vez a renda. */
     get rentIn() { return MONTH - ((calendar.week - 1) % MONTH); },

@@ -35,6 +35,7 @@ import { createSewing } from './sewing.js';
 import { createMending } from './mending.js';
 import { createNetway } from './netway.js';
 import { createRepair } from './repair.js';
+import { createOwner } from './owner.js';
 import { createTow } from './tow.js';
 import { createStore } from './store.js';
 import { createWeek } from './week.js';
@@ -306,7 +307,12 @@ async function start() {
   const store = createStore(scene, loba);
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
-  const repair = createRepair({ mending, faults, roster, ledger, onCrew: crewUp });
+  const owner = createOwner({
+    ledger, faults,
+    onMend: () => netway.bring(() => repair.start('net', () => netway.takeBack())),
+    onWait: (days) => week.wait(days),
+  });
+  const repair = createRepair({ mending, faults, roster, ledger, owner, onCrew: crewUp });
   /** Guincho avariado: a arte fica na boia, conserta-se já e depois segue-se com then. */
   const mendFirst = (then) => {
     if (!faults.has('winch')) return then();
@@ -322,7 +328,7 @@ async function start() {
     boat, faults,
     canSew: () => search.atSea && free() && !repair.open && !week.open && !sale.open && !accounts.open,
     pace: () => roster.hands,
-    onDone: () => hud.showMessage('Rede cosida a bordo', true),
+    onDone: () => hud.showMessage('Rede remendada: o rasgo continua lá', true),
   });
   const adrift = SAILING ? null : createAdrift({
     scene, boat, mooring, dourado, clock, ledger, hud, free,
@@ -330,7 +336,7 @@ async function start() {
   });
   const netway = createNetway({ scene, boat, dourado, spot: beach.douradoSpot, gate: loba.spot, groundAt: beach.groundAt, onCut: () => fade() });
   mendButton.addEventListener('click', () => {
-    if (canMendNet()) netway.bring(() => repair.start('net', () => netway.takeBack()));
+    if (canMendNet()) owner.ask();
   });
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
@@ -364,6 +370,7 @@ async function start() {
       stage = 'morning';
     },
     onRest: () => layUp(),
+    onWaited: () => faults.mend('net'),
     onSail(unprepared) {
       ledger.burn(anchorage.spot.litres);
       if (unprepared) prepare();

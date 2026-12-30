@@ -365,7 +365,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     if (scared > 0) return say(sunk ? 'O peixe afundou!' : 'O peixe fugiu!', '!', 'bad');
     if (faults.stopper) return say(faults.stopper, '🔧');
     if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'A cuba volta ao lugar dela', '💡');
-    if (!light) return order.quiet();
+    if (!light) return faults.grave ? say(faults.patched ? 'Rede remendada, com rasgo grande' : 'Rasgo grande na rede', '🕸️') : order.quiet();
     if (full()) {
       const much = shoal.boxes * lit() < SOME ? 'algum' : 'muito';
       return say(blinking > 0 ? `A luz pisca: ${much} peixe!` : `${much[0].toUpperCase()}${much.slice(1)} peixe na luz`, '💡', 'ok');

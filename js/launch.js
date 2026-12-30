@@ -42,7 +42,6 @@ const JOLTS = [0, 1.4, 0.1, 0.9]; // saída aos soluços, com o monte atravessad
 const SNAG_AT = 0.12;          // parte da artinida que já entrou quando se dá pela rede engatada
 const STUCK_LEAK = 0.004;      // parte do peixe que sai por segundo com a rapa presa
 const RIPPED = [0, 0.05, 0.2, 0.5]; // parte do peixe que sai pelo rasgo ao soltar-se, por grau
-const OPENS = 0.3;             // chance de o rasgo que já vinha abrir mais um grau, com o esforço de outro lanço
 const GAP_LEAK = 0.0004;       // parte do peixe que sai por segundo, por cada metro de cerco aberto com a rede toda fora
 const WIDEST = 60;             // m: daqui para cima já não sai mais depressa
 const LOOSE_LEAK = 0.006;      // parte do peixe que sai por segundo com a ponta da rede à deriva
@@ -463,7 +462,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.winchOn = pulling;
     if (heads.update(dt, pulling ? 1 : 0)) {
       // Os chumbos estão no sítio: é agora que se decide se a rede ficou presa no fundo.
-      const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.has('net'), hurry, spared: mishaps.spent });
+      const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.snags, hurry, spared: mishaps.spent });
       snag = Math.random() < risk ? { depth } : null;
       if (snag) mishaps.spend();
       if (heads.twisted) {
@@ -560,9 +559,14 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     time = 0;
     boat.winchOn = false;
     boat.winch.stop(); // daqui em diante só segura a artinida amarrada
+    const { burst, opened } = holds < 1 ? faults.strain(crew.risks.alagem) : {};
+    if (burst) {
+      holds = faults.netHolds;
+      note('O remendo rebentou com o esforço.');
+    }
     caught = Math.round(shoal.boxes * kept * holds);
     if (holds < 1) note(`Rede rasgada: saiu peixe pelo rombo e apanhaste menos ${Math.round((1 - holds) * 100)}%.`);
-    if (holds < 1 && !faults.grave && Math.random() < OPENS * (crew.risks.alagem ?? 1)) {
+    if (opened) {
       faults.add('net');
       note(`Com o esforço, o rasgo abriu mais: ${TEARS[faults.net].toLowerCase()}.`);
     }

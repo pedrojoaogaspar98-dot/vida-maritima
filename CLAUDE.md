@@ -25,7 +25,7 @@
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
 - **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: as fases 2 a 4.
-  - **Meta para Capitão (feita, `js/goal.js`):** juntar 3.000.000 Kz. O cartão da manhã diz quanto já há. O valor é provisório, à espera do utilizador; atingido, Capitão continua fechado, porque ainda não existe.
+  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. O cartão da manhã diz quanto já há. Atingida, Capitão continua fechado, porque ainda não existe.
   - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
   - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
@@ -99,7 +99,7 @@
   - **Fuga por baixo:** 5 a 10% com a rede a chegar; faltando 1 a 5 m, 15 a 30%; 5 a 10 m, 30 a 55%; mais, até 85%. O resumo diz até onde o peixe afundou.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
     - **Na sonda, sem palavras:** areia, risca amarela lisa; pedra, risca vermelha, grossa e aos bicos, com um segundo eco por baixo; lodo, risca fina e apagada.
-    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Desses valores conta só uma parte, para os azares ficarem raros: 0,35 em areia e lodo, 0,6 no misto e 0,75 na pedra. Vezes 1,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
+    - **Risco de engate:** o da tabela do módulo, conforme a dureza e os metros que sobram dos chumbos (26 m) ao fundo: 10 a 20% a arrastar em areia, 75 a 95% em pedra, quase nada com muito fundo. Conta o quarto da rede que está em pior sítio. Desses valores conta só uma parte, para os azares ficarem raros: 0,35 em areia e lodo, 0,6 no misto e 0,75 na pedra. Vezes 1,5 a 2,5 com a rede já rasgada e até 2 com a rede largada às guinadas.
     - **Rapa presa (feita, `js/stuck.js`, módulo do utilizador):** nota-se no princípio da artinida. Diz quantas argolas prendeu; presa leve range e balança, grave (8 argolas ou 8 m de rede a mais) fica imóvel e é mais difícil. Enquanto dura, sai 0,4% do peixe por segundo. O jogador escolhe a manobra, sem limite de tempo, e se não sair escolhe outra vez:
       - **Aliviar e voltar atrás:** 65% de soltar, 10 s, 12% de rasgo grande. **Outro lado:** 60%, 8 s, 20%. **À mão, devagar:** 75%, 20 s, 5%. **Forçar no guincho:** 85%, 3 s, 55%; se falhar, abre um grau.
       - Com pouco fundo e muitas argolas presas, o risco de rasgo sobe.
@@ -223,9 +223,11 @@
   - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras dos motores são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
   - **Fim da semana** (depois da noite de sexta ou do sábado de dia): ao terminar, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
-  - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%, e não se volta a largar a rede. Cada rasgo novo soma; pescar com ela rasgada tem 30% de risco de abrir mais um grau. Forçar um empacho ou apanhar a hélice abre dois.
-  - **Coser a bordo (feito, `js/sewing.js`):** leve ou moderado, no mar, com a arte parada e entre lanços, em 🪡 COSER A REDE: 15 ou 35 s, menos com mais homens na rede. Andar interrompe, sem perder o que já se coseu.
-  - **Em terra:** o rasgo grande só se conserta na lobá; os outros também podem ir lá. É o jogador que decide quando a conserta, em 🔧 CONSERTAR A REDE, com a arte na boia e o dourado vazio (o peixe vende-se antes, porque a rede vai no lugar dele).
+  - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%. **Nunca impede de pescar** (dito pelo utilizador): decide o mestre, e as consequências aumentam. O rasgo grande abre duas vezes mais: 25% e 10%, com a rede a prender no fundo 2 e 2,5 vezes mais (1,5 nos outros).
+    - **Em cada lanço com ela rasgada:** 30% de risco de abrir mais um grau; 50% se for grande. Forçar um empacho ou apanhar a hélice abre dois, no máximo até ao grande; daí em diante, um de cada vez.
+  - **Coser a bordo (feito, `js/sewing.js`, dito pelo utilizador):** qualquer rasgo, no mar, com a arte parada e entre lanços, em 🪡 COSER A REDE: 15, 35 ou 60 s, menos com mais homens na rede. **Não conserta a rede:** fica remendada e segura 92, 78, 55, 40 ou 25%, conforme o rasgo. As falhas continuam, e em cada lanço o remendo tem 40% de risco de rebentar. Um rasgo novo também o desfaz. Andar interrompe, sem perder o que já se coseu.
+  - **Em terra:** só a lobá conserta a rede. É o jogador que decide quando, em 🔧 CONSERTAR A REDE, com a arte na boia e o dourado vazio (o peixe vende-se antes, porque a rede vai no lugar dele).
+  - **Quem paga a rede (feito, `js/owner.js`, dito pelo utilizador):** o dono, do que põe de lado para o barco, e é ele que decide quanto gasta: entre 30 e 70% do que tem, mais com um rasgo maior. Com menos de 10.000 Kz não tem, e o mestre escolhe: TRABALHAR ASSIM, com a rede rasgada, ou ESPERAR 1 a 3 dias sem pescar, até ele arranjar o dinheiro e a rede ficar consertada.
   - **Caminho da rede (feito):** os marinheiros vão no dourado até à arte e passam a rede para ele, que a traz à beira. Tiram-na, em fila, para um carro de caixa aberta, que a leva à lobá. Consertada, volta pelo mesmo caminho. É sempre com luz do dia, e PASSAR salta a viagem. A meio não se perde nada: ao voltar ao jogo a rede está na arte, rasgada se ainda não foi consertada.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. As peças custam 5.000 Kz ao dono.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
@@ -423,7 +425,8 @@
 - `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
 - `js/anchorage.js`: onde o dourado passa a noite: perto ou longe, o que custa e o que pode correr mal
 - `js/embark.js`: o embarque: a cuba empurrada para a água e o chateiro a levar os homens
-- `js/sewing.js`: coser a rede a bordo, entre lanços
+- `js/sewing.js`: coser a rede a bordo, entre lanços, que só a remenda
+- `js/owner.js`: o dono e o conserto da rede: quanto gasta, ou trabalhar assim ou esperar
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
 - `js/netway.js`: caminho da rede entre a arte e a lobá, na ida e na volta: cenas, homens e câmara
 - `js/bundle.js`: a rede fora da água: monte no dourado ou no carro e pano a passar de mão em mão

@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
  * carry(load, then, again): leva o que falta da lobá para os barcos (load) ou guarda tudo; again: segunda saída do mesmo dia.
  * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
+ * onWaited: passaram os dias à espera de dinheiro para a rede.
  * onRest: a arte e o dourado voltam ao lugar deles, a meio do dia.
  * hours: a hora de embarque, antes da contratação.
  * kit: quantas cubas vão ao mar e com que luz.
@@ -22,9 +23,10 @@ const $ = (id) => document.getElementById(id);
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ player, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onSail }) {
+export function createWeek({ player, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
+  let waited = 0;      // dias parados à espera do dono
   let resting = false; // a voltar ao mar no mesmo dia, à hora que for
   const moving = createMoving(bases, () => calendar.week, () => show());
   let back = []; // quem acabou o castigo esta manhã
@@ -68,6 +70,7 @@ export function createWeek({ player, calendar, bases, moon, ledger, clock, roste
     const wind = windOf(clock.sea);
     lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
     if (anchorage.news) lines.unshift(anchorage.news);
+    if (waited) lines.unshift(`${waited === 1 ? 'Passou 1 dia' : `Passaram ${waited} dias`}: o dono pagou e a rede está consertada.`);
     lines.push(sayGoal(player.money));
     return lines;
   }
@@ -144,6 +147,12 @@ export function createWeek({ player, calendar, bases, moon, ledger, clock, roste
     }, () => { open = false; });
   }
 
+  /** À espera de que o dono arranje dinheiro para a rede: a arte fica na boia estes dias, sem pescar. */
+  function wait(days) {
+    waited = days;
+    endDay();
+  }
+
   function endDay() {
     end.hidden = true;
     open = true;
@@ -153,11 +162,17 @@ export function createWeek({ player, calendar, bases, moon, ledger, clock, roste
       stamina.overtime(clock.extra);
       calendar.next(clock.hour);
       back = roster.nextDay();
+      if (waited) {
+        calendar.skip(waited);
+        for (let day = 0; day < waited; day += 1) back.push(...roster.nextDay());
+        onWaited();
+      }
       stamina.nextDay(calendar.away.restless);
       onMoor();
       morning();
+      waited = 0;
     };
-    anchorage.choose(() => (calendar.endsWeek(clock.hour) ? carry(false, sleep) : sleep()));
+    anchorage.choose(() => (calendar.endsWeek(clock.hour) || calendar.skipEnds(clock.hour, waited) ? carry(false, sleep) : sleep()));
   }
   end.addEventListener('click', () => { if (!end.hidden) endDay(); });
 
@@ -170,6 +185,7 @@ export function createWeek({ player, calendar, bases, moon, ledger, clock, roste
     morning,
     rest,
     endDay,
+    wait,
     update() {
       const show = !open && canEnd();
       if (end.hidden === show) end.hidden = !show;

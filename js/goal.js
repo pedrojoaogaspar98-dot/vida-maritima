@@ -1,7 +1,7 @@
 // A meta do Mestre de Rapa: quanto tem de juntar para chegar a Capitão.
 import { formatNumber } from './hud.js';
 
-const CAPTAIN = 3000000; // Kz
+const CAPTAIN = 100000000; // Kz
 
 /** O que o cartão da manhã diz da meta. */
 export const sayGoal = (money) => (money < CAPTAIN

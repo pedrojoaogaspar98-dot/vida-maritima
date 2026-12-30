@@ -843,13 +843,13 @@ button {
 }
 
 /* Hora de embarque */
-#hours, #anchorage { width: min(600px, calc(100vw - 16px)); }
-#hours p, #anchorage p { margin: 8px 0; font-size: 16px; font-weight: 700; text-align: center; }
-#hours-list, #anchorage-list { display: grid; gap: 8px; }
-#anchorage-list { grid-template-columns: 1fr 1fr; }
-#anchorage-list .go { min-height: 84px; font-size: 20px; }
+#hours, #anchorage, #owner { width: min(600px, calc(100vw - 16px)); }
+#hours p, #anchorage p, #owner p { margin: 8px 0; font-size: 16px; font-weight: 700; text-align: center; }
+#hours-list, #anchorage-list, #owner-list { display: grid; gap: 8px; }
+#anchorage-list, #owner-list { grid-template-columns: 1fr 1fr; }
+#anchorage-list .go, #owner-list .go { min-height: 84px; font-size: 20px; }
 #hours-list .go { height: 62px; font-size: 20px; }
-#hours-list small, #anchorage-list small { display: block; font-size: 12px; font-weight: 600; }
+#hours-list small, #anchorage-list small, #owner-list small { display: block; font-size: 12px; font-weight: 600; }
 #hours-back { width: 100%; height: 44px; border: 0; border-radius: 12px; background: #1767cf; color: #fff; font-size: 16px; font-weight: 800; }
 
 /* Valor a combinar com os homens das cubas e do guincho */
@@ -1106,3 +1106,5 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }
   #btn-mend { top: calc(142px + var(--safe-t)); }
 }
+/* Muitas notícias: corre só a lista, e os botões ficam sempre à vista. */
+#day-news { max-height: max(72px, calc(100dvh - 240px)); overflow-y: auto; }

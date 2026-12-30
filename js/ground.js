@@ -21,7 +21,6 @@ const RISKS = [
 ];
 const CLEAR = 12;     // m acima do fundo: já não há risco nenhum
 const WORST = 0.25;   // parte da rede que conta: a que está em pior sítio
-const TORN = 1.5;     // vezes, com a rede já rasgada
 const HASTE = 1;      // vezes a mais, largada com toda a pressa
 
 /** Dureza do fundo neste sítio: MUD, SAND, MIXED ou ROCK. */
@@ -43,11 +42,11 @@ function riskAt({ x, z }, spared) {
   return spared && ground < MIXED ? [0, 0] : [soft, soft, mixed, rock][ground].map((risk) => risk * SHARE[ground]);
 }
 
-/** points: por onde passam os chumbos. torn: rede já rasgada; hurry: pressa com que se largou, de 0 a 1; spared: este lanço já teve o seu azar, e só a pedra prende. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */
+/** points: por onde passam os chumbos. torn: vezes o risco, conforme o rasgo da rede (1, inteira); hurry: pressa com que se largou, de 0 a 1; spared: este lanço já teve o seu azar, e só a pedra prende. Devolve { risk, depth }: depth, a fundura do pior sítio, que é onde ela agarra. */
 export function snagRisk(points, { torn, hurry, spared }) {
   const worst = points.map((point) => ({ point, risk: riskAt(point, spared) })).sort((a, b) => b.risk[1] - a.risk[1]).slice(0, Math.ceil(points.length * WORST));
   const [low, high] = [0, 1].map((i) => worst.reduce((sum, { risk }) => sum + risk[i], 0) / Math.max(1, worst.length));
-  const risk = (low + (high - low) * Math.random()) * (torn ? TORN : 1) * (1 + HASTE * hurry);
+  const risk = (low + (high - low) * Math.random()) * torn * (1 + HASTE * hurry);
   const depth = worst.length ? seabedAt(worst[0].point.x, worst[0].point.z) : Infinity;
   return { risk: Math.min(0.95, risk), depth };
 }
