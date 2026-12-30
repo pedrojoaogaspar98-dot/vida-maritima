@@ -672,6 +672,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Por onde as cubas saem do cerco, enquanto está aberto (ver gate.js). */
     get gate() { return stage === 'set' ? gateOf(middle(), RADIUS, start.heading, boat) : null; },
     /** Para onde a água e o vento levam a arte, aqui, em m/s. */
+    /** O mar de hoje, de 0 a 1. */
+    get sea() { return seaOf(clock.sea, count); },
     get flow() { return driftOf(currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide), windOf(clock.sea)); },
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },

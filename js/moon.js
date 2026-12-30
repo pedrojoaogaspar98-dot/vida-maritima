@@ -43,7 +43,9 @@ export function moonAt(age) {
     pace,
     /** Vezes a corrente. */
     tide: TIDE[0] + (TIDE[1] - TIDE[0]) * pull,
-    words: `${SIGNS[eighth]} ${NAMES[eighth]}, ${tide}.`,
+    sign: SIGNS[eighth],
+    name: NAMES[eighth],
+    tideName: tide,
   };
 }
 

@@ -384,7 +384,7 @@ async function start() {
     sailed = false;
     boat.fill(); // os bidões enchem-se enquanto se descansa
   };
-  const week = SAILING ? null : createWeek({ player, machines: [engineParts, winchParts, hulls], shipyard, moon, bases,
+  const week = SAILING ? null : createWeek({ status: { player, boat, faults, hulls, sea: () => launch.sea, home: mooring.mapMarker }, machines: [engineParts, winchParts, hulls], shipyard, moon, bases,
     calendar,
     ledger,
     clock,

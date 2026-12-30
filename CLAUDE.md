@@ -25,7 +25,7 @@
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
 - **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: as fases 2 a 4.
-  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. O cartão da manhã diz quanto já há. Atingida, Capitão continua fechado, porque ainda não existe.
+  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. O cartão da manhã tem uma barra até ao próximo degrau: Marinheiro (50.000), Contramestre (1.000.000), Mestre (10.000.000) e Capitão. Os degraus não mudam mais nada no jogo. Atingida, Capitão continua fechado, porque ainda não existe.
   - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
   - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
@@ -219,6 +219,12 @@
     - **Arte:** 1.500.000 Kz, 12 dias. **Dourado:** 1.000.000 Kz, 8 dias. **As duas cubas:** 300.000 Kz, 4 dias. Contam-se todos os dias, também os domingos.
     - **Para sempre:** o casco sofre metade do estrago, a arte e o dourado andam mais 5% e a ginga das cubas mais 10%.
     - O cartão da manhã diz quantos dias faltam e o que chegou.
+- **Cartão da manhã (redesenhado, pedido do utilizador; `js/morning.js`):** só mostra o estado do jogo, nada escrito à mão. Duas colunas, porque o jogo é deitado: à esquerda o que há hoje, à direita DIA e NOITE, grandes, e LOJA e MUDAR, pequenos. Com ele aberto o fundo fica escuro e desfocado, e o HUD escondido e sem toques.
+  - **Estado:** gasóleo da arte, casco das cubas, rede e dinheiro. A vermelho: menos de 25% e rede rasgada. **Não há gelo nem gasolina da cuba** (anda à ginga).
+  - **Condições, sempre com números:** peixe em milhas (perto 5, ao largo 10, longe 15, uma para cada lado) e fundo em metros, medido no mapa da praia; vento em nós, mar e maré; lua e quanto rende a luz da cuba.
+  - **Contramestre:** uma linha que só repete o que está à vista. Nunca dá ordens nem denuncia a sorte do dia.
+  - **Lanços possíveis (NOITE):** 3, 2 ou 1, pela viagem e pelas horas da noite. É uma conta, não um limite.
+  - **Notícias:** numa linha que se abre com um toque.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
@@ -380,7 +386,7 @@
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
 - `js/career.js`: ecrã da carreira, entre o menu e o jogo: cartões, continuar e novo jogo
 - `js/landscape.js`: ecrã inteiro, preso deitado
-- `js/goal.js`: a meta do mestre para chegar a Capitão
+- `js/goal.js`: a meta do mestre para chegar a Capitão, em degraus
 - `sw.js`, `js/offline.js`: guardam o jogo no telemóvel, para abrir sem internet
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel
@@ -432,7 +438,8 @@
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá
-- `js/week.js`: o dia de trabalho: cartão da manhã, contratação e fim do dia
+- `js/week.js`: o dia de trabalho: notícias da manhã, contratação e fim do dia
+- `js/morning.js`: o que o cartão da manhã mostra
 - `js/parts.js`: peças da rede: preços, quantas há e o que gasta cada costura, conserto e rede nova
 - `js/wear.js`: peças que se gastam com as saídas ao mar: quanto resta, trocar e máquina nova
 - `js/engine.js`, `js/winchparts.js`: peças do motor e do guincho: preços, quanto duram e o que custa andar com elas gastas

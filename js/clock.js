@@ -1,12 +1,15 @@
 // O relógio da faina: a que horas se embarca, quanto se demora a chegar ao peixe, quando escurece e a que horas é preciso voltar.
 import { safeNumber } from './save.js';
 
-/** Onde está a morrer o peixe. travel: horas de viagem; range: m da boia até lá; pay: quanto mais pedem os homens. */
+/** Onde está a morrer o peixe. travel: horas de viagem; miles: a distância que se diz, em milhas; range: m da boia até lá; pay: quanto mais pedem os homens. */
 export const AREAS = [
-  { name: 'perto', travel: 1, range: [150, 230], pay: 0.9 },
-  { name: 'ao largo', travel: 2, range: [220, 340], pay: 1 },
-  { name: 'longe', travel: 4, range: [340, 480], pay: 1.25 },
+  { name: 'perto', travel: 1, miles: 5, range: [150, 230], pay: 0.9 },
+  { name: 'ao largo', travel: 2, miles: 10, range: [220, 340], pay: 1 },
+  { name: 'longe', travel: 4, miles: 15, range: [340, 480], pay: 1.25 },
 ];
+/** "4-6": uma milha para cada lado. */
+export const sayMiles = ({ miles }) => `${miles - 1}-${miles + 1}`;
+const LANCE = 4;                             // horas de uma noite que leva um lanço, com a espera pela luz e a alagem
 const OPEN = 1;                              // a do costume, quando não há outra guardada
 export const EMBARK = { day: [6, 7], night: [14, 15, 16] }; // horas que o mestre pode dar
 const HOME = { day: 17, night: 31 };         // hora de voltar; 31 são as 7 da manhã seguinte
@@ -69,6 +72,10 @@ export function createClock(night, saved) {
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
     get home() { return HOME[kind()]; },
+    /** Horas a que se costuma voltar, de dia e de noite. */
+    get homes() { return HOME; },
+    /** Lanços que cabem numa noite com o peixe a esta distância, embarcando à última hora: é uma conta para o mestre, não um limite. */
+    get lances() { return Math.max(1, Math.floor((HOME.night - EMBARK.night.at(-1) - 2 * AREAS[area].travel) / LANCE)); },
     /** Já passa da hora a que se costuma voltar. */
     get late() { return hour >= HOME[kind()]; },
     /** Horas no mar para lá dessa. */

@@ -27,13 +27,23 @@ const SHORE_X = 46;
 
 const DEEPEST = 55;         // m
 
-/** Fundura do mar em metros: cresce para o largo, cada vez mais depressa, com pedras e covas. */
-export function seabedAt(x, z) {
+/** Fundura do mar em metros: cresce para o largo, cada vez mais depressa, com pedras e covas. base: a praia. */
+export function seabedAt(x, z, base = here) {
   const out = Math.max(0, SHORE_X - x);
-  const slope = 2 + (out * 0.065 + out * out * 0.00004) * here.slope;
-  z += here.shift;
+  const slope = 2 + (out * 0.065 + out * out * 0.00004) * base.slope;
+  z += base.shift;
   const bumps = 1.3 * Math.sin(x * 0.045 + z * 0.02) + 0.8 * Math.sin(z * 0.09 - x * 0.03) + 0.35 * Math.sin(x * 0.41 + z * 0.33);
   return Math.max(1.5, Math.min(DEEPEST, slope + bumps * Math.min(1, slope / 12)));
+}
+
+/** Entre que funduras anda quase todo o fundo a esta distância [de, até] deste ponto, para o largo: [menos, mais], em m. */
+export function depthsOf({ x, z }, [from, to], base) {
+  const depths = [];
+  for (let away = from; away <= to; away += (to - from) / 6) {
+    for (let angle = -SPREAD; angle <= SPREAD; angle += SPREAD / 8) depths.push(seabedAt(x - Math.cos(angle) * away, z + Math.sin(angle) * away, base));
+  }
+  depths.sort((a, b) => a - b);
+  return [0.2, 0.8].map((k) => Math.round(depths[Math.floor(k * (depths.length - 1))]));
 }
 
 const between = ([from, to]) => from + (to - from) * Math.random();

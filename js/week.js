@@ -1,11 +1,9 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
-import { PROVINCES, here } from './bases.js';
 import { createMoving } from './moving.js';
-import { windOf } from './current.js';
-import { DAYS, RENT } from './calendar.js';
+import { RENT } from './calendar.js';
 import { CUBA_MEN } from './deal.js';
-import { sayGoal } from './goal.js';
 import { formatNumber } from './hud.js';
+import { createMorning } from './morning.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,13 +17,13 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * anchorage: onde o dourado passa a noite.
  * deal: o que se combina com os homens das cubas e do guincho, depois da contratação.
- * player: o dinheiro do mestre.
+ * status: o que o cartão da manhã mostra, além do que está aqui (ver morning.js).
  * machines: o motor da arte, o guincho e os cascos, com o que está gasto.
  * shipyard: os barcos em obra, que chegam de manhã.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ player, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ status, machines, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, deal, anchorage, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -33,21 +31,7 @@ export function createWeek({ player, machines, shipyard, calendar, bases, moon, 
   const moving = createMoving(bases, () => calendar.week, () => show());
   let back = []; // quem acabou o castigo esta manhã
 
-  $('day-week').replaceChildren(...DAYS.map((name) => {
-    const cell = document.createElement('span');
-    cell.textContent = name[0];
-    cell.setAttribute('aria-hidden', 'true');
-    return cell;
-  }));
-
-  /** Escolha que hoje não há: fica cinzenta e diz porquê. */
-  function allow(id, can, why) {
-    const button = $(id);
-    const small = button.querySelector('small');
-    button.dataset.says ??= small.textContent;
-    button.disabled = !can;
-    small.textContent = can ? button.dataset.says : why;
-  }
+  const sheet = createMorning({ ...status, calendar, bases, moon, ledger, clock });
 
   let headlines = []; // as notícias desta manhã, que se fazem uma vez só
 
@@ -56,7 +40,6 @@ export function createWeek({ player, machines, shipyard, calendar, bases, moon, 
     for (const { who } of back) lines.push(`Acabou o castigo do homem ${who}.`);
     for (const { who, left } of roster.grounded) lines.push(`De castigo em terra: homem ${who}${left ? `, até ${left === 1 ? 'amanhã' : `daqui a ${left} dias`}` : ', último dia'}.`);
     if (ledger.advanced > 0) lines.push(`Não houve venda: o dono adiantou ${formatNumber(ledger.advanced)} Kz de despesas.`);
-    if (ledger.debt > 0) lines.push(`Dívida ao dono: ${formatNumber(ledger.debt)} Kz. Abate-se nas vendas.`);
     if (calendar.rentDue()) {
       ledger.ownerPays(RENT);
       lines.push(`O dono pagou a renda da lobá: ${formatNumber(RENT)} Kz.`);
@@ -71,12 +54,9 @@ export function createWeek({ player, machines, shipyard, calendar, bases, moon, 
     if (calendar.late) lines.unshift('A faina acabou já hoje: os homens descansam até à tarde.');
     if (calendar.friday) lines.unshift('Última noite da semana: acaba no sábado de manhã e segue-se a folga.');
     if (calendar.saturday) lines.unshift('Último dia da semana. Esta noite já é folga, e domingo também.');
-    const wind = windOf(clock.sea);
-    lines.unshift(`O peixe está a morrer ${clock.area.name}. ${wind.speed < 1 ? 'Brisa de' : 'Vento fraco de'} ${wind.from}.`, moon.today.words);
     if (anchorage.news) lines.unshift(anchorage.news);
     if (boats.arrived) lines.unshift(boats.arrived);
     if (waited) lines.unshift(`${waited === 1 ? 'Passou 1 dia' : `Passaram ${waited} dias`}: o dono pagou e a rede está consertada.`);
-    lines.push(sayGoal(player.money));
     return lines;
   }
 
@@ -89,19 +69,7 @@ export function createWeek({ player, machines, shipyard, calendar, bases, moon, 
   }
 
   function show() {
-    const { to } = bases;
-    $('day-title').textContent = calendar.name.toUpperCase();
-    $('day-number').textContent = `Semana ${calendar.week} · ${here.name}, ${PROVINCES[here.province]}`;
-    [...$('day-week').children].forEach((cell, i) => {
-      cell.className = i === calendar.day ? 'today' : i < calendar.day ? 'past' : i === DAYS.length - 1 ? 'off' : '';
-    });
-    $('day-news').replaceChildren(...[...(to ? [`Viagem para ${to.name}, ${PROVINCES[to.province]}: o dia todo e mais ${bases.litresTo(to)} L. Pesca-se pelo caminho.`] : []), ...headlines].map((text) => {
-      const item = document.createElement('li');
-      item.textContent = text;
-      return item;
-    }));
-    allow('day-start', calendar.canDay, 'chegaste hoje');
-    allow('day-night', calendar.canNight, 'esta noite é folga');
+    sheet.draw(headlines);
     card.showModal();
   }
 
@@ -125,6 +93,7 @@ export function createWeek({ player, machines, shipyard, calendar, bases, moon, 
       when();
     });
   }
+  $('shop').addEventListener('close', () => { if (card.open) sheet.draw(headlines); }); // o que se comprou ou consertou
   $('day-move').addEventListener('click', () => {
     card.close();
     moving.open();

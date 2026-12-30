@@ -117,15 +117,28 @@
   </dialog>
 
   <dialog id="day" class="cream" aria-labelledby="day-title">
-    <h2 id="day-title" tabindex="-1" autofocus>SEGUNDA-FEIRA</h2>
-    <p id="day-number">Semana 1</p>
-    <div id="day-week"></div>
-    <ul id="day-news"></ul>
-    <div class="day-end">
-      <button id="day-start" class="go" type="button">☀️ DIA <small>só à sonda</small></button>
-      <button id="day-night" class="go" type="button">🌙 NOITE <small>luz das cubas ou sonda</small></button>
-      <button id="day-shop" class="go" type="button">🛒 LOJA <small>paga o dono</small></button>
-      <button id="day-move" class="go" type="button">🧭 MUDAR <small>de praia, um dia</small></button>
+    <div class="day-head">
+      <div>
+        <h2 id="day-title" tabindex="-1" autofocus></h2>
+        <p id="day-place"></p>
+      </div>
+      <div id="day-week"></div>
+    </div>
+    <div class="day-body">
+      <div id="day-facts">
+        <ul id="day-state" aria-label="Estado da arte"></ul>
+        <ul id="day-sea" aria-label="Condições do dia"></ul>
+        <p id="day-word"></p>
+        <div id="day-goal"><span id="day-rank"></span><b id="day-sum"></b><span class="bar"><i id="day-bar"></i></span></div>
+        <ul id="day-news" aria-label="Notícias"></ul>
+        <button id="day-more" type="button"></button>
+      </div>
+      <div class="day-end">
+        <button id="day-start" class="go" type="button">☀️ DIA <small></small></button>
+        <button id="day-night" class="go" type="button">🌙 NOITE <small></small></button>
+        <button id="day-shop" type="button">🛒 LOJA <small></small></button>
+        <button id="day-move" type="button">🧭 MUDAR <small></small></button>
+      </div>
     </div>
   </dialog>
 

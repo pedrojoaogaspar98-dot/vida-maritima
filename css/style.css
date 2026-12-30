@@ -906,14 +906,56 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 #accounts-rest { background: linear-gradient(#2b4a86, #14264d); line-height: 1.1; }
 #accounts-rest small { display: block; font-size: 11px; font-weight: 600; }
 #accounts-day { background: linear-gradient(#1c6fd6, #0f4da3); }
-#day { width: min(560px, calc(100vw - 16px)); }
-#day .go small { display: block; font-size: 12px; font-weight: 600; }
+/* Cartão da manhã: à esquerda o que há hoje, à direita a decisão. */
+#day { width: min(760px, calc(100vw - 12px)); height: min(calc(100dvh - 12px), 344px); padding: 8px 10px; overflow: hidden; }
+#day[open] { display: flex; flex-direction: column; gap: 6px; }
+#day::backdrop { background: rgba(4, 20, 36, .72); backdrop-filter: blur(9px); }
+body:has(#day[open]) > :not(#game, dialog) { visibility: hidden !important; pointer-events: none !important; }
+#day ul { margin: 0; padding: 0; list-style: none; }
+.day-head { display: grid; flex: none; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+#day-title { margin: 0; padding: 2px 12px; font-size: 17px; letter-spacing: 0; white-space: nowrap; }
+#day-place { margin: 2px 0 0; font-size: 13px; font-weight: 700; text-align: center; }
+#day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+#day-week span { display: grid; height: 40px; place-content: center; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; line-height: 1; text-align: center; }
+#day-week small { font-size: 11px; font-weight: 600; }
+#day-week .past { background: #dff5d6; border-color: #2f8f1f; }
+#day-week .today { border-color: #fff; background: #1767cf; color: #fff; }
+#day-week .off { background: #e6e1d5; color: #6b6458; }
+.day-body { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+#day-facts { display: flex; min-height: 0; flex-direction: column; gap: 5px; overflow-y: auto; overscroll-behavior: contain; }
+#day-facts > * { flex: none; }
+#day-state { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#day-state li { padding: 3px 8px; border: 2px solid #a9c8ee; border-radius: 9px; background: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#day-state .bad { border-color: #c62828; background: #fdeaea; color: #b71c1c; }
+#day-sea { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+#day-sea li { padding: 2px 0 2px 24px; text-indent: -24px; }
+#day-sea li > span { display: inline-block; width: 20px; text-indent: 0; }
+#day-word { margin: 0; padding: 4px 8px; border-left: 4px solid #1767cf; border-radius: 6px; background: #e6effb; font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+#day-goal { font-size: 13.5px; line-height: 1.2; }
+#day-goal .bar { display: block; height: 10px; margin-top: 3px; border: 1px solid #a9c8ee; border-radius: 5px; background: #fff; overflow: hidden; }
+#day-goal .bar i { display: block; height: 100%; background: #2f8f1f; }
+#day-more { overflow: hidden; margin-top: auto; min-height: 40px; padding: 4px 8px; border: 2px solid #cdbf9c; border-radius: 10px; background: #fffaf0; color: #22303a; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: left; }
+#day-more b { margin-left: 6px; color: #1767cf; }
+#day-news { display: none; }
+#day-facts.reading > :not(#day-news, #day-more) { display: none; }
+#day-facts.reading { overflow: hidden; }
+#day-facts.reading #day-news { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 4px 22px; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.35; list-style: disc; }
+.day-end { display: grid; min-height: 0; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(58px, 1fr) minmax(58px, 1fr) 48px; gap: 7px; }
+.day-end small { display: block; font-size: 13px; font-weight: 700; line-height: 1.15; }
+#day .day-end .go { grid-column: 1 / -1; height: auto; font-size: 23px; line-height: 1.1; }
 #day-night { background: linear-gradient(#2b4a86, #14264d); }
-.day-end { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.day-end .go { font-size: 18px; white-space: nowrap; }
 #day .day-end .go:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
-#day-shop { background: linear-gradient(#b8620c, #8a4504); }
-#day-move { background: linear-gradient(#1f7f86, #0f5359); }
+#day-shop, #day-move { border: 2px solid #cdbf9c; border-radius: 12px; background: #fffaf0; color: #22303a; font-size: 14px; font-weight: 800; line-height: 1.1; }
+#day-shop small, #day-move small { font-size: 12px; font-weight: 600; }
+@media (max-height: 345px) {
+  #day { gap: 4px; padding: 5px 8px; }
+  #day-week span { height: 36px; }
+  #day-facts { gap: 3px; }
+  #day-state li { padding: 1px 8px; font-size: 13px; }
+  #day-sea li { padding-top: 0; }
+  #day-word { padding: 2px 8px; }
+  #day-sea, #day-word, #day-goal { font-size: 12.5px; }
+}
 
 /* Mudar de base: uma coluna por província. */
 #moving { width: min(700px, calc(100vw - 16px)); }
@@ -969,13 +1011,6 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 #shop-counters small { display: block; font-size: 11px; font-weight: 600; }
 #shop-note { margin: 0 0 4px; font-size: 12px; line-height: 1.2; font-weight: 700; text-align: center; }
 #btn-sew:disabled { background: #5b6673; }
-#day-number { margin: 0; font-weight: 700; text-align: center; }
-#day-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0; }
-#day-week span { padding: 8px 0; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; font-weight: 800; text-align: center; }
-#day-week .past { background: #dff5d6; border-color: #2f8f1f; }
-#day-week .today { border-color: #fff; background: #1767cf; color: #fff; }
-#day-week .off { background: #e6e1d5; color: #6b6458; }
-#day-news { margin: 0 0 10px; padding: 8px 12px 8px 26px; border: 2px solid #a9c8ee; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.4; }
 #btn-end-day {
   position: absolute;
   top: calc(198px + var(--safe-t));
@@ -1125,5 +1160,3 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
   body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }
   #btn-mend { top: calc(142px + var(--safe-t)); }
 }
-/* Muitas notícias: corre só a lista, e os botões ficam sempre à vista. */
-#day-news { max-height: max(72px, calc(100dvh - 240px)); overflow-y: auto; }
