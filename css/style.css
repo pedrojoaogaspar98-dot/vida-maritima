@@ -457,7 +457,8 @@ button {
 }
 #btn-cubas, #btn-free { background: #b36b00; }
 /* No pesqueiro: voltar à boia, ao lado de LARGAR CUBA. */
-#btn-home,   position: absolute;
+#btn-home {
+  position: absolute;
   bottom: calc(142px + var(--safe-b));
   right: calc(168px + var(--safe-r));
   height: 42px;
@@ -1154,7 +1155,8 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
-  #btn-cubas, #btn-free, #btn-home,   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
+  #btn-cubas, #btn-free, #btn-home { bottom: calc(136px + var(--safe-b)); height: 34px; }
+  body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
   #btn-recall, #btn-sew, #btn-tow { top: calc(157px + var(--safe-t)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
