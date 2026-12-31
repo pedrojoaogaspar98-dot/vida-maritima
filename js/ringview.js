@@ -11,6 +11,8 @@ import { createSpray } from './spray.js';
 export const CAMARA = { alto: 108, atras: 62, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
 /** A navegar e a procurar, com peixe por perto ou não, para a vista não o denunciar: alto e atras, m da câmara à arte (60 graus de inclinação); lado: rad que ela fica para estibordo da popa, para se ver o costado. */
 export const NAVEGAR = { alto: 48, atras: 30, lado: 0.62 };
+/** O mesmo de noite: mais perto, com a arte grande e alumiada (ver lantern.js). Muda aos poucos com o escuro. */
+export const NOITE = { alto: 31, atras: 22.5 };
 /** A arrear: de perto, por trás da arte e atrás da curva, para se ver a rede a sair e, em frente, o resto da volta. longe: m da câmara à arte; inclina: rad abaixo do horizonte; lado: rad que ela olha para bombordo da proa;
  * bombordo e popa: m que o meio do ecrã se chega para a rede; roda: por segundo, a vista a seguir a proa; abre: rad de alto. O 👁 mostra o cerco todo, de cima. */
 export const ARREAR = { longe: 29, inclina: 0.5, lado: 0.62, bombordo: 7.5, popa: 2.5, roda: 1.4, pressa: 2.6, abre: 0.9 };
@@ -194,8 +196,9 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
       if (phase === 'mar') {
         const from = yaw - NAVEGAR.lado;
+        const [high, back] = ['alto', 'atras'].map((k) => NAVEGAR[k] + (NOITE[k] - NAVEGAR[k]) * ocean.dusk.night);
         return {
-          eye: [bx - Math.sin(from) * NAVEGAR.atras, NAVEGAR.alto, bz - Math.cos(from) * NAVEGAR.atras],
+          eye: [bx - Math.sin(from) * back, high, bz - Math.cos(from) * back],
           aim: [bx, 0, bz],
           pace: CAMARA.pressa * 1.6,
         };

@@ -74,9 +74,9 @@
     - **Um automático é só ajuda:** qualquer toque cancela-o na hora.
     - **Sem comandos, diz-se porquê e até quando.** Só acontece da boia na mão à rede arrumada: "Motor desligado até arrumar a rede".
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
-  - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, rasto aos pontinhos desde a boia (apaga-se em cada saída) e barra "0 — 2 milhas". Sem palavras de sítio, sem texto de rumo e sem peixe. Nunca foto de satélite.
+  - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, pequena e discreta e barra "0 — 2 milhas". **Sem GPS: nunca se desenha o caminho feito nem uma rota.** Sem palavras de sítio, sem texto de rumo e sem peixe. Nunca foto de satélite.
     - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: não há botão de regressar (retirado a pedido do utilizador), nem milhas nem tempo.
-    - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e o rasto caberem sempre.
+    - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e a arte caberem sempre.
     - As cubas (pontos claros; verde na que tem muito peixe) e, de perto, a boia estão a metros da arte: ficam à volta da seta, no lado certo, sem escala.
   - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (os pontos claros marcam as cubas, depois de largadas):
@@ -138,7 +138,7 @@
   - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
   - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
   - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos dias normais e nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
-  - **Luz da noite:** quase preta na Lua Nova, clara na Cheia; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
+  - **Luz da noite:** azul-escura e sempre legível, mais escura na Lua Nova e mais clara na Cheia, **nunca preta**; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia: até 0,8 nós na maioria dos dias e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
@@ -168,7 +168,7 @@
   - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo. Também faz marcha atrás; passar por cima da própria rede leva-a à hélice, para a frente ou para trás.
   - **Vista de cima e vista da proa (feitas, da imagem do utilizador; `js/ringview.js`):** largada a boia, navega-se e procura-se visto de cima, sempre com o mesmo enquadramento, **haja peixe perto ou não: a vista nunca o denuncia**.
     - **Da proa:** só com o 👁, e só quando o jogador quer. Vê-se pelos olhos do mestre: só o bico da arte e o mar limpo, **sem mastro, cabos nem gente à frente**. O longe vê-se mais perto e com menos neblina: o horizonte, as aves e o peixe a ferver. O dedo no mar vira a cabeça. Ao arrear volta a ser de cima.
-    - **De cima, inclinada (pedido do utilizador):** cerca de 60 graus, um pouco para estibordo da popa, para se ver o costado, a proa em bico, a rede e os homens. Nunca a pique.
+    - **De cima, inclinada (pedido do utilizador):** cerca de 60 graus, um pouco para estibordo da popa, para se ver o costado, a proa em bico, a rede e os homens. Nunca a pique. **De noite chega-se mais perto** (`NOITE` em `js/ringview.js`), com a arte grande.
     - **Mar:** azul-escuro e calmo, ondulação discreta, sem brilho de espelho nem cintilação. Só da proa há salpicos (`js/spray.js`) e um brilho leve.
     - **Rasto:** espuma a abrir em leque atrás da popa, cada vez mais larga e rota, até se apagar. Nunca duas linhas direitas.
     - **A arte assenta na água:** linha fina de espuma junto ao casco e sombra suave com a forma dele. Nunca contorno branco nem retângulos.
@@ -184,11 +184,10 @@
   - **Vista do arrear (feita, pedido do utilizador; `ARREAR` em `js/ringview.js`):** de perto, por trás da arte e virada para bombordo, a seguir a proa a volta toda: a arte grande, a rede a sair e o cardume em frente. O 👁 mostra o cerco todo, de cima.
     - **Rede:** as boias grandes em fila e a malha aberta à tona, a brilhar de molhada. Nunca só um fio amarelo.
     - **Argolas:** cada uma faz uma espirrada e ouve-se (`js/ringsplash.js`). Contam-se só no painel; por palavras, só "Última argola".
-    - **De noite,** as lanternas acendem-se logo ao arrear.
   - **Vista do fecho e da alagem (feita, pedido do utilizador; `js/closeview.js`, constantes no topo):** da boia na mão até à rede em saco, a rede e a arte enchem o ecrã, cerca de dois terços da largura, sempre ao meio. A câmara vem de trás, por estibordo, inclinada, e chega-se à medida que a rede encolhe, sem saltos. Com o 👁, a arte de perto.
     - **Painéis pequenos:** a rede, as argolas, os cabos a entrar e a sonda em cima, à esquerda; PUXAR ou ALAR no canto de baixo; ao meio, só a frase e, a alar, uma faixa fina. Sem desenho do plano: a forma da rede vê-se no mar.
     - **Malha:** ao longe desenha-se um fio em cada dois, quatro ou oito, para se ler sempre. Nunca um pano salpicado.
-    - **De noite, lanternas (`js/lantern.js`):** duas na arte, enquanto se arreia, se fecha e se ala, alumiam o convés, a rede e a água ao pé.
+    - **De noite, luzes da arte (`js/lantern.js`):** duas, sempre acesas no mar: alumiam a arte e um círculo de água à volta. A trabalhar na rede alumiam também a malha.
   - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado, procurou a folga ou não estava aqui.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
@@ -551,7 +550,7 @@
 - `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
 - `js/plan.js`: rede e argolas largadas e, no fecho, os cabos a entrar
 - `js/closeview.js`: a câmara do fecho e da alagem, que enche o ecrã com a rede e a arte
-- `js/lantern.js`: as lanternas da arte, de noite, a arrear, a fechar e a alar
+- `js/lantern.js`: as luzes da arte, de noite, no mar: a arte, a rede e o círculo de água à volta
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
@@ -627,8 +626,8 @@
 - `js/port.js`: cais e, nas praias que a têm, a cidade com contentores e grua
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: hora, combustível, velocidade, avisos, ecrã inteiro
-- `js/minimap.js`: mini-mapa: carta da costa em milhas, com a arte e o rasto
-- `js/track.js`: o caminho da arte em milhas, para o mapa
+- `js/minimap.js`: mini-mapa: carta da costa em milhas, com a arte
+- `js/track.js`: onde está a arte, em milhas, para o mapa
 - `js/audio.js`: a saída de som, uma só para tudo: abre no primeiro toque e cala-se na pausa
 - `js/effects.js`: sons curtos: água, argola, gaivota, peixe, aviso e dinheiro
 - `js/sounds.js`: sons contínuos: mar, motores, guincho, gerador e carro

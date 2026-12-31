@@ -243,7 +243,7 @@ void main() {
 #endif
   vec3 color;
   float day = mix(1.0, 0.3, night);
-  color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight) + 0.22 * aloft, night), sky, fresnel);
+  color = mix(water * mix(1.0, mix(0.34, 0.46, moonlight) + 0.26 * aloft, night) + vec3(0.004, 0.018, 0.055) * night, sky, fresnel); // de noite, azul-escuro que se lê, nunca preto
 #ifndef ABOVE
   // O clarão do sol, só com multiplicações: a potência 220 baralhava placas gráficas de telemóvel. As cores vêm já feitas (ver setNight).
   float s2 = clamp(dot(R, sunDir), 0.0, 1.0);
@@ -363,7 +363,7 @@ void main() {
     vec3 shine = vec3(0.10, 0.29, 0.26) + vec3(0.30, 0.27, 0.16) * smoothstep(-0.15, 0.55, a.z + b.z);
     for (int i = 0; i < 3; i++) {
       float away = distance(vPos.xz, lamps[i].xy);
-      float pool = lamps[i].z * exp(-away * away / 190.0);
+      float pool = lamps[i].z * exp(-away * away / (i < 2 ? 190.0 : 330.0)); // o da arte é mais largo do que ela
       color += pool * (color * 1.4 + shine);
       // A do fundo vem de baixo: um clarão verde, mais largo e sem brilho por cima.
       color += lamps[i].w * exp(-away * away / 420.0) * (color * 0.6 + vec3(0.02, 0.26, 0.19));
@@ -399,7 +399,7 @@ void main() {
   // Ao longe, de lado, espelha o céu.
   float low = 1.0 - clamp((eye.y - vPos.y) / max(dist, 0.1), 0.0, 1.0);
   color = mix(color, horizonColor, 0.45 * low * low * low);
-  color *= mix(1.0, 0.24 + 0.14 * moonlight, night);
+  color = color * mix(1.0, 0.5 + 0.14 * moonlight, night) + vec3(0.004, 0.018, 0.055) * night;
   // A água a ferver por cima do cardume, e a sombra dele.
   float fish = 1.0 - smoothstep(0.6, 1.2, distance(vPos.xz, shoal.xy) / max(9.0 * shoalSize, 1.0));
   color = mix(color, vec3(0.92, 0.96, 0.97) * day, fish * shoal.z * smoothstep(0.53, 0.68, b.x * 0.5 + a.y * 0.5) * 0.8);
@@ -419,7 +419,7 @@ void main() {
   float burning = 1.0 - smoothstep(0.45, 1.25, distance(vPos.xz, fire.xy) / max(fire.z, 1.0));
   color += vec3(0.08, 0.60, 0.55) * glow * night * (burning * fire.w * (0.3 + 1.6 * smoothstep(0.5, 0.75, b.z)) + path * 0.5);
   for (int i = 0; i < 3; i++) {
-    float away = distance(vPos.xz, lamps[i].xy) / 14.0;
+    float away = distance(vPos.xz, lamps[i].xy) / (i < 2 ? 14.0 : 20.0);
     color += night * vec3(0.20, 0.38, 0.30) * lamps[i].z / (1.0 + away * away * away * away);
     color += night * vec3(0.02, 0.30, 0.22) * lamps[i].w / (1.0 + away * away * away);
   }

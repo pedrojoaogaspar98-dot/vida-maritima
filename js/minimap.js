@@ -9,12 +9,11 @@ const REACH = 0.58;      // parte do mapa que pode haver entre a arte e a costa
 const SPREAD = 0.7;      // o mesmo, de norte a sul, entre a arte e a boia
 const SHORE = 0.8;       // onde fica a beira, da esquerda para a direita
 const GRID = 2;          // milhas de cada quadrado e da barra
-const DOT = 4;           // px entre pontos do rasto
 const NEAR = 260;        // m a que ainda se mostram a boia e as cubas à volta da arte
-const [RING, SPAN] = [11, 22]; // px da arte a que ficam: o mais perto, e quanto mais longe. Vê-se a cuba a afastar-se com a corrente
+const [RING, SPAN] = [9, 22]; // px da arte a que ficam: o mais perto, e quanto mais longe. Vê-se a cuba a afastar-se com a corrente
 const CLOSE = 5;         // o mesmo para a boia de amarração, para não sair do mapa pelo lado da terra
 const MOORED = 12;       // m da boia: mais perto, a arte está em cima dela
-const COLORS = { sea: '#0b3f6b', grid: 'rgba(255, 255, 255, .13)', shallow: '#1b7f96', foam: '#e8f6f5', sand: '#e3c48d', green: '#5d7a34', bush: '#3f5c22', boat: '#e0261c', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a' };
+const COLORS = { sea: '#0b3f6b', grid: 'rgba(255, 255, 255, .13)', shallow: '#1b7f96', foam: '#e8f6f5', sand: '#e3c48d', green: '#5d7a34', bush: '#3f5c22', boat: '#d8392f', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a' };
 
 /** Recorte da costa: milhas para leste, a esta distância para norte da boia. Na boia é 0. */
 const bend = (z) => 0.38 * (Math.sin(z * 0.8 + 2.2) - Math.sin(2.2)) + 0.13 * (Math.sin(z * 2.3 + 1) - Math.sin(1));
@@ -82,31 +81,20 @@ export function createMinimap({ buoy, shore }) {
     for (let y = 3; y < size; y += 7) dot(toX(track.beach + bend((toY(0) - y) / scale)) + size * 0.14 + 3 * Math.sin(y), y, 2, COLORS.bush);
   }
 
-  /** Pontinhos sempre à mesma distância uns dos outros, seja qual for a escala. */
-  function drawTrail(toX, toY) {
-    const points = [...track.trail, track.at];
-    let left = DOT;
-    for (let i = points.length - 1; i > 0; i--) {
-      const [ax, ay, bx, by] = [toX(points[i].x), toY(points[i].z), toX(points[i - 1].x), toY(points[i - 1].z)];
-      const length = Math.hypot(bx - ax, by - ay);
-      for (; left <= length; left += DOT) dot(ax + ((bx - ax) * left) / length, ay + ((by - ay) * left) / length, 0.9, '#fff');
-      left -= length;
-    }
-  }
-
+  /** Onde a arte está: uma seta pequena. Não há rasto: o caminho lembra-o o mestre. */
   function drawBoat(x, y, heading) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(heading);
     ctx.beginPath();
-    ctx.moveTo(0, -9.5);
-    ctx.lineTo(6.5, 7);
-    ctx.lineTo(0, 3.8);
-    ctx.lineTo(-6.5, 7);
+    ctx.moveTo(0, -5.6);
+    ctx.lineTo(3.6, 4);
+    ctx.lineTo(0, 2.2);
+    ctx.lineTo(-3.6, 4);
     ctx.closePath();
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255, 255, 255, .8)';
     ctx.stroke();
     ctx.fillStyle = COLORS.boat;
     ctx.fill();
@@ -171,7 +159,6 @@ export function createMinimap({ buoy, shore }) {
       ctx.fillRect(0, 0, size, size);
       drawGrid(size, scale, toX, toY);
       drawCoast(size, scale, toX, toY);
-      drawTrail(toX, toY);
       write('N', size / 2, 7);
       write('S', size / 2, size - 6);
       write('E', size - 6, size / 2);

@@ -3,7 +3,7 @@
 const DAY = { horizon: '#d3e4ea', zenith: '#4a90c8', fog: 0.0016, sky: 0.6, skyLight: '#dcecff', ground: '#87908a', sun: 1.15, sunLight: '#ffe9bf' };
 // De noite há lua, para se ver o barco e a rede; o resto do mar fica escuro.
 const NIGHT = { horizon: '#2a3b50', zenith: '#101d33', sky: 0.62, skyLight: '#8fa9d0', ground: '#2c3d52', sun: 0.75, sunLight: '#a9bfe6' };
-const MOON = { sky: [0.85, 1.15], beam: [0.6, 1.3], air: [0.75, 1.3] }; // vezes a luz da noite, da Lua Nova à Cheia
+const MOON = { sky: [1, 1.2], beam: [0.7, 1.3], air: [0.95, 1.35] }; // vezes a luz da noite, da Lua Nova à Cheia
 const DUSK = { horizon: '#f0a070', zenith: '#6d6192', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
 const LANTERN = '#ffdf9e';
@@ -95,6 +95,7 @@ export function createEnvironment(scene) {
   };
   /** As lanternas de quem trabalha na rede: quantas vezes a mais alumiam os barcos (ver lantern.js). */
   environment.setLantern = (more) => {
+    if (more === lantern) return;
     lantern = more;
     paint(dark);
   };

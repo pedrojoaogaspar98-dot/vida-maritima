@@ -739,6 +739,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     get open() { return stage === 'call' || stage === 'set'; },
     /** A fechar a rede, com a volta já fechada. */
     /** A trabalhar com a rede: de noite, as lanternas da arte estão acesas. */
+    /** Se se vê da proa. */
+    get fore() { return ring.fore; },
     get working() { return ['set', 'call', 'purse', 'done'].includes(stage); },
     /** Lanço perdido, com a rede a voltar para bordo. */
     get failed() { return stage === 'lost'; },

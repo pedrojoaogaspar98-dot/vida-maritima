@@ -376,7 +376,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     boat.order = 0;
     if (mooring.tied) return say('Arte amarrada à boia', '⚓');
     if (faults.stopper) return say(faults.stopper, '🔧');
-    if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'A cuba volta ao lugar dela', '💡');
+    if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'Cuba voltando para o seu lugar', '💡');
     if (!light) return faults.grave ? say(faults.patched ? 'Rede remendada, com rasgo grande' : 'Rasgo grande na rede', '🕸️') : order.quiet();
     if (full()) {
       const much = shoal.boxes * lit() < SOME ? 'algum' : 'muito';

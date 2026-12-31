@@ -678,7 +678,11 @@ async function start() {
       seine?.setNight(dusk);
       yard?.setNight(dusk);
     }
-    lanterns?.update(dt, !ashore && (launch.working || (haul.active && !haul.laden)), dusk, moon.today.light);
+    lanterns?.update(dt, {
+      on: !ashore && !preparation && (stage === 'sea' || PREPARED),
+      working: launch.working || (haul.active && !haul.laden),
+      hidden: Boolean(launch.fore),
+    }, dusk, moon.today.light);
     shade.update(dt, ashore !== null, sunHeight, yard && ashore === yard && !sale.buoy ? dourado.root.position : null);
     swash.update(dt, dusk, sunHeight);
     const waiting = selling || netway.open || Boolean(week?.open);

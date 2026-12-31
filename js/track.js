@@ -1,9 +1,8 @@
-// O caminho da arte em milhas verdadeiras, para o mapa. Só lê a condução e a viagem; não muda nada nelas.
+// Onde está a arte, em milhas verdadeiras, para o mapa. Só lê a condução e a viagem; não muda nada nelas.
 // Em viagem 1 segundo é 1 minuto: cada metro andado no mar do jogo são 60 no mapa. No pesqueiro e junto à boia é um por um.
 import { MILE } from './scale.js';
 
 const HASTE = 60 / MILE; // milhas do mapa por metro andado em viagem
-const STEP = 0.06;       // milhas entre pontos guardados do rasto
 const OFFING = 0.12;     // milhas: no pesqueiro nunca se desenha mais perto da costa do que isto
 
 /** buoy: { x, z }: donde se sai. shore: x da beira da água, no mar do jogo. */
@@ -15,16 +14,11 @@ export function createTrack(buoy, shore) {
     beach,
     /** Milhas a leste (x) e a norte (z) da boia. */
     at: { x: 0, z: 0 },
-    /** Por onde se passou nesta saída, do princípio para o fim. */
-    trail: [],
     /** voyage.leg: '' junto à boia, out, sea ou home; voyage.offing: milhas à costa. pushed: milhas que a corrente levou a arte, no pesqueiro. */
     update({ x, z }, voyage, pushed = null) {
       const next = voyage?.leg ?? '';
       const { at } = track;
-      if (next !== leg) {
-        if (next === 'out' && leg === '') track.trail = [{ x: 0, z: 0 }]; // saída nova, rasto novo
-        leg = next;
-      }
+      leg = next;
       if (leg === '') [at.x, at.z] = [(x - buoy.x) / MILE, (z - buoy.z) / MILE];
       else if (last) {
         const pace = leg === 'sea' ? 1 / MILE : HASTE;
@@ -36,8 +30,6 @@ export function createTrack(buoy, shore) {
         at.z += pushed.z;
       }
       last = { x, z };
-      const end = track.trail.at(-1);
-      if (leg && (!end || Math.hypot(at.x - end.x, at.z - end.z) > STEP)) track.trail.push({ ...at });
     },
   };
   return track;
