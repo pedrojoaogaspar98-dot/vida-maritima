@@ -19,19 +19,19 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div class="stat"><b id="hud-day">Seg</b></div>
-    <div class="stat">⛽ <b id="hud-fuel">0</b> L<span class="bar"><i id="hud-fuel-bar"></i></span></div>
+    <div class="stat"><b id="hud-hour">6:00</b></div>
+    <div class="stat"><b id="hud-fuel">0</b> litros</div>
   </div>
-  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
-  <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
+  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">ECRÃ</button>
+  <button id="btn-pause" type="button">PAUSA</button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
   <div id="notice" hidden></div>
 
-  <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
-  <button id="btn-end-day" type="button" hidden>🌙 TERMINAR O DIA</button>
-  <button id="btn-mend" type="button" hidden>🔧 CONSERTAR A REDE</button>
-  <button id="btn-skip" type="button" hidden>PASSAR ▸</button>
-  <button id="btn-fish" type="button" hidden>🕸️ PESCAR</button>
+  <button id="btn-refuel" type="button" hidden>ABASTECER</button>
+  <button id="btn-end-day" type="button" hidden>TERMINAR O DIA</button>
+  <button id="btn-mend" type="button" hidden>CONSERTAR A REDE</button>
+  <button id="btn-skip" type="button" hidden>PASSAR</button>
+  <button id="btn-fish" type="button" hidden>PESCAR</button>
   <div id="fishing-progress" hidden>A pescar...<span class="bar"><i id="fishing-bar"></i></span></div>
 
   <div class="pad pad-left">
@@ -61,8 +61,7 @@
   <button id="loba-mend" type="button" hidden>🔧 CONSERTAR</button>
   <button id="loba-next" type="button" hidden>AVANÇAR</button>
 
-  <h2 id="stage-name" role="status" hidden></h2>
-  <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
+  <div id="order" role="status" hidden><span id="order-text"></span></div>
   <section id="sonar" aria-label="Sonda" hidden>
     <canvas id="sonar-screen"></canvas>
     <p id="sonar-depth" aria-label="Profundidade">0 m</p>
@@ -74,13 +73,13 @@
   </section>
   <button id="btn-launch" type="button" hidden>SAFA</button>
   <button id="btn-recall" type="button" hidden>RECOLHER BOIA</button>
-  <button id="btn-home" type="button" hidden>🏠 REGRESSAR<small id="home-words"></small></button>
-  <button id="btn-anchor" type="button" hidden>⚓ ARREAR ÂNCORA</button>
+  <button id="btn-home" type="button" hidden>REGRESSAR<small id="home-words"></small></button>
+  <button id="btn-anchor" type="button" hidden>ARREAR ÂNCORA</button>
   <button id="btn-tow" type="button" hidden>PEDIR REBOQUE</button>
-  <button id="btn-sew" type="button" hidden>🪡 COSER A REDE<span class="bar"><i id="sew-bar"></i></span></button>
-  <button id="btn-cubas" type="button" hidden>💡 LARGAR CUBA</button>
+  <button id="btn-sew" type="button" hidden>COSER A REDE<span class="bar"><i id="sew-bar"></i></span></button>
+  <button id="btn-cubas" type="button" hidden>LARGAR CUBA</button>
   <button id="btn-free" type="button" hidden>SOLTAR O PEIXE</button>
-  <div id="phone" role="alert" hidden><span aria-hidden="true">📞</span><p><b>Homens da luz</b><span id="phone-text"></span></p><button id="phone-ok" type="button">JÁ VOU</button></div>
+  <div id="phone" role="alert" hidden><p><b>Homens da luz</b><span id="phone-text"></span></p><button id="phone-ok" type="button">JÁ VOU</button></div>
   <button id="btn-clear" type="button" hidden><b id="clear-name">EMPACHO</b><span class="bar"><i id="clear-bar"></i></span></button>
   <button id="btn-view" type="button" aria-label="Ver de cima ou da arte" hidden>👁</button>
   <div id="purse" hidden>
@@ -328,7 +327,7 @@
         <li><b>Viagem:</b> são 5, 10 ou 15 milhas a 6,5 nós. 1 segundo é 1 minuto. ACELERAR vai até 9 nós e gasta mais; TRAVAR abranda e dá ré. As setas viram a arte também parada.</li>
         <li><b>Sinais no mar:</b> aves baixas a mergulhar, e peixe a ferver: quanto mais brilhos, mais peixe. Aves altas enganam. O 👁 mostra o mar da proa.</li>
         <li><b>Sonda:</b> à direita é o agora. Manchinhas soltas, quase nada; mancha rala e verde, pouco peixe; com amarelo, bom; grande, de miolo laranja, lanço cheio. A altura dela é a fundura do peixe. Rende mais com o cardume no meio do cerco e a meia água.</li>
-        <li><b>Luz das cubas:</b> só de noite, a partir das 18:30. Larga-as em 💡 LARGAR CUBA, a mais de 100 m uma da outra, e afasta a arte. Quando sobe muito peixe, os homens piscam a luz ou telefonam.</li>
+        <li><b>Luz das cubas:</b> só de noite, a partir das 18:30. Larga-as em LARGAR CUBA, a mais de 100 m uma da outra, e afasta a arte. Quando sobe muito peixe, os homens piscam a luz ou telefonam.</li>
         <li><b>Não o assustes:</b> a mais de 6 nós por cima dele, foge.</li>
         <li><b>Fundo:</b> a rede desce até aos 26 m. O peixe rende todo entre os 5 e os 20 m; mais acima ou mais abaixo, foge peixe. Com fundo a menos de 26 m não foge nada, mas a rede pode prender: rende metade e fica rasgada. Na sonda, risca laranja lisa é areia; vermelha aos bicos é pedra, que prende a rede; apagada é lodo.</li>
         <li><b>Lua:</b> na Lua Nova há mais sinais e a água brilha onde há peixe, mas a corrente puxa mais. Na Lua Cheia as cubas chamam pouco.</li>
@@ -354,7 +353,7 @@
       <ul>
         <li><b>Vender:</b> a venda corre sozinha quando voltas à boia, ou com o dourado cheio. O gerente trata do preço: conta o peixe, a hora e a gente que está. Um toque acelera.</li>
         <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
-        <li><b>Voltar:</b> quando quiseres, com o que tiveres: no mar, dois toques em 🏠 REGRESSAR. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
+        <li><b>Voltar:</b> quando quiseres, com o que tiveres: no mar, dois toques em REGRESSAR. O ponto laranja do mapa é a boia de amarração. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
         <li><b>Loja:</b> não compras nada, pedes ao dono. Ele aceita melhor o que faz falta e custa pouco, e quando te respeita. Insistir no que recusou baixa o respeito. As peças gastam-se: o motor bebe mais ou anda menos, e o guincho fecha mais devagar. O casco que encalha ou bate com força anda menos até ir à carpintaria. </li>
@@ -363,7 +362,7 @@
       <h3>O jogo</h3>
       <ul>
         <li><b>Olhar à volta:</b> arrasta o dedo.</li>
-        <li><b>Pausa:</b> em ⏸. O som liga-se e desliga-se em Opções.</li>
+        <li><b>Pausa:</b> no botão PAUSA. O som liga-se e desliga-se em Opções.</li>
         <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia; um lanço ou uma viagem a meio recomeçam.</li>
         <li><b>Sem internet:</b> depois de abrires o jogo uma vez com rede, ele também abre sem ela.</li>
       </ul>

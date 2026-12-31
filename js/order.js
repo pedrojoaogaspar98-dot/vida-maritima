@@ -3,7 +3,7 @@ import { play } from './effects.js';
 import { settings } from './settings.js';
 
 export function createOrder() {
-  const [box, arrow, text] = ['order', 'order-arrow', 'order-text'].map((id) => document.getElementById(id));
+  const [box, text] = ['order', 'order-text'].map((id) => document.getElementById(id));
   return {
     show() { box.hidden = false; },
     hide() { box.hidden = true; },
@@ -12,8 +12,8 @@ export function createOrder() {
       box.classList.add('quiet');
       text.textContent = '';
     },
-    /** tone: '' (normal), 'ok' (verde) ou 'bad' (vermelho, com um toque de vibração). */
-    say(words, sign, tone = '') {
+    /** Só letras: o sinal que vem com a frase já não se mostra. tone: '' (normal), 'ok' (verde) ou 'bad' (vermelho, com um toque de vibração). */
+    say(words, _sign, tone = '') {
       box.classList.remove('quiet');
       if (text.textContent !== words) {
         text.textContent = words;
@@ -22,7 +22,6 @@ export function createOrder() {
           if (settings.vibration) navigator.vibrate?.(120);
         }
       }
-      if (arrow.textContent !== sign) arrow.textContent = sign;
       box.classList.toggle('ok', tone === 'ok');
       box.classList.toggle('bad', tone === 'bad');
     },

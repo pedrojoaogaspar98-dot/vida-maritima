@@ -8,13 +8,13 @@ import { createSpray } from './spray.js';
 /** A câmara. alto: m acima da água; atras: m para trás do meio (inclina a vista); sobe: m que o meio sobe no ecrã, por causa da sonda;
  * folga: m da arte ao meio, no máximo, para nunca ficar atrás da sonda, e largo: m até ao cardume a partir dos quais a câmara sobe, para caberem os dois;
  * arte e cerco: 0 centra no cardume, 1 na arte, a chegar ao peixe e com a rede a sair; roda: por segundo, a vista a seguir a proa; pressa: por segundo, a chegar lá; volta: a mesma, ao pegar a boia. */
-export const CAMARA = { alto: 108, atras: 40, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
-/** A navegar e a procurar, com peixe por perto ou não, para a vista não o denunciar: alto e atras, m da câmara à arte; frente: m para diante da arte a que se olha. */
-export const NAVEGAR = { alto: 62, atras: 38, frente: 0 };
+export const CAMARA = { alto: 108, atras: 62, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
+/** A navegar e a procurar, com peixe por perto ou não, para a vista não o denunciar: alto e atras, m da câmara à arte (60 graus de inclinação); lado: rad que ela fica para estibordo da popa, para se ver o costado. */
+export const NAVEGAR = { alto: 48, atras: 30, lado: 0.62 };
 /** Da proa: alto, m acima da linha de água, os olhos do mestre sentado; frente: m do meio da arte para diante; desce: m que o olhar baixa, a 20 m; segue: por segundo, a câmara a ir com a arte, e abana: quanto do balanço se sente. */
 export const PROA = { alto: 2.55, frente: 2.55, desce: 4.6, segue: 14, abana: 0.55 };
-/** Metros da arte ao cardume: a que se começa a ver a fervura, e a que se deixa de ver; nome: a que aparece o nome da etapa; circulo: a que aparece o tamanho da rede. */
-export const PERTO = { entra: 115, sai: 135, nome: 85, circulo: 64 };
+/** Metros da arte ao cardume: a que se começa a ver a fervura, e a que se deixa de ver; circulo: a que aparece o tamanho da rede. */
+export const PERTO = { entra: 115, sai: 135, circulo: 64 };
 /** Vezes que a arte cresce: a navegar e com a rede a sair. */
 export const ARTE = { navegar: 2.2, cercar: 1.6 };
 /** Metros a que anda o cimo do cardume: até ao primeiro a fervura vê-se toda; do segundo para baixo, só o resto. */
@@ -23,12 +23,12 @@ export const FUNDURA = { nitida: 7, some: 17, resto: 0.2 };
 export const SOMBRA = 0.3;
 /** O susto. dura: s até desaparecer; foge: m/s para longe da arte. */
 export const SUSTO = { dura: 2.6, foge: 9 };
-/** A espuma atrás da arte. dura: s; largo: m, ao nascer e a mais no fim; forca: quanto se vê; cheia: m/s a que fica toda branca. */
-export const ESPUMA = { dura: 11, largo: [2.2, 4.4], forca: 1, cheia: 2.5 };
+/** O rasto, a abrir em leque atrás da arte. dura: s até se apagar; largo: m do meio à beira, ao nascer e a mais no fim; forca: quanto se vê; cheia: m/s a que fica todo branco. */
+export const ESPUMA = { dura: 10, largo: [1.6, 12], forca: 1, cheia: 2.5 };
 /** Quanto se vê o círculo: sempre branco e fraco. */
 export const GUIA = 0.4;
 /** Os fios de água. forca: quanto se veem; vezes: quantas vezes mais depressa do que a corrente andam, para se notarem lá de cima. */
-export const FIOS = { forca: 0.22, vezes: 4 };
+export const FIOS = { forca: 0.1, vezes: 4 };
 /** Vezes que a boia da safa e as boias da rede crescem, para se verem lá de cima. */
 export const BOIAS = { safa: 2.4, rede: 2.2 };
 // ===============================
@@ -49,7 +49,6 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
   const shimmer = createShimmer(scene, ocean);
   const spray = createSpray(scene, boat, ocean);
   const master = scene.getMeshByName('master');
-  const title = document.getElementById('stage-name');
   let phase = '';      // '', mar (ainda sem nada na água), safa ou cerco
   let fore = false;    // da proa
   let settled = 0;     // s desde que se mudou de vista
@@ -68,11 +67,6 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
   let origin = { x: 0, z: 0 };
   let threads = 0;     // quanto se veem os fios de água
   let run = 0;         // m que os fios já andaram
-
-  function name(words) {
-    if (title.hidden !== !words) title.hidden = !words;
-    if (words && title.textContent !== words) title.textContent = words;
-  }
 
   /** O caminho da popa fica em espuma; quanto mais depressa, mais comprido. */
   function foam(dt) {
@@ -138,7 +132,6 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
       phase = next;
       share = clamp(share + (phase && !fore ? dt : -dt) / FADE, 0, 1);
       const seen = phase !== '' && !flight && (stage === 'livre' ? near : search.within(PERTO.sai));
-      name(phase === 'cerco' ? 'A CERCAR' : (seen && search.within(PERTO.nome)) || flight ? 'A CHEGAR AO PEIXE' : '');
       shoal.roam = seen || phase === 'cerco' || phase === 'safa';
       if (!flight) shown = clamp(shown + (seen ? dt : -dt) / FADE, 0, 1);
       if (phase) {
@@ -163,7 +156,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
         ...last, ...(flight && { x: flight.x, z: flight.z }), radius: wide, dots, scatter, time,
         strength: (phase ? 1 : share) * shown * sightOf(shoal) * Math.max(0.55, clear) * (flight ? 1 - (flight.age / SUSTO.dura) ** 2 : shoal.surface),
       };
-      spray.update(phase !== '', ocean.dusk.night);
+      spray.update(phase !== '' && fore, ocean.dusk.night); // de cima, a espuma é a do rasto e a do casco
       const inside = fore && settled > 1.2; // vê-se pelos olhos do mestre: nem ele nem o homem da proa tapam o mar
       if (master) master.isVisible = !inside;
       boat.deckhands.look(inside);
@@ -196,9 +189,10 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
       }
       const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
       if (phase === 'mar') {
+        const from = yaw - NAVEGAR.lado;
         return {
-          eye: [bx - sin * NAVEGAR.atras, NAVEGAR.alto, bz - cos * NAVEGAR.atras],
-          aim: [bx + sin * NAVEGAR.frente, 0, bz + cos * NAVEGAR.frente],
+          eye: [bx - Math.sin(from) * NAVEGAR.atras, NAVEGAR.alto, bz - Math.cos(from) * NAVEGAR.atras],
+          aim: [bx, 0, bz],
           pace: CAMARA.pressa * 1.6,
         };
       }

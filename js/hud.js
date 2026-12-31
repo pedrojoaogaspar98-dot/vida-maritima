@@ -1,4 +1,4 @@
-// Informação no ecrã: dia e hora, combustível, velocidade, avisos e ecrã inteiro.
+// Informação no ecrã, só em letras: hora, combustível, velocidade, avisos e ecrã inteiro.
 import { canFullscreen, goLandscape, isFullscreen, leaveFullscreen } from './landscape.js';
 
 const MESSAGE_TIME = 4000; // ms que uma mensagem fica no ecrã
@@ -29,8 +29,7 @@ function setupFullscreen(button) {
 export function createHud() {
   const speed = $('hud-speed');
   const fuel = $('hud-fuel');
-  const fuelBar = $('hud-fuel-bar');
-  const day = $('hud-day');
+  const hour = $('hud-hour');
   const notice = $('notice');
   setupFullscreen($('btn-fullscreen'));
   let message = null;
@@ -51,14 +50,13 @@ export function createHud() {
       message = { text, ok, until: performance.now() + MESSAGE_TIME };
     },
 
-    /** day: ícone e dia, com a hora quando a há. */
+    /** hour: "7:04". */
     update(state) {
       const ratio = state.fuel / state.fuelCapacity;
       setText(speed, state.knots.toFixed(1).replace('.', ','));
       setText(fuel, String(Math.ceil(state.fuel)));
-      setText(day, state.day);
-      fuelBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
-      fuelBar.classList.toggle('low', ratio < LOW_FUEL);
+      setText(hour, state.hour);
+      fuel.parentElement.classList.toggle('low', ratio < LOW_FUEL);
 
       const shown = currentNotice(state);
       notice.hidden = !shown;

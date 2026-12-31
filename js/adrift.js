@@ -109,7 +109,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
       anchorButton.hidden = !(lost || down);
       towButton.hidden = !lost;
       towButton.disabled = called;
-      const [words, tow] = [down ? 'LEVANTAR ÂNCORA' : '⚓ ARREAR ÂNCORA', called ? 'REBOQUE A CAMINHO' : 'PEDIR REBOQUE'];
+      const [words, tow] = [down ? 'LEVANTAR ÂNCORA' : 'ARREAR ÂNCORA', called ? 'REBOQUE A CAMINHO' : 'PEDIR REBOQUE'];
       if (anchorButton.textContent !== words) anchorButton.textContent = words;
       if (towButton.textContent !== tow) towButton.textContent = tow;
 

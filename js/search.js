@@ -244,7 +244,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   function showButton() {
     const taking = Boolean(canTake());
-    const words = taking ? '🪢 LEVAR CUBA' : '💡 LARGAR CUBA';
+    const words = taking ? 'LEVAR CUBA' : 'LARGAR CUBA';
     if (dropButton.textContent !== words) dropButton.textContent = words;
     dropButton.hidden = !taking && !canDrop();
   }

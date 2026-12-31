@@ -19,7 +19,7 @@ export function createSewing({ boat, faults, parts, canSew, pace, onDone }) {
       if (!able || lacks) busy = false;
       if (button.disabled !== Boolean(lacks)) button.disabled = Boolean(lacks);
       if (!faults.net || faults.patched) work = 0;
-      const words = lacks ? `🪡 ${lacks}` : busy ? 'A COSER...' : '🪡 COSER A REDE';
+      const words = lacks ? lacks : busy ? 'A COSER...' : 'COSER A REDE';
       if (button.firstChild.data !== words) button.firstChild.data = words;
       if (busy) work += (dt * pace()) / SECONDS[faults.net];
       bar.style.transform = `scaleX(${Math.min(1, work).toFixed(3)})`;

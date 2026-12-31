@@ -1,6 +1,6 @@
 // A viagem entre a boia e o pesqueiro: as milhas são as verdadeiras e 1 segundo é 1 minuto (ver scale.js). O contramestre leva a arte a 6,5 nós.
 import { here } from './bases.js';
-import { KNOTS, MILE, PUSHED, eventsOf, milesIn, offingAfter, sayMinutes, tripMinutes } from './scale.js';
+import { KNOTS, MILE, PUSHED, eventsOf, milesIn, offingAfter, tripMinutes } from './scale.js';
 import { createPassing } from './passing.js';
 
 const CLEAR = 22;         // m da boia: a viagem começa
@@ -73,10 +73,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
       if (!voyage.under || boat.fuel <= 0) return given;
       pushed = given.throttle;
       let [want, steer] = [PACE, given.steer];
-      if (mode === 'home' && steer && !mine) {
-        mine = true;
-        hud.showMessage('O rumo é teu', true);
-      }
+      if (mode === 'home' && steer) mine = true;
       if (mode === 'home' && !mine) {
         const [dx, dz] = [mooring.mapMarker.x - boat.position.x, mooring.mapMarker.z - boat.position.z];
         want = Math.max(0, Math.min(FULL, (Math.hypot(dx, dz) - STOP) / Math.max(1.5, total() - minutes)));
@@ -107,7 +104,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
         while (events.length && events[0].minute <= minutes) happen(events.shift());
         if (mode === 'out' && minutes >= total()) {
           end('sea');
-          hud.showMessage('Chegaste ao peixe', true);
         } else if (mode === 'home' && minutes >= total() && (mine || away < STOP + 1.5 || minutes > total() + LATE)) {
           end('');
           arrived = true;
@@ -122,8 +118,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
     show(dt, busy) {
       sure = Math.max(0, sure - dt);
       homeButton.hidden = mode !== 'sea' || busy || !free() || boat.fuel <= 0;
-      const trip = sayMinutes(total());
-      const words = sure > 0 ? 'Voltar mesmo?' : `${clock.area.miles} milhas, ${trip}`;
+      const words = sure > 0 ? 'Voltar mesmo?' : ''; // o caminho até à boia lê-se no mapa
       if (homeWords.textContent !== words) homeWords.textContent = words;
     },
   };
@@ -136,7 +131,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
     events = eventsOf((clock.sea + (next === 'home' ? 0.5 : 0)) % 1, total());
     if (next !== 'out') return;
     offing = 0;
-    hud.showMessage('A caminho do peixe', true);
   }
 
   function end(next) {

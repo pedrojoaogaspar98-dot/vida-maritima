@@ -1,5 +1,6 @@
 // Mini-mapa: carta da costa em milhas verdadeiras. Norte sempre para cima; a costa fica a leste, à direita.
 // Mostra 8 milhas de largura e abre aos poucos com a distância, para a costa e a arte caberem sempre.
+import { MILE } from './scale.js';
 import { createTrack } from './track.js';
 
 const REFRESH = 0.1;     // s entre desenhos
@@ -11,6 +12,8 @@ const GRID = 2;          // milhas de cada quadrado e da barra
 const DOT = 4;           // px entre pontos do rasto
 const NEAR = 260;        // m a que ainda se mostram a boia e as cubas à volta da arte
 const [RING, SPAN] = [11, 22]; // px da arte a que ficam: o mais perto, e quanto mais longe. Vê-se a cuba a afastar-se com a corrente
+const CLOSE = 5;         // o mesmo para a boia de amarração, para não sair do mapa pelo lado da terra
+const MOORED = 12;       // m da boia: mais perto, a arte está em cima dela
 const COLORS = { sea: '#0b3f6b', grid: 'rgba(255, 255, 255, .13)', shallow: '#1b7f96', foam: '#e8f6f5', sand: '#e3c48d', green: '#5d7a34', bush: '#3f5c22', boat: '#e0261c', buoy: '#ef6a1f', light: '#fff1b0', calling: '#5fd38a' };
 
 /** Recorte da costa: milhas para leste, a esta distância para norte da boia. Na boia é 0. */
@@ -111,9 +114,9 @@ export function createMinimap({ buoy, shore }) {
   }
 
   /** O que está a poucos metros cabe todo debaixo da seta: fica à volta dela, no lado certo. */
-  function around(x, y, dx, dz) {
+  function around(x, y, dx, dz, span = SPAN) {
     const metres = Math.hypot(dx, dz);
-    const radius = RING + SPAN * Math.min(1, metres / NEAR);
+    const radius = RING + span * Math.min(1, metres / NEAR);
     return [x + (dx / metres) * radius, y - (dz / metres) * radius];
   }
 
@@ -175,21 +178,23 @@ export function createMinimap({ buoy, shore }) {
       write('O', 7, size / 2);
       drawScale(size, scale);
 
-      // Junto à boia está a metros da areia: a seta desenha-se na água, e não em cima da terra.
-      const [x, y] = [Math.min(toX(at.x), toX(beach + bend(at.z)) - 9), toY(at.z)];
+      // Junto à boia está a metros da areia: a seta desenha-se na água, e não em cima da terra, com lugar para a boia entre as duas.
+      const away = voyage?.leg ? { x: -at.x * MILE, z: -at.z * MILE } : { x: buoy.x - boat.position.x, z: buoy.z - boat.position.z };
+      const metres = Math.hypot(away.x, away.z);
+      const room = metres > MOORED ? 12 * Math.max(0, 1 - metres / (GRID * MILE)) : 0;
+      const [x, y] = [Math.min(toX(at.x), toX(beach + bend(at.z)) - 9 - room), toY(at.z)];
       drawBoat(x, y, boat.heading);
-      const [dx, dz] = [buoy.x - boat.position.x, buoy.z - boat.position.z];
-      if (!voyage?.leg && Math.hypot(dx, dz) > 12) {
-        const [bx, by] = around(x, y, dx, dz);
-        dot(bx, by, 4, '#fff');
-        dot(bx, by, 2.8, COLORS.buoy);
+      // A boia de amarração: longe, no lugar dela; perto, à volta da seta.
+      if (metres > MOORED) {
+        const spot = [Math.min(toX(0), toX(beach + bend(0)) - 3), toY(0)];
+        const [bx, by] = Math.hypot(spot[0] - x, spot[1] - y) > RING + CLOSE ? spot : around(x, y, away.x, away.z, CLOSE);
+        dot(bx, by, 4.6, '#fff');
+        dot(bx, by, 3.3, COLORS.buoy);
       }
       for (const light of lights) {
         const [lx, ly] = around(x, y, light.x - boat.position.x, light.z - boat.position.z);
-        dot(lx, ly, 5.5, light === calling ? COLORS.calling : COLORS.light);
-        ctx.font = '8px sans-serif';
-        ctx.fillStyle = '#000';
-        ctx.fillText('💡', lx, ly + 0.5);
+        dot(lx, ly, 4.5, 'rgba(6, 30, 52, .75)');
+        dot(lx, ly, 3.4, light === calling ? COLORS.calling : COLORS.light);
       }
     },
   };

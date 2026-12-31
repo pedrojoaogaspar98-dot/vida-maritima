@@ -387,7 +387,6 @@ async function start() {
     ledger.burn(litres);
     dourado.journey = true;
     fade();
-    hud.showMessage(`A caminho de ${here.name}: um dia de viagem`, true);
   };
   /** Amarrada na boia da praia nova: a viagem leva um dia de trabalho, contado desde o embarque. */
   const arrive = () => {
@@ -737,7 +736,7 @@ async function start() {
       account: player.money,
     });
     ocean.follow(boat, chase.camera.position, ashore ? (ashore === yard ? dourado.root.position : ashore === netway || ashore === embark ? ashore.focus : loba.spot) : undefined);
-    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, day: SAILING ? `📅 ${calendar.name.slice(0, 3)}` : `${clock.dark ? '🌙' : '☀️'} ${today().slice(0, 3)} ${sayHour(clock.hour)}` });
+    hud.update({ knots: boat.knots, fuel: boat.fuel, fuelCapacity: boat.fuelCapacity, hour: sayHour(clock.hour) });
     zones?.update(dt, boat, ocean);
     minimap.update(dt, boat, tow?.posts, search?.full ? search.light : null, voyage, pushed);
     if (!preparation && !week?.open && !voyage?.coast) refuel.update();
