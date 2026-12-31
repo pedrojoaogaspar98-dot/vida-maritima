@@ -32,7 +32,7 @@ async function gather(urls) {
 async function answer(event) {
   const { request } = event;
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-cache' }); // pergunta sempre ao site se há versão nova
     if (response.status === 200) event.waitUntil(put(request.url, response.clone()));
     return response;
   } catch (error) {

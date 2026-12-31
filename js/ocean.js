@@ -3,6 +3,7 @@ import { here } from './bases.js';
 import { MARKS } from './ringview.js';
 import { EDGE } from './shimmer.js';
 import { LINE, PLUME } from './waters.js';
+import { createSeaCheck } from './seacheck.js';
 
 const FAR = 8000; // m: fora de vista
 const SHORE = { x: 46.5, north: -88 }; // m: onde a água acaba na areia (wanderAt, em beach.js) e onde a praia dá lugar ao cais
@@ -48,7 +49,8 @@ void main() {
 
 const glsl = (n) => n.toFixed(3); // número com ponto, como a GPU pede
 
-const FRAGMENT = `
+// O que a página diz ao mar, igual para todas as receitas.
+const DECLARATIONS = `
 precision highp float;
 varying vec3 vPos;
 varying float vFade;
@@ -73,6 +75,8 @@ uniform vec4 mouth;        // foz: x e z do meio, m para fora e ao comprido
 uniform float line;        // x da linha de corrente
 uniform float coast;       // m a que a praia ficou para trás
 uniform float night;       // 0 de dia, 1 de noite
+uniform vec3 sunlight;     // cor do clarão do sol, ou da lua
+uniform vec3 sparkle;      // cor das cintilações
 uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
 uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
 uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
@@ -85,37 +89,10 @@ uniform vec4 trail[${MARKS + 1}]; // espuma da arte, da mais velha até à popa:
 uniform vec4 flow;         // fios de água: para onde correm (x, z), m que já andaram e força
 uniform vec4 flowFrom;     // de onde se contam (x, z), o comprimento deles e quanto se está na vista
 uniform sampler2D ripples;
-${EDGE}
+${EDGE}`;
 
-// Espuma rendilhada: fios e bolhas, mais cheia quanto maior for amount (0 a 1).
-float lace(vec2 p, float amount) {
-  vec3 u = texture2D(ripples, p * 0.083 + vec2(shoalTime * 0.004, 0.0)).xyz;
-  vec3 v = texture2D(ripples, p.yx * 0.21 + u.xy * 0.45).xyz;
-  vec3 w = texture2D(ripples, p * 0.57 + v.yx * 0.3).xyz;
-  float web = 1.0 - min(1.0, 5.0 * min(abs(v.x - 0.5), abs(w.y - 0.5)));
-  float n = 0.5 * web + 0.3 * w.z + 0.35 * u.z - 0.08;
-  return smoothstep(1.0 - amount, 1.32 - 0.9 * amount, n) * min(1.0, amount * 2.5);
-}
-
-// Um raio que sai da água nesta direção bate no casco? Devolve quanto (x) e a que altura, da água à borda (y).
-vec2 meetsHull(vec3 way, vec4 place, vec4 fit) {
-  vec2 o = (vPos.xz - place.xy) / fit.x;
-  if (dot(o, o) > 400.0) return vec2(0.0);
-  vec2 size = vec2(1.3, 4.1);
-  vec2 p = vec2(o.x * place.w - o.y * place.z, o.x * place.z + o.y * place.w) / size;
-  vec2 d = vec2(way.x * place.w - way.z * place.z, way.x * place.z + way.z * place.w) / size;
-  float a = max(dot(d, d), 1e-5);
-  float b = dot(p, d);
-  float c = dot(p, p) - 1.0;
-  float room = b * b - a * c;
-  float met = step(0.0, room) * step(min(b, c), 0.0);
-  float t = max(0.0, (-b - sqrt(max(room, 0.0))) / a);
-  vec2 at = p + d * t;
-  float rail = fit.y + 1.16 + 0.45 * max(at.y, 0.0) * max(at.y, 0.0);
-  float high = vPos.y / fit.x + way.y * t;
-  return vec2(met * smoothstep(0.0, 0.12, room / a) * (1.0 - smoothstep(rail - 0.12, rail + 0.12, high)), clamp(high / rail, 0.0, 1.0));
-}
-
+// A água que fica dentro dos barcos, que não se desenha.
+const HULLS = `
 // Este sítio está ao pé deste casco? Só um de cada vez pode ter a água por dentro.
 bool near(vec4 place, vec4 fit) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
@@ -147,9 +124,50 @@ bool insideHull(vec4 place, vec4 fit) {
   return abs(side) < beam * (0.6 + 0.533 * (t - 0.25)) - 0.1;
 }
 
+bool insideBoat() {
+  vec4 place = boat;
+  vec4 fit = boatFit;
+  if (near(moored, mooredFit)) { place = moored; fit = mooredFit; }
+  if (near(laden[0], ladenFit[0])) { place = laden[0]; fit = ladenFit[0]; }
+  if (near(laden[1], ladenFit[1])) { place = laden[1]; fit = ladenFit[1]; }
+  if (near(boat, boatFit)) { place = boat; fit = boatFit; }
+  return insideHull(place, fit);
+}`;
+
+const FRAGMENT = `${DECLARATIONS}
+// Espuma rendilhada: fios e bolhas, mais cheia quanto maior for amount (0 a 1).
+float lace(vec2 p, float amount) {
+  vec3 u = texture2D(ripples, p * 0.083 + vec2(shoalTime * 0.004, 0.0)).xyz;
+  vec3 v = texture2D(ripples, p.yx * 0.21 + u.xy * 0.45).xyz;
+  vec3 w = texture2D(ripples, p * 0.57 + v.yx * 0.3).xyz;
+  float web = 1.0 - min(1.0, 5.0 * min(abs(v.x - 0.5), abs(w.y - 0.5)));
+  float n = 0.5 * web + 0.3 * w.z + 0.35 * u.z - 0.08;
+  return smoothstep(1.0 - amount, 1.32 - 0.9 * amount, n) * min(1.0, amount * 2.5);
+}
+
+// Um raio que sai da água nesta direção bate no casco? Devolve quanto (x) e a que altura, da água à borda (y).
+vec2 meetsHull(vec3 way, vec4 place, vec4 fit) {
+  vec2 o = (vPos.xz - place.xy) / fit.x;
+  if (dot(o, o) > 400.0) return vec2(0.0);
+  vec2 size = vec2(1.3, 4.1);
+  vec2 p = vec2(o.x * place.w - o.y * place.z, o.x * place.z + o.y * place.w) / size;
+  vec2 d = vec2(way.x * place.w - way.z * place.z, way.x * place.z + way.z * place.w) / size;
+  float a = max(dot(d, d), 1e-5);
+  float b = dot(p, d);
+  float c = dot(p, p) - 1.0;
+  float room = b * b - a * c;
+  float met = step(0.0, room) * step(min(b, c), 0.0);
+  float t = max(0.0, (-b - sqrt(max(room, 0.0))) / a);
+  vec2 at = p + d * t;
+  float rail = fit.y + 1.16 + 0.45 * max(at.y, 0.0) * max(at.y, 0.0);
+  float high = vPos.y / fit.x + way.y * t;
+  return vec2(met * smoothstep(0.0, 0.12, room / a) * (1.0 - smoothstep(rail - 0.12, rail + 0.12, high)), clamp(high / rail, 0.0, 1.0));
+}
+
+${HULLS}
 // Metros deste sítio à linha de água de um casco, com a proa em bico e a popa a direito; por dentro, menos de 0. at: para estibordo e para a proa, em vezes o tamanho dele.
 float hullEdge(vec2 at) {
-  float beam = 1.16 * (1.0 - pow(clamp(at.y, 0.0, 3.8) / 3.8, 2.3)) - 0.22 * smoothstep(-1.5, -4.2, at.y);
+  float beam = 1.16 * (1.0 - pow(clamp(at.y, 0.0, 3.8) / 3.8, 2.3)) - 0.22 * (1.0 - smoothstep(-4.2, -1.5, at.y));
   return max(abs(at.x) - beam, max(at.y - 3.8, -4.1 - at.y));
 }
 
@@ -165,16 +183,10 @@ float hullShade(vec4 place, vec4 fit) {
 
 void main() {
   // Primeiro, sozinha, a conta mais pesada: a água dentro dos barcos, que são abertos. É uma só, para o casco que está aqui.
+  bool dry = insideBoat();
+  // Dos dois barcos grandes, o que está mais perto: é dele a sombra e o reflexo.
   vec4 place = boat;
   vec4 fit = boatFit;
-  if (near(moored, mooredFit)) { place = moored; fit = mooredFit; }
-  if (near(laden[0], ladenFit[0])) { place = laden[0]; fit = ladenFit[0]; }
-  if (near(laden[1], ladenFit[1])) { place = laden[1]; fit = ladenFit[1]; }
-  if (near(boat, boatFit)) { place = boat; fit = boatFit; }
-  bool dry = insideHull(place, fit);
-  // Dos dois barcos grandes, o que está mais perto: é dele a sombra e o reflexo.
-  place = boat;
-  fit = boatFit;
   if (distance(vPos.xz, moored.xy) / mooredFit.x < distance(vPos.xz, boat.xy) / boatFit.x) { place = moored; fit = mooredFit; }
 #ifdef ABOVE
   float enter = clamp(2.0 * flowFrom.w - 1.0, 0.0, 1.0) / max(flowFrom.w, 0.01); // o que é só de cima aparece da metade para a frente
@@ -197,7 +209,7 @@ void main() {
 
   vec3 R = reflect(-V, N);
   R.y = abs(R.y);
-  float fresnel = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  float fresnel = 0.03 + 0.75 * pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 5.0);
   vec3 sky = mix(horizonColor, zenithColor, pow(R.y, 0.55));
   vec3 water = mix(vec3(0.07, 0.27, 0.38), vec3(0.20, 0.52, 0.60), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   // Longe da terra o mar é fundo e azul-escuro; de cima, sem o céu a espelhar, ainda mais.
@@ -232,13 +244,21 @@ void main() {
   float day = mix(1.0, 0.3, night);
   color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight) + 0.22 * flowFrom.w, night), sky, fresnel);
 #ifndef ABOVE
-  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * (pow(max(dot(R, sunDir), 0.0), 220.0) + 0.22 * pow(max(dot(R, sunDir), 0.0), 28.0)) * 0.6 * (1.0 - shadow) * leave; // de cima não há brilho de espelho
+  // O clarão do sol, só com multiplicações: a potência 220 baralhava placas gráficas de telemóvel. As cores vêm já feitas (ver setNight).
+  float s2 = clamp(dot(R, sunDir), 0.0, 1.0);
+  s2 *= s2;
+  float s4 = s2 * s2;
+  float s8 = s4 * s4;
+  float s16 = s8 * s8;
+  float s64 = s16 * s16 * s16 * s16;
+  float flare = (s64 * s64 * s64 * s16 * s8 * s4 + 0.22 * s16 * s8 * s4) * 0.6 * (1.0 - shadow) * leave; // de cima não há brilho de espelho
+  color += sunlight * clamp(flare, 0.0, 1.0);
 
   // Cintilações do sol, miudinhas, nas faces da água viradas para ele.
   if (leave > 0.0) {
     vec3 c = texture2D(ripples, vPos.xz * 0.37 + a.xy * 0.6 - ripple.zw * 2.0).xyz - 0.5;
     float glint = smoothstep(0.30, 0.52, c.z * 0.6 + b.z * 0.6 + a.z * 0.45) * exp(-dist * 0.006);
-    color += mix(vec3(0.62, 0.72, 0.74), vec3(0.16, 0.2, 0.26) * (0.2 + moonlight), night) * glint * (1.0 - shadow) * (1.0 - mud * 0.6) * 0.22 * leave;
+    color += sparkle * clamp(glint * (1.0 - shadow) * (1.0 - mud * 0.6) * 0.22 * leave, 0.0, 1.0);
   }
 #endif
 
@@ -251,7 +271,7 @@ void main() {
   // A espuma que a corrente junta, em fios ao comprido.
   if (stream > 0.0) {
     vec3 s = texture2D(ripples, vec2(vPos.x * 0.07, vPos.z * 0.011)).xyz;
-    float thread = smoothstep(9.0, 1.0, abs(fromLine + (s.x - 0.5) * 24.0)) + 0.7 * smoothstep(4.5, 0.5, abs(abs(fromLine) - 27.0 + (s.y - 0.5) * 18.0));
+    float thread = (1.0 - smoothstep(1.0, 9.0, abs(fromLine + (s.x - 0.5) * 24.0))) + 0.7 * (1.0 - smoothstep(0.5, 4.5, abs(abs(fromLine) - 27.0 + (s.y - 0.5) * 18.0)));
     color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * mix(0.7, 0.12, flowFrom.w)); // vista de cima, tapava o cardume
   }
 
@@ -259,7 +279,7 @@ void main() {
   float fromShoal = distance(vPos.xz, shoal.xy) / shoalSize;
   if (shoal.z + shoal.w > 0.0 && fromShoal < 18.0) {
     vec3 e = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.013, 0.0)).xyz - 0.5;
-    float inside = smoothstep(11.0, 5.5, fromShoal + e.z * 9.0);
+    float inside = 1.0 - smoothstep(5.5, 11.0, fromShoal + e.z * 9.0);
     color = mix(color, mix(vec3(0.03, 0.10, 0.14), vec3(0.60, 0.70, 0.75), silver) * day, inside * shoal.w * 0.62);
     vec3 g = texture2D(ripples, vPos.zx * 0.37 + e.xy * 2.5 + vec2(shoalTime * 0.11, shoalTime * -0.07)).xyz;
     vec3 q = texture2D(ripples, vPos.xz * 0.29 + e.zy * 2.5 - vec2(shoalTime * 0.09, shoalTime * 0.12)).xyz;
@@ -322,14 +342,14 @@ void main() {
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
-  float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
+  float wake = (1.0 - smoothstep(width * 0.35, width, side)) * smoothstep(-1.0, 1.5, behind)
              * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed) * leave;
-  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed) * leave;
+  float hull = (1.0 - smoothstep(0.75, 1.45, length(vec2(side / 1.7, ahead / 4.5)))) * (0.12 + 0.6 * speed) * leave;
   // A água que a proa abre: dois bigodes, um de cada lado, a alargar para trás.
   float aft = 4.0 - ahead;
   float brisk = clamp((boatSpeed - 0.6) / 3.0, 0.0, 1.0);
   float arm = 0.55 + 1.5 * (1.0 - exp(-max(aft, 0.0) * 0.45)) + aft * 0.17;
-  float whisker = smoothstep(0.75 + aft * 0.07, 0.0, abs(side - arm) - 0.25 * aft * 0.17) * smoothstep(-0.3, 1.0, aft) * exp(-max(aft, 0.0) * 0.055) * brisk * leave;
+  float whisker = (1.0 - smoothstep(0.0, max(0.75 + aft * 0.07, 0.01), abs(side - arm) - 0.25 * aft * 0.17)) * smoothstep(-0.3, 1.0, aft) * exp(-max(aft, 0.0) * 0.055) * brisk * leave;
   foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
   if (whisker + wake > 0.02) foam = max(foam, 0.95 * lace(vPos.xz, min(0.72, whisker * 0.8 + 0.7 * wake)));
   color = mix(color, vec3(0.90, 0.95, 0.96) * day, foam);
@@ -343,8 +363,8 @@ void main() {
     if (fire.w > 0.0 && burning < 1.8) {
       vec3 f = texture2D(ripples, vPos.xz * 0.05 + vec2(shoalTime * 0.02, shoalTime * -0.013)).xyz;
       vec3 k = texture2D(ripples, vPos.zx * 0.31 + f.xy + vec2(shoalTime * 0.08, shoalTime * 0.05)).xyz;
-      float school = smoothstep(1.25, 0.45, burning + (f.z - 0.5) * 1.1);
-      color += vec3(0.08, 0.60, 0.55) * school * fire.w * (0.3 + 2.4 * smoothstep(0.5, 0.78, k.z * 0.6 + f.x * 0.4));
+      float ablaze = 1.0 - smoothstep(0.45, 1.25, burning + (f.z - 0.5) * 1.1);
+      color += vec3(0.08, 0.60, 0.55) * ablaze * fire.w * (0.3 + 2.4 * smoothstep(0.5, 0.78, k.z * 0.6 + f.x * 0.4));
     }
   }
 
@@ -364,6 +384,57 @@ void main() {
 
   float fog = exp(-pow(dist * fogDensity, 2.0));
   gl_FragColor = vec4(mix(horizonColor, color, fog), 1.0);
+}`;
+
+// O mar de reserva, para placas gráficas que se enganam nas outras receitas: poucas contas e nenhuma funda.
+const PLAIN = `${DECLARATIONS}
+${HULLS}
+
+void main() {
+  if (insideBoat()) discard;
+  float day = 1.0 - 0.7 * night;
+  float dist = distance(eye, vPos);
+  vec3 a = texture2D(ripples, vPos.xz * 0.045 + ripple.xy).xyz;
+  vec3 b = texture2D(ripples, vPos.zx * 0.131 + ripple.zw).xyz;
+  float swell = clamp(0.4 + vPos.y * 0.5 + (a.z - 0.5) * 0.55 + (b.z - 0.5) * 0.35, 0.0, 1.0);
+  float deep = max(smoothstep(150.0, 2500.0, coast), flowFrom.w * 0.6);
+  vec3 shallow = mix(vec3(0.08, 0.30, 0.41), vec3(0.18, 0.48, 0.57), swell);
+  vec3 open = mix(vec3(0.01, 0.11, 0.20), vec3(0.05, 0.28, 0.39), swell);
+  vec3 color = mix(shallow, open, deep);
+  // Junto à areia a água é clara.
+  float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
+  float edge = ${glsl(SHORE.x)} + coast - vPos.x;
+  color = mix(color, vec3(0.33, 0.66, 0.64), beach * (1.0 - smoothstep(2.0, 34.0, edge)) * 0.65);
+  color = mix(color, vec3(0.90, 0.95, 0.95), beach * (1.0 - smoothstep(1.5, 4.0, edge + (a.z - 0.5) * 5.0)) * 0.7);
+  // Ao longe, de lado, espelha o céu.
+  float low = 1.0 - clamp((eye.y - vPos.y) / max(dist, 0.1), 0.0, 1.0);
+  color = mix(color, horizonColor, 0.45 * low * low * low);
+  color *= mix(1.0, 0.24 + 0.14 * moonlight, night);
+  // A água a ferver por cima do cardume, e a sombra dele.
+  float fish = 1.0 - smoothstep(0.6, 1.2, distance(vPos.xz, shoal.xy) / max(9.0 * shoalSize, 1.0));
+  color = mix(color, vec3(0.92, 0.96, 0.97) * day, fish * shoal.z * smoothstep(0.53, 0.68, b.x * 0.5 + a.y * 0.5) * 0.8);
+  color = mix(color, mix(vec3(0.03, 0.10, 0.14), vec3(0.60, 0.70, 0.75), silver) * day, fish * shoal.w * 0.5);
+  float under = 1.0 - smoothstep(0.5, 1.2, distance(vPos.xz, school.xy) / max(school.z, 1.0));
+  color = mix(color, vec3(0.05, 0.31, 0.33) * day, under * school.w);
+  // O rasto da arte.
+  float path = 0.0;
+  for (int i = 0; i < ${MARKS}; i++) {
+    vec2 span = trail[i + 1].xy - trail[i].xy;
+    float k = clamp(dot(vPos.xz - trail[i].xy, span) / max(dot(span, span), 0.01), 0.0, 1.0);
+    vec2 now = mix(trail[i].zw, trail[i + 1].zw, k);
+    path = max(path, now.y * (1.0 - smoothstep(0.3, 1.15, distance(vPos.xz, trail[i].xy + span * k) / max(now.x, 0.5) + (b.z - 0.5) * 0.9)));
+  }
+  color = mix(color, vec3(0.90, 0.95, 0.97) * day, path * smoothstep(0.35, 0.65, b.z + 0.25 * path) * 0.85);
+  // O fogo na água e a luz das cubas.
+  float burning = 1.0 - smoothstep(0.45, 1.25, distance(vPos.xz, fire.xy) / max(fire.z, 1.0));
+  color += vec3(0.08, 0.60, 0.55) * glow * night * (burning * fire.w * (0.3 + 1.6 * smoothstep(0.5, 0.75, b.z)) + path * 0.5);
+  for (int i = 0; i < 2; i++) {
+    float away = distance(vPos.xz, lamps[i].xy) / 14.0;
+    color += night * vec3(0.20, 0.38, 0.30) * lamps[i].z / (1.0 + away * away * away * away);
+    color += night * vec3(0.02, 0.30, 0.22) * lamps[i].w / (1.0 + away * away * away);
+  }
+  float haze = dist * fogDensity;
+  gl_FragColor = vec4(mix(horizonColor, color, exp(-haze * haze)), 1.0);
 }`;
 
 function createGridMesh(scene) {
@@ -454,23 +525,24 @@ export function createOcean(scene, environment) {
   const ladenFit = [1, 0, 0, 0, 1, 0, 0, 0];
   const mesh = createGridMesh(scene);
   // Quatro receitas curtas em vez de uma muito comprida: há telemóveis em que a comprida saía aos quadrados.
-  const kinds = [[], ['ABOVE'], ['NIGHT'], ['ABOVE', 'NIGHT']].map((defines) => new BABYLON.ShaderMaterial('ocean', scene, {
-    vertexSource: VERTEX, fragmentSource: FRAGMENT,
+  const kinds = [[], ['ABOVE'], ['NIGHT'], ['ABOVE', 'NIGHT'], ['PLAIN']].map((defines) => new BABYLON.ShaderMaterial('ocean', scene, {
+    vertexSource: VERTEX, fragmentSource: defines[0] === 'PLAIN' ? PLAIN : FRAGMENT,
   }, {
     defines: defines.map((name) => `#define ${name}`),
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit', 'laden', 'ladenFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'sunlight', 'sparkle', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
     samplers: ['ripples'],
   }));
   for (const kind of kinds) kind.backFaceCulling = false;
-  /** O que se diz ao mar vai para as quatro. */
+  /** O que se diz ao mar vai para todas. */
   const material = Object.fromEntries(['setTexture', 'setFloat', 'setVector2', 'setVector3', 'setVector4', 'setColor3', 'setArray4']
     .map((set) => [set, (name, value) => { for (const kind of kinds) kind[set](name, value); }]));
   /** Passa para a receita desta vista e desta hora, só quando ela já está pronta, para o mar nunca faltar. */
   const choose = () => {
-    const kind = kinds[(above >= 0.5 ? 1 : 0) + (dusk.night > 0 ? 2 : 0)];
+    const wanted = kinds[(above >= 0.5 ? 1 : 0) + (dusk.night > 0 ? 2 : 0)];
+    const kind = check.bad ? kinds[4] : wanted;
     if (kind !== mesh.material && kind.isReady(mesh)) mesh.material = kind;
   };
   material.setVector4('moored', new BABYLON.Vector4(1e6, 1e6, 0, 1));
@@ -501,6 +573,10 @@ export function createOcean(scene, environment) {
   const lampData = new Array(8).fill(0);
   material.setArray4('lamps', lampData);
   mesh.material = kinds[0];
+  const check = createSeaCheck(scene, mesh, kinds[4]);
+  const [sunlight, sparkle] = [new BABYLON.Color3(1, 0.92, 0.75), new BABYLON.Color3(0.62, 0.72, 0.74)];
+  material.setColor3('sunlight', sunlight);
+  material.setColor3('sparkle', sparkle);
 
   const [schoolData, flowData, flowFrom] = Array.from({ length: 3 }, () => new BABYLON.Vector4(0, 0, 1, 0));
   schoolData.set(0, 0, 1, 0);
@@ -548,6 +624,7 @@ export function createOcean(scene, environment) {
       ripple.w = (ripple.w + dt * (0.033 - current.x * 0.131)) % 1;
       shoalTime += dt;
       choose();
+      check.update(dt);
       material.setFloat('shoalTime', shoalTime);
       material.setVector4('shoal', shoalData);
       material.setFloat('shoalSize', shoalSize);
@@ -571,6 +648,10 @@ export function createOcean(scene, environment) {
       dusk.night = k;
       material.setFloat('night', k);
       material.setFloat('moonlight', moonlight);
+      const [sun, tiny] = [0.15 + 1.5 * moonlight, 0.2 + moonlight];
+      const blend = (color, from, to, scale) => color.set(...from.map((v, i) => v + (to[i] * scale - v) * k));
+      material.setColor3('sunlight', blend(sunlight, [1, 0.92, 0.75], [0.30, 0.38, 0.50], sun));
+      material.setColor3('sparkle', blend(sparkle, [0.62, 0.72, 0.74], [0.16, 0.2, 0.26], tiny));
     },
     /** Fogo na água. glow: quanto há hoje; strength: quanto brilha este cardume. */
     setFire(glow, { x, z, radius }, strength) {

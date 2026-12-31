@@ -16,7 +16,8 @@
 - **Sem internet (feito):** depois de aberto uma vez com rede, o jogo abre sem ela. Com rede vem sempre a versão nova. Não há lista de ficheiros a manter: `js/offline.js` guarda o que a página leu.
 - **Como Jogar curto:** frases curtas, por temas, à volta de 30 pontos. Ao acrescentar uma regra, encurtar ou juntar outra.
 - Sem erros na consola.
-- **Água leve para a placa gráfica (`js/ocean.js`):** o mar tem quatro receitas curtas (de cima ou da proa, dia ou noite), nunca uma só comprida: num telemóvel real a comprida saiu aos quadrados às cores. Não lhe juntar contas sem tirar outras; o casco mede-se uma vez por ponto.
+- **Água leve para a placa gráfica (`js/ocean.js`):** o mar tem quatro receitas curtas (de cima ou da proa, dia ou noite), nunca uma só comprida: num telemóvel real a comprida saiu aos quadrados às cores. Não lhe juntar contas sem tirar outras; o casco mede-se uma vez por ponto; sem potências grandes nem `smoothstep` com os limites trocados.
+  - **Mar de reserva (`js/seacheck.js`):** o jogo tira uma imagem de prova ao mar no próprio telemóvel e, se ele sair estragado, passa para uma quinta receita, simples (`PLAIN`). Um sinal novo na água põe-se também nessa.
 - **Só na horizontal:** o jogo abre logo deitado, **sem aviso nenhum para virar o ecrã**. Com o telemóvel em pé, a moldura (`index.html`) mostra o jogo (`jogo.html`) rodado; JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar ecrãs ao alto.
 
 ## Fases
@@ -498,6 +499,7 @@
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
+- `js/seacheck.js`: verifica se a placa gráfica desenha bem o mar e, se não, manda usar o de reserva
 - `js/arte.js`: modelo 3D da arte
 - `js/mast.js`: o mastro da arte e o pilo-pilo que pisca de noite
 - `js/roster.js`: tripulação: quantos são, como mudam com a produção, quantos vão em cada função e os efeitos na faina (constantes no topo)
