@@ -13,7 +13,7 @@ const CUBA_FULL = 1.25;  // t que a cuba cheia de peixe parece levar: a borda fi
 /** O casco da cuba, face ao da arte: largo, baixo e com pouco mais de meio comprimento (4,9 por 2,2 m, 0,9 de alto). float: altura a que flutua vazia, nas medidas do casco. */
 export const CUBA = { wide: 0.78, high: 0.52, long: 0.56, float: 0.34 };
 const CUBA_SLOW = 0.4;   // parte da ginga que perde, cheia
-const TOWED = 0.4;       // o que custa a rebocar cada tonelada de peixe, face a levá-la dentro
+const TOWED = 0.55;      // o que custa a rebocar cada tonelada de peixe, face a levá-la dentro
 const BOW = 1.15;        // m do meio da arte ao peixe que leva na proa
 const STIFF_LONG = 12000; // kg·m de um lado para mergulhar 1 rad a proa
 export const STIFF = 5000;      // kg·m de um lado para adernar 1 rad

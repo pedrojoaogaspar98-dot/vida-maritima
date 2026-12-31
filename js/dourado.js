@@ -677,6 +677,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     hull,
     /** Quanto gasta com o que leva e com o casco que tem, comparado com vazio e bom. */
     get burn() { return weight.burn * hull.thirst; },
+    /** Quanto anda com o que leva e com o casco que tem, comparado com vazio e bom. */
+    get speed() { return weight.pace * hull.pace; },
     /** m de peixe por cima do fundo, onde se tira com o salabardo na venda. */
     heap: () => (small ? small.heap : pile.topAt(-0.1, -0.35) - HOLD_Y),
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */

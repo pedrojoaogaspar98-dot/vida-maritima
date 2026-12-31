@@ -119,12 +119,16 @@
     - Em NOITE, das 0:00 às 4:30 é já a madrugada do dia seguinte; em DIA, a do próprio dia.
     - O atraso do dourado (ver Dourado ancorado) soma-se à hora escolhida e diz-se já no mar.
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
-    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
-    - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
+    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
+    - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20. Passado isso, o relógio anda a um quarto, mas nunca pára.
     - **Voltar:** o jogador aponta a arte ao ponto laranja. Ao fim de 90 m a direito, sem nada em curso nem peixe, aves ou cubas à frente da proa, o mapa passa a andar à escala da viagem. O rumo é sempre dele. Dando meia volta, fica outra vez onde estava a pescar. As cubas largadas vêm a reboque passadas 0,6 milhas.
-    - **O dourado sozinho com o peixe:** 17 nós.
-    - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
-  - **Horas:** sai-se à hora que o mestre der e chega-se conforme a distância. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+    - **O dourado sozinho com o peixe:** 17 nós, menos com ele carregado.
+  - **Distância, gasolina e tempo num só sistema (feito, pedido do utilizador; `js/fuel.js`, constantes no topo; `node --test tests/fuel.test.mjs`):**
+    - **Tempo:** vem da distância e do andamento que a arte leva mesmo. Mais pesada ou com o motor gasto, o mesmo motor anda menos e chega-se mais tarde.
+    - **Gasolina:** a ida, vazia e a 6,5 nós, custa 25, 50 ou 100 L. O gasto por hora cresce com a quarta potência do esforço: a fundo, a mesma milha custa mais do dobro; devagar, à volta de metade. No pesqueiro também.
+    - **Peso:** o peixe na proa e as cubas cheias a reboque atrasam e gastam mais. O dourado paga a viagem dele, conforme o que leva. Arrastar o saco cheio é o que gasta mais por milha.
+    - **Motor desligado:** no cerco, a alar, na venda e à deriva o tempo passa e a gasolina fica quieta.
+  - **Horas:** sai-se à hora que o mestre der e chega-se conforme a distância. Amarrada, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
   - **Voltar (pedido do utilizador):** não há hora de voltar nem aviso dela. O jogador volta quando quiser, com o que tiver, e pode começar um lanço a qualquer hora. A hora a que chega vem só da distância e do andamento.
@@ -361,9 +365,9 @@
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. As peças custam 5.000 Kz ao dono.
   - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da tripulação e das contas, sem percentagem. Não perde a semana seguinte. Com 15, nunca falta ninguém.
 - **Sem combustível (feito, `js/adrift.js`):** acabada também a reserva de 20 L, se a houver, o motor cala-se, já não há reserva, e a arte vai com a corrente e 0,3 do vento, à velocidade verdadeira. A meio da volta, perde-se o lanço; com a boia da safa na água, recolhe-se.
-  - **ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Passados 50 a 120 s vem outra arte e deixa um bidão de 60 L.
-  - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
-  - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
+  - **ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Vem outra arte e deixa um bidão de 60 L, passados 25 a 60 minutos junto à costa e mais 5 por cada milha a que se está dela.
+  - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas de ele lá ir e de voltar com ela.
+  - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. A corrente leva-a às milhas verdadeiras do mapa: quanto mais perto da praia, mais depressa. No mar do jogo ainda não há pedras à vista onde bater.
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 1 ou 2 homens cada uma, conforme os chateiros: um à ginga e, havendo dois, outro nas luzes. Entram nos 40%.
   - **Modelo:** 4,9 m por 2,2 e 0,9 de alto (medidas em `CUBA`, `js/weight.js`): cerca de metade do comprimento da arte, quase tão larga como ela e com o casco menos fundo do que o dela e o do dourado. O mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. Leva à volta de 60 caixas, de uma ponta à outra. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco.
   - **Gerador (dito pelo utilizador):** sem peixe, em cima do banco do meio, e os homens sentam-se nas bordas; quando entra peixe, passa para cima do piso da popa.
@@ -570,6 +574,7 @@
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
+- `js/fuel.js`: a gasolina e o tempo de cada viagem, conforme o andamento, o peso e a distância (constantes no topo)
 - `js/scale.js`: contas puras do tempo, da distância e da fundura; testes em `tests/`
 - `js/voyage.js`: a viagem entre a boia e o pesqueiro e o regresso
 - `js/coast.js`: a terra a ficar para trás em viagem

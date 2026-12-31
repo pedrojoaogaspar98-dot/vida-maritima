@@ -1,14 +1,14 @@
 // Sem combustível: o motor cala-se e a arte vai para onde a corrente e o vento a levam. Arreia-se a âncora ou pede-se reboque; senão, encalha.
 import { bowDeckY, boatMaterials, createWorkshop } from './arte.js';
 import { createRope } from './ropes.js';
-import { sayMinutes } from './scale.js';
+import { helpIn } from './fuel.js';
+import { KNOTS, sayMinutes, tripMinutes } from './scale.js';
 
 const AT = { x: -0.34, z: 2.74 };  // onde a âncora vai: no piso da proa, debaixo do banco do mestre
 const BOW = { y: 1.95, z: 4.48 };  // por onde sai o cabo
 const SCOPE = 16;                  // m à frente da proa a que o cabo se perde de vista
 const DEEP = 7;                    // m de fundura até onde se desenha
 const TURN = 0.35;                 // rad/s, no máximo, a virar a proa à corrente
-const HELP = [50, 120];            // s fundeada até passar outra arte
 const DRUM = 60;                   // L do bidão que ela deixa
 const TOWED = 6;                   // s à espera, sem dourado, até outra arte passar o cabo
 const HANDS = 4;                   // s a arrear ou a levantar a âncora, à vista
@@ -52,7 +52,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
 
   function drop() {
     down = true;
-    help = HELP[0] + (HELP[1] - HELP[0]) * Math.random();
+    help = helpIn(voyage.offing, Math.random()); // 1 segundo é 1 minuto
     cable.show(true);
     working = HANDS;
     hud.showMessage('Âncora no fundo: a arte está segura', true);
@@ -74,6 +74,9 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
     boat.fill();
     hud.showMessage(words, false);
   }
+
+  /** Horas até à boia: o reboque vem de lá e volta com a arte. */
+  const away = () => tripMinutes(voyage.miles, KNOTS.dourado) / 60 + voyage.back;
 
   function touching() {
     const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
@@ -124,23 +127,25 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
         const water = flow();
         boat.position.x += water.x * dt;
         boat.position.z += water.z * dt;
-        if (touching()) {
+        if (touching() || voyage.ashore) {
           onAground();
           home(STUCK, `A arte encalhou: o casco ficou danificado e perderam-se ${sayHours(STUCK)}`);
           return;
         }
       } else if (!called && (help -= dt) <= 0) {
         boat.fuel += DRUM;
+        if (voyage.under) lift(); // segue viagem
         hud.showMessage(`Passou outra arte e deixou um bidão: mais ${DRUM} L`, true);
         return;
       }
       if (called && dourado.small) {
-        if (asked > TOWED) home(voyage.back, `Outra arte rebocou a tua até à boia: ${sayHours(voyage.back)}`);
+        const hours = away();
+        if (asked > TOWED) home(hours, `Outra arte rebocou a tua até à boia: ${sayHours(hours)}`);
         return;
       }
       if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));
       if (called && dourado.beside) {
-        const hours = voyage.back;
+        const hours = away();
         home(hours, `O dourado rebocou a arte até à boia: ${sayHours(hours)}`);
       }
     },

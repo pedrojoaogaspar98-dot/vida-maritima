@@ -1,9 +1,10 @@
 // O relógio da faina: a que horas se embarca, onde está o peixe, quando escurece, quanto tempo leva cada fase e há quantas horas se anda no mar. Não há hora de voltar: decide o jogador.
 // As contas do tempo e da distância estão em scale.js.
+import { SOBRA } from './fuel.js';
 import { NIGHT, ORDER, phaseMinutes, tripMinutes } from './scale.js';
 import { safeNumber } from './save.js';
 
-/** Onde está a morrer o peixe. miles: milhas da boia; range: m, no mar do pesqueiro, até onde ele anda; litres: gasóleo da ida. */
+/** Onde está a morrer o peixe. miles: milhas da boia; range: m, no mar do pesqueiro, até onde ele anda; litres: gasolina da ida, a 6,5 nós e com a arte no peso normal (ver fuel.js). */
 export const AREAS = [
   { name: 'perto', miles: 5, range: [150, 230], litres: 25 },
   { name: 'longe', miles: 10, range: [220, 340], litres: 50 },
@@ -54,7 +55,6 @@ export function createClock(night, saved, oldWinch = () => false) {
   let sea = safeNumber(saved?.sea, 0, 1, Math.random()); // de onde saem o vento e as correntes do dia (current.js)
   let fortune = safeNumber(saved?.fortune, 0, 1, 0.5); // de onde sai a sorte do dia
   let lean = safeNumber(saved?.lean, 0, 1, Math.random()); // de onde sai como hoje se encontra o peixe
-  let way = safeNumber(saved?.way, 0, 1, 1);   // parte do gasóleo da ida já gasto, nesta saída
   // O lanço que está a decorrer: cada fase leva os minutos dela, por muito ou pouco que o jogador demore.
   let spent = 0;      // minutos já passados
   let left = safeNumber(saved?.left, 0, hour, Math.min(hour, LEFT[kind()])); // a que horas se embarcou
@@ -97,7 +97,7 @@ export function createClock(night, saved, oldWinch = () => false) {
     get extra() { return Math.max(0, hour - left - SHIFT); },
     /** Uma mudança de praia leva um dia de trabalho, desde o embarque; quem já demorou mais não espera. */
     crossing() { hour = Math.max(hour, left + SHIFT); },
-    get state() { return { area, rolled, hour: Math.round(due() * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune, lean, left }; },
+    get state() { return { area, rolled, hour: Math.round(due() * 100) / 100, sea, fortune, lean, left }; },
     /** De manhã sabe-se onde está a morrer o peixe e que vento faz; são os mesmos o dia todo. */
     morning() {
       if (!rolled) {
@@ -120,19 +120,16 @@ export function createClock(night, saved, oldWinch = () => false) {
     },
     embark(at) {
       hour = left = at;
-      way = owed = 0;
+      owed = 0;
       forget();
     },
     /** Horas que passam de uma vez. */
     pass(hours) { hour += hours; },
-    /** Em viagem, 1 segundo é 1 minuto. done: parte da ida já feita. Devolve os litros que ela gastou agora, uma vez por saída. */
-    sail(dt, done = way) {
-      hour += dt / 60;
-      const litres = Math.max(0, done - way) * AREAS[area].litres;
-      way = Math.max(way, done);
-      return litres;
-    },
-    /** A faina no pesqueiro. now: a fase de agora (ver PHASES), ou null se não há nenhuma. Dentro de cada uma, 1 segundo é 1 minuto até ela gastar os seus. */
+    /** Em viagem, à deriva e na venda, 1 segundo é 1 minuto. */
+    sail(dt) { hour += dt / 60; },
+    /** Parado no mar, sem nada em curso. */
+    idle(dt) { hour += (dt * SOBRA) / 60; },
+    /** A faina no pesqueiro. now: a fase de agora (ver PHASES), ou null se não há nenhuma. Dentro de cada uma, 1 segundo é 1 minuto até ela gastar os seus; daí em diante passa mais devagar, mas nunca pára. */
     work(dt, now) {
       const step = Math.min(owed, CATCH_UP * dt);
       hour += step / 60;
@@ -150,7 +147,7 @@ export function createClock(night, saved, oldWinch = () => false) {
       }
       const more = Math.min(dt, Math.max(0, until(phase) - spent));
       spent += more;
-      hour += more / 60;
+      hour += (more + (dt - more) * SOBRA) / 60;
     },
     /** Larga-se o pesqueiro: o que faltava acertar passa já. */
     leave() {

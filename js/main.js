@@ -632,7 +632,13 @@ async function start() {
     const hours = Math.max(0, clock.hour - hour);
     hour = clock.hour;
     pushed.x = pushed.z = 0;
-    if (!voyage?.there || boat.fuel <= 0) return;
+    if (!voyage?.there) return;
+    if (boat.fuel <= 0) { // à deriva, vai toda com a água; fundeada, não sai do sítio
+      const { x, z } = adrift?.anchored || !free() ? { x: 0, z: 0 } : launch.flow;
+      const knots = 1.944 * Math.min(hours, 0.1);
+      Object.assign(pushed, { x: x * knots, z: z * knots });
+      return;
+    }
     const water = launch.waterAt(boat.position.x, boat.position.z);
     const share = DERIVA_DA_ARTE * idling(boat.speed);
     const knots = 1.944 * share * Math.min(hours, 0.1);
@@ -690,7 +696,7 @@ async function start() {
     swash.update(dt, dusk, sunHeight);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
-    const input = haul?.laden ? haul.drive(given) : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;
+    const input = haul?.laden ? { ...haul.drive(given), ...(voyage?.under && { burden: 0 }) } : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;
     boat.helm = input.helm ?? given.steer;
     if (!selling || sale.buoy) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
@@ -745,7 +751,7 @@ async function start() {
       dourado.conceal(none || (far && dourado.resting));
       tow.conceal(far);
       boat.root.setEnabled(!none && (!ashore || voyage.coast < OUT_OF_SIGHT)); // da praia também não se vê a arte
-      if (dourado.leaving && !bringing) hud.showMessage(`O dourado leva o peixe: ${clock.area.miles} milhas, ${sayMinutes(tripMinutes(clock.area.miles, KNOTS.dourado))}`, true);
+      if (dourado.leaving && !bringing) hud.showMessage(`O dourado leva o peixe: ${clock.area.miles} milhas, ${sayMinutes(tripMinutes(clock.area.miles, KNOTS.dourado * dourado.speed))}`, true);
       bringing = dourado.leaving;
     }
     if (voyage && !waiting && !preparation && !mooring.tied) {

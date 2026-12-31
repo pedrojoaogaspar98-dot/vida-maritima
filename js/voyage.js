@@ -1,6 +1,7 @@
 // A viagem entre a boia e o pesqueiro: as milhas são as verdadeiras e 1 segundo é 1 minuto (ver scale.js). O contramestre leva a arte a 6,5 nós.
 // Não há botão para voltar: quem aponta a arte à boia, pelo ponto laranja do mapa, vai-se embora do pesqueiro; quem dá meia volta fica outra vez a pescar.
 import { here } from './bases.js';
+import { SEM_GASOLINA, litresIn } from './fuel.js';
 import { KNOTS, MILE, PUSHED, eventsOf, milesIn, offingAfter, tripMinutes } from './scale.js';
 import { createPassing } from './passing.js';
 
@@ -37,11 +38,16 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
   let left = false;   // no regresso, já se largou o pesqueiro
   let events = [];
   let marked = 0;     // minutos que a sonda ainda mostra a mancha
+  let led = false;     // é o contramestre que a leva; senão, vai a arrastar o saco cheio, com o motor em esforço
+  let dry = 0;         // milhas à costa quando a gasolina acabou
   let arrived = false; // já de volta, mas ainda por chegar bem à boia
   const total = () => (mode === 'home' ? long : tripMinutes(clock.area.miles));
   const far = () => Math.hypot(at().x, at().z);
   /** Rad entre a proa e a boia, pelo mapa. */
   const astray = () => Math.abs(wrap(Math.atan2(-at().x, -at().z) - boat.heading));
+  /** Quanto o peso e o motor gasto lhe deixam do andamento. */
+  const drag = () => boat.weight.pace * boat.force;
+  const empty = () => mode !== '' && boat.fuel <= 0 && boat.reserve <= 0;
   const share = () => Math.min(1, minutes / total());
 
   const voyage = {
@@ -61,6 +67,8 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
       const out = voyage.offing;
       return (out * out * MILE) / (out + EASE) + (out > 0 ? Math.max(0, boat.position.x - mooring.mapMarker.x) : 0);
     },
+    /** À deriva e já em cima da costa. */
+    get ashore() { return empty() && dry > SEM_GASOLINA.junto && offing < SEM_GASOLINA.junto; },
     /** Horas daqui à boia, a reboque. */
     get back() { return tripMinutes(voyage.miles) / 60; },
     /** Volta-se à boia sem se ver a viagem: passam as horas dela. */
@@ -76,8 +84,9 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
     drive(given) {
       if (!voyage.under || boat.fuel <= 0) return given;
       pushed = given.throttle;
-      const want = PACE * pace;
-      return { throttle: clamp(want / (want < 0 ? ASTERN : FULL) + 0.4 * (want - boat.speed), pushed < 0 ? -1 : 0, 1), steer: given.steer };
+      led = true;
+      const want = PACE * pace * drag(); // o mesmo motor, com mais peso, anda menos
+      return { throttle: clamp(want / (want < 0 ? ASTERN : FULL) + 0.4 * (want - boat.speed), pushed < 0 ? -1 : 0, 1), steer: given.steer, burden: 0 };
     },
     /** Um passo da viagem ou da faina. phase: a fase do lanço (ver clock.work). */
     update(dt, phase) {
@@ -91,10 +100,10 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
         const rate = boat.speed / PACE;
         minutes = Math.max(0, minutes + rate * dt);
         if (mode === 'out') offing = offingAfter(offing, (last - boat.position.x) * HASTE, voyage.miles);
-        if (minutes <= total() || mode === 'home') {
-          const hurry = rate > 1 ? ((rate * rate - 1) * rate * dt * clock.area.litres) / tripMinutes(clock.area.miles) : 0; // depressa gasta-se mais por milha
-          onBurn(boat.spend(clock.sail(dt, mode === 'out' ? share() : undefined) + hurry));
-        }
+        // O relógio e a gasolina andam com o tempo que a arte leva a fazer estas milhas.
+        clock.sail(dt);
+        onBurn(boat.spend(litresIn(dt, led ? pace : 1, clock.area.litres / clock.area.miles, boat.weight.burn)));
+        led = false;
         marked = Math.max(0, marked - dt);
         while (events.length && events[0].minute <= minutes) happen(events.shift());
         if (mode === 'out' && minutes >= total()) {
@@ -102,10 +111,14 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
         } else if (mode === 'out') {
           if (far() > 1) headHome(dt);
         } else if (mode === 'home') comeBack(dt);
+      } else if (empty() && (mode !== 'sea' || phase === 'procura' || phase === 'luz')) { // a meio de um lanço, contam as fases dele
+        clock.sail(dt); // à deriva: o tempo passa e a corrente leva-a
+        offing = Math.max(0, mode === 'out' ? offing + (last - boat.position.x) * HASTE : -at().x);
       } else if (mode === 'sea') {
         clock.work(dt, phase);
         headHome(dt);
-      }
+      } else if (!mooring.tied) clock.idle(dt);
+      if (!empty()) dry = voyage.offing;
       last = boat.position.x;
       passing.update(dt);
       here.miles = mode ? voyage.offing : clock.area.miles;

@@ -2,6 +2,7 @@
 import { settleTo } from './weight.js';
 import { FLOAT_Y, createArte } from './arte.js';
 import { createBilge } from './bilge.js';
+import { litresPerSecond } from './fuel.js';
 import { restOnWaves } from './ocean.js';
 import { CAN } from './tanks.js';
 import { createWinch } from './winch.js';
@@ -16,8 +17,6 @@ const PICKUP = 8;              // 1/s: a força do motor segue logo o botão
 const PIVOT = 0.3;             // com a arte parada, o contramestre dá um toque de hélice para o lado das setas: parte da viragem normal
 const PIVOT_CURVE = 3;         // m/s: o mesmo, com a rede a sair
 const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte (com os de 80, mais: ver tanks.js)
-const FUEL_IDLE = 0.01;        // L/s
-const FUEL_FULL = 0.5;         // L/s (acelerado face à realidade, para se notar)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
 const HALF_BEAM = 1.3;
 const COLLISION_RADIUS = 1.5;
@@ -115,7 +114,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     return spent;
   };
 
-  /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque. */
+  /** curve: curva pedida em 1/m (negativa para bombordo), em vez do leme. limit: parte da força do motor. burden: quantas vezes mais gasta, com peso a reboque; 0 em viagem, que tem a sua conta (ver voyage.js). */
   function drive(dt, { throttle, steer, curve = null, limit = 1, burden = 1 }) {
     const toPort = (curve ?? steer) < 0 ? boat.response : 1; // o segundo homem ajuda nas curvas a bombordo
     const engine = boat.fuel > 0 && !boat.motorOff ? 1 : 0; // sem combustível, cala-se (ver adrift.js)
@@ -141,7 +140,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
-    const burn = !engine ? 0 : throttle === 0 ? FUEL_IDLE : FUEL_IDLE + FUEL_FULL * Math.abs(targetPower);
+    const burn = engine * litresPerSecond(targetPower, boat.speed / MAX_SPEED);
     boat.burnt = Math.min(boat.fuel, burn * burden * weight.burn * boat.thirst * dt);
     boat.fuel -= boat.burnt;
   }

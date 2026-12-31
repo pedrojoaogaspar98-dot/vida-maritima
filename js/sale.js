@@ -137,6 +137,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     time += dt;
     const phase = phases[at];
     const { name } = phase;
+    if (name !== 'end') clock.sail(dt); // a venda também leva o seu tempo
     const place = yard();
     const mood = { heat: 0.1, sour: 0.1, laid: 0 };
     let speaking = 0;
