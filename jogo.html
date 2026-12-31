@@ -127,7 +127,7 @@
       <button id="day-night" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 5a19.5 19.5 0 1 0 16 29A17 17 0 0 1 27 5z" fill="#dfeaf0"/></svg><small>NOITE</small></button>
       <button id="day-shop" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6l6 25h22l5-19H12M14.5 22.5h26M21 13l2 19M30 13v19M37 13l-3 19"/></g><circle cx="19" cy="40" r="3.6" fill="#fff"/><circle cx="35" cy="40" r="3.6" fill="#fff"/></svg><small>LOJA</small></button>
       <button id="day-move" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#12344d" stroke="#d5dde2" stroke-width="4"/><path d="M24 8v4M24 36v4M8 24h4M36 24h4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M34 13l-7 14-6-6z" fill="#ff9d2e"/><path d="M14 35l7-14 6 6z" fill="#f2f5f7"/><circle cx="24" cy="24" r="2" fill="#12344d"/></svg><small>MUDAR</small></button>
-      <button id="day-offers" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 12h34v24H7z" fill="#fff" stroke="#d5dde2" stroke-width="2" stroke-linejoin="round"/><path d="M7 12l17 14 17-14" fill="none" stroke="#8a4fb8" stroke-width="3.2" stroke-linejoin="round"/></svg><small>PROPOSTAS</small></button>
+      <button id="day-career" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="9" fill="#fff"/><path d="M7 43c0-10 7-16 17-16s17 6 17 16z" fill="#fff"/></svg><small>CARREIRA</small></button>
     </div>
   </dialog>
 
@@ -138,8 +138,8 @@
   </dialog>
 
   <dialog id="offers" class="cream" aria-labelledby="offers-title">
-    <div class="head"><button id="offers-back" class="back" type="button">← VOLTAR</button><h2 id="offers-title" tabindex="-1" autofocus></h2><p id="offers-fame"></p></div>
-    <p id="offers-say" role="status"></p>
+    <div class="head"><button id="offers-back" class="back" type="button">← VOLTAR</button><h2 id="offers-title" tabindex="-1" autofocus></h2></div>
+    <p id="offers-say">Ainda ninguém te conhece. Estas são as propostas.</p>
     <div class="turns">
       <button id="offers-before" class="turn" type="button" aria-label="Proposta anterior">‹</button>
       <div id="offers-list"></div>
@@ -147,6 +147,18 @@
     </div>
     <p id="offers-count"></p>
     <div class="offers-end"><button id="offers-stay" type="button">Ficar</button><button id="offers-go" class="go" type="button"></button></div>
+  </dialog>
+
+  <dialog id="me" class="cream" aria-labelledby="me-title">
+    <div class="head"><button id="me-back" class="back" type="button">← VOLTAR</button><h2 id="me-title" tabindex="-1" autofocus>CARREIRA</h2></div>
+    <div class="tabs">
+      <button id="me-fame" type="button">Fama</button>
+      <button id="me-values" type="button">Valores</button>
+      <button id="me-offers" type="button">Propostas</button>
+      <button id="me-records" type="button">Registos</button>
+    </div>
+    <div class="scrolls"><ul id="me-list"></ul></div>
+    <button id="me-search" class="go" type="button">Procurar rapa</button>
   </dialog>
 
   <dialog id="boat" aria-labelledby="boat-title">
@@ -270,19 +282,15 @@
   </div>
 
   <div id="career" hidden>
-    <button id="career-back" class="back" type="button">← VOLTAR</button>
     <h1>A TUA <span>CARREIRA</span></h1>
-    <div class="scrolls"><ol>
-      <li><button id="career-mestre" type="button">
-        <img src="assets/carreira-mestre.webp" alt="">
-        <span class="phase"><strong>Mestre de Rapa</strong><span>Fama: <b id="career-fame"></b></span><span>Respeito do dono: <b id="career-respect"></b></span></span>
-        <span class="play">JOGAR</span>
-        <span class="goal"><i><u id="career-bar"></u></i><b id="career-money"></b></span>
-      </button></li>
-      <li class="shut"><strong>Capitão de Barco</strong><span>Um barco teu, depois das rapas</span></li>
-      <li class="shut"><strong>Proprietário</strong><span>Vários barcos teus</span></li>
-      <li class="shut"><strong>Império Marítimo</strong><span>Uma frota inteira</span></li>
-    </ol></div>
+    <p>Evolui e conquista o mar!</p>
+    <ol>
+      <li><button id="career-mestre" class="card open picked" type="button"><i>1</i><img src="assets/carreira-mestre.webp" alt=""><span class="name"><strong>Mestre de Rapa</strong><small>DESBLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>2</i><img src="assets/carreira-capitao.webp" alt=""><span class="name"><strong>Capitão de Barco</strong><small>BLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>3</i><img src="assets/carreira-proprietario.webp" alt=""><span class="name"><strong>Proprietário</strong><small>BLOQUEADO</small></span></button></li>
+      <li><button class="card" type="button"><i>4</i><img src="assets/carreira-imperio.webp" alt=""><span class="name"><strong>Império Marítimo</strong><small>BLOQUEADO</small></span></button></li>
+    </ol>
+    <button id="career-back" class="back" type="button">← VOLTAR</button>
     <div id="pick" hidden>
       <h2 id="pick-name"></h2>
       <div id="pick-choice">
@@ -305,7 +313,7 @@
       <ul>
         <li><b>O mestre és tu:</b> lês o mar e a sonda e decides quando arrear, onde deixar as luzes e quando voltar. Ninguém te manda.</li>
         <li><b>Rapa:</b> começas sem barco e escolhes uma proposta. Da embarcação só te dizem o estado geral: o resto descobres a trabalhar nela. No princípio falta sempre alguma coisa: ou traz dourado, ou cubas, e é isso que manda nas caixas a bordo.</li>
-        <li><b>Fama e propostas:</b> lanços bons sobem a fama e trazem propostas melhores, em PROPOSTAS. Lanço fraco, rede rasgada ou batida afastam-nas uns dias. Ao mudar de rapa, a fama e o respeito vão contigo.</li>
+        <li><b>Fama e propostas:</b> lanços bons sobem a fama e trazem propostas melhores. Está tudo em CARREIRA, com os teus registos. Lanço fraco, rede rasgada ou batida afastam-nas uns dias. Ao mudar de rapa, a fama e o respeito vão contigo.</li>
         <li><b>Meta:</b> com 100.000.000 Kz juntos, as propostas passam a ser de barcos.</li>
         <li><b>De manhã:</b> escolhes dia ou noite, a hora e as cubas. Quem pesca muito ganha mais gente, e mais gente trabalha melhor.</li>
         <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material e depois no sítio dele. A artinida só entra com as argolas na pistola. Na borracha e no mastro basta um toque.</li>

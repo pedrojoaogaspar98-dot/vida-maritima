@@ -24,9 +24,14 @@
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
-- **Carreira (ecrã feito, `js/career.js`):** JOGAR no menu abre A TUA CARREIRA: quatro fases em lista vertical. Por fazer, só com pedido: as fases 2 a 4.
-  - **Mestre de Rapa, a atual:** maior, com a fama e o respeito do dono em palavras, a barra e "12.400.000 / 100.000.000 Kz". Tocar nela abre CONTINUAR e NOVO JOGO (pede confirmação); sem jogo guardado, só NOVO JOGO.
-  - **As bloqueadas** (Capitão de Barco, Proprietário, Império Marítimo): cinzentas, só com o nome e uma linha do que são.
+- **Carreira (ecrã feito, `js/career.js`):** JOGAR no menu abre A TUA CARREIRA: quatro cartões com imagem, dois por linha, um por fase (desenho escolhido pelo utilizador; não inventar outro). Só o nome e DESBLOQUEADO ou BLOQUEADO. Por fazer, só com pedido: as fases 2 a 4.
+  - **Mestre de Rapa, a atual:** tocar nela abre CONTINUAR e NOVO JOGO (pede confirmação); sem jogo guardado, só NOVO JOGO.
+- **Carreira por dentro (feita, pedido do utilizador; `js/player.js`):** no cartão do jogo, em CARREIRA. É o único sítio com a informação do jogador: não a espalhar por outras telas. Só letras, uma informação por linha, nome à esquerda e valor à direita, em quatro secções:
+  - **Fama:** a fama e o respeito do dono, em palavras. **Valores:** dinheiro junto e meta. **Propostas:** as que há, com Ver, que abre a comparação, e Procurar rapa.
+  - **Registos (`js/records.js`; `node tests/records.test.mjs`):** contam desde o princípio do jogo e guardam-se. Sem gráficos, percentagens nem símbolos; sem registo, zero ou "Ainda sem registo".
+    - **Feitos:** cuba ou dourado cheios, pejadas arrastadas, lanços, caixas e rapas onde trabalhou.
+    - **Sequência:** dias seguidos com peixe e dias de falha, com a maior de cada. Quebra num dia de falha; um dia sem sair não conta.
+    - **Como pescas:** dia ou noite, sonda, luz ou a olho, sul ou norte (da boia). Contam as caixas, não as saídas; só se diz com 3 lanços com peixe e sem empate.
 - **Fase 1, Mestre de Rapa (feita, pedido do utilizador; todos os números em `js/afinar.js`; `node tests/job.test.mjs`):** o jogo começa sem barco e trabalha-se na rapa de um dono.
   - **Rapas das propostas (`js/offers.js`, `js/rapa.js`):** no início falta sempre alguma coisa. **Se há dourado não há cubas, e se há cubas não há dourado;** só uma rapa completa tem as duas coisas. Uma cuba leva 55 a 60 caixas; duas, 40 a 45 e 30 a 35; o dourado, 115. O que cabe descobre-se dentro da embarcação.
   - **Estado da embarcação:** uma palavra só: Ruim, Normal, Bom ou Novo. Vem do guincho, do motor, da arte e do que falta. **Nunca se mostra peça a peça.**
@@ -38,9 +43,9 @@
   - **Sem dourado:** as cubas encostam uma de cada vez a receber o peixe, seguem com a arte e vendem na beira. O que não cabe solta-se. **Sem cubas:** de noite pesca-se só à sonda.
   - **Jogos guardados antigos:** continuam com o dono Tio Zeca, dourado de 135 caixas e duas cubas.
 - **Telas da fase (feitas, regras do utilizador):** título em cima, conteúdo no meio, voltar sempre no mesmo sítio; um só botão principal; letra grande. Se não couber corta-se texto, nunca se encolhe a letra. Nada cortado; lista que rola tem uma sombra em baixo (`js/scrolls.js`).
-  - **Procurar rapa (`js/proposals.js`):** uma proposta de cada vez, com setas. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
+  - **Procurar rapa (`js/proposals.js`):** só no jogo novo, uma proposta de cada vez, com setas. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
   - **Comparar:** "A tua rapa" por cima de "Proposta nova", com "melhor" a verde, "pior" a vermelho ou "igual". Mudar (principal) e Ficar.
-  - **Aviso:** no cartão do jogo, "Nova proposta de rapa" com Ver. Nunca uma janela a tapar tudo.
+  - **Aviso:** no cartão do jogo, "Nova proposta de rapa" com Ver, que abre a Carreira em Propostas. Nunca uma janela a tapar tudo.
   - **Proposta de barco:** ecrã inteiro só dela, com o barco grande (`assets/barco.webp`, tirado da maquete 05).
 - **Tripulação (feita, pedido do utilizador; todos os números no topo de `js/roster.js`; `node tests/roster.test.mjs`):** quem decide quantos vão é o jogo, nunca o jogador. São todos: arte, dourado e chatas da luz (as cubas).
   - **Tela:** antes da preparação. Só letras, uma função por linha e o número num círculo à direita, por esta ordem: Mestre, Contramestre, Arguleiro, Lancheiro, Guincheiro, Popeiro, Chateiro, Marinheiros na rede. Mais nada além do título e de SEGUIR, ao lado dele, para as 8 linhas caberem sem rolar.
@@ -268,7 +273,7 @@
     - **Arte:** 1.500.000 Kz, 12 dias. **Dourado:** 1.000.000 Kz, 8 dias. **As duas cubas:** 300.000 Kz, 4 dias. Contam-se todos os dias, também os domingos.
     - **Para sempre:** o casco sofre metade do estrago, a arte e o dourado andam mais 5% e a ginga das cubas mais 10%.
     - Quando chega, há um aviso. Pedido outra vez durante a obra, o dono diz que já está a ser feito.
-- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões: DIA, NOITE, LOJA, MUDAR e PROPOSTAS. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
+- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões: DIA, NOITE, LOJA, MUDAR e CARREIRA. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
   - **Quadro branco, só 3 linhas em letra fina (texto do utilizador):** o que se apanhou ontem ("Alguém apanhou muito peixe a 6 milhas a norte.", "pouco peixe" ou "Ninguém apanhou peixe ontem."), "Rumo provável: norte-noroeste." e a lua, com os dias até à fase seguinte ("Lua nova hoje." no próprio dia). Sempre "Alguém", nunca nomes. **Mais nada:** nem gasóleo, rede, vento, maré, lanços, dívida, meta, dicas ou notícias.
   - **De onde vêm:** da semente do dia (`clock.sea`), que se guarda; por isso não mudam até ao dia seguinte. Muito peixe 45%, pouco 35%, ninguém 20%: é de ontem e não denuncia a sorte de hoje. As milhas são as do peixe de hoje, com 1 a mais ou a menos. Rumos só para o lado do mar, de norte a sul pelo oeste.
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
@@ -326,7 +331,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** as cubas que ficam dentro do cerco saem sozinhas pela abertura, antes de a volta fechar (`js/gate.js`): apagam a luz, passam à frente da cabeça da rede e esperam do lado de fora, sem se prenderem à arte. A hora de partir conta com a distância e a pressa da arte. Se não der tempo, saem depois por cima das boias. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço, só com a deriva da corrente. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, a rapa, a fama, o respeito, as propostas e os pedidos ao dono, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, a rapa, a fama, o respeito, as propostas, os registos e os pedidos ao dono, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -438,6 +443,8 @@
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
 - `js/career.js`: ecrã da carreira, entre o menu e o jogo: as quatro fases, continuar e novo jogo
+- `js/player.js`: a Carreira por dentro: fama, valores, propostas e registos
+- `js/records.js`: contadores dos registos do jogador
 - `js/afinar.js`: todos os números da fase Mestre de Rapa: meta, fama, respeito, propostas, rapas, estado e pedidos
 - `js/fame.js`: nomes da fama e do respeito e o que vale um lanço
 - `js/offers.js`: inventa as rapas e os barcos das propostas

@@ -18,11 +18,12 @@ const $ = (id) => document.getElementById(id);
  * anchorage: onde o dourado passa a noite.
  * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
+ * player: a Carreira, com a informação do jogador; records: os registos dele.
  * job e proposals: o dono para quem se trabalha e as propostas; sem trabalho, o dia não começa.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, job, proposals, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
+export function createWeek({ tell, job, proposals, player, records, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -70,6 +71,7 @@ export function createWeek({ tell, job, proposals, shipyard, calendar, bases, mo
       const crew = () => hiring.open(() => {
         ledger.openDay(night);
         roster.sail();
+        records.sail();
         sail();
       });
       const when = () => hours.open(night, () => kit.open(night, crew, when), () => card.showModal());
@@ -80,15 +82,16 @@ export function createWeek({ tell, job, proposals, shipyard, calendar, bases, mo
     card.close();
     moving.open();
   });
-  const seeOffers = () => {
+  const career = (on) => {
     const { rapa } = job;
     card.close();
-    proposals.open(() => {
+    player.open(() => {
       if (job.rapa !== rapa) urgent = []; // o que se passou de noite foi com a rapa antiga
       show();
-    });
+    }, on);
   };
-  for (const id of ['day-offers', 'day-see']) $(id).addEventListener('click', seeOffers);
+  $('day-career').addEventListener('click', () => career());
+  $('day-see').addEventListener('click', () => career('offers'));
   card.addEventListener('cancel', (event) => event.preventDefault());
 
   const slots = () => (bases.travelling ? [] : clock.rests(calendar.canNight, away.hours));
@@ -131,6 +134,7 @@ export function createWeek({ tell, job, proposals, shipyard, calendar, bases, mo
       stamina.overtime(clock.extra);
       calendar.next(clock.hour);
       roster.nextDay();
+      records.endDay();
       if (waited) {
         calendar.skip(waited);
         for (let day = 0; day < waited; day += 1) roster.nextDay();

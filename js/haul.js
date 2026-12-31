@@ -47,7 +47,7 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onLance, onEnd }) {
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onLance, onFull, onDrag, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
   /** Quem recebe o peixe: o dourado ou, numa rapa sem ele, uma cuba. */
@@ -151,6 +151,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   /** O dourado foi cheio e ainda há peixe: a arte segue com o saco cheio a bombordo. */
   function carryOn() {
     go('laden');
+    if (!trips) onDrag();
     trips += 1;
     strain = sure = 0;
     tense = false;
@@ -264,6 +265,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         moved = countBoxes(landed);
         play('dump', 0.8, dourado.root.position, 30);
         dourado.setLoad(hold.fish);
+        if (dourado.small ? dourado.small.full : hold.room === 0) onFull();
       }
       if (scoop >= 1) scoop = bag > 0 && hold.room > 0 && taking && !dourado.small?.full ? 0.001 : 0;
     }

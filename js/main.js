@@ -26,6 +26,8 @@ import { createJob } from './job.js';
 import { createProposals } from './proposals.js';
 import { conditionOf, createRapa } from './rapa.js';
 import { fameLevel } from './fame.js';
+import { createPlayer } from './player.js';
+import { createRecords } from './records.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createBases, here } from './bases.js';
@@ -302,6 +304,8 @@ async function start() {
   });
   dourado.journey = bases.travelling;
   const job = createJob({ saved: saved?.job, old: NEW_GAME ? null : here.id, date: () => calendar.date, here: () => here.id, money: () => player.money });
+  const records = createRecords(saved?.records);
+  if (job.rapa) records.hire(job.rapa.owner);
   const rapa = createRapa({ engine: engineParts, winch: winchParts, hulls, parts, upgrades, faults, tanks, shipyard, ledger });
   /** A cuba da rapa manda nas caixas a bordo. */
   const load = () => {
@@ -333,8 +337,9 @@ async function start() {
     onBurn: (litres) => ledger.burn(litres),
   });
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades, voyage);
+  const record = (boxes) => records.lance({ boxes, night: calendar.night, found: search.found, south: minimap.north < 0 });
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance),
+    scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul: (lance) => haul.begin(lance), onLost: () => record(0),
   });
   const haul = SAILING ? null : createHaul({
     scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina,
@@ -342,7 +347,10 @@ async function start() {
     onLance(boxes) {
       job.lance(boxes, harmed());
       roster.lance(boxes);
+      record(boxes);
     },
+    onFull: records.fill,
+    onDrag: records.drag,
   });
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
@@ -453,6 +461,7 @@ async function start() {
     now: () => rapa.read({ ...job.rapa, base: here.id }),
     onHire(offer) {
       rapa.fit(offer);
+      records.hire(offer.owner);
       crewBoats();
       anchorage.reset();
       dourado.anchor(anchorage.spot);
@@ -463,7 +472,7 @@ async function start() {
       fade();
     },
   });
-  const week = SAILING ? null : createWeek({ job, proposals, tell: hud.showMessage, shipyard, moon, bases,
+  const week = SAILING ? null : createWeek({ job, proposals, records, player: createPlayer({ job, records, money: () => player.money, proposals }), tell: hud.showMessage, shipyard, moon, bases,
     calendar,
     ledger,
     clock,
@@ -547,7 +556,7 @@ async function start() {
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
     money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: { ...clock.state, hour: clock.state.hour + (voyage?.back ?? 0) }, // ao voltar ao jogo a arte está na boia: o regresso conta
-    base: bases.state, job: job.state,
+    base: bases.state, job: job.state, records: records.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
 

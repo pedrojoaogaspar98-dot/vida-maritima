@@ -51,6 +51,7 @@ const ROOM = 80;               // m entre dois peixes
 const TOO_DEEP = 33;           // m de fundo, no mínimo, para haver peixe fundo de mais para a rede
 const MOST = 8;                // sítios com peixe escondido, no máximo
 // Como se encontra hoje o peixe (ver clock.js), mais à sonda ou mais à vista: aves de dia, luz das cubas de noite.
+const DRAWN = 0.2;  // parte do peixe já junto na luz, a partir da qual foi ela que o encontrou
 const FOUND = {
   // schools: cardumes sem sinal no mar, em cada saída; quiet: parte das vezes em que o principal também não dá sinal; route: parte dos cardumes novos que, de dia, só a sonda apanha;
   // birds: parte dos enganos que são aves; pace: ritmo dos sinais, de dia e de noite; wait e pull: tempo que a luz demora e parte do peixe que chama.
@@ -116,6 +117,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let cubas = null;    // o reboque, que as leva e as deixa
   let light = null;    // a cuba onde o peixe se junta, depois de largadas todas
   let hidden = [];     // peixe sem sinais no mar, que só a sonda encontra: { x, z } e o que ele é (ver shoal.js)
+  let found = 'sonar'; // como se encontrou o peixe do último lanço
   let elsewhere = null; // o que deles a arte está a pescar
   let left = null;     // o que ficou para trás entretanto: { x, z, light, gather }
   let heading = 0;     // da arte, para se saber quanto guina
@@ -435,9 +437,14 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       const far = (fish) => Math.hypot(fish.x - x, fish.z - z);
       const spot = elsewhere ? null : hidden.filter((fish) => far(fish) < radius && !cubas?.places.some((place) => Math.hypot(place.x - fish.x, place.z - fish.z) < LIT)).sort((a, b) => far(a) - far(b))[0];
       if (spot && far(spot) < far(shoal)) turnTo(spot);
+      // Como se deu com ele: pela luz que o juntou, a olho, pelos sinais à vista no mar, ou só pela sonda.
+      const seen = !shoal.quiet && !shoal.scattered && shoal.layer !== 'fundo' && (!clock.dark || moon.today.dark > GLOWS);
+      found = light && gather > DRAWN ? 'light' : !elsewhere && seen ? 'eye' : 'sonar';
       return far(shoal) < radius + shoal.radius;
     },
 
+    /** Como se encontrou o peixe do último lanço: 'sonar', 'light' ou 'eye' (ver records.js). */
+    get found() { return found; },
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
     /** A cuba onde o peixe se junta; null enquanto não estão no mar todas as que levam luz. */

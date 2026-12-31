@@ -145,6 +145,8 @@ export function createMinimap({ buoy, shore }) {
   }
 
   return {
+    /** Milhas a norte da boia; a sul, negativas. */
+    get north() { return track.at.z; },
     /** lights: as cubas que estão no mar com a luz; calling: a que já tem muito peixe. voyage: a viagem, só para ler. pushed: milhas que a corrente levou a arte. */
     update(dt, boat, lights = [], calling = null, voyage = null, pushed = null) {
       track.update(boat.position, voyage, pushed);

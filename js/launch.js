@@ -62,7 +62,7 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul, onLost }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
@@ -591,6 +591,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function fail(text) {
     note(text);
     stage = 'lost';
+    onLost();
     document.body.classList.remove('ringing');
     time = 0;
     boat.speed *= 0.3;
