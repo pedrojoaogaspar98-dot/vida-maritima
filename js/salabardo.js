@@ -46,7 +46,7 @@ function createStick(scene, parent, material, length, diameter) {
 }
 
 /** Salabardo: arco, saco de malha e cabo comprido de madeira. */
-function createScoop(scene, parent, wood) {
+export function createScoop(scene, parent, wood) {
   const node = new BABYLON.TransformNode('scoop', scene);
   node.parent = parent;
   const hoop = BABYLON.MeshBuilder.CreateTorus('scoop-hoop', { diameter: HOOP * 2, thickness: 0.05, tessellation: 20 }, scene);

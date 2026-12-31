@@ -1,5 +1,4 @@
 // Contas da faina: a venda, as despesas, a dívida e a divisão, pela ordem do caderno (ledger.js). O jogador é o mestre.
-import { sayBoxes } from './fish.js';
 import { formatNumber } from './hud.js';
 import { CREW_SHARE, MASTER } from './ledger.js';
 
@@ -29,10 +28,9 @@ export function createAccounts(ledger, player, canRest, onClose) {
     get open() { return dialog.open; },
     /** Voltar às mesmas contas, já feitas. */
     again: () => dialog.showModal(),
-    /** sales: [{ paid }]: o que se vendeu. left: caixas por vender; com peixe a bordo o dia não acaba. waiting: as que
-     * ainda estão no saco, à espera do dourado. */
-    settle(sales, left, waiting = 0) {
-      const sum = ledger.settle(sales.reduce((all, { paid }) => all + paid, 0));
+    /** paid: o que se vendeu. waiting: o que ainda está no saco, à espera do dourado, dito a olho; com ele o dia não acaba. */
+    settle(paid, waiting = '') {
+      const sum = ledger.settle(paid);
       player.money += sum.income;
       const cost = (words, amount) => (amount > 0 ? [line(words, `−${kwanzas(amount)}`)] : []);
       $('accounts-costs').replaceChildren(
@@ -50,12 +48,11 @@ export function createAccounts(ledger, player, canRest, onClose) {
         line(`Marinheiros, ${CREW_SHARE}%`, kwanzas(sum.crew)),
         line(`Cada um dos ${sum.men}`, kwanzas(sum.each)),
         line('Dono do barco', kwanzas(sum.owner)),
-        ...(left > 0 ? [line('Ainda por vender hoje', sayBoxes(left))] : []),
-        ...(waiting > 0 ? [line('No saco, à espera do dourado', sayBoxes(waiting))] : []),
+        ...(waiting ? [line('No saco, à espera do dourado', waiting)] : []),
         line('Para ti, mestre', `+${kwanzas(sum.income)}`, 'owner'),
         line('Tens ao todo', kwanzas(player.money)),
       );
-      const busy = left > 0 || waiting > 0;
+      const busy = Boolean(waiting);
       $('accounts-day').hidden = busy;
       $('accounts-rest').hidden = busy || !canRest();
       dialog.showModal();

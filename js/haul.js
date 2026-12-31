@@ -4,7 +4,7 @@
 import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
 import { DUMP_AT } from './salabardo.js';
-import { BOX_KG, countBoxes, describe, sayBoxes, sortCatch } from './fish.js';
+import { BOX_KG, countBoxes, describe, sortCatch } from './fish.js';
 import { play } from './effects.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
@@ -173,7 +173,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   }
 
   function letGo() {
-    given.log.push({ text: `Soltaste ${sayBoxes(bag)} do saco, com o peixe vivo.`, good: true });
+    given.log.push({ text: 'Soltaste o resto do saco, com o peixe vivo.', good: true });
     bag = kinds.length = 0;
     stopCarrying('last');
   }
@@ -276,7 +276,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       return tell('Dourado cheio! O resto fica no saco', '⚓', 'ok', 3);
     }
     if (full && scoop === 0) {
-      given.log.push({ text: `${words().full}: ${bag === 1 ? 'soltou-se 1 caixa viva' : `soltaram-se ${bag} caixas vivas`}. Vende o peixe para haver lugar.`, good: false });
+      given.log.push({ text: `${words().full}: o resto soltou-se vivo.`, good: false });
       bag = 0;
     }
     if (bag <= 0 && scoop === 0) {
@@ -323,7 +323,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     setText($('lance-title'), 'Rede arrumada');
     dialog.classList.remove('lost');
     setText($('lance-fish'), moved > 0
-      ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : dourado.escorting ? `${words().in}, que segue com a arte` : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
+      ? `Veio ${hold.say(moved)}${trips ? `, em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : dourado.escorting ? `, ${words().in}, que segue com a arte` : ', a caminho de terra'}. É ${describe(landed)}.`
       : 'Não veio peixe no saco, mas a arte está arrumada e pronta para outro lanço.');
     const log = $('lance-log');
     log.textContent = '';
@@ -380,8 +380,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       }
     });
     setText(netText, `${Math.round(share * LENGTH)} m`);
-    setText(bagText, `${Math.round(stage === 'haul' ? bag * smooth(clamp01(share / BAG)) : bag)} cx`); // conta à medida que a rede entra
-    setText(loadText, `${hold.fish} cx`);
+    setText(bagText, hold.say(Math.round(stage === 'haul' ? bag * smooth(clamp01(share / BAG)) : bag))); // cresce à medida que a rede entra
+    setText(loadText, hold.say());
     setText($('deck-carrier'), words().name);
     setText(forceText, String(Math.round(stamina.force)));
     forceBar.style.width = `${stamina.force.toFixed(1)}%`;

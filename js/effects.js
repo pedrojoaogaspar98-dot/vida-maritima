@@ -75,6 +75,16 @@ const EFFECTS = {
   alert: { every: 0.6, make(s, v) {
     for (const delay of [0, 0.16]) tone(s, [[0, 520], [0.12, 300]], { shape: 'triangle', volume: 0.5 * v, delay });
   } },
+  /** Uma voz no meio da gente: duas ou três sílabas. */
+  murmur: { every: 0.09, make(s, v) {
+    const pitch = Math.random() < 0.7 ? 190 + 110 * Math.random() : 95 + 45 * Math.random();
+    let delay = 0;
+    for (let i = 2 + Math.floor(2 * Math.random()); i > 0; i--) {
+      const long = 0.09 + 0.09 * Math.random();
+      tone(s, [[0, pitch], [long * 0.4, pitch * (1.02 + 0.2 * Math.random())], [long, pitch * 0.88]], { shape: 'sawtooth', volume: 0.22 * v, delay, through: 500 + 900 * Math.random() });
+      delay += long + 0.03;
+    }
+  } },
   /** Dinheiro na conta. */
   money: { every: 0.5, make(s, v) {
     [1320, 1760, 2640].forEach((pitch, i) => tone(s, [[0, pitch], [0.35, pitch]], { volume: 0.2 * v, delay: i * 0.09 }));

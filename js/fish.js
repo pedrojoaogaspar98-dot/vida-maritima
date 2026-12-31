@@ -78,9 +78,22 @@ export function sortCatch(count) {
   return list;
 }
 
-/** ['medio', 'medio', 'choco'] → "2 carapau médio, 1 choco" */
+/** Que peixe é, do que mais vem ao que menos vem: "carapau médio, sardinha e choco". */
 export function describe(boxes) {
-  return SPECIES.filter(({ id }) => boxes[id] > 0).map(({ id, name }) => `${boxes[id]} ${name.toLowerCase()}`).join(', ');
+  const names = SPECIES.filter(({ id }) => boxes[id] > 0).sort((a, b) => boxes[b.id] - boxes[a.id]).map(({ name }) => name.toLowerCase());
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : names[0] ?? '';
+}
+
+// Entre marinheiros não se contam caixas antes da venda: diz-se a olho. Até que parte do dourado vale cada palavra.
+const FEW = 12; // caixas: só com tão pouco peixe se estima em caixas
+const BY_EYE = [[0.32, 'uma esteira'], [0.45, 'uma esteira avança'], [0.7, 'meio dourado'], [0.96, 'quase um dourado'], [1.05, 'um dourado'], [Infinity, 'mais de um dourado']];
+/** capacity: caixas que o dourado leva; rooms: numa rapa sem dourado, as que leva cada cuba, a maior primeiro. */
+export function sayLoad(boxes, capacity, rooms = null) {
+  if (boxes < 1) return 'nada';
+  if (boxes <= FEW) return boxes < 3 ? 'uma ou duas caixas' : boxes < 8 ? 'umas cinco caixas' : 'umas dez caixas';
+  if (!rooms) return BY_EYE.find(([share]) => boxes / capacity < share)[1];
+  if (boxes < rooms[0] * 0.8) return 'meia cuba';
+  return rooms.length > 1 && boxes >= capacity * 0.9 ? 'duas cubas cheias' : 'cuba cheia';
 }
 
 /** O que está no dourado, em caixas de cada espécie. */
@@ -90,6 +103,10 @@ export function createCargo() {
     boxes,
     /** As que a cuba da rapa leva (ver job.js); nunca mais do que cabe no dourado. */
     capacity: FULL_BOXES,
+    /** Numa rapa sem dourado, as que leva cada cuba; null: há dourado. */
+    rooms: null,
+    /** Quanto é, a olho. */
+    say(n = countBoxes(boxes)) { return sayLoad(n, this.capacity, this.rooms); },
     get fish() { return countBoxes(boxes); },
     get room() { return Math.max(0, this.capacity - countBoxes(boxes)); },
     add(id) { boxes[id] = (boxes[id] ?? 0) + 1; },

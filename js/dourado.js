@@ -59,6 +59,7 @@ const FISH = 520;        // peixes à vista por cima do monte
 const SMALL = 0.46;       // tamanho de uma cuba (CUBA_SCALE), quando é ela que recebe o peixe
 const SMALL_SINK = 0.1;  // m que a cuba afunda, cheia
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
+const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -384,7 +385,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const speed = { x: 0, z: 0 };
   let heading = seaward;
   let [pitch, roll] = [0, 0];
-  let mode = 'moored';  // moored, anchored (fundeado ao largo, sem ninguém), escort (a seguir a arte), coming, beside, leaving
+  let mode = 'moored';  // alongside (ao lado da arte, na boia, a receber os homens), beaching (a encalhar), moored, anchored (fundeado ao largo, sem ninguém), escort (a seguir a arte), coming, beside, leaving
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
   let from = START;     // de onde vem encostar, visto da arte
@@ -437,6 +438,13 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     const arte = host();
     const [sin, cos] = [Math.sin(arte.heading), Math.cos(arte.heading)];
     return { x: arte.position.x + side * cos + ahead * sin, z: arte.position.z - side * sin + ahead * cos };
+  }
+
+  /** Encostado à arte, por bombordo. */
+  function rideAlong() {
+    const arte = host();
+    Object.assign(position, byArte([-(arte.side + halfWidth() + (small?.apart ?? 0)), -0.3]));
+    heading = arte.heading;
   }
 
   /** Segue a arte pela popa; com a rede na água, espera afastado, ao sabor da corrente. */
@@ -632,6 +640,22 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     get leaving() { return mode === 'leaving'; },
     /** Já na beira, seguro pelo cabo. */
     land() { if (mode !== 'moored') land(); },
+    /** Encosta à arte na boia, para os homens passarem para ele antes de irem para terra. */
+    pickUp(arte) {
+      host = arte;
+      sail('alongside');
+      sailing.steer(0);
+      rideAlong();
+    },
+    /** A encalhar, de popa para a areia. k: de 0, ainda ao largo, a 1, já seguro pelo cabo. */
+    beach(k) {
+      if (k >= 1) return void this.land();
+      if (mode !== 'beaching') sail('beaching');
+      const out = OFFSHORE * (1 - k) ** 2;
+      heading = seaward;
+      position.x = home.x + Math.sin(seaward) * out;
+      position.z = home.z + Math.cos(seaward) * out;
+    },
     /** boxes: caixas de peixe a bordo. */
     setLoad(boxes) {
       cargo.boxes = boxes;
@@ -662,7 +686,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       else if (mode === 'anchored') swing(dt);
       else if (mode === 'leaving') depart(dt);
       else if (mode === 'escort') escort(dt);
-      else approach(dt);
+      else if (mode === 'alongside') rideAlong();
+      else if (mode !== 'beaching') approach(dt);
       settled += (weight.sink - settled) * (1 - Math.exp(-dt));
       const rest = restOnWaves(support, position, heading, (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -670,7 +695,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
-      const inside = mode === 'coming' || mode === 'beside' || mode === 'moored'; // é aqui que está a cuba, e não a reboque
+      const inside = mode === 'coming' || mode === 'beside' || mode === 'moored' || mode === 'alongside' || mode === 'beaching'; // é aqui que está a cuba, e não a reboque
       ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading, scale: size, level: position.y / size, pitch, roll });
       if (small) return;
       pile.update(dt);

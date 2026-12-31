@@ -9,7 +9,7 @@ const EASE = 7;      // rapidez com que mudam de posição
 const EXIT = -0.7;   // z do meio do pano que entra pela borda (ver seine.js)
 const STERN_MAN = 5; // lugar do popeiro, que trabalha junto à popa
 const BOW_MAN = 5;   // dos da rede, o que vai na ponta da proa
-const LENT = [3, 4, 6]; // dos da rede, os que vão no dourado, no salabardo e na pá: um de cada borda e um do meio
+const LENT = [3, 4, 6, 1, 2, 5, 7, 8, 9]; // dos da rede, os que vão no dourado, no salabardo e na pá: um de cada borda e um do meio
 const PILE = 0.6;    // m do monte inteiro, onde se põem os pés
 const BOW_SEAT = 3.4; // z do homem da proa, sentado em cima da borda alta, com os pés no piso
 

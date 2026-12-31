@@ -23,6 +23,8 @@ export function buildTruck(scene, { open = false } = {}) {
   } else {
     box('#eef1f0', 2.05, 2.0, 3.7, 0, 1.95, -0.95);
     box('#2f7fb8', 2.09, 0.22, 3.74, 0, 1.4, -0.95);
+    box('#10161b', 1.84, 1.7, 0.03, 0, 1.95, -2.83); // de portas abertas, para se carregar por trás
+    for (const side of [-1, 1]) box('#dfe4e4', 0.05, 1.86, 0.95, side * 1.03, 1.95, -3.28);
   }
   box('#30343c', 1.7, 0.2, 5.6, 0, 0.78, 0);
   box(cabin, 1.95, 1.0, 1.6, 0, 1.3, 1.85);

@@ -12,6 +12,7 @@ const HALF_CELLS = 64;     // células para cada lado
 const UNIFORM_CELLS = 32;  // células de tamanho fixo antes de começarem a crescer
 const GROWTH = 1.16;
 
+const LULL = 0.6; // parte da altura que a vaga perde na beira, durante a venda
 // Direção (x, z), comprimento de onda (m) e amplitude (m).
 const WAVES = [
   { dir: [0.80, 0.60], length: 62, amp: 0.34 },
@@ -382,6 +383,8 @@ export function createOcean(scene, environment) {
   material.setFloat('fogDensity', environment.fogDensity);
   material.setFloat('night', 0);
   /** A foz e a linha de corrente desta praia (ver bases.js); onde não há, ficam fora de vista. */
+  let sheltered = false;
+  let lull = 0; // de 0 a 1: quanto a vaga abrandou
   const settle = () => {
     const { x, z, out, along } = here.mouth ?? { x: FAR, z: FAR, out: 1, along: 1 };
     material.setVector4('mouth', new BABYLON.Vector4(x, z, out, along));
@@ -421,11 +424,14 @@ export function createOcean(scene, environment) {
     },
 
     settle,
+    /** Durante a venda a vaga abranda, para não chegar a quem está na areia. */
+    set sheltered(on) { sheltered = on; },
     animate(dt) {
       // As fases dão a volta para não perderem precisão em sessões longas.
       sea += (seaTarget - sea) * (1 - Math.exp(-0.4 * dt));
+      lull += (Number(sheltered) - lull) * (1 - Math.exp(-1.2 * dt));
       WAVES.forEach((w, i) => {
-        w.amp = w.calm * (1 + 0.4 * sea);
+        w.amp = w.calm * (1 + 0.4 * sea) * (1 - LULL * lull);
         w.phase = (w.phase + w.omega * dt) % (2 * Math.PI);
         waveData[i * 4] = w.kx;
         waveData[i * 4 + 1] = w.kz;

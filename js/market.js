@@ -1,123 +1,96 @@
-// O mercado na praia: a procura do dia, quem veio comprar, quanto paga cada um e o regateio do que se vende ao quilo.
+// A venda na praia: quem veio, conforme a hora e o peixe de que se deu notícia por telefone, a que preço se fecha e quem leva o quê.
+// Decide-se tudo de uma vez, quando a cena começa. O jogador não entra em nada disto.
 import { BOX_KG, SPECIES } from './fish.js';
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const mix = (a, b, k) => a + (b - a) * k;
 const round = (n, step) => Math.round(n / step) * step;
-const between = ([min, max]) => Math.round(mix(min, max, Math.random()));
-const speciesOf = (id) => SPECIES.find((species) => species.id === id);
+const whole = (from, to, random) => Math.floor(mix(from, to + 1, random()));
 
-const FRESH = [0.35, 1];       // parte do intervalo de preço que o fresco paga, da procura mais fraca à mais forte
-const NOBLE = ['grande', 'caxuxu', 'pescada', 'corvina', 'garoupa']; // o que os empresários procuram
-const RAISE = 1.05;            // quanto sobe a oferta de cada vez que se pede mais
-const REST = 0.9;             // ao quilo, o resto vai a menos do que a última oferta recusada
-const PATIENCE = 2;            // h: por cada tantas de atraso, menos um comprador à espera
-const LEAVING = ['estrangeiro', 'nacional', 'fresco', 'carros']; // por que ordem se vão embora; a seca fica sempre
-const SECOND_BUYER = 0.9;      // o segundo comprador já sabe que o primeiro se foi embora
+/** Gente na praia a cada hora do dia, de 0 a 1, sem ninguém a chamar: [hora, parte]. */
+const HOURS = [[0, 0.12], [4, 0.25], [5.5, 0.6], [7, 1], [10, 0.9], [13, 0.5], [16, 0.85], [18.5, 0.75], [21, 0.35], [24, 0.12]];
+const CALLED = { boxes: 80, brings: 0.6 };  // caixas para a chamada mexer com toda a gente, e parte dos que faltavam que ela traz
+const PEOPLE = [5, 14];                     // clientes na meia-lua, da mais pequena à cheia
+export const FULL = 0.62;                   // daqui para cima, a meia-lua está cheia
+export const THIN = 0.38;                   // daqui para baixo, está pequena
+const TIRED = 6;                            // horas fora de água a partir das quais o peixe chega cansado
+const PRIZED = ['grande', 'caxuxu', 'pescada', 'corvina', 'garoupa', 'choco', 'peixao'];
+// Onde fica o preço, dentro do intervalo de cada espécie (de 0 a 1).
+const PRICE = { base: 0.52, crowd: 0.5, prized: 0.14, small: -0.12, tired: -0.25, luck: 0.15 };
+/** Como corre a conversa: o primeiro preço e a oferta delas, face ao preço em que se fecha. */
+const TALK = {
+  disputa: { first: 1, offer: 0.92 },
+  normal: { first: 1.14, offer: 0.9 },
+  queda: { first: 1.3, offer: 0.82 },
+  fraca: { first: 1.2, offer: 0.85 },
+};
+const BASIN = [1, 20];                      // caixas que leva uma peixeira
+const CAR = 15;                             // caixas, no mínimo, que leva um carro
+const LADIES = 6;                           // peixeiras que compram, no máximo
 
-/**
- * Pela ordem do ecrã: de quem paga melhor a quem paga menos.
- * takes: caixas que cada um leva, no mínimo e no máximo; pays: parte do intervalo de preço, da procura mais
- * fraca à mais forte; less: Kz a menos por caixa; comes: quantas vezes aparece; wants: só estas espécies.
- */
-const BUYERS = [
-  { id: 'fresco', icon: '🧺', name: 'Peixaria de fresco', says: 'Paga bem, leva pouco', takes: [7, 16], pays: FRESH },
-  { id: 'nacional', icon: '💼', name: 'Empresário nacional', says: 'Quer peixe de valor', takes: [8, 20], pays: [0.3, 1], comes: 0.55, wants: NOBLE },
-  { id: 'estrangeiro', icon: '🌍', name: 'Empresário estrangeiro', says: 'Paga o melhor peixe', takes: [5, 14], pays: [0.6, 1], comes: 0.4, wants: NOBLE.slice(2) },
-  { id: 'carros', icon: '🚚', name: 'Carros do fresco', says: 'Leva muito, baixa um pouco', takes: [80, 135], pays: FRESH, less: [600, 1600] },
-  { id: 'seca', icon: '☀️', name: 'Peixaria de seca', says: 'Para secar: paga menos', takes: [30, 60], pays: [0, 0.2], dries: true },
-];
-
-/** Regateio de uma espécie vendida ao quilo. Só há dois interessados. */
-function createHaggle({ price: [low, high] }, demand) {
-  let limit = mix(low, high, clamp01(0.15 + 0.6 * demand + 0.25 * Math.random()));
-  let pressed = 0; // vezes que se pediu mais depois da última palavra
-  const open = () => round(limit * (0.84 + Math.random() * 0.07), 50);
-  const haggle = {
-    offer: open(),      // Kz por kg
-    buyer: 1,           // 0: já ninguém quer
-    says: 'Abre a conversa',
-    /** Pede-se mais: sobe, dá a última palavra ou vai-se embora. */
-    ask() {
-      const next = round(haggle.offer * RAISE, 50);
-      if (next <= limit) {
-        haggle.offer = next;
-        haggle.says = 'Está bem, sobe um pouco';
-      } else if (pressed++ === 0) haggle.says = 'É a última palavra!';
-      else if (haggle.buyer === 1) {
-        limit *= SECOND_BUYER;
-        pressed = 0;
-        haggle.buyer = 2;
-        haggle.offer = open();
-        haggle.says = 'O primeiro desistiu. Este dá menos';
-      } else {
-        haggle.buyer = 0;
-        haggle.says = 'Desistiram. Vai com o resto';
-      }
-    },
-  };
-  return haggle;
+/** Quanta gente há a esta hora, de 0 a 1, com esta quantidade anunciada. */
+export function crowdAt(hour, boxes) {
+  const h = hour % 24;
+  const next = HOURS.findIndex(([at]) => at >= h && at > 0);
+  const [[from, few], [to, many]] = [HOURS[next - 1], HOURS[next]];
+  const usual = mix(few, many, (h - from) / (to - from));
+  const call = clamp01(boxes / CALLED.boxes);
+  return clamp01(usual * (0.75 + 0.25 * call) + (1 - usual) * CALLED.brings * call);
 }
 
-/** O dia de mercado: abre quando o dourado chega à beira com peixe. late: horas no mar para lá das que os homens aguentam bem. */
-export function openMarket(late = 0) {
-  const demand = Object.fromEntries(SPECIES.map(({ id }) => [id, Math.random()]));
-  const came = BUYERS.filter(({ comes = 1 }) => Math.random() < comes);
-  const gone = LEAVING.filter((id) => came.some((buyer) => buyer.id === id)).slice(0, Math.floor(late / PATIENCE));
-  const buyers = came.filter(({ id }) => !gone.includes(id)).map((buyer) => ({
-    ...buyer, left: between(buyer.takes), cut: buyer.less ? round(between(buyer.less), 100) : 0,
-  }));
-  const haggles = Object.fromEntries(SPECIES.filter(({ perKg }) => perKg).map((species) => [species.id, createHaggle(species, demand[species.id])]));
-
-  /** Kz por caixa que este comprador dá; 0 se não quer. */
-  function priceFor(buyer, { id, price: [low, high], perKg, dryOnly }) {
-    if (perKg || (dryOnly && !buyer.dries) || (buyer.wants && !buyer.wants.includes(id))) return 0;
-    // O miudinho só serve para secar: aí a seca paga o intervalo todo.
-    const share = dryOnly ? demand[id] : mix(...buyer.pays, demand[id]);
-    return Math.max(low, round(mix(low, high, share) - buyer.cut, 100));
+/** Reparte n caixas por estas pessoas, cada uma com pelo menos uma e no máximo most. */
+function share(n, people, most, random) {
+  const parts = Array(people).fill(1);
+  const wants = parts.map(() => 0.3 + random());
+  for (let left = n - people; left > 0; left -= 1) {
+    let best = -1;
+    parts.forEach((part, i) => { if (part < most && (best < 0 || part / wants[i] < parts[best] / wants[best])) best = i; });
+    parts[best] += 1;
   }
+  return parts;
+}
 
+/** Quem leva quantas: primeiro as peixeiras, depois os carros, que levam mais. */
+function shareOut(total, people, crowd, random) {
+  let cars = total < CAR ? 0 : total < 20 ? Number(random() < 0.4) : total >= 70 && random() < crowd ? 2 : 1;
+  let toCars = cars ? Math.max(CAR * cars, Math.round(total * (cars === 2 ? mix(0.65, 0.85, random()) : mix(0.5, 0.75, random())))) : 0;
+  const most = Math.min(LADIES, people);
+  toCars = Math.max(toCars, cars ? total - most * BASIN[1] : 0);
+  if (toCars >= total) [cars, toCars] = [1, total];
+  const rest = total - toCars;
+  const ladies = rest ? Math.max(Math.ceil(rest / BASIN[1]), Math.min(most, rest, Math.ceil(rest / whole(4, 12, random)))) : 0;
+  const first = cars === 2 ? Math.max(CAR, Math.min(toCars - CAR, Math.round(toCars * mix(0.5, 0.65, random())))) : toCars;
+  return [
+    ...share(rest, ladies, BASIN[1], random).map((boxes) => ({ car: false, boxes })),
+    ...(cars ? [{ car: true, boxes: first }] : []),
+    ...(cars === 2 ? [{ car: true, boxes: toCars - first }] : []),
+  ];
+}
+
+/**
+ * boxes: caixas de cada espécie; hour: a que se chega; age: horas que o peixe tem fora de água.
+ * Devolve crowd (0 a 1), people, tired, main (a espécie que mais vem), talk, first, offer e agreed (Kz por caixa), deals ([{ car, boxes }]) e total (Kz).
+ */
+export function openMarket({ boxes, hour, age }, random = Math.random) {
+  const here = SPECIES.filter(({ id }) => boxes[id] > 0).sort((a, b) => boxes[b.id] - boxes[a.id]);
+  const [main] = here;
+  const total = here.reduce((sum, { id }) => sum + boxes[id], 0);
+  const crowd = crowdAt(hour, total);
+  const people = Math.round(mix(...PEOPLE, crowd));
+  const tired = age >= TIRED;
+  const prized = PRIZED.includes(main.id);
+  const talk = main.dryOnly || tired ? 'queda' : crowd < THIN ? 'fraca' : prized ? 'disputa' : 'normal';
+  const k = clamp01(PRICE.base + PRICE.crowd * (crowd - 0.5) + (prized ? PRICE.prized : main.dryOnly ? PRICE.small : 0) + (tired ? PRICE.tired : 0) + PRICE.luck * (random() * 2 - 1));
+  /** Kz por caixa desta espécie, com o que se acordou. */
+  const priceOf = ({ price: [low, high], perKg }) => (perKg ? round(mix(low, high, k), 50) * BOX_KG : round(mix(low, high, k), 500));
+  // Um preço só por caixa: com espécies misturadas, vale a média das caixas que vêm.
+  const agreed = round(here.reduce((sum, species) => sum + boxes[species.id] * priceOf(species), 0) / total, 500);
+  const { first, offer } = TALK[talk];
   return {
-    buyers,
-    /** Quantos já se tinham ido embora. */
-    gone: gone.length,
-    haggles,
-    /** 0: fraca, 1: normal, 2: boa. */
-    demandOf: (id) => Math.min(2, Math.floor(demand[id] * 3)),
-    /** O que o comprador leva destas caixas, do que paga melhor ao pior: { lines: [{ id, n, price }], count, total }. */
-    offer(buyer, boxes) {
-      let { left } = buyer;
-      const lines = SPECIES.filter(({ id }) => boxes[id] > 0)
-        .map((species) => ({ id: species.id, price: priceFor(buyer, species) }))
-        .filter(({ price }) => price > 0)
-        .sort((a, b) => b.price - a.price)
-        .map(({ id, price }) => {
-          const n = Math.min(left, boxes[id]);
-          left -= n;
-          return { id, n, price };
-        })
-        .filter(({ n }) => n > 0);
-      return {
-        lines,
-        count: lines.reduce((sum, { n }) => sum + n, 0),
-        total: lines.reduce((sum, { n, price }) => sum + n * price, 0),
-      };
-    },
-    /** Kz por estas caixas, ao preço por quilo que está na mesa. */
-    haggleTotal: (id, n) => haggles[id].offer * BOX_KG * n,
-    /** O que já ninguém quer, ao preço mais baixo de cada espécie: { lines: [{ id, n, price }], count, total }. */
-    rest(boxes) {
-      const lines = SPECIES.filter(({ id }) => boxes[id] > 0).map(({ id, price: [low], perKg }) => ({
-        id, n: boxes[id], price: perKg ? round(Math.min(low, haggles[id].offer * REST), 50) * BOX_KG : low,
-      }));
-      return { lines, count: lines.reduce((sum, { n }) => sum + n, 0), total: lines.reduce((sum, { n, price }) => sum + n * price, 0) };
-    },
-    /** Ainda há quem queira alguma coisa? */
-    wanted(boxes) {
-      return buyers.some((buyer) => this.offer(buyer, boxes).count > 0)
-        || Object.entries(haggles).some(([id, { buyer }]) => boxes[id] > 0 && buyer > 0);
-    },
-    /** A meio do intervalo: por quanto costuma ir o quilo. */
-    usual: (id) => round(mix(...speciesOf(id).price, 0.5), 100),
+    crowd, people, tired, main, talk, agreed,
+    first: round(agreed * first, 500),
+    offer: round(agreed * offer, 500),
+    deals: shareOut(total, people, crowd, random),
+    total: agreed * total,
   };
 }

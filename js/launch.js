@@ -4,7 +4,6 @@ import { CABLE, CLEAN, lossAt } from './closing.js';
 import { STRONG, seaOf, currentAt, driftOf, ringDrift, windOf } from './current.js';
 import { play } from './effects.js';
 import { TEARS } from './faults.js';
-import { sayBoxes } from './fish.js';
 import { snagRisk } from './ground.js';
 import { gateOf } from './gate.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
@@ -62,7 +61,7 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, onHaul, onLost }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sayLoad, onHaul, onLost }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
@@ -627,7 +626,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     $('lance-title').textContent = lost ? 'Lanço perdido' : caught > 0 ? 'Cerco fechado' : 'Cerco vazio';
     dialog.classList.toggle('lost', lost);
     $('lance-fish').textContent = lost ? 'O peixe foi-se e a rede tem de voltar para bordo.'
-      : caught > 0 ? `Cerca de ${sayBoxes(caught)} de peixe dentro do cerco.` : 'O fundo fechou, mas não há peixe dentro.';
+      : caught > 0 ? `Há peixe dentro do cerco: ${sayLoad(caught)}.` : 'O fundo fechou, mas não há peixe dentro.';
     const list = $('lance-log');
     list.textContent = '';
     for (const { text, good } of log.length ? log : [{ text: 'Lanço limpo: rede bem largada e fundo fechado sem empacho.', good: true }]) {

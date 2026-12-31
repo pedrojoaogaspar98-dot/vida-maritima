@@ -28,7 +28,6 @@
   <div id="notice" hidden></div>
 
   <button id="btn-refuel" type="button" hidden>⛽ ABASTECER</button>
-  <button id="btn-sale" type="button" hidden>💰 VENDER</button>
   <button id="btn-end-day" type="button" hidden>🌙 TERMINAR O DIA</button>
   <button id="btn-mend" type="button" hidden>🔧 CONSERTAR A REDE</button>
   <button id="btn-skip" type="button" hidden>PASSAR ▸</button>
@@ -94,7 +93,7 @@
     <button type="button" data-way="force">FORÇAR<small>rápido, rasga mais</small></button>
   </div>
   <section id="deck" aria-label="Alagem e convés" hidden>
-    <p><span>Alada <b id="deck-net">0 m</b></span><span>Saco <b id="deck-bag">0 cx</b></span><span><i id="deck-carrier">Dourado</i> <b id="deck-load">0 cx</b></span><span>Força <b id="deck-force">100</b></span></p>
+    <p><span>Alada <b id="deck-net">0 m</b></span><span>Saco <b id="deck-bag">nada</b></span><span><i id="deck-carrier">Dourado</i> <b id="deck-load">nada</b></span><span>Força <b id="deck-force">100</b></span></p>
     <div class="deck-bars"><span class="bar"><i id="deck-net-bar"></i></span><span class="bar"><i id="deck-load-bar"></i></span><span class="bar"><i id="deck-force-bar"></i></span></div>
     <div id="deck-list"></div>
   </section>
@@ -249,18 +248,14 @@
     </div>
   </dialog>
 
-  <dialog id="sale" class="cream" aria-labelledby="sale-title">
-    <div class="head"><button id="sale-back" class="back" type="button">← VOLTAR</button><h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2></div>
-    <p id="sale-manager" role="status"></p>
-    <h3>A bordo: <span id="sale-left"></span></h3>
-    <ul id="sale-fish"></ul>
-    <h3>Compradores</h3>
-    <ul id="sale-buyers"></ul>
-    <div class="sale-foot">
-      <p>Vendido<b id="sale-sum">0 Kz</b></p>
-      <button id="sale-end" class="go" type="button">FECHAR CONTAS</button>
+  <!-- A venda corre sozinha: só uma linha em baixo e, na descarga, o contador. -->
+  <div id="sale" role="status" hidden>
+    <div class="sea">
+      <p id="sale-line"></p>
+      <p id="sale-sum" hidden><b id="sale-count"></b> <span id="sale-unit"></span><strong id="sale-money" hidden></strong></p>
+      <button id="sale-go" class="go" type="button" hidden>CONTINUAR</button>
     </div>
-  </dialog>
+  </div>
 
   <dialog id="accounts" class="cream" aria-labelledby="accounts-title">
     <h2 id="accounts-title" tabindex="-1" autofocus>CONTAS DA FAINA</h2>
@@ -276,7 +271,7 @@
       <button id="pause-options" class="go" type="button">OPÇÕES</button>
     </div>
     <button id="pause-leave" class="go" type="button">MENU INICIAL</button>
-    <p>O progresso fica guardado. Um lanço ou uma venda a meio perde-se se saíres.</p>
+    <p>O progresso fica guardado. Um lanço a meio perde-se se saíres.</p>
   </dialog>
 
   <div id="loading"><p>A CARREGAR<span aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p></div>
@@ -343,7 +338,7 @@
         <li><b>Arrear a rede:</b> com o peixe à esquerda, toca em ARREAR REDE e governa a volta: ◀ curva, sem leme vai a direito, ▶ abre. O tracejado é só uma guia. O peixe nada e o rasto diz para onde: cerca-o pela frente e deixa-o ao meio. Depressa é melhor; guinadas estragam.</li>
         <li><b>Pegar a boia:</b> no fim da volta, abranda até menos de 9 m dela e toca em PEGAR BOIA. A arte não pára sozinha.</li>
         <li><b>Fechar:</b> PUXAR sobe a tensão dos cabos; largar alivia. No máximo, o cabo escorrega e volta a sair. Primeiro chegam as cubas da rede, depois fecha o fundo.</li>
-        <li><b>Alar:</b> mantém ALAR: a rede entra e contam-se as caixas. Os homens cansam-se: parar descansa-os e endireita a arte. Com muito peixe, alar sem parar rasga a rede.</li>
+        <li><b>Alar:</b> mantém ALAR: a rede entra e vê-se a olho quanto peixe vem. Os homens cansam-se: parar descansa-os e endireita a arte. Com muito peixe, alar sem parar rasga a rede.</li>
         <li><b>Dourado ou cuba:</b> quando encostar, passa a espia e tira o peixe com o SALABARDO. Cheio o dourado, arrasta o resto no saco até 3 nós, e ele volta para o buscar. Sem dourado, o peixe vai na cuba até à boia e o que não couber solta-se.</li>
       </ul>
       <h3>Problemas</h3>
@@ -356,9 +351,9 @@
       </ul>
       <h3>Vender e acabar o dia</h3>
       <ul>
-        <li><b>Vender:</b> com o peixe na beira, toca em 💰 VENDER, a qualquer hora. O peixe vende-se todo no mesmo dia.</li>
+        <li><b>Vender:</b> a venda corre sozinha quando voltas à boia, ou com o dourado cheio. O gerente trata do preço: conta o peixe, a hora e a gente que está. Um toque acelera.</li>
         <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
-        <li><b>Voltar:</b> quando quiseres, com o que tiveres: no mar, dois toques em 🏠 REGRESSAR. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se e há menos compradores.</li>
+        <li><b>Voltar:</b> quando quiseres, com o que tiveres: no mar, dois toques em 🏠 REGRESSAR. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
         <li><b>Loja:</b> não compras nada, pedes ao dono. Ele aceita melhor o que faz falta e custa pouco, e quando te respeita. Insistir no que recusou baixa o respeito. As peças gastam-se: o motor bebe mais ou anda menos, e o guincho fecha mais devagar. O casco que encalha ou bate com força anda menos até ir à carpintaria. </li>

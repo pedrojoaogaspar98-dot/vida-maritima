@@ -340,6 +340,8 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     for (const { pile } of cubas) pile?.update(dt);
   }
   const carriers = {
+    /** m entre a primeira e a última das que trazem peixe para vender. */
+    get apart() { return Math.max(0, cubas.filter(({ state }) => state === 'sell').length - 1) * BESIDE; },
     /** Chama a que vai receber o peixe e diz onde ela está. */
     pick() {
       const list = order();
@@ -389,6 +391,8 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         posture(cuba);
       }
     },
+    /** A que está presa à arte, na boia: { root } ou undefined. */
+    get berthed() { return cubas.find(({ state }) => state === 'berth'); },
     /** Quantas vão hoje ao mar. */
     get count() { return kit.cubas; },
     /** Durante a venda o resto espera, mas o peixe sai das cubas. */

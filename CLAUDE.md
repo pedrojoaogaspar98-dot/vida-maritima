@@ -67,7 +67,7 @@
   - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, rasto aos pontinhos desde a boia (apaga-se em cada saída) e barra "0 — 2 milhas". Sem palavras de sítio, sem texto de rumo e sem peixe.
     - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e o rasto caberem sempre.
     - As cubas (💡) e a boia estão a metros da arte: ficam à volta da seta, no lado certo, sem escala.
-  - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, na alagem e na venda.
+  - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (o 💡 marca as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
@@ -117,7 +117,7 @@
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
   - **Voltar (pedido do utilizador):** não há hora de voltar nem aviso dela. O jogador volta quando quiser, com o que tiver, e pode começar um lanço a qualquer hora. A hora a que chega vem só da distância e do andamento.
-    - **Mais de 11 horas no mar (`SHIFT` em `js/clock.js`):** contam-se desde o embarque, seja a que hora for, e não se dizem. Por cada hora a mais, a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
+    - **Mais de 11 horas no mar (`SHIFT` em `js/clock.js`):** contam-se desde o embarque, seja a que hora for, e não se dizem. Por cada hora a mais, a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). Os compradores já não vão embora por isso: contam a hora e a chamada (ver Venda na praia).
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral.
   - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
     - **Horas:** as em que o descanso acaba, antes das 5 da manhã. As luzes vão, e pagam-se lanternas, se já não houver 2 horas de claridade no pesqueiro. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
@@ -192,7 +192,7 @@
     - **No fecho e na alagem:** é preciso largar o cabo ou parar de alar. Raros, e sempre com o mesmo risco: cerca de 1 em cada 33. Às guinadas na largada, mais.
   - **Fim:** fundo fechado e peixe a saltar dentro. Segue-se a alagem.
 - **Alagem e acoplamento ao dourado (feito):** começa com o fundo fechado e acaba com a rede arrumada e a arte de volta à procura.
-  - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo, com as caixas a contar à medida que ela entra. O peso faz a arte adernar.
+  - **Alagem:** ALAR recolhe a rede, desarrumada, até o peixe ficar todo no saco, encostado a bombordo, com a quantidade dita a olho à medida que ela entra. O peso faz a arte adernar.
   - **Alar à mão (feito, `js/stamina.js`):** com as argolas a bordo já não há guincho: puxam os homens da rede e das argolas (7 a 10).
     - **Força (0 a 100):** gasta-se com a fórmula do utilizador: 39 argolas × (1 + kg de peixe no saco ÷ 1000) × rede molhada (1,5 com mar manso a 2,5 com mar picado) ÷ homens que alam. Cada unidade custa 1,4 pontos: com 1.200 kg e 8 homens, à volta de 30. Um lanço grande com pouca gente deixa-os exaustos.
     - **Cansaço:** de 45 para 25, o ritmo cai aos poucos até 0,6 e a fuga sobe até 1% do peixe por segundo. Abaixo de 25 estão exaustos. Avisa-se com factos ("Homens cansados", "Homens exaustos").
@@ -235,12 +235,16 @@
     - **Parar de alar endireita-a:** a rede deixa de puxar e os homens chegam-se todos para estibordo; a alar, só compensam 0,4 disso. Parada, nunca entra água.
     - **Alar sem parar com muito peixe:** embarca água. Com meia carga, folgam a rede e foge 15% do peixe; cheia, só se volta a alar com metade da água tirada.
     - **Com o dourado a segurar o saco** endireita-se.
-- **Venda na praia (feita):** vende-se à hora a que se chega. No escuro, a beira tem duas luzes altas em pés (`js/yard.js`). Com o dourado na beira e a arte livre, 💰 VENDER abre o ecrã do gerente, que é quem vende e recolhe os valores. A arte e o cardume esperam. Podem juntar-se vários lanços do mesmo dia antes de vender.
-  - **Tudo no mesmo dia:** o peixe vende-se no dia em que é pescado e nunca fica para o seguinte. TERMINAR O DIA só aparece com o dourado vazio. O que já ninguém quer, o gerente vende em O RESTO, ao preço mais baixo de cada espécie.
-  - **Compradores:** peixaria de fresco (paga bem, leva pouco), empresários nacional e estrangeiro (nem sempre vêm, só querem peixe de valor), carros do fresco (levam muito, um pouco abaixo da peixaria de fresco) e peixaria de seca (paga menos, única a querer o carapau pequenino).
-  - **Procura:** muda por espécie em cada chegada do dourado e faz o preço, sempre dentro do intervalo da espécie.
-  - **Ao quilo:** choco (à volta de 7.000 Kz/kg) e peixe grande negoceiam-se. Pedir demais faz o comprador desistir; há só dois interessados.
-  - **Na beira (feito):** a venda vê-se da areia: gerente com o caderno, os compradores que vieram e o carro do fresco. Ao fechar as contas, cinco homens passam as caixas de mão em mão, da popa para o monte na areia, e o peixe do dourado baixa. PASSAR salta a descarga.
+- **Quantidade a olho (feita, palavras do utilizador; `sayLoad` em `js/fish.js`):** antes da última caixa vendida nunca se diz o número exato, nem na alagem nem nos resumos. Uma esteira (cerca de 20 caixas), uma esteira avança, meio dourado, quase um dourado, um dourado; na cuba, meia cuba ou cuba cheia. Só com 12 caixas ou menos se estima em caixas ("umas dez caixas").
+- **Venda na praia (feita, pedido do utilizador; `js/sale.js` manda no tempo e nas palavras):** uma cena que corre sozinha, em menos de um minuto. O jogador só vê: **sem botões de vender, sem regatear, sem lista de compradores e sem VOLTAR.** Um toque acelera 4 vezes até ao fim da fase. No fim, só o botão CONTINUAR, que abre as contas.
+  - **Quando começa:** com a arte na boia e peixe a bordo, ou com o dourado cheio e a arte ainda no mar (aí sem a passagem na boia). Vende-se tudo no mesmo dia; vários lanços podem juntar-se.
+  - **Chamada (nunca se vê nem se diz):** a tripulação liga ao gerente e ao dono, que chamam os clientes. A meia-lua tem de 5 a 14 pessoas, conforme a hora (cheia de manhã e ao fim da tarde) e a quantidade anunciada, que enche mais quando a hora é má. É dela que nasce o rumor do cartão do jogo (`js/rumour.js`).
+  - **Fases:** boia (saltam para o dourado ou para as cubas, na borda, nunca em cima do peixe); encalhar (os marinheiros saltam, um tira a contagem e os outros espalham-se); "Que peixe é?"; uma caixa na areia, com o gerente em frente; preço; banheiras e lonas no chão; descarga com contador; última caixa, com o número exato e o dinheiro.
+  - **Preço (`js/market.js`; `node tests/market.test.mjs`):** sempre dentro do intervalo de cada espécie, conforme a gente, o peixe e o fresco (cansado com 6 horas ou mais fora de água). Grande e fresco: disputam e o gerente aguenta. Miúdo ou cansado: reclamam e cai. Pouca gente: preço fraco. Um preço só por caixa, também com espécies misturadas, e o total é esse preço vezes as caixas.
+  - **Quem leva:** peixeiras, 1 a 20 caixas cada, despejadas na banheira ou na lona; carros, 15 ou mais e a maior parte, despejadas dentro do carro.
+  - **Descarga:** duas caixas só, cada uma com dois rapazes. Dentro do barco, um com o salabardo e outro a juntar o peixe com os pés e as mãos. Nenhum marinheiro vende.
+  - **Painel:** uma linha curta em baixo, em creme sobre azul (`.sea`), só letras. Às senhoras nunca se anuncia a quantidade.
+  - De noite, a beira tem duas luzes altas em pés. Durante a venda a vaga abranda, para não chegar à meia-lua.
 - **Contas (feitas, `js/ledger.js`):** depois de cada venda, por esta ordem:
   1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado e 10% para o mestre. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
   2. **Dívida ao dono:** 50 mil Kz por cada 500 mil que ficam, só enquanto existir.
@@ -278,6 +282,7 @@
     - Quando chega, há um aviso. Pedido outra vez durante a obra, o dono diz que já está a ser feito.
 - **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões só com o símbolo, sem letras (pedido do utilizador, só nesta tela): dia, noite, loja, mudar e carreira. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
   - **Quadro branco, só 3 linhas em letra fina (texto do utilizador):** o que se apanhou ontem ("Alguém apanhou muito peixe a 6 milhas a norte.", "pouco peixe" ou "Ninguém apanhou peixe ontem."), "Rumo provável: norte-noroeste." e a lua, com os dias até à fase seguinte ("Lua nova hoje." no próprio dia). Sempre "Alguém", nunca nomes. **Mais nada:** nem gasóleo, rede, vento, maré, lanços, dívida, meta, dicas ou notícias.
+  - **O que se apanhou ontem:** se ontem se vendeu peixe, é esse que se conta ("muito" a partir de 45 caixas, com as milhas e o rumo do último lanço); senão, vem da semente.
   - **De onde vêm:** da semente do dia (`clock.sea`), que se guarda; por isso não mudam até ao dia seguinte. Muito peixe 45%, pouco 35%, ninguém 20%: é de ontem e não denuncia a sorte de hoje. As milhas são as do peixe de hoje, com 1 a mais ou a menos. Rumos só para o lado do mar, de norte a sul pelo oeste.
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a tripulação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
@@ -345,7 +350,7 @@
   - Título ao centro, em letra simples creme, sem placa. Texto creme e grande, sem símbolos nem setas; linhas finas entre as linhas da lista.
   - Números à direita, num círculo só de contorno (`.ring`); com 3 algarismos ou mais, estica. O total destaca-se, em círculo cheio (`.total`).
   - Um só botão principal, em baixo, e é o único verde (`.go`). Os outros, com VOLTAR e PEDIR, são só contorno.
-- **Cartões (os outros: dia, voltar ao mar, cubas, venda, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
+- **Cartões (os outros: dia, voltar ao mar, cubas, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
@@ -502,9 +507,13 @@
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
 - `js/fish.js`: espécies, preços, tamanhos dos cardumes, o que vem em cada lanço e as caixas que estão no dourado
-- `js/market.js`: procura do dia, compradores, preços e regateio
-- `js/sale.js`: ecrã da venda, com o gerente
-- `js/yard.js`: a beira durante a venda: gente, luzes da noite, carro do fresco, caixas e descarga em cadeia
+- `js/market.js`: a venda: quanta gente vem, o preço e quem leva quantas caixas
+- `js/sale.js`: a cena da venda: fases, tempo, palavras e contador
+- `js/yard.js`: a beira durante a venda: câmara de cada fase e luzes da noite
+- `js/clients.js`: quem compra: meia-lua, banheiras, lonas, carros e gerente
+- `js/hands.js`: os homens da casa na venda: marinheiros a saltar, contagem, salabardo e os rapazes das caixas
+- `js/crates.js`: caixas, banheiras e lonas
+- `js/rumour.js`: donde veio o peixe vendido e o que se conta no dia seguinte
 - `js/accounts.js`: ecrã das contas da faina
 - `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem

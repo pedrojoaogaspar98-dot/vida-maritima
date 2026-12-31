@@ -19,18 +19,19 @@ const $ = (id) => document.getElementById(id);
  * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
  * player: a Carreira, com a informação do jogador; records: os registos dele.
+ * rumour: o que se conta na praia, do que se vendeu na véspera.
  * job e proposals: o dono para quem se trabalha e as propostas; sem trabalho, o dia não começa.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, job, proposals, player, records, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
+export function createWeek({ tell, job, proposals, player, records, rumour, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
   let resting = false; // a voltar ao mar no mesmo dia, à hora que for
   const moving = createMoving(bases, () => calendar.week, () => show());
 
-  const sheet = createMorning({ calendar, bases, moon, clock, job });
+  const sheet = createMorning({ calendar, bases, moon, clock, job, rumour });
 
   let urgent = []; // o que aconteceu de noite e não pode passar sem se dizer
 
@@ -136,7 +137,9 @@ export function createWeek({ tell, job, proposals, player, records, shipyard, ca
       calendar.next(clock.hour);
       roster.nextDay();
       records.endDay();
+      rumour.endDay();
       if (waited) {
+        rumour.forget();
         calendar.skip(waited);
         for (let day = 0; day < waited; day += 1) roster.nextDay();
         onWaited();

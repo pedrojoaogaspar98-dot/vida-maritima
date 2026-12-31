@@ -1,202 +1,208 @@
-// A venda na praia, com o dourado na beira. Quem vende é o gerente: chama os compradores e recolhe os valores.
-// Todo o peixe se vende no dia em que é pescado: o que ninguém quis vai ao preço mais baixo.
-import { BOX_KG, SPECIES, sayBoxes } from './fish.js';
+// A venda na praia: uma cena que corre sozinha, da boia de amarração à última caixa. O gerente é que vende; o mestre só vê.
+// Aqui manda-se no tempo e nas palavras; as contas do preço estão em market.js e o que se vê em yard.js.
+import { play } from './effects.js';
+import { SPECIES, describe } from './fish.js';
 import { formatNumber } from './hud.js';
-import { openMarket } from './market.js';
+import { FULL, THIN, openMarket } from './market.js';
 
-const DEMAND = [['▼ procura fraca', 'low'], ['● procura normal', ''], ['▲ procura boa', 'high']];
+const SETTLE = 1.2;  // s com tudo parado, antes de a cena começar
+const HURRY = 4;     // vezes mais depressa, com um toque, até ao fim da fase
+const SLIDE = 3.2;   // s que o dourado leva a encalhar
+const REST = 1.2;    // s entre o último despejo e o fim
+const NOISE = 0.28;  // s, em média, entre duas vozes do murmúrio
 
 const $ = (id) => document.getElementById(id);
-const element = (tag, className, ...content) => {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.append(...content);
-  return node;
-};
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
-const ARRIVE = 1.6; // s a ver a beira antes de o gerente abrir as contas
+/** A conversa do preço: [quem fala, o que se diz, s, quanto disputam, quanto reclamam]. Só o gerente fala com a mão. */
+function talkOf({ talk, first, offer, agreed, main, tired, crowd }) {
+  const price = (n) => formatNumber(n);
+  const start = ['boss', `Gerente: ${price(first)} por caixa.`, 2.8, 0.2, 0.3];
+  const close = ['boss', `Preço fechado: ${kwanzas(agreed)} por caixa.`, 2.4, 0.2, 0];
+  const bid = (words) => ['them', `${words} Damos ${price(offer)}.`, 2.6, 0.3, 1];
+  if (talk === 'disputa') {
+    return crowd > THIN
+      ? [start, ['them', 'É grande e fresco. Todas querem.', 2.6, 1, 0.1], ['boss', 'Gerente: não desço.', 2, 0.8, 0.2], close]
+      : [start, bid('É bom, mas é caro.'), ['boss', 'Gerente: não desço.', 2, 0.4, 0.4], close];
+  }
+  if (talk === 'queda') return [start, bid(tired ? 'O peixe já vem cansado.' : `É miúdo, ${main.dryOnly ? 'só dá para secar' : 'não vale isso'}.`), ['boss', 'Gerente: vai descendo.', 2, 0.1, 0.8], close];
+  if (talk === 'fraca') return [start, bid('Somos poucas.'), ['boss', 'Gerente: há pouca gente, desço.', 2, 0.1, 0.4], close];
+  return [start, bid('Está caro!'), ['boss', 'Gerente: um pouco menos.', 2, 0.3, 0.6], close];
+}
 
-/** yard: a gente e as caixas na areia. canSell: a arte está livre? late(): horas a mais no mar, que os compradores não esperam. onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
-export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
-  const dialog = $('sale');
-  const skip = $('btn-skip');
-  const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
-  const back = $('sale-back'); // só enquanto não se vendeu nada; depois fecham-se as contas
-  let market = null; // muda a cada chegada do dourado
-  let landed = true;
-  let stage = 'closed'; // closed, arriving, dealing, unloading
-  let time = 0;
-  let before = 0;       // caixas a bordo ao abrir a venda
-  let sales = [];
+/**
+ * boat, tow e mooring: para a passagem na boia. yard(): a praia. canSell(): nada mais está aberto ou em curso; waiting(): o que ficou no saco, dito a olho.
+ * rumour: donde veio o peixe e o que se vai contar. onSold(paid): vão fechar-se as contas.
+ */
+export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rumour, canSell, onSold }) {
+  const [screen, line, sum, count, unit, money, go] = ['sale', 'sale-line', 'sale-sum', 'sale-count', 'sale-unit', 'sale-money', 'sale-go'].map($);
+  let phases = null;   // [{ name, seconds, ... }]: null, não há venda
+  let at = 0;          // a fase em que se vai
+  let time = 0;        // s dentro dela
+  let landed = 0;      // s desde que o dourado pousou
+  let calm = 0;        // s com tudo pronto para vender
+  let fast = false;
+  let gone = 0;        // homens que já saíram da arte
+  let deal = null;     // ver market.js
+  let total = 0;
+  let done = 0;        // caixas já despejadas
+  let work = null;     // { first, last }: s do primeiro e do último despejo
+  let hush = 0;
 
-  function say(words) { manager.textContent = words; }
+  const say = (words) => { if (line.textContent !== words) line.textContent = words; };
+  const inBoat = () => (dourado.small ? 'a cuba' : 'o dourado');
 
-  /** O mesmo comprador pode levar mais de uma vez. */
-  function record(name, boxes, paid) {
-    const before = sales.find((sale) => sale.name === name);
-    if (!before) sales.push({ name, boxes, paid });
-    else {
-      before.boxes += boxes;
-      before.paid += paid;
-    }
+  function begin() {
+    total = hold.fish;
+    const boxes = { ...hold.boxes };
+    // A chamada para o gerente e para o dono: são eles que trazem a gente, e é dela que nasce o rumor.
+    deal = openMarket({ boxes, hour: clock.hour, age: rumour.age(clock.hour) });
+    rumour.call(total);
+    const tied = mooring.tied;
+    const heard = [
+      { words: 'Que peixe é?', seconds: 2 },
+      { words: `É ${describe(boxes)}.`, seconds: 3 },
+    ];
+    phases = [
+      ...(tied ? [{ name: 'buoy', words: `Arte na boia. O pessoal passa para ${inBoat()}.`, seconds: 0 }] : []),
+      { name: 'slide', words: `Encalha de popa. Os homens dizem: ${hold.say(total)}.`, seconds: SLIDE },
+      { name: 'spread', words: null, seconds: tied ? 3 : 1.2 },
+      ...heard.map((part) => ({ name: 'ask', ...part })),
+      { name: 'sample', words: 'Uma caixa na areia. Elas veem o tamanho e o fresco.', seconds: 4.6 },
+      ...talkOf(deal).map(([who, words, seconds, heat, sour]) => ({ name: 'price', who, words, seconds, heat, sour })),
+      { name: 'lay', words: 'Banheiras e lonas no chão.', seconds: 1.8 },
+      { name: 'unload', words: 'Os rapazes descarregam.', seconds: 0 },
+      { name: 'end', words: null, seconds: Infinity },
+    ];
+    [at, time, landed, gone, done, fast, hush] = [-1, 0, 0, 0, 0, false, 0];
+    sum.hidden = go.hidden = true;
+    screen.hidden = false;
+    document.body.classList.add('ashore');
+    if (tied) dourado.pickUp(() => ({ position: boat.position, heading: boat.heading, side: 1.75 }));
+    const other = tied && !dourado.small ? tow.berthed : null;
+    const carts = deal.crowd >= FULL ? 2 : deal.crowd > THIN ? 1 : 0;
+    yard().begin({ carrier: { root: dourado.root, small: Boolean(dourado.small) }, from: tied ? boat.root : null, other, sale: deal, carts });
+    next();
   }
 
-  function sellTo(buyer) {
-    const deal = market.offer(buyer, hold.boxes);
-    for (const { id, n } of deal.lines) hold.remove(id, n);
-    buyer.left -= deal.count;
-    buyer.bought = (buyer.bought ?? 0) + deal.count;
-    record(buyer.name, deal.count, deal.total);
-    say(`Gerente: recebi ${kwanzas(deal.total)} por ${sayBoxes(deal.count)}.`);
-    refresh();
-  }
-
-  function sellByKilo(id, name) {
-    const n = hold.boxes[id];
-    const paid = market.haggleTotal(id, n);
-    hold.remove(id, n);
-    record(name, n, paid);
-    say(`Gerente: ${name.toLowerCase()} vendido por ${kwanzas(paid)}.`);
-    refresh();
-  }
-
-  function sellRest() {
-    const { lines, count, total } = market.rest(hold.boxes);
-    for (const { id, n } of lines) hold.remove(id, n);
-    record('Resto', count, total);
-    refresh();
-    say(`Gerente: despachei o resto por ${kwanzas(total)}. Já não há peixe a bordo.`);
-  }
-
-  function actionButton(className, label, onClick, ...content) {
-    const node = element('button', className, ...content);
-    node.type = 'button';
-    if (label) node.setAttribute('aria-label', label);
-    node.addEventListener('click', onClick);
-    return node;
-  }
-
-  function fishCard({ id, name }) {
-    const [words, tone] = DEMAND[market.demandOf(id)];
-    return element('li', 'sale-kind', element('b', '', `${hold.boxes[id]} `, element('i', '', name)), element('small', tone, words));
-  }
-
-  function buyerCard(buyer) {
-    const deal = market.offer(buyer, hold.boxes);
-    const about = element('span', 'sale-about', element('b', '', buyer.name), element('small', '', buyer.says));
-    const names = deal.lines.map(({ id, n, price }) => `${n} ${SPECIES.find((s) => s.id === id).name.toLowerCase()} a ${formatNumber(price)}`);
-    about.append(element('small', 'sale-lines', deal.count ? names.join(' · ') : buyer.bought ? `Já levou ${sayBoxes(buyer.bought)}` : 'Não quer este peixe'));
-    const card = element('li', 'sale-buyer', element('span', 'sale-icon', buyer.icon), about);
-    if (deal.count) {
-      card.append(actionButton('sale-yes', `Vender a: ${buyer.name}`, () => sellTo(buyer), `${deal.count} cx`, element('b', '', formatNumber(deal.total)), 'VENDER'));
-    } else card.classList.add('done');
-    return card;
-  }
-
-  /** Só aparece quando já ninguém quer o que sobra. */
-  function restCard() {
-    const { lines, count, total } = market.rest(hold.boxes);
-    const names = lines.map(({ id, n }) => `${n} ${SPECIES.find((s) => s.id === id).name.toLowerCase()}`);
-    const about = element('span', 'sale-about', element('b', '', 'O resto'), element('small', '', 'Ninguém mais quis: preço mais baixo'), element('small', 'sale-lines', names.join(' · ')));
-    return element('li', 'sale-buyer', element('span', 'sale-icon', '📦'), about,
-      actionButton('sale-yes', 'Vender o resto', sellRest, `${count} cx`, element('b', '', formatNumber(total)), 'VENDER'));
-  }
-
-  function haggleCard({ id, name }) {
-    const haggle = market.haggles[id];
-    const kilos = hold.boxes[id] * BOX_KG;
-    const about = element('span', 'sale-about', element('b', '', `${name}: ${kilos} kg`), element('small', '', haggle.says));
-    if (haggle.buyer) about.append(element('small', 'sale-lines', `Oferece ${formatNumber(haggle.offer)} Kz/kg · costuma ir a ${formatNumber(market.usual(id))}`));
-    const card = element('li', 'sale-buyer', element('span', 'sale-icon', '🤝'), about);
-    if (!haggle.buyer) {
-      card.classList.add('done');
-      return card;
-    }
-    const ask = actionButton('sale-ask', `Pedir mais pelo ${name}`, () => {
-      haggle.ask();
-      refresh();
-    }, 'PEDIR MAIS');
-    const yes = actionButton('sale-yes', `Aceitar a oferta pelo ${name}`, () => sellByKilo(id, name), element('b', '', formatNumber(market.haggleTotal(id, hold.boxes[id]))), 'ACEITAR');
-    card.append(element('span', 'sale-two', ask, yes));
-    return card;
-  }
-
-  function refresh() {
-    const here = SPECIES.filter(({ id }) => hold.boxes[id] > 0);
-    fishList.replaceChildren(...here.map(fishCard));
-    const unwanted = here.length > 0 && !market.wanted(hold.boxes);
-    buyerList.replaceChildren(...(unwanted ? [restCard()] : []), ...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
-    $('sale-left').textContent = sayBoxes(hold.fish);
-    sum.textContent = kwanzas(sales.reduce((all, { paid }) => all + paid, 0));
-    back.hidden = sales.length > 0;
-    end.parentElement.hidden = !sales.length;
-    if (!here.length) say('Gerente: está tudo vendido!');
-  }
-
-  /** ashore: a ver a beira, sem comandos no ecrã. */
-  function go(next) {
-    stage = next;
+  function next() {
+    at += 1;
     time = 0;
-    skip.hidden = next !== 'unloading';
-    document.body.classList.toggle('ashore', next !== 'closed');
+    fast = false;
+    const phase = phases[at];
+    if (phase.words) say(phase.words);
+    if (phase.name === 'buoy') phase.seconds = yard().crossing + 0.7;
+    if (phase.name === 'slide') {
+      if (mooring.tied) dourado.beach(0);
+      dourado.unloaders = true;
+    }
+    if (phase.name === 'spread') dourado.unloaders = false; // já lá estão os da descarga
+    if (phase.name === 'unload') {
+      work = yard().plan();
+      phase.seconds = work.last + REST;
+      sum.hidden = false;
+      money.hidden = true;
+      tally(0);
+    }
+    if (phase.name === 'end') {
+      tally(total);
+      for (const { id } of SPECIES) if (hold.boxes[id] > 0) hold.remove(id, hold.boxes[id]);
+      dourado.setLoad(0);
+      say('Última caixa.');
+      money.textContent = kwanzas(deal.total);
+      money.hidden = go.hidden = false;
+      play('money', 0.8);
+      go.focus({ preventScroll: true });
+    }
+  }
+
+  function tally(n) {
+    if (n === done && count.textContent) return;
+    done = n;
+    count.textContent = n;
+    unit.textContent = n === 1 ? 'caixa' : 'caixas';
+    dourado.setLoad(total - n);
   }
 
   function close() {
-    dialog.close();
-    if (!sales.length) {
-      yard().hide();
-      go('closed');
-      return;
+    phases = null;
+    screen.hidden = true;
+    count.textContent = '';
+    document.body.classList.remove('ashore');
+    dourado.unloaders = true;
+    boat.people(true);
+    onSold(deal.total);
+  }
+
+  screen.addEventListener('pointerdown', () => { if (phases && phases[at].name !== 'end') fast = true; });
+  go.addEventListener('click', () => { if (phases?.[at].name === 'end') close(); });
+
+  /** Vozes da meia-lua. */
+  function murmur(dt, loud) {
+    if (loud <= 0 || (hush -= dt) > 0) return;
+    hush = NOISE * (0.5 + Math.random());
+    play('murmur', loud * (0.4 + 0.5 * deal.crowd));
+  }
+
+  function run(real) {
+    const dt = real * (fast ? HURRY : 1);
+    time += dt;
+    const phase = phases[at];
+    const { name } = phase;
+    const place = yard();
+    const mood = { heat: 0.1, sour: 0.1, laid: 0 };
+    let speaking = 0;
+    if (name === 'buoy') gone = place.buoy(time, boat.root);
+    else {
+      if (name !== 'slide') landed += dt;
+      if (name === 'slide') {
+        if (mooring.tied) dourado.beach(clamp01(time / SLIDE));
+        place.ashore(-1, null, 'beach');
+      } else if (name === 'spread') place.ashore(landed, null, 'beach');
+      else if (name === 'ask') {
+        Object.assign(mood, { heat: 0.3, sour: 0.2 });
+        speaking = Number(phase.words !== 'Que peixe é?');
+        place.ashore(landed, null, 'ask');
+      } else if (name === 'sample') place.ashore(landed, clamp01(time / 2.9), 'near');
+      else if (name === 'price') {
+        Object.assign(mood, { heat: phase.heat, sour: phase.sour });
+        speaking = Number(phase.who === 'boss');
+        place.ashore(landed, 1, 'near');
+      } else if (name === 'lay') {
+        mood.laid = clamp01(time / 1.3);
+        place.ashore(landed, 1, 'unload');
+      } else {
+        Object.assign(mood, { laid: 1, heat: 0, sour: 0 });
+        if (name === 'unload') {
+          const k = work.last > work.first ? (time - work.first) / (work.last - work.first) : Number(time >= work.last);
+          const n = time < work.first ? 0 : Math.min(total, Math.max(1, Math.floor(1 + k * (total - 1) + 1e-6)));
+          if (n > done) play('splash', 0.25);
+          tally(n);
+        }
+        place.unload(name === 'end' ? 1e3 : time, done, total);
+      }
+      murmur(dt, name === 'slide' || name === 'spread' ? 0.12 : name === 'price' ? 0.3 + 0.7 * Math.max(phase.heat, phase.sour) : 0.25);
     }
-    const left = hold.fish;
-    go('unloading');
-    yard().unload(before - left, (k) => dourado.setLoad(before + (left - before) * k), () => {
-      go('closed');
-      onSold(sales, left);
-      sales = [];
-    });
+    place.update(dt, mood, speaking);
+    if (time >= phase.seconds) next();
   }
-
-  button.addEventListener('click', () => {
-    if (button.hidden || stage !== 'closed') return;
-    button.hidden = true;
-    before = hold.fish;
-    yard().show(market.buyers.map(({ id }) => id));
-    go('arriving');
-  });
-
-  function start() {
-    go('dealing');
-    const best = SPECIES.filter(({ id }) => hold.boxes[id] > 0).sort((a, b) => market.demandOf(b.id) - market.demandOf(a.id))[0];
-    if (market.gone) say(`Gerente: já é tarde, ${market.gone === 1 ? 'um comprador foi-se' : `${market.gone} compradores foram-se`} embora.`);
-    else say(market.demandOf(best.id) === 2 ? `Gerente: hoje há boa procura de ${best.name.toLowerCase()}.` : 'Gerente: hoje há pouca procura, mas vende-se.');
-    refresh();
-    dialog.showModal();
-    dialog.scrollTop = 0;
-  }
-  skip.addEventListener('click', () => { if (stage === 'unloading') yard().skip(); });
-  for (const leave of [back, end]) leave.addEventListener('click', close);
-  dialog.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    close();
-  });
 
   return {
-    get open() { return stage !== 'closed'; },
+    get open() { return phases !== null; },
+    /** Ainda na boia de amarração: a arte vê-se e mexe-se com as ondas. */
+    get buoy() { return phases?.[at].name === 'buoy'; },
+    /** Homens que já saíram da arte. */
+    get gone() { return gone; },
     update(dt) {
-      time += dt;
-      if (stage === 'arriving' && time > ARRIVE) start();
-      const arrived = dourado.moored;
-      if (arrived && !landed) market = null;
-      landed = arrived;
-      const ready = stage === 'closed' && arrived && hold.fish > 0 && canSell();
-      if (ready) market ??= openMarket(late());
-      if (button.hidden === ready) button.hidden = !ready;
-      if (ready && button.dataset.boxes !== String(hold.fish)) {
-        button.dataset.boxes = hold.fish;
-        button.textContent = `💰 VENDER ${hold.fish} cx`;
-      }
+      if (phases) return run(dt);
+      const tied = mooring.tied;
+      // Com a arte ainda no mar, o dourado só vende se já não cabe mais.
+      const ready = hold.fish > 0 && dourado.moored && (tied || (!dourado.small && hold.room === 0)) && canSell() && !document.querySelector('dialog[open]');
+      calm = ready ? calm + dt : 0;
+      if (calm < SETTLE) return undefined;
+      calm = 0;
+      return begin();
     },
   };
 }

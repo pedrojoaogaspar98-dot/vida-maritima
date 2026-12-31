@@ -699,87 +699,20 @@ button {
   font-weight: 900;
 }
 
-/* Venda na praia, no mesmo painel creme */
-#btn-sale {
-  position: absolute;
-  top: calc(148px + var(--safe-t));
-  left: calc(10px + var(--safe-l));
-  height: 44px;
-  padding: 0 14px;
-  border: 2px solid #fff;
-  border-radius: 14px;
-  background: #3d9a22;
-  font-size: 15px;
-  font-weight: 800;
-  white-space: nowrap;
+/* Venda na praia: a cena ocupa o ecrã todo e, em baixo, uma linha; no fim, a conta e CONTINUAR. Um toque em qualquer sítio acelera. */
+#sale { position: absolute; z-index: 1; inset: 0; display: grid; place-items: end center; padding: 0 calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
+#sale[hidden] { display: none; }
+#sale .sea { display: flex; flex-direction: row; margin: 0; align-items: center; justify-content: center; gap: 4px 22px; width: auto; max-width: 100%; min-height: 48px; padding: 8px 22px; background: rgba(8, 25, 54, .8); }
+#sale-line { flex: 0 1 auto; font-size: 19px; font-weight: 600; line-height: 1.25; text-align: center; }
+#sale-sum { display: flex; flex: none; align-items: baseline; gap: 7px; font-size: 18px; font-weight: 600; white-space: nowrap; }
+#sale-count { min-width: 2.1ch; color: #fffaf0; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
+#sale-money { margin-left: 14px; color: #fffaf0; font-size: 24px; font-variant-numeric: tabular-nums; }
+#sale-go { flex: none; width: auto; margin: 0; padding: 0 26px; font-size: 18px; white-space: nowrap; }
+body.ashore :is(#deck, #btn-free) { display: none; }
+@media (max-width: 680px) {
+  #sale .sea:has(#sale-go:not([hidden])) { flex-wrap: wrap; padding: 6px 18px 8px; }
+  #sale .sea:has(#sale-go:not([hidden])) #sale-line { flex-basis: 100%; }
 }
-#sale { padding-bottom: 0; touch-action: pan-y; }
-#sale h3 { margin: 8px 4px 4px; font-size: 14px; }
-#sale ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-#sale-manager { margin: 0; padding: 6px 10px; border-radius: 10px; background: #dcebfd; font-size: 14px; }
-#sale #sale-fish { grid-template-columns: 1fr 1fr; }
-.sale-kind { padding: 4px 8px; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; line-height: 1.2; }
-.sale-kind b { font-size: 16px; }
-.sale-kind i { font-size: 13px; font-style: normal; }
-.sale-kind small { display: block; color: #45597a; font-size: 12px; }
-.sale-kind .high { color: #1f7a2c; font-weight: 700; }
-.sale-kind .low { color: #b3361c; }
-.sale-buyer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 56px;
-  padding: 4px 6px;
-  border: 2px solid #a9c8ee;
-  border-radius: 12px;
-  background: #fff;
-}
-.sale-buyer.done { opacity: .65; }
-.sale-icon { font-size: 21px; }
-.sale-about { flex: 1; min-width: 0; line-height: 1.2; }
-.sale-about b, .sale-about small { display: block; }
-.sale-about b { font-size: 15px; }
-.sale-about small { color: #45597a; font-size: 12px; }
-.sale-about .sale-lines { color: #12305c; }
-.sale-yes, .sale-ask {
-  min-width: 92px;
-  min-height: 48px;
-  padding: 3px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: #2c861a;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-.sale-yes b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
-.sale-ask { min-height: 44px; background: #1767cf; }
-.sale-two { display: grid; gap: 4px; }
-.sale-foot {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 0;
-  background: #f7efdf;
-}
-.sale-foot p { margin: 0; padding: 4px; border-radius: 12px; background: linear-gradient(#1c6fd6, #0f4da3); color: #fff; font-size: 12px; text-align: center; }
-.sale-foot b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
-.sale-foot[hidden] { display: none; }
-#sale:has(.sale-foot[hidden]) { padding-bottom: 8px; }
-#sale-end { height: 50px; font-size: 17px; }
-@media (orientation: landscape) and (max-height: 520px) {
-  #btn-sale { top: calc(120px + var(--safe-t)); }
-  /* No mar a SAFA está sempre no lugar do VENDER: ele passa para cima. */
-  body:has(:is(#btn-launch, #btn-anchor):not([hidden])) #btn-sale { top: calc(68px + var(--safe-t)); }
-  #sale { width: min(720px, calc(100vw - 16px)); padding: 6px 10px 0; }
-  #sale #sale-fish { grid-template-columns: repeat(4, 1fr); }
-  #sale #sale-buyers { grid-template-columns: 1fr 1fr; }
-  .sale-foot { padding: 5px 0; }
-  #sale-end { height: 44px; }
 }
 
 /* Contas da faina */
@@ -840,7 +773,7 @@ body:has(#hours[open]) :is(#btn-fullscreen, #btn-pause) { z-index: 41; opacity: 
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
 body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #btn-sale, #notice) { display: none; }
+body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1181,8 +1114,7 @@ body:has(#shop[open]) #day::backdrop { opacity: 0; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
   #btn-recall, #btn-sew, #btn-tow { top: calc(157px + var(--safe-t)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }
-  body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-sale, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
+  body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }
-  body:has(#btn-mend:not([hidden])) #btn-sale { top: calc(104px + var(--safe-t)); }
   #btn-mend { top: calc(142px + var(--safe-t)); }
 }

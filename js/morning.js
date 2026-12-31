@@ -36,16 +36,17 @@ export function reminderOf(seed, far) {
   return `Peixe a morrer ${side}, ${far}.`;
 }
 
-/** O que se conta na praia: [o que se apanhou ontem, o rumo provável]. seed: a do dia, que se guarda com o jogo. miles: as do peixe de hoje. */
-export function rumourOf(seed, miles) {
+/** O que se conta na praia: [o que se apanhou ontem, o rumo provável]. seed: a do dia, que se guarda com o jogo. miles: as do peixe de hoje. told: o que ontem se vendeu (ver rumour.js); sem isso, fala-se dos outros. */
+export function rumourOf(seed, miles, told = null) {
   const { caught, off, at, course } = drawRumour(seed);
+  if (told) return [`Alguém apanhou ${told.much ? 'muito' : 'pouco'} peixe a ${told.miles} ${told.miles === 1 ? 'milha' : 'milhas'} a ${COURSES[told.sector * 2]}.`, `Rumo provável: ${COURSES[course]}.`];
   return [
     caught < CATCH[1] ? `Alguém apanhou ${caught < CATCH[0] ? 'muito' : 'pouco'} peixe a ${miles + off} milhas a ${COURSES[at]}.` : 'Ninguém apanhou peixe ontem.',
     `Rumo provável: ${COURSES[course]}.`,
   ];
 }
 
-export function createMorning({ calendar, clock, moon, bases, job }) {
+export function createMorning({ calendar, clock, moon, bases, job, rumour }) {
   const cells = DAYS.map((name, i) => {
     const cell = document.createElement('span');
     cell.textContent = SHORT[i];
@@ -63,7 +64,7 @@ export function createMorning({ calendar, clock, moon, bases, job }) {
       cells.forEach((cell, i) => {
         cell.className = i === calendar.day ? 'today' : i === DAYS.length - 1 ? 'off' : i < calendar.day ? 'past' : '';
       });
-      const [caught, course] = rumourOf(clock.sea, clock.area.miles);
+      const [caught, course] = rumourOf(clock.sea, clock.area.miles, rumour.told);
       $('day-caught').textContent = caught;
       $('day-course').textContent = course;
       $('day-moon').textContent = moon.words;
