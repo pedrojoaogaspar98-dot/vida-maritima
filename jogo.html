@@ -61,6 +61,7 @@
   <button id="loba-mend" type="button" hidden>🔧 CONSERTAR</button>
   <button id="loba-next" type="button" hidden>AVANÇAR</button>
 
+  <h2 id="stage-name" role="status" hidden></h2>
   <div id="order" role="status" hidden><span id="order-arrow"></span> <span id="order-text"></span></div>
   <section id="sonar" aria-label="Sonda" hidden>
     <canvas id="sonar-screen"></canvas>
@@ -106,6 +107,7 @@
     <form method="dialog">
       <h2 id="lance-title">Cerco fechado</h2>
       <p id="lance-fish"></p>
+      <p id="lance-crew"></p>
       <ul id="lance-log"></ul>
       <button id="lance-close" class="go">SEGUIR</button>
     </form>
@@ -324,7 +326,7 @@
       <h3>Encontrar o peixe</h3>
       <ul>
         <li><b>Viagem:</b> são 5, 10 ou 15 milhas a 6,5 nós. 1 segundo é 1 minuto. ACELERAR vai até 9 nós e gasta mais; TRAVAR abranda e dá ré. As setas viram a arte também parada.</li>
-        <li><b>Sinais no mar:</b> aves baixas a mergulhar, água a ferver e mancha escura ou prateada. Aves altas enganam.</li>
+        <li><b>Sinais no mar:</b> aves baixas a mergulhar, e peixe a ferver: quanto mais brilhos, mais peixe. Aves altas enganam.</li>
         <li><b>Sonda:</b> à direita é o agora. Só arcos, quase nada; nuvem verde, pouco peixe; com amarelo, bom; miolo amarelo, lanço cheio. Rende mais com o cardume no meio do cerco e a meia água.</li>
         <li><b>Luz das cubas:</b> só de noite, a partir das 18:30. Larga-as em 💡 LARGAR CUBA, a mais de 100 m uma da outra, e afasta a arte. Quando sobe muito peixe, os homens piscam a luz ou telefonam.</li>
         <li><b>Não o assustes:</b> a mais de 6 nós por cima dele, foge.</li>

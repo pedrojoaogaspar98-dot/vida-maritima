@@ -49,6 +49,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     speed: 0, // m/s, negativo em marcha atrás
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
+    grow: 1, // vezes que cresce na vista de cima (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
     weight: { sink: 0, list: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     water: 0, // litros de água embarcada: ver tilt.js
@@ -178,7 +179,8 @@ export function createBoat(scene, { position, heading }, sun, motor) {
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);
-    boat.position.y = smooth(boat.position.y, rest.level + FLOAT_Y - sunk + 0.12 * planing, 8, dt);
+    boat.position.y = smooth(boat.position.y, rest.level + (FLOAT_Y - sunk + 0.12 * planing) * boat.grow, 8, dt);
+    root.scaling.setAll(boat.grow);
     root.rotation.set(pitch, boat.heading, roll);
   }
 

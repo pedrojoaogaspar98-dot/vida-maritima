@@ -12,9 +12,10 @@ import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
 import { REACH, createPickup } from './pickup.js';
 import { createPlan } from './plan.js';
-import { ALTURA_REDE, POSICAO, REDE_PRESA, TORTO, ringOf, shareIn, yieldOf } from './yield.js';
+import { ALTURA_REDE, REDE_PRESA, TORTO, ringOf, shareIn, yieldOf } from './yield.js';
 import { createRingman } from './ringman.js';
 import { CAMARA, createRingView } from './ringview.js';
+import { verdictOf } from './verdict.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
@@ -69,7 +70,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
   const tilt = createTilt();
-  const ring = createRingView({ boat, ocean, search, seine, safa });
+  const ring = createRingView({ scene, boat, ocean, search, seine, safa, radius: RADIUS });
   const tension = createTension();
   const plan = createPlan();
   const mishaps = createMishaps();
@@ -114,6 +115,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let off = 0;          // m do meio do cerco ao do cardume, com a volta fechada, e o que ele tem de torto
   let cloud = null;     // a nuvem quando se arreou: { top, belly, sea }
   let log = [];
+  let verdict = '';     // o que a tripulação diz do cerco, depois de fechado
   let swapped = false;  // 👁: na volta, a vista da arte; depois, a de cima
   let told = false;     // o resumo já se mostrou
   let heading = 0;      // rumo suavizado, para a câmara
@@ -179,6 +181,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     pickup.reset();
     enclosed = [];
     log = [];
+    verdict = '';
     notice = null;
     heading = boat.heading;
     search.pause(true);
@@ -199,7 +202,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** O arco começa aqui. */
   function trace() {
-    start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: ring.radius };
+    start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: RADIUS };
   }
 
   const middle = () => ({ x: start.x - Math.cos(start.heading) * start.radius, z: start.z + Math.sin(start.heading) * start.radius });
@@ -423,7 +426,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     off = apart > RADIUS ? apart : Math.min(RADIUS, apart + TORTO * net.crooked);
     enclosed = search.posts.filter((cuba) => enclosed.includes(cuba) || seine.contains(cuba.x, cuba.z));
     aimed ||= share > 0; // acabou por ficar à volta dele
-    if (share > 0 && apart > POSICAO.centro * 1.5) note('O cardume ficou encostado a um lado do cerco, longe do meio.');
+    const [sin, cos] = [Math.sin(start.heading), Math.cos(start.heading)];
+    const [dx, dz] = [shoal.x - net.x, shoal.z - net.z];
+    verdict = verdictOf({ ahead: dx * sin + dz * cos, side: dz * sin - dx * cos, share, crossed: search.crossed });
     if (share > 0 && net.crooked > CROOKED) note('O cerco saiu torto: a rede fechou menos água à volta do peixe.');
     if (share < 0.9) {
       if (!aimed && share < 0.05) note('Não havia peixe onde largaste a rede.');
@@ -631,9 +636,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     dialog.classList.toggle('lost', lost);
     $('lance-fish').textContent = lost ? 'O peixe foi-se e a rede tem de voltar para bordo.'
       : caught > 0 ? `Há peixe dentro do cerco: ${sayLoad(caught)}.` : 'O fundo fechou, mas não há peixe dentro.';
+    $('lance-crew').hidden = lost || !verdict;
+    $('lance-crew').textContent = verdict;
     const list = $('lance-log');
     list.textContent = '';
-    for (const { text, good } of log.length ? log : [{ text: 'Lanço limpo: rede bem largada e fundo fechado sem empacho.', good: true }]) {
+    for (const { text, good } of log.length ? log : [{ text: 'Rede bem largada e fundo fechado sem empacho.', good: true }]) {
       const item = document.createElement('li');
       item.className = good ? 'good' : 'bad';
       item.textContent = text;

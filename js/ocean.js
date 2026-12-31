@@ -1,6 +1,7 @@
 // Oceano: ondas partilhadas entre a GPU (malha) e a CPU (flutuação do barco).
 import { here } from './bases.js';
 import { MARKS } from './ringview.js';
+import { EDGE } from './shimmer.js';
 import { LINE, PLUME } from './waters.js';
 
 const FAR = 8000; // m: fora de vista
@@ -76,12 +77,14 @@ uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
 uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
 uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do fundo
 // A vista de cerco (ver ringview.js).
-uniform vec4 cloud;        // mancha: quanto escurece, quanto é desfocada, quanto é fechada e raio
-uniform vec4 trail[${MARKS + 1}]; // por onde andou, da marca mais velha até ao cardume: x, z, raio e força
+uniform vec4 school;       // cardume: x, z, raio e força da sombra
+uniform vec2 mood;         // tempo e quanto se espalhou
+uniform vec4 trail[${MARKS + 1}]; // espuma da arte, da mais velha até à popa: x, z, largura e força
 uniform vec4 guide;        // círculo de guia: x, z, raio e força
 uniform vec4 flow;         // fios de água: para onde correm (x, z), m que já andaram e força
 uniform vec4 flowFrom;     // de onde se contam (x, z), o comprimento deles e quanto se está na vista
 uniform sampler2D ripples;
+${EDGE}
 
 // Um raio que sai da água nesta direção bate no casco? Devolve quanto (x) e a que altura, da água à borda (y).
 vec2 meetsHull(vec3 way, vec4 place, vec4 fit) {
@@ -199,30 +202,25 @@ void main() {
     color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);
   }
 
-  // Vista de cima: a mancha do cardume debaixo da água e o caminho que ele fez.
-  if (cloud.x > 0.0 && fromShoal * shoalSize < 140.0) {
-    vec3 e = texture2D(ripples, vPos.xz * 0.012 + vec2(shoalTime * 0.003, shoalTime * -0.002)).xyz - 0.5;
-    vec3 f = texture2D(ripples, vPos.zx * 0.047 + e.xy * 0.4 + vec2(shoalTime * 0.009, shoalTime * 0.006)).xyz - 0.5;
-    float ragged = e.z * 0.9 + f.z * 0.45;
-    float soft = mix(0.14, 0.8, cloud.y);
-    float body = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.5, distance(vPos.xz, shoal.xy) / cloud.w + ragged);
-    float shreds = smoothstep(0.02, 0.16 + 0.2 * cloud.y, f.z + e.x * 0.3);
-    float tail = 0.0;
+  // Vista de cima: por baixo da fervura (shimmer.js), só uma sombra azul-esverdeada, leve, com a mesma beira viva.
+  if (school.w > 0.0 && distance(vPos.xz, school.xy) < 5.0 * school.z) {
+    vec2 o = vPos.xz - school.xy;
+    float r = length(o) / (school.z * edgeOf(atan(o.y, o.x), mood.x, mood.y));
+    if (r < 1.5) {
+      float body = (1.0 - smoothstep(0.35, 1.3, r + a.z * 0.5)) * smoothstep(4.0, 13.0, distance(vPos.xz, boat.xy));
+      color = mix(color, mix(vec3(0.04, 0.34, 0.36), vec3(0.08, 0.26, 0.27), night), body * school.w);
+    }
+  }
+  // O caminho da arte, em espuma branca.
+  if (flowFrom.w > 0.0) {
+    float path = 0.0;
     for (int i = 0; i < ${MARKS}; i++) {
       vec2 span = trail[i + 1].xy - trail[i].xy;
       float k = clamp(dot(vPos.xz - trail[i].xy, span) / max(dot(span, span), 0.01), 0.0, 1.0);
-      tail = max(tail, trail[i].w * (1.0 - smoothstep(0.4, 1.15, distance(vPos.xz, trail[i].xy + span * k) / max(trail[i].z, 1.0) + ragged * 0.6)));
+      vec2 now = mix(trail[i].zw, trail[i + 1].zw, k);
+      path = max(path, now.y * (1.0 - smoothstep(0.35, 1.0, distance(vPos.xz, trail[i].xy + span * k) / max(now.x, 0.5))));
     }
-    // À volta da arte a mancha abre-se: nunca a tapa.
-    float open = smoothstep(4.0, 13.0, distance(vPos.xz, boat.xy));
-    body *= open;
-    tail *= open;
-    float dark = max(body * mix(0.25 + 0.75 * shreds, 1.0, cloud.z) * mix(0.55, 1.0, cloud.z), tail * mix(0.6, 1.0, cloud.z));
-    // De noite é ao contrário: o peixe vê-se um pouco mais claro do que a água preta.
-    color = mix(color, mix(vec3(0.015, 0.075, 0.12), vec3(0.11, 0.26, 0.28), night), dark * cloud.x);
-    // À superfície, a água mexe e faz alguma espuma.
-    float churn = texture2D(ripples, vPos.xz * 0.11 + vec2(shoalTime * 0.05, -shoalTime * 0.04)).z + 0.6 * (texture2D(ripples, vPos.zx * 0.29 - vec2(shoalTime * 0.07)).z - 0.5);
-    color = mix(color, vec3(0.80, 0.90, 0.92) * mix(1.0, 0.35, night), body * smoothstep(0.3, 0.05, cloud.y) * smoothstep(0.66, 0.8, churn) * 0.7 * cloud.x);
+    color = mix(color, vec3(0.94, 0.98, 1.0) * mix(1.0, 0.55, night), clamp(path * (0.85 + (a.z + b.z) * 1.3), 0.0, 0.9));
   }
   // A água a correr: fios curtos e claros, que andam com a corrente.
   if (flow.w > 0.0) {
@@ -243,9 +241,9 @@ void main() {
   }
 
   // Contorno claro da arte, com a proa em bico, e uma sombra por fora: vê-se sempre onde está e para onde aponta. De cima é mais grosso; de trás, fica rente ao casco dentro de água.
-  vec2 h = vec2(abs((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z), (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w);
+  vec2 h = vec2(abs((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z), (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w) / boatFit.x;
   if (h.x < 6.0 && abs(h.y) < 10.0) {
-    float rim = mix(0.22, 0.95, flowFrom.w);
+    float rim = mix(0.22, 0.62, flowFrom.w);
     vec2 rims = vec2(0.0);
     for (int i = 0; i < 2; i++) {
       float w = rim * (1.0 + float(i) * 1.1);
@@ -255,11 +253,11 @@ void main() {
       if (i == 0) rims.x = cover; else rims.y = cover;
     }
     color *= 1.0 - 0.45 * rims.y * flowFrom.w;
-    color = mix(color, vec3(0.96, 0.99, 1.0) * mix(1.0, 0.7, night), rims.x * mix(0.35, 0.9, flowFrom.w));
+    color = mix(color, vec3(0.96, 0.99, 1.0) * mix(1.0, 0.7 + 0.3 * flowFrom.w, night), rims.x * mix(0.35, 0.9, flowFrom.w));
   }
 
   // Espuma à volta do casco e esteira atrás da popa.
-  vec2 d = vPos.xz - boat.xy;
+  vec2 d = (vPos.xz - boat.xy) / boatFit.x;
   float side = abs(d.x * boat.w - d.y * boat.z);
   float ahead = d.x * boat.z + d.y * boat.w;
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
@@ -268,7 +266,7 @@ void main() {
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
-             * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed);
+             * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed) * (1.0 - flowFrom.w); // de cima, é a do caminho
   float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed);
   float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
   color = mix(color, vec3(0.90, 0.95, 0.96) * day, foam);
@@ -392,7 +390,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'cloud', 'trail', 'guide', 'flow', 'flowFrom'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'guide', 'flow', 'flowFrom'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -421,8 +419,10 @@ export function createOcean(scene, environment) {
   material.setArray4('lamps', lampData);
   mesh.material = material;
 
-  const [cloudData, guideData, flowData, flowFrom] = Array.from({ length: 4 }, () => new BABYLON.Vector4(0, 0, 1, 0));
-  cloudData.set(0, 0, 0, 1);
+  const [schoolData, guideData, flowData, flowFrom] = Array.from({ length: 4 }, () => new BABYLON.Vector4(0, 0, 1, 0));
+  schoolData.set(0, 0, 1, 0);
+  const mood = new BABYLON.Vector2(0, 0);
+  const dusk = { night: 0, glow: 0 };
   const trailData = new Array((MARKS + 1) * 4).fill(0);
   let above = 0; // quanto se está na vista de cerco, que tem a sua mancha
   const waveData = new Array(WAVES.length * 4).fill(0);
@@ -466,7 +466,8 @@ export function createOcean(scene, environment) {
       material.setFloat('shoalTime', shoalTime);
       material.setVector4('shoal', shoalData);
       material.setFloat('shoalSize', shoalSize);
-      material.setVector4('cloud', cloudData);
+      material.setVector4('school', schoolData);
+      material.setVector2('mood', mood);
       material.setArray4('trail', trailData);
       material.setVector4('guide', guideData);
       material.setVector4('flow', flowData);
@@ -475,18 +476,23 @@ export function createOcean(scene, environment) {
       material.setVector4('ripple', ripple);
     },
 
+    /** Quanto é noite e quanto fogo há na água, de 0 a 1. */
+    dusk,
+
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
     /** moonlight: 0 na Lua Nova, 1 na Cheia. */
     setNight(k, moonlight = 0.5) {
+      dusk.night = k;
       material.setFloat('night', k);
       material.setFloat('moonlight', moonlight);
     },
     /** Fogo na água. glow: quanto há hoje; strength: quanto brilha este cardume. */
     setFire(glow, { x, z, radius }, strength) {
+      dusk.glow = glow;
       material.setFloat('glow', glow);
-      material.setVector4('fire', fireData.set(x, z, radius, strength * (1 - above * cloudData.y)));
+      material.setVector4('fire', fireData.set(x, z, radius, strength * (1 - 0.7 * above)));
     },
     /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa; deep: a luz do fundo. */
     setLamp(i, x, z, strength, deep = 0) {
@@ -505,12 +511,13 @@ export function createOcean(scene, environment) {
       shoalSize = radius / 9;
     },
 
-    /** A vista de cerco (ver ringview.js): a mancha, o rasto, o círculo de guia e os fios de água. */
-    showRing({ share, cloud, trail, guide, flow }) {
+    /** A vista de cerco (ver ringview.js): a sombra do cardume, a espuma da arte, o tamanho da rede e os fios de água. */
+    showRing({ share, school, wake, guide, flow }) {
       above = share;
-      cloudData.set(cloud.dark, cloud.soft, cloud.thick, cloud.radius);
+      schoolData.set(school.x, school.z, school.radius, school.strength);
+      mood.set(school.time, school.scatter);
       for (let i = 0; i <= MARKS; i++) {
-        const { x, z, radius, strength } = trail[i] ?? { x: shoalData.x, z: shoalData.y, radius: 1, strength: 0 };
+        const { x, z, radius, strength } = wake[i - MARKS - 1 + wake.length] ?? { x: wake[0]?.x ?? 0, z: wake[0]?.z ?? 0, radius: 1, strength: 0 };
         trailData.splice(i * 4, 4, x, z, radius, strength);
       }
       guideData.set(guide.x, guide.z, guide.radius, guide.strength);
@@ -535,7 +542,7 @@ export function createOcean(scene, environment) {
       material.setVector2('center', center);
       material.setVector4('boat', boatData);
       const { x: pitch, z: roll } = boat.root.rotation;
-      material.setVector4('boatFit', new BABYLON.Vector4(1, boat.position.y, pitch, roll));
+      material.setVector4('boatFit', new BABYLON.Vector4(boat.grow, boat.position.y, pitch, roll));
       material.setFloat('boatSpeed', boat.speed);
       material.setVector3('eye', eye);
     },

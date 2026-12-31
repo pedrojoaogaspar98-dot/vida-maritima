@@ -115,6 +115,28 @@ button {
   pointer-events: none;
 }
 
+/* O nome da etapa, ao chegar ao peixe e com a rede a sair. */
+#stage-name {
+  position: absolute;
+  top: calc(10px + var(--safe-t));
+  left: calc(222px + var(--safe-l));
+  right: calc(66px + var(--map) + var(--safe-r));
+  width: fit-content;
+  margin: 0 auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(243, 232, 207, .28);
+  border-radius: 14px;
+  background: rgba(8, 25, 54, .78);
+  color: #f3e8cf;
+  font-size: clamp(15px, 2.4vw, 20px);
+  font-weight: 600;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
+#lance-crew { font-weight: 800; }
+
 #notice.ok { background: rgba(24, 110, 70, .9); }
 
 /* Ao alto fica por baixo do mini-mapa; deitado, à esquerda, por cima dos botões de virar. */
@@ -770,8 +792,8 @@ body:has(#hours[open]) :is(#btn-fullscreen, #btn-pause) { z-index: 41; opacity: 
 }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #notice) { display: none; }
+body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice, #stage-name) { display: none; }
+body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #notice, #stage-name) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {

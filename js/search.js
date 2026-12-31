@@ -16,6 +16,7 @@ import { zoneAt } from './waters.js';
 
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
 const OVER = 0.6;              // do raio do cardume: a arte está por cima do peixe
+const PASSED = 95;             // m: tão longe, já é outra aproximação
 const CORE = 9;                // m do meio de um cardume, por cima do qual a sonda marca tudo
 const SCARE_SPEED = 3;         // m/s (6 nós): mais depressa do que isto, por cima, assusta-o
 const STILL_SPEED = 1.2;       // m/s
@@ -109,8 +110,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   const { say } = order;
   let running = false;
   let paused = false;  // durante o lanço
-  let scared = 0;      // s a avisar que o cardume fugiu
-  let sunk = false;    // esse peixe estava na luz: afundou, mas não fugiu
+  let scared = 0;      // s desde o susto, sem se procurar outro
+  let scares = 0;      // vezes que se assustou, para a vista de cima
+  let crossed = false; // a arte passou por cima deste peixe
   let think = 0;
   let wasTied = false;
   let reached = false; // já se chegou ao pesqueiro
@@ -354,7 +356,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const turn = dt > 0 && boat.helm ? (wrap(boat.heading - heading) / dt) * Math.min(1, Math.abs(boat.speed) / 1.2) : 0; // só o que o jogador vira; rodar parada não é guinar
     heading = boat.heading;
     if (mooring.tied || shoal.fleeing) alarm.reset();
-    else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, dazzle: light?.deep && cubas.shining(light) ? DEEP_LAMP.scares * Math.max(0, 2 * moon.today.light - 1) : 0, hearing: zoneAt(shoal.x, shoal.z).hearing * (clock.dark ? 1 - CALMER * moon.today.dark : 1), ringed: paused });
+    else alarm.update(dt, { distance, over: distance < OVER * shoal.radius && shoal.surface > 0.3, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, dazzle: light?.deep && cubas.shining(light) ? DEEP_LAMP.scares * Math.max(0, 2 * moon.today.light - 1) : 0, hearing: zoneAt(shoal.x, shoal.z).hearing * (clock.dark ? 1 - CALMER * moon.today.dark : 1), ringed: paused });
     shoal.alarm = alarm.level;
     if (alarm.full && !paused) scare();
   }
@@ -368,11 +370,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     ocean.setFire(fire, { x, z, radius: fish === shoal ? shoal.radius : fish.spread }, fire * thick * seen * (0.3 + 0.7 * zoneAt(x, z).clear) * (fish === shoal ? shoal.surface : 1));
   }
 
-  /** O que se passa na arte e nas luzes. São factos: o que fazer com eles, decide-o o jogador. */
+  /** O que se passa na arte e nas luzes. Do peixe não se diz nada: se está sossegado, assustado ou perto, lê-se no mar. */
   function speak() {
     boat.order = 0;
     if (mooring.tied) return say('Arte amarrada à boia', '⚓');
-    if (scared > 0) return say(sunk ? 'O peixe afundou!' : 'O peixe fugiu!', '!', 'bad');
     if (faults.stopper) return say(faults.stopper, '🔧');
     if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'A cuba volta ao lugar dela', '💡');
     if (!light) return faults.grave ? say(faults.patched ? 'Rede remendada, com rasgo grande' : 'Rasgo grande na rede', '🕸️') : order.quiet();
@@ -381,13 +382,13 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       return say(blinking > 0 ? `A luz pisca: ${much} peixe!` : `${much[0].toUpperCase()}${much.slice(1)} peixe na luz`, '💡', 'ok');
     }
     if (!clock.dark) return say('Já amanheceu: a luz não chama peixe', '☀️');
-    return lights().some((post) => distanceTo(boat, post) < AWAY) ? say('Tão perto da luz, a arte espanta o peixe', '💡') : say('Luzes acesas', '💡');
+    return say('Luzes acesas', '💡');
   }
 
   /** Assustou-se: foge, e as aves vão atrás. */
   function scare() {
     alarm.reset();
-    sunk = light !== null;
+    scares += 1;
     if (elsewhere && !paused) { // esse foi-se de vez
       hidden = hidden.filter((spot) => spot !== elsewhere);
       turnBack();
@@ -442,6 +443,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       found = light && gather > DRAWN ? 'light' : !elsewhere && seen ? 'eye' : 'sonar';
       return far(shoal) < radius + shoal.radius;
     },
+
+    /** Vezes que o peixe se assustou. */
+    get scares() { return scares; },
+    /** A arte passou por cima do peixe, nesta aproximação. */
+    get crossed() { return crossed; },
 
     /** Como se encontrou o peixe do último lanço: 'sonar', 'light' ou 'eye' (ver records.js). */
     get found() { return found; },
@@ -534,6 +540,8 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
       if (!paused && !shoal.fleeing && shoal.surface > 0.3 && distance < OVER * shoal.radius && Math.abs(boat.speed) > SCARE_SPEED) {
         scare();
       }
+      if (distance > PASSED && !paused) crossed = false;
+      else if (distance < OVER * shoal.radius && shoal.surface > 0.3 && Math.abs(boat.speed) > 0.8) crossed = true;
       listen(dt, distance);
       scared = Math.max(0, scared - dt);
 
