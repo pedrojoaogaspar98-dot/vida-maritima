@@ -47,9 +47,9 @@ export function createStamina(men, saved) {
     get state() { return { force: Math.round(force), morale: Math.round(morale * 100) / 100, over: Math.round(over * 100) / 100 }; },
     /** Rapidez a alar, comparada com a normal. */
     get pace() { return (0.82 + 0.003 * morale) * (1 - (1 - SLUGGISH) * fatigue()); },
-    /** boxes: caixas no cerco; sea: mar, de 0 a 1. */
-    begin(boxes, sea) {
-      toll = workOf(boxes * BOX_KG, sea, men()) * TOLL;
+    /** boxes: caixas no cerco; sea: mar, de 0 a 1; heavy: vezes o peso do costume, com a correnteza a puxar pela rede. */
+    begin(boxes, sea, heavy = 1) {
+      toll = workOf(boxes * BOX_KG, sea, men()) * TOLL * heavy;
       spent = false;
     },
     /** share: parte da rede alada agora. Devolve a parte do peixe que fugiu, por estarem cansados. */

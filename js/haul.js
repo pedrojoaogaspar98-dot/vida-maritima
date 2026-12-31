@@ -11,6 +11,7 @@ import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
 import { MOTOR_OFF } from './launch.js';
 import { LENGTH } from './seine.js';
+import { ALAR } from './torrent.js';
 
 const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
 const CALL = 0.45;        // parte da rede a bordo quando o dourado é chamado
@@ -123,7 +124,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     bowward = false;
     share = tied = scoop = crooked = moved = strain = trips = 0;
     whole = bag = from.caught;
-    stamina.begin(whole, from.sea);
+    stamina.begin(whole, from.sea, 1 + ALAR.cansa * from.current.force);
     landed = {};
     tidy = TIDY.map(() => 0);
     deck = tense = swamped = false;
@@ -162,7 +163,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     strain = sure = 0;
     tense = false;
     deck = false;
-    given.current = { x: 0, z: 0, knots: 0, speed: 0 };
+    given.current = { x: 0, z: 0, knots: 0, speed: 0, force: 0 };
     buttons.hidden = viewButton.hidden = true;
     freeButton.hidden = false;
     boat.order = null;
@@ -204,7 +205,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   /** A rede molhada a entrar e o peixe no saco puxam a arte para bombordo, até o dourado o segurar. */
   function lean(dt, pulling, packed) {
     const { tilt } = given;
-    const trouble = given.pullOver(dt, tilt.hauling({ pulling, kg: bag * BOX_KG, packed, held: smooth(tied), sea: given.sea, men: roster.haulers }));
+    const trouble = given.pullOver(dt, tilt.hauling({ pulling, kg: bag * BOX_KG, packed, held: smooth(tied), sea: given.sea, men: roster.haulers, drag: ALAR.puxa * given.current.force }));
     if (swamped && tilt.water < DRY) swamped = false;
     if (trouble === 'enrola') {
       bag *= 1 - OVERBOARD;
@@ -224,7 +225,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     if (pulling && !active) {
       // As argolas estão a bordo: daqui em diante ala-se à mão, sem guincho.
       const before = share;
-      share = Math.min(BAG, share + (dt / crew.haulTime) * stamina.pace * BAG);
+      share = Math.min(BAG, share + (dt / (crew.haulTime * (1 + ALAR.demora * given.current.force))) * stamina.pace * BAG);
       const fresh = !stamina.spent;
       bag *= 1 - stamina.pull(dt, (share - before) / BAG);
       if (fresh && stamina.spent) given.log.push({ text: `Os homens ficaram exaustos a alar${whole > 0 ? ': foi mais devagar e fugiu peixe' : ''}.`, good: false });

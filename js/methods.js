@@ -5,7 +5,7 @@
 /** Parte dos dias. olho: o costume; o resto é da sonda, que nesses dias mostra o que o olho não viu. */
 export const DIAS = { olho: 0.8 };
 /** Parte das noites em que manda uma só; ambas: vêm as duas boas; o resto, as duas falham. luar: o que passa da luz para a sonda na Lua Cheia, em que a luz chama pouco. */
-export const NOITES = { luz: 0.54, sonda: 0.32, ambas: 0.07, luar: 0.2 };
+export const NOITES = { luz: 0.52, sonda: 0.31, ambas: 0.07, luar: 0.2 };
 /** Quando manda uma, parte das vezes em que a outra falha de todo; no resto, só vem fraca. */
 export const FALHA = 0.4;
 /** De dia. quiet: parte das vezes em que o cardume principal não dá sinal no mar; schools: cardumes que só a sonda apanha, em cada saída; hidden: parte dos cardumes novos que também só ela apanha;
@@ -22,10 +22,10 @@ export const SONDA = {
 };
 /** A luz das cubas. wait: vezes o tempo que demora; pull: parte do peixe que chama; 0, não chama nenhum. */
 export const LUZ = { forte: { wait: 0.7, pull: 1 }, fraca: { wait: 1.6, pull: 0.35 }, falha: { wait: 1, pull: 0 } };
-/** A olho, no escuro: s de sossego entre duas fervuras e s que cada uma dura. pace: ritmo dos cardumes novos, se não for o da sonda; seen: parte dos cardumes novos que se dão a ver; ouve: m a que se ouve a metade. */
+/** A olho, no escuro: s de sossego entre duas fervuras e s que cada uma dura. pace: ritmo dos cardumes novos, se não for o da sonda; seen: parte dos cardumes novos que se dão a ver; sonda: parte do alcance com que a sonda fica, se não for toda; OUVE: m a que se ouve a metade. */
 export const ESCURO = {
   raro: { ritmo: { sossego: [80, 170], junta: [0, 0], ferve: [4, 7], fica: [0, 0] }, seen: 0.1 },
-  resta: { ritmo: { sossego: [28, 60], junta: [0, 0], ferve: [5, 9], fica: [0, 0] }, seen: 0.85, pace: 1.1 }, // noite má: é só com o que se conta
+  resta: { ritmo: { sossego: [60, 130], junta: [0, 0], ferve: [5, 9], fica: [0, 0] }, seen: 0.85, pace: 0.35, sonda: 0.25 }, // noite sem sinal: patrulha longa, e é só com o que se conta
 };
 export const OUVE = 60;
 // ===============================

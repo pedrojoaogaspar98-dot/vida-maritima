@@ -70,6 +70,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     force: 1, // parte do andamento que o motor ainda dá (ver engine.js)
     fuel: FUEL_CAPACITY,
     burnt: 0, // L gastos neste fotograma
+    holding: 0, // L/s a mais, só a segurar a arte numa noite de correnteza
     fuelCapacity: FUEL_CAPACITY,
     cans: 0, // bidões de reserva que vão a bordo
     reserve: 0, // os que ainda estão cheios
@@ -140,7 +141,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
     boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
 
-    const burn = engine * litresPerSecond(targetPower, boat.speed / MAX_SPEED);
+    const burn = engine * (litresPerSecond(targetPower, boat.speed / MAX_SPEED) + boat.holding);
     boat.burnt = Math.min(boat.fuel, burn * burden * weight.burn * boat.thirst * dt);
     boat.fuel -= boat.burnt;
   }

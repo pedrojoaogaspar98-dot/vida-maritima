@@ -11,6 +11,7 @@ import { BERTH, createMooring } from './mooring.js';
 import { LOBA, createMotor } from './motor.js';
 import { createControls } from './controls.js';
 import { DERIVA_DA_ARTE, idling } from './current.js';
+import { SEGURAR } from './torrent.js';
 import { createHaul } from './haul.js';
 import { createHiring } from './hiring.js';
 import { createKit } from './kit.js';
@@ -23,6 +24,7 @@ import { createSounds } from './sounds.js';
 import { createRefuel } from './refuel.js';
 import { createLanterns } from './lantern.js';
 import { createTorch } from './torch.js';
+import { createStream } from './stream.js';
 import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createJob } from './job.js';
@@ -397,6 +399,7 @@ async function start() {
     onDrag: records.drag,
   });
   const torch = SAILING ? null : createTorch({ scene, boat, ocean });
+  const stream = SAILING ? null : createStream(scene, ocean);
   const lanterns = SAILING ? null : createLanterns({ scene, boat, environment, ocean, seine });
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
@@ -631,7 +634,8 @@ async function start() {
   const drift = (dt) => {
     const hours = Math.max(0, clock.hour - hour);
     hour = clock.hour;
-    pushed.x = pushed.z = 0;
+    pushed.x = pushed.z = boat.holding = 0;
+    ocean.stream = null;
     if (!voyage?.there) return;
     if (boat.fuel <= 0) { // à deriva, vai toda com a água; fundeada, não sai do sítio
       const { x, z } = adrift?.anchored || !free() ? { x: 0, z: 0 } : launch.flow;
@@ -640,6 +644,11 @@ async function start() {
       return;
     }
     const water = launch.waterAt(boat.position.x, boat.position.z);
+    // Numa noite de correnteza, o motor gasta só a segurar a arte, e vê-se a água a passar por ela.
+    if (water.force) {
+      boat.holding = SEGURAR * water.force;
+      ocean.stream = water;
+    }
     const share = DERIVA_DA_ARTE * idling(boat.speed);
     const knots = 1.944 * share * Math.min(hours, 0.1);
     Object.assign(pushed, { x: water.x * knots, z: water.z * knots });
@@ -647,6 +656,12 @@ async function start() {
     boat.position.x += water.x * share * dt;
     boat.position.z += water.z * share * dt;
   };
+  /** O que a correnteza encontra: a arte, a boia da safa e as cubas fixas. */
+  const wetted = () => [
+    { x: boat.position.x, z: boat.position.z, heading: boat.heading, beam: 2.4 * boat.grow, length: 8.4 * boat.grow },
+    launch.buoy,
+    ...(tow?.posts ?? []).map(({ x, z, heading }) => ({ x, z, heading, beam: 2.2, length: 4.9 })),
+  ];
   const fade = () => {
     canvas.classList.remove('cut');
     void canvas.offsetWidth; // recomeça a passagem do escuro
@@ -730,6 +745,7 @@ async function start() {
     }
     if (adrift && !waiting && !preparation) adrift.update(dt, input);
     if (!waiting) drift(dt);
+    stream?.update(dt, waiting || ashore || preparation ? null : ocean.stream, ocean.stream ? wetted() : []);
     if (tow && !selling) {
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
       // O dourado vai com a arte e leva as cubas. Com peixe a bordo, fica na beira até à venda.
@@ -778,6 +794,7 @@ async function start() {
       eye: chase.camera.position,
       inland: ashore === loba || ashore === mending || Boolean(netway.truck),
       boat: position,
+      stream: ocean.stream?.force ?? 0,
       motor: !ashore && !preparation && boat.fuel > 0 && !boat.motorOff && (!mooring.tied || boat.power > 0.05) ? boat : null, // amarrada, tem-no parado
       winch: { state: ashore ? 'off' : boat.winch.state, pulling: boat.winchOn && !ashore },
       dourado: dourado.resting || dourado.still || dourado.small ? null : dourado.root.position,

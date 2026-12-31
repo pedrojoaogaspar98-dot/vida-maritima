@@ -1,5 +1,6 @@
 // O tempo no mar: o vento e o mar do dia, e a corrente de cada sítio, que é a mesma se lá se voltar no mesmo dia.
 import { here } from './bases.js';
+import { NOITE, forceOf, isTorrent } from './torrent.js';
 import { lineAt } from './waters.js';
 
 const KNOT = 1.944;                  // nós por m/s
@@ -47,20 +48,22 @@ export function seaOf(seed, level) {
   return level < LEARNED ? Math.min(0.4, sea) : sea;
 }
 
-/** A corrente neste sítio, em m/s. level: lanços já feitos. tide: vezes a corrente, conforme a maré (ver moon.js). */
-export function currentAt(seed, x, z, level, tide = 1) {
+/** A corrente neste sítio, em m/s. level: lanços já feitos. tide: vezes a corrente, conforme a maré (ver moon.js). night: pesca-se de noite. force: quanto ela estraga, de 0 a 1, só numa noite de correnteza (ver torrent.js). */
+export function currentAt(seed, x, z, level, tide = 1, night = false) {
   const [base, a, b, c] = [3, 4, 5, 6].map((n) => pick(seed, n) * 2 * Math.PI);
   const along = base < Math.PI ? 0 : Math.PI; // na linha corre a direito, para norte ou para sul
   const line = lineAt(x, z);
   const loose = base + 1.1 * Math.sin(x / 85 + a) + 1.1 * Math.sin(z / 75 + b);
   const strength = 0.5 + 0.25 * Math.sin(x / 60 - z / 95 + c) + 0.25 * Math.sin(z / 50 + a);
   const day = pick(seed, 7);
-  const hard = level >= LEARNED && day < HARD_DAYS;
+  const torrent = night && level >= LEARNED && isTorrent(pick(seed, 9), tide);
+  const hard = !night && level >= LEARNED && day < HARD_DAYS; // de noite, a corrente forte é a das noites de correnteza
   const strongest = Math.min(hard ? STRONGEST : LEARNING, tide * here.current * (hard ? mix(HARD, day / HARD_DAYS) : mix(CALM, Math.max(0, day - HARD_DAYS) / (1 - HARD_DAYS))));
-  const knots = mix([strongest * mix([0.3, 1], strength), level < LEARNED || pick(seed, 8) >= LINE_DAYS ? LEARNING : LINE], line);
+  const rush = Math.max(NOITE.nos[0], Math.min(NOITE.nos[1], tide * here.current * mix(NOITE.nos, pick(seed, 10))));
+  const knots = torrent ? rush * mix([NOITE.piso, 1], strength) : mix([strongest * mix([0.3, 1], strength), level < LEARNED || pick(seed, 8) >= LINE_DAYS ? LEARNING : LINE], line);
   const angle = along + Math.atan2(Math.sin(loose - along), Math.cos(loose - along)) * (1 - line);
   const speed = knots / KNOT;
-  return { x: Math.sin(angle) * speed, z: Math.cos(angle) * speed, speed, knots };
+  return { x: Math.sin(angle) * speed, z: Math.cos(angle) * speed, speed, knots, force: torrent ? forceOf(knots) : 0 };
 }
 
 /** Como o círculo da rede deriva. grip: 1 com um homem na proa, menos com dois. */
@@ -68,7 +71,7 @@ export function ringDrift(water, grip = 1) {
   const { ate, resto } = DERIVA_DO_CERCO;
   const speed = grip * (Math.min(water.speed, ate) + resto * Math.max(0, water.speed - ate));
   const k = speed / Math.max(0.001, water.speed);
-  return { x: water.x * k, z: water.z * k, speed, knots: water.knots };
+  return { x: water.x * k, z: water.z * k, speed, knots: water.knots, force: water.force ?? 0 };
 }
 
 /** Quanto a corrente leva a arte a este andamento, de 0 a 1: parada, toda a parte dela. */

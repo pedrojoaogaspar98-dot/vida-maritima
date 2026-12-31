@@ -1,6 +1,7 @@
 // Vista de cima, desde que a arte deixa a boia até se pegar a da safa: a navegar, a procurar, ao chegar ao peixe e enquanto a rede sai. Vê-se a fervura do cardume, o caminho de espuma da arte, a água a correr
 // e o cardume a nadar. Não há círculo nem guia nenhuma. O jogo nunca diz se a posição é boa: isso lê-se no mar, e a tripulação só comenta no fim (ver verdict.js).
 // Com o 👁, o jogador passa para a proa, onde vai o mestre, e vê o horizonte, as aves e a água a ferver ao longe. O jogo nunca muda de vista por causa do peixe.
+import { SINAIS } from './torrent.js';
 import { boilOf, createShimmer } from './shimmer.js';
 import { createSpray } from './spray.js';
 
@@ -72,7 +73,14 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
 
   /** O caminho da popa fica em espuma; quanto mais depressa, mais comprido. */
   function foam(dt) {
-    for (const mark of wake) mark.age += dt;
+    const { stream } = ocean;
+    for (const mark of wake) {
+      mark.age += dt;
+      if (stream) { // numa noite de correnteza, a água leva a espuma
+        mark.x += stream.x * SINAIS.corre * dt;
+        mark.z += stream.z * SINAIS.corre * dt;
+      }
+    }
     const stern = {
       x: boat.position.x - Math.sin(boat.heading) * STERN * boat.grow,
       z: boat.position.z - Math.cos(boat.heading) * STERN * boat.grow,

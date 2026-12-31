@@ -1,4 +1,5 @@
 // Rede de cerco na água: cortina de malha por zonas, boias, argolas, boia de ponta e os cabos até à arte.
+import { ALAR, SINAIS } from './torrent.js';
 import { GUN, SEINE, boatMaterials, gunBar, portRail } from './arte.js';
 import { createStrands } from './gear.js';
 import { ALTURA_REDE } from './yield.js';
@@ -338,17 +339,23 @@ export function createSeine(scene, ocean) {
         drawn[i].x = mix(node.x, at.x, 0.22 * smooth(pull));
         drawn[i].z = mix(node.z, at.z, 0.22 * smooth(pull));
       });
-      if (seine.haul > 0) shrink();
+      if (seine.haul > 0) shrink(current);
       drawCurtain(at, current);
-      drawCorks();
+      drawCorks(current);
       drawRings(dt, at);
       drawStream(at);
       drawLines();
     },
   };
 
+  /** Metros que a correnteza arrasta a rede enquanto se ala: só ao longo da arte. Nem para baixo do casco, nem para fora, que é por onde vem o barco buscar o peixe. */
+  function sweep({ x, z, speed, force }, haul) {
+    if (!force) return 0;
+    return ((x * Math.sin(boat.heading) + z * Math.cos(boat.heading)) * ALAR.lado * force * (1 - haul)) / speed;
+  }
+
   /** Alada, a rede encolhe para um saco redondo encostado a bombordo; na cova fica estreito e comprido. */
-  function shrink() {
+  function shrink(current) {
     const { haul, cova, loop } = seine;
     const left = LENGTH * (1 - haul);
     const round = haul > 0.9 ? 2.7 * mix(1, 0.15, (haul - 0.9) / 0.1) : Math.max(2.7, (0.85 * left) / (2 * Math.PI));
@@ -360,9 +367,11 @@ export function createSeine(scene, ocean) {
     loop.x = center.x;
     loop.z = center.z;
     const w = smooth(clamp01(haul / 0.2));
+    const swept = sweep(current, haul);
     drawn.forEach((d, i) => {
       const angle = 2 * Math.PI * clamp01((i * STEP - LENGTH * haul) / Math.max(0.1, left));
-      const p = local(-1.6 + (loop.a * (Math.cos(angle) - 1)) / grow, 0, EXIT_Z + (loop.b * Math.sin(angle)) / grow);
+      const far = (1 - Math.cos(angle)) / 2; // o que está longe da arte é que foge
+      const p = local(-1.6 + (loop.a * (Math.cos(angle) - 1)) / grow, 0, EXIT_Z + (loop.b * Math.sin(angle) + far * swept) / grow);
       d.x = mix(d.x, p.x, w);
       d.z = mix(d.z, p.z, w);
     });
@@ -405,7 +414,8 @@ export function createSeine(scene, ocean) {
     curtain.flush();
   }
 
-  function drawCorks() {
+  function drawCorks({ x: toX, z: toZ, force = 0 }) {
+    const down = Math.atan2(toX, toZ); // para onde a correnteza as deita
     const total = Math.floor(LENGTH / CORK_GAP);
     for (let c = 0; c < total; c++) {
       const s = (c + 0.5) * CORK_GAP;
@@ -417,7 +427,9 @@ export function createSeine(scene, ocean) {
       const k = s / STEP - i;
       const [a, b] = [drawn[i], drawn[i + 1]];
       const [x, z] = [mix(a.x, b.x, k), mix(a.z, b.z, k)];
-      corks.put(c, x, ocean.heightAt(x, z) + 0.07, z, (c % 9 === 4 ? 1.35 : 1.1) * seine.grow, Math.atan2(b.x - a.x, b.z - a.z));
+      const line = Math.atan2(b.x - a.x, b.z - a.z);
+      const turn = Math.atan2(Math.sin(down - line), Math.cos(down - line)) * Math.min(1, 2 * force);
+      corks.put(c, x, ocean.heightAt(x, z) + 0.07 - 0.5 * SINAIS.afunda * force, z, (c % 9 === 4 ? 1.35 : 1.1) * seine.grow, line + turn, -SINAIS.deita * force * (0.8 + 0.2 * Math.sin(thrown * 2 + c)));
     }
     corks.flush();
   }

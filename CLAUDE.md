@@ -93,10 +93,16 @@
   - **Sonda:** só apanha o que está perto, até 42 m. Rola com o andamento da arte, da direita (o agora) para a esquerda: parada, não rola. Cabem 110 m de caminho. **O único número é a fundura**, pequena, num canto: a do fundo desenhado à direita. **Nunca se desliga ao arrear:** no fecho passa para cima, à esquerda. Mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
   - **Como se encontra o peixe, por ordem (feito, pedido do utilizador; `js/methods.js`, constantes no topo; `node --test tests/methods.test.mjs`):** cada saída tem a sua maneira, que nunca se diz: o jogador descobre qual está a trabalhar.
     - **De dia:** 1, a olho: 8 em cada 10 dias, com quase todos os cardumes a dar sinal. 2, à sonda, sempre ligada: quase sempre só confirma, mas há sempre pelo menos um cardume que o olho não vê. Nos outros 2 dias em 10 é ela que mostra a maior parte.
-    - **De noite:** 1, na luz (54%); 2, à sonda (32%); com a Lua Cheia, 20% passam da luz para a sonda. Quando manda uma, a outra vem fraca (60%) ou falha (40%). As duas boas, 7%; as duas a falhar, 7%.
+    - **De noite:** 1, na luz (52%); 2, à sonda (31%); com a Lua Cheia, 20% passam da luz para a sonda. Quando manda uma, a outra vem fraca (60%) ou falha (40%). As duas boas, 7%; as duas a falhar, 10% (ver Noites más).
     - **Luz fraca:** chama 0,35 do peixe e demora mais. **Luz que falha:** fica acesa e não chama nenhum; não se avisa.
     - **Sonda fraca:** 1 cardume sem sinal no mar, em vez de 3, e metade dos novos é só peixe espalhado. **A falhar:** quase só peixe espalhado.
-    - **A olho, no escuro, pouco frequente:** uma fervura breve a cada 80 a 170 s, que se vê a 130 m e se ouve. Na noite em que tudo falha é o que sobra: a cada 28 a 60 s, e quase todos os cardumes novos dão sinal.
+    - **A olho, no escuro, pouco frequente:** uma fervura breve a cada 80 a 170 s, que se vê a 130 m e se ouve. Na noite em que tudo falha é o que sobra (ver Noites más).
+  - **Noites más (feitas, pedido do utilizador):** cerca de 1 em cada 5. Nunca se dizem: descobrem-se no mar. O jogador insiste, e gasta gasolina e horas, ou volta à praia. As duas juntas são raras (cerca de 1 noite em 80).
+    - **Noite sem sinal (10%, `ESCURO.resta` em `js/methods.js`):** luz e sonda falham as duas. A sonda só dá pelo peixe quase em cima dele (um quarto do alcance); sobra a fervura no escuro, a cada 60 a 130 s, e os cardumes novos vêm a um terço do ritmo. Patrulha longa: há voltas de horas sem encontrar nada.
+    - **Noite de muita correnteza (12%, mais com maré viva; `js/torrent.js`, constantes no topo; `node --test tests/torrent.test.mjs`):** corre 1,1 a 2 nós em todo o lado, menos nuns sítios do que noutros. Nunca nos três primeiros lanços. De dia não há: aí a corrente forte só leva o cerco, como antes.
+      - **Cerco:** a rede já largada foge até 0,4 m/s mais do que a arte: sai torta ou aberta. Pela boca sai até 0,4% do peixe por segundo. Um lanço bem posto rende à volta de metade ou menos. O resumo diz porquê, só depois.
+      - **Gasolina:** até 0,12 L/s a mais, só a segurar a arte. **Alar:** até 50% mais demorado e 60% mais cansativo, a rede puxa mais pela arte e é arrastada ao longo dela, com a corrente.
+      - **Como se lê, sem palavras, números nem setas:** espuma rota a correr do casco, da boia da safa e das cubas fixas (`js/stream.js`), a ondulação a correr, as boias deitadas e meio afundadas, e a água a ouvir-se no casco com a arte parada.
     - **Sem cubas:** a vez da luz é da sonda.
   - **Nuvem e lanço (feito, pedido do utilizador; constantes no topo de `js/yield.js`):** a nuvem mostra o que o lanço pode dar, não o resultado certo. O tamanho, a cor e a densidade da mancha vêm da quantidade de peixe, em parte do lanço máximo (160 caixas); ao lado do cardume é mais rala, da mesma cor.
     - **Escalões:** só manchinhas soltas, 0 a 10%; mancha pequena, rala e verde, 10 a 35%; média, verde e amarela, 35 a 70%; grande e densa, de miolo laranja, 70 a 100%.
@@ -154,13 +160,13 @@
   - **Luz da noite:** azul-escura e sempre legível, mais escura na Lua Nova e mais clara na Cheia, **nunca preta**; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
 - **Safa (feita, `js/safa.js`):** é só largar a boia de marcação. **Não é arrear a rede** nem tem a ver com os empachos.
   - **Rede a bordo, seca.** A boia está arrumada na popa, em cima da divisão, com o rabicho colhido ao lado, e sai dali por bombordo. A boia nunca fica colada à ponta da rede: liga-se à cabeça dela pelo rabicho, um cabo com folga, sempre de **10 braças** (22 m; uma braça são 2,2 m).
-  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia: até 0,8 nós na maioria dos dias e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
+  - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia: até 0,8 nós na maioria dos dias e até 2 em 1 dia em cada 8 (de noite, só nas noites de muita correnteza). Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. O mar vai com ele: quase sempre manso, picado só com o vento mais forte (15% dos dias).
   - **Deriva (feita, pedido do utilizador; constantes no topo de `js/current.js`):** a corrente nunca se diz, nem em seta nem em texto. Vê-se pela boia, pela arte e pela cuba.
     - **O cerco:** enquanto a rede sai, o círculo vai com a corrente e o cardume não. Largar contra ela, para a deriva o trazer para cima do peixe, rende mais. Vai com ela toda até 0,4 m/s; do que passar, um quarto. O segundo homem na proa tira 20%.
     - **A arte:** parada leva 0,4 da corrente; a andar, cada vez menos, até aos 4 nós. No mapa anda à hora do jogo.
     - **A cuba largada:** leva 0,8, e o peixe junto na luz vai com ela.
-    - A corrente já não abre o cerco. O erro de fecho (`js/closing.js`) é só o do arguleiro.
+    - A corrente só abre o cerco numa noite de muita correnteza (ver Noites más). O erro de fecho (`js/closing.js`) é só o do arguleiro.
   - **RECOLHER BOIA:** desfaz tudo em poucos segundos, sem molhar o pano, sem desgaste, sem perder peixe e sem contar como lanço. Só gasta tempo. Ao chegar perto da boia de amarração ou à beira, recolhe-se sozinha.
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 a 4 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. O 3, dureza do fundo, e o 4, fecho a 95%, também estão feitos. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
@@ -546,6 +552,8 @@
 - `js/serrador.js`: o serrador: cabo a estibordo que segura a ponta final da rede, esforço e quando se solta
 - `js/safa.js`: a boia de marcação e o rabicho: largar, derivar, vir a reboque e recolher
 - `js/current.js`: vento do dia, corrente de cada sítio do mar e quanto ela leva a arte, a cuba e o cerco (constantes no topo)
+- `js/torrent.js`: noite de muita correnteza: quando acontece e o que custa no cerco, na gasolina e a alar (constantes no topo)
+- `js/stream.js`: a espuma que a correnteza leva do casco, das cubas e da boia da safa
 - `js/closing.js`: erro de fecho: cabo da boia (10 braças) e o peixe que sai com as pontas desviadas
 - `js/runout.js`: saída da rede: cunho, tensão, guinadas, monte atravessado e risco de hélice
 - `js/ringman.js`: o arguleiro: conta das argolas e desvio do fecho

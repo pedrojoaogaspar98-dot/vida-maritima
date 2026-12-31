@@ -3,6 +3,7 @@
 import { boatMaterials, portRail } from './arte.js';
 import { play } from './effects.js';
 import { createRope } from './ropes.js';
+import { SINAIS } from './torrent.js';
 
 const THROW = 1.4;        // s da mão à água
 const REEL = 4;           // m/s a recolher o cabo
@@ -163,8 +164,8 @@ export function createSafa(scene, boat, ocean) {
 
     stow,
 
-    /** drift: m/s da boia; head: cabeça da rede, se já está na água; sem ela, o cabo vai à borda da arte. */
-    update(dt, drift, head = null) {
+    /** drift: m/s da boia; force: a correnteza, de 0 a 1, que a deita e a mete na água; head: cabeça da rede, se já está na água; sem ela, o cabo vai à borda da arte. */
+    update(dt, drift, head = null, force = 0) {
       if (!state) return;
       time += dt;
       const rail = portRail(RAIL_Z);
@@ -187,10 +188,12 @@ export function createSafa(scene, boat, ocean) {
         buoy.z = last.z + (dz / distance) * Math.max(1, left);
       }
       const fly = clamp01(time / THROW);
-      const float = ocean.heightAt(buoy.x, buoy.z) + 0.14;
+      const float = ocean.heightAt(buoy.x, buoy.z) + 0.14 - SINAIS.afunda * force * safa.grow;
       mesh.position.set(mix(from.x, buoy.x, fly), mix(from.y, float, fly) + 1.3 * Math.sin(Math.PI * fly), mix(from.z, buoy.z, fly));
-      mesh.scaling.setAll(mix(STOWED.size, safa.grow, fly));
-      mesh.rotation.set(0.3 * Math.sin(time * 0.9), 0.4, 0.25 * Math.sin(time * 0.7));
+      const size = mix(STOWED.size, safa.grow, fly);
+      const lying = force * fly;
+      mesh.scaling.set(size * (1 - 0.15 * lying), size * (1 - 0.15 * lying), size * (1 + 0.5 * lying)); // a correnteza deita-a e estica-a
+      mesh.rotation.set(mix(0.3 * Math.sin(time * 0.9), -SINAIS.deita * 0.6 + 0.12 * Math.sin(time * 5), lying), lying > 0 ? Math.atan2(drift.x, drift.z) : 0.4, (1 - lying) * 0.25 * Math.sin(time * 0.7));
       return drawRope(corners, Boolean(head));
     },
   };

@@ -18,8 +18,8 @@ test('de noite, luz e sonda vêm as duas muitas vezes, a luz à frente, mas quas
   for (const glare of [0, 0.4]) {
     const nights = leans.map((lean) => nightOf({ lean, glare }));
     const [lamp, sonar, both, none] = ['luz', 'sonda', 'ambas', 'nenhuma'].map((name) => share(nights, (night) => night === name));
-    assert.ok(lamp > sonar && sonar > 0.28, `luz ${lamp}, sonda ${sonar}`);
-    assert.ok(both > 0.04 && both < 0.1 && none > 0.04 && none < 0.1, `ambas ${both}, nenhuma ${none}`);
+    assert.ok(lamp > sonar && sonar > 0.27, `luz ${lamp}, sonda ${sonar}`);
+    assert.ok(both > 0.04 && both < 0.1 && none > 0.06 && none < 0.14, `ambas ${both}, nenhuma ${none}`);
   }
 });
 test('quando manda uma, a outra vem fraca ou falha', () => {
@@ -46,5 +46,5 @@ test('no escuro só ferve de vez em quando, mais na noite em que o resto falha, 
   };
   const [rare, left] = [boiling(ESCURO.raro), boiling(ESCURO.resta)];
   assert.ok(rare > 0.02 && rare < 0.08, `raro ${rare}`);
-  assert.ok(left > 0.08 && left < 0.22, `resta ${left}`);
+  assert.ok(left > 1.2 * rare && left < 0.16, `resta ${left}`);
 });

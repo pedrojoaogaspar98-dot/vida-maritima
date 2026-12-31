@@ -591,6 +591,7 @@ export function createOcean(scene, environment) {
   let shoalTime = 0;
   let shoalSize = 1;
   let current = { x: 0, z: 0 };
+  let stream = null; // a água a correr numa noite de correnteza, com a rede a bordo: só se vê
   let [sea, seaTarget] = [0, 0];
   const boatData = new BABYLON.Vector4(0, 0, 0, 1);
   const center = new BABYLON.Vector2(0, 0);
@@ -623,10 +624,11 @@ export function createOcean(scene, environment) {
         waveData[i * 4 + 2] = w.amp;
         waveData[i * 4 + 3] = w.phase;
       });
-      ripple.x = (ripple.x + dt * (0.022 - current.x * 0.045)) % 1;
-      ripple.y = (ripple.y + dt * (0.015 - current.z * 0.045)) % 1;
-      ripple.z = (ripple.z - dt * (0.041 + current.z * 0.131)) % 1;
-      ripple.w = (ripple.w + dt * (0.033 - current.x * 0.131)) % 1;
+      const run = stream ?? current;
+      ripple.x = (ripple.x + dt * (0.022 - run.x * 0.045)) % 1;
+      ripple.y = (ripple.y + dt * (0.015 - run.z * 0.045)) % 1;
+      ripple.z = (ripple.z - dt * (0.041 + run.z * 0.131)) % 1;
+      ripple.w = (ripple.w + dt * (0.033 - run.x * 0.131)) % 1;
       shoalTime += dt;
       choose();
       check.update(dt);
@@ -648,6 +650,9 @@ export function createOcean(scene, environment) {
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
+    /** Numa noite de correnteza: a corrente aqui, com a força dela (ver torrent.js); senão, null. */
+    get stream() { return stream; },
+    set stream(water) { stream = water; },
     /** Altura do sol, de 0 a 1: ao meio-dia a água é azul e clara. */
     setSun(height) { tint.set(...SEA_AT_NOON.map((v) => 1 + (v - 1) * height)); },
     /** moonlight: 0 na Lua Nova, 1 na Cheia. */

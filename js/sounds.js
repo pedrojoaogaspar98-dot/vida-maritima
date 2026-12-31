@@ -62,11 +62,11 @@ export function createSounds() {
 
   return {
     /**
-     * eye: a câmara. inland: longe da água. motor: { position, power, speed } da arte, ou null com ele parado.
+     * eye: a câmara. inland: longe da água. stream: a correnteza a passar pelo casco, de 0 a 1. motor: { position, power, speed } da arte, ou null com ele parado.
      * winch: motor do guincho: { state, pulling }. dourado e truck: onde andam, ou null. lamps: cubas com o gerador ligado.
      * flocks: bandos de aves. ringsOut: argolas já largadas. account: dinheiro do jogador.
      */
-    update(dt, { eye, inland, motor, winch, boat, dourado, truck, lamps, flocks, ringsOut, account }) {
+    update(dt, { eye, inland, stream = 0, motor, winch, boat, dourado, truck, lamps, flocks, ringsOut, account }) {
       time += dt;
       listenAt(eye);
       if (money !== null && account > money) play('money');
@@ -86,7 +86,7 @@ export function createSounds() {
       const swell = 0.5 + 0.3 * Math.sin(time * 0.7) + 0.2 * Math.sin(time * 1.13 + 1);
       const calm = inland ? 0.35 : 1;
       layers.sea(calm * (0.13 + 0.15 * swell), 420 + 420 * swell);
-      const wake = motor ? clamp01(Math.abs(motor.speed) / 7) : 0;
+      const wake = Math.max(0.5 * stream, motor ? clamp01(Math.abs(motor.speed) / 7) : 0);
       layers.foam(calm * 0.03 * swell + 0.16 * wake, 900 + 900 * wake);
 
       const power = motor ? clamp01(motor.power) : 0;

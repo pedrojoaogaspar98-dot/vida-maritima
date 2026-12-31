@@ -65,9 +65,9 @@ export function createTilt() {
         open: 1,
       };
     },
-    /** A alar: open é a rapidez com que pode entrar água; parados, nenhuma. pulling: estão a puxar; kg: peixe no saco; packed: quanto dele já está encostado à arte; held: parte que o dourado segura. */
-    hauling({ pulling, kg, packed, held, sea, men }) {
-      const net = pulling ? (HAULED * (WET[0] + (WET[1] - WET[0]) * sea)) / WET[0] : 0;
+    /** A alar: open é a rapidez com que pode entrar água; parados, nenhuma. pulling: estão a puxar; kg: peixe no saco; packed: quanto dele já está encostado à arte; held: parte que o dourado segura; drag: peso a mais, com a correnteza a arrastar a rede. */
+    hauling({ pulling, kg, packed, held, sea, men, drag = 0 }) {
+      const net = pulling ? (HAULED * (1 + drag) * (WET[0] + (WET[1] - WET[0]) * sea)) / WET[0] : 0;
       const fish = BAG[0] * (1 - Math.exp(-kg / BAG[1])) * packed * (pulling ? LIFT : 1);
       return { moment: (net + fish) * ARM * (1 - held), help: men * REACH * MAN * (pulling ? BUSY : 1), open: pulling ? DEEPER : 0 };
     },

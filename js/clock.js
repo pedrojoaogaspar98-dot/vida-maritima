@@ -80,6 +80,8 @@ export function createClock(night, saved, oldWinch = () => false) {
     /** De onde sai como hoje se encontra o peixe, de 0 a 1 (ver methods.js). Também não se diz. */
     get lean() { return lean; },
     get hour() { return hour; },
+    /** Hoje pesca-se de noite. */
+    get night() { return night(); },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
     /** Horas de viagem até ao peixe. */
