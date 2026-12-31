@@ -1,5 +1,5 @@
 // Ecrã da hora de embarque: o mestre dá a hora que quiser, no relógio, só com um lembrete de onde está a morrer o peixe. E o de voltar ao mar depois de descansar.
-import { departureOf, homeOf, sayHour } from './clock.js';
+import { departureOf, sayHour } from './clock.js';
 import { reminderOf } from './morning.js';
 import { sayMinutes } from './scale.js';
 
@@ -47,8 +47,7 @@ export function createHours(clock, anchorage) {
   $('hours-go').addEventListener('click', () => {
     release();
     dialog.close();
-    const hour = departureOf(chosen, night);
-    clock.embark(hour + anchorage.delay, homeOf(hour));
+    clock.embark(departureOf(chosen, night) + anchorage.delay);
     then();
   });
   $('again-back').addEventListener('click', () => {
@@ -72,13 +71,12 @@ export function createHours(clock, anchorage) {
       const { name, miles } = clock.area;
       $('again-where').textContent = `Os homens vão a casa descansar. O peixe está a morrer ${name}: ${miles} milhas, ${sayMinutes(clock.trip * 60)} de viagem.`;
       $('again-until').textContent = `São ${sayHour(clock.hour)}.`;
-      const fit = (from) => { const n = clock.lancesAt(from); return n === 0 ? 'não cabe nenhum lanço' : n === 1 ? 'cabe 1 lanço' : `cabem ${n} lanços`; };
       $('again-list').replaceChildren(...slots.map((slot) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'go';
         const small = document.createElement('small');
-        small.textContent = `descanso de ${slot.rest} h, chegas às ${sayHour(slot.hour + clock.trip)}${slot.night ? `, ${fit(slot.hour)}` : ''}`;
+        small.textContent = `descanso de ${slot.rest} h, chegas às ${sayHour(slot.hour + clock.trip)}`;
         button.append(`${slot.hour % 24} HORA${slot.hour % 24 === 1 ? '' : 'S'} `, small);
         button.addEventListener('click', () => {
           again.close();

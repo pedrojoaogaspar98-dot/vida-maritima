@@ -17,7 +17,7 @@ const kwanzas = (n) => `${formatNumber(n)} Kz`;
 
 const ARRIVE = 1.6; // s a ver a beira antes de o gerente abrir as contas
 
-/** yard: a gente e as caixas na areia. canSell: a arte está livre? late(): horas de atraso, que os compradores não esperam. onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
+/** yard: a gente e as caixas na areia. canSell: a arte está livre? late(): horas a mais no mar, que os compradores não esperam. onSold([{ name, boxes, paid }], left): vão fechar-se as contas, com left caixas ainda a bordo. */
 export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
   const dialog = $('sale');
   const skip = $('btn-skip');

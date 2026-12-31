@@ -35,7 +35,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
   let events = [];
   let marked = 0;     // minutos que a sonda ainda mostra a mancha
   let sure = 0;
-  let told = false;   // já se disse que não cabe outro lanço
   let arrived = false; // já de volta, mas ainda por chegar bem à boia
   const total = () => tripMinutes(clock.area.miles);
   const share = () => Math.min(1, minutes / total());
@@ -121,10 +120,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
       const trip = sayMinutes(total());
       const words = sure > 0 ? 'Voltar mesmo?' : `${clock.area.miles} milhas, ${trip}`;
       if (homeWords.textContent !== words) homeWords.textContent = words;
-      if (mode === 'sea' && clock.full && !told && free()) {
-        told = true;
-        hud.showMessage(`Já não cabe outro lanço antes das ${clock.home % 24}`, false);
-      }
     },
   };
 
@@ -142,7 +137,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
     if (mode === next) return;
     mode = next;
     minutes = marked = sure = 0;
-    told = false;
     events = [];
     passing.stop();
     ocean.setSea(0);

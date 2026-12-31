@@ -59,7 +59,7 @@
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
-  - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade, se de noite o lanço ainda couber antes das 5. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
+  - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade e a qualquer hora. Nunca volta a aparecer só quando há peixe. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Tela de navegação (feita, pedido do utilizador):** muito mar à vista e nada a tapar o meio. Em cima, à esquerda, só duas caixas: dia e hora, e combustível. À direita, o mapa, ecrã inteiro e pausa. Em baixo, setas, sonda (fundura, temperatura e a escala discreta de 10 em 10 m, sem palavras) e ACELERAR e TRAVAR/ré, com a velocidade por cima. Os avisos passam em cima, entre as caixas e o mapa.
@@ -106,24 +106,21 @@
   - **Lembrete:** só para onde e a que distância, em palavras: "Peixe a morrer para sul, perto." Para norte, ao largo ou para sul, conforme o rumo provável do cartão; perto (5 milhas), longe (10) ou muito longe (15). Nunca números, nem o que acontece em cada hora.
   - **Hora:** abre nas 6:00, também de noite, e anda de meia em meia hora, às voltas ao relógio, sem limite nem botão apagado. Com o dedo em cima, corre. Qualquer hora serve: o jogo não impede, só responde no mar.
     - Em NOITE, das 0:00 às 4:30 é já a madrugada do dia seguinte; em DIA, a do próprio dia.
-    - Quem embarca antes do meio-dia costuma voltar às 17; quem embarca depois, às 5 da manhã, seja DIA ou NOITE.
     - O atraso do dourado (ver Dourado ancorado) soma-se à hora escolhida e diz-se já no mar.
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
     - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
-    - **Limite, só para quem volta às 5:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
     - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
     - **O dourado sozinho com o peixe:** 17 nós.
     - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
-  - **Horas:** sai-se à hora que o mestre der e volta-se às 17 ou às 5 (ver Hora). Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+  - **Horas:** sai-se à hora que o mestre der e chega-se conforme a distância. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
-  - **Voltar:** é às 17 ou às 5 da manhã, conforme a hora de embarque, mas decide o jogador. Avisa-se uma hora antes. De dia pode continuar-se a pescar; de noite, só até ao último lanço que cabe. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
-    - **Voltar mais cedo:** sem castigo.
-    - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
+  - **Voltar (pedido do utilizador):** não há hora de voltar nem aviso dela. O jogador volta quando quiser, com o que tiver, e pode começar um lanço a qualquer hora. A hora a que chega vem só da distância e do andamento.
+    - **Mais de 11 horas no mar (`SHIFT` em `js/clock.js`):** contam-se desde o embarque, seja a que hora for, e não se dizem. Por cada hora a mais, a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral.
   - **Descansar e voltar ao mar no mesmo dia (feito):** nas contas, em DESCANSAR, com o dourado vazio e se ainda houver tempo. O descanso é de 3, 5 ou 7 horas, à escolha, e dá 10 de força por hora.
-    - **Horas:** de noite só aparecem as em que ainda cabe um lanço; de dia, as que deixam 2 horas de pesca até às 17. Quem pescou de dia sai outra vez de dia, se der, ou de noite às 19, e aí vão também as luzes e pagam-se lanternas. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
+    - **Horas:** as em que o descanso acaba, antes das 5 da manhã. As luzes vão, e pagam-se lanternas, se já não houver 2 horas de claridade no pesqueiro. No sábado não há saída de noite, e em viagem para outra praia não se descansa a meio.
     - **O resto do dia continua:** mesma tripulação, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua do dia diz-se no cartão do jogo, como facto; a maré não. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
@@ -290,7 +287,7 @@
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: casco com menos 20% e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se num aviso do jogo. Perder o dourado de vez não está feito.
 - **Mudar de base (feito, pedido do utilizador; `js/bases.js`, `js/moving.js`):** de manhã, em 🧭 MUDAR, escolhe-se outra praia. São 12: Zaire (Ponta do Padrão, Soyo, N'Zeto), Luanda (Ilha de Luanda, Mussulo, Cabo Ledo), Cuanza Sul (Porto Amboim, Quicombo, Sumbe) e Benguela (Praia Morena, Baía Azul, Caotinha). Começa-se na Ilha de Luanda.
-  - **Viagem:** leva sempre o dia todo, para qualquer praia. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se, e o relógio passa para as 17 (de noite, 5 da manhã). Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
+  - **Viagem:** leva sempre um dia de trabalho, para qualquer praia: 11 horas desde o embarque, ou mais se o jogador demorar. A pesca continua pelo caminho e chega-se com o peixe apanhado. Largada a boia, o mar já é o da outra praia; ao voltar à boia chegou-se. Saindo do jogo a meio, volta-se à boia donde se partiu, com o mesmo destino e sem pagar outra vez o combustível.
   - **Peixe:** em viagem fica no dourado, que segue com a arte, e vende-se à chegada. Só com o dourado cheio é que ele vai à frente vender.
   - **Combustível:** mais 20 L, e mais 40 L por cada província que se passa. Nesse dia sai tudo da lobá, também as luzes.
   - **Cada praia** tem a sua fundura, pedra, foz, linha de corrente, corrente e espécies que mais calham.
@@ -437,7 +434,7 @@
   - **Guincheiro (1 a 2):** no espaço aberto da proa, ao lado do guincho, com a mão na vareta. O segundo fica do outro lado desse espaço e puxa o cabo com ele.
   - **Popeiro (1 a 2):** o primeiro trabalha à popa, a bombordo: pano no cunho e boia da safa; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
-- **No jogo, agora:** 15 a 25 pessoas ao todo (ver Tripulação), 4 delas no dourado e 2 a 4 nas chatas. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
+- **No jogo, agora:** 15 a 25 pessoas ao todo (ver Tripulação), 4 delas no dourado e 2 ou 4 nas chatas. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
@@ -516,7 +513,7 @@
 - `js/voyage.js`: a viagem entre a boia e o pesqueiro e o regresso
 - `js/coast.js`: a terra a ficar para trás em viagem
 - `js/passing.js`: a outra arte que passa ao longe
-- `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e hora de voltar
+- `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e horas no mar
 - `js/hours.js`: ecrã da hora de embarque, de manhã e depois de descansar
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré

@@ -372,11 +372,11 @@ async function start() {
     fade();
     hud.showMessage(`A caminho de ${here.name}: um dia de viagem`, true);
   };
-  /** Amarrada na boia da praia nova: a viagem levou o dia todo, com peixe ou sem ele. */
+  /** Amarrada na boia da praia nova: a viagem leva um dia de trabalho, contado desde o embarque. */
   const arrive = () => {
     bases.arrive();
     dourado.journey = false;
-    clock.pass(Math.max(0, clock.home - clock.hour));
+    clock.crossing();
     fade();
     hud.showMessage(`Chegaste a ${here.name}`, true);
   };
@@ -563,7 +563,6 @@ async function start() {
   let ashore = null; // yard ou loba, quando se está em terra
   let moored = true;
   let dusk = 0;       // escuridão que se vê, de 0 a 1
-  let warned = false; // já se disse que falta uma hora para voltar
   let wet = false;    // a rede já foi hoje à água
   let bringing = false; // o dourado vai a caminho da beira, com o peixe
   let reach = 0; // m a que o dourado foi, nesta viagem
@@ -684,9 +683,6 @@ async function start() {
     }
     if (voyage && !waiting && !preparation && !mooring.tied) {
       stamina.overtime(clock.extra);
-      const soon = clock.hour + voyage.back > clock.home - 1 && !clock.late;
-      if (soon && !warned) hud.showMessage(`${voyage.back ? `Com ${sayMinutes(voyage.back * 60)} de regresso, falta` : 'Falta'} uma hora para as ${clock.home % 24}`, true);
-      warned = soon;
     }
     sale?.update(dt);
     week?.update();

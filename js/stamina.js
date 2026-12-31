@@ -14,7 +14,7 @@ const SLUGGISH = 0.6;     // rapidez a alar, exaustos
 const LATE_LEAK = 0.01;   // parte do peixe que foge por segundo, exaustos
 const STEADY = 60;        // moral normal, para onde ela volta de um dia para o outro
 const GOOD = 20;          // caixas de um bom lanço
-const LATE = { mood: 3, breath: 5, least: 30 }; // por cada hora no mar depois da do costume: moral que desce e força que já não se recupera, até um mínimo
+const LATE = { mood: 3, breath: 5, least: 30 }; // por cada hora no mar para lá das que aguentam bem: moral que desce e força que já não se recupera, até um mínimo
 const NAP = 10;           // força por cada hora de descanso em casa, a meio do dia
 const NO_REST = { force: 60, mood: -10 }; // semana que começa sem ter havido folga
 const MOOD = { good: 8, empty: -8, spent: -10 };
@@ -70,7 +70,7 @@ export function createStamina(men, saved) {
       if (boxes >= GOOD) morale = clamp(morale + MOOD.good);
       else if (!boxes) morale = clamp(morale + MOOD.empty);
     },
-    /** hours: há quantas horas passou a de voltar. */
+    /** hours: horas no mar para lá das que aguentam bem. */
     overtime(hours) {
       if (hours <= over) return;
       morale = clamp(morale - LATE.mood * (hours - over));

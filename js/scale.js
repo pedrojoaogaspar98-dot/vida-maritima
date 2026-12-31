@@ -33,16 +33,6 @@ const OFFING = [1, 0.2]; // milhas: ao longo da costa, o contramestre afasta-se 
 export const offingAfter = (offing, west, sailed) => Math.min(sailed, Math.max(Math.min(OFFING[0], OFFING[1] * sailed), offing + west));
 
 export const phaseMinutes = (phase, oldWinch = false) => (phase === 'alar' && oldWinch ? OLD_WINCH : PHASES[phase]);
-/** Minutos desta fase até ao fim do lanço, com ela. */
-export const minutesFrom = (phase, oldWinch = false) => ORDER.slice(ORDER.indexOf(phase)).reduce((sum, name) => sum + phaseMinutes(name, oldWinch), 0);
-export const lanceMinutes = (oldWinch = false) => minutesFrom(ORDER[0], oldWinch);
-
-/** Estes minutos de trabalho ainda deixam chegar à boia até às 5? hour: a de agora, no pesqueiro. */
-export const fits = (hour, minutes, miles) => Math.round(hour * 60) + minutes + tripMinutes(miles) <= NIGHT.to * 60;
-/** Lanços inteiros que cabem, já no pesqueiro a esta hora. */
-export const lancesFrom = (hour, miles, oldWinch = false) => Math.max(0, Math.floor((NIGHT.to * 60 - tripMinutes(miles) - Math.round(hour * 60)) / lanceMinutes(oldWinch)));
-/** Lanços de uma noite, saindo da boia a esta hora. */
-export const lancesPerNight = (miles, oldWinch = false, hour = NIGHT.from) => lancesFrom(hour + tripMinutes(miles) / 60, miles, oldWinch);
 
 // O que pode acontecer pelo caminho: a que parte da viagem, e em que parte dos dias.
 const EVENTS = [

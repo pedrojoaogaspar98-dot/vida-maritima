@@ -59,7 +59,7 @@ function createHaggle({ price: [low, high] }, demand) {
   return haggle;
 }
 
-/** O dia de mercado: abre quando o dourado chega à beira com peixe. late: horas depois da hora a que se costuma voltar. */
+/** O dia de mercado: abre quando o dourado chega à beira com peixe. late: horas no mar para lá das que os homens aguentam bem. */
 export function openMarket(late = 0) {
   const demand = Object.fromEntries(SPECIES.map(({ id }) => [id, Math.random()]));
   const came = BUYERS.filter(({ comes = 1 }) => Math.random() < comes);
