@@ -1,5 +1,5 @@
-// Materiais da arte que se preparam antes de sair: rede, argolas, artinida, cabo da caixa, sujidade da
-// borracha e cabos do mastro. Cada um tem dois estados, desarrumado (0) e pronto (1), e passa de um ao outro.
+// Materiais da arte que se preparam antes de sair: rede, argolas, artinida, cabo da caixa e cabos do mastro.
+// A borracha só se suja na alagem, e a tripulação limpa-a sozinha. Cada um tem dois estados, desarrumado (0) e pronto (1), e passa de um ao outro.
 import {
   FLOOR_Y, HOSE, NET, NET_HOLDS, GUN, SEINE, WORK_RAIL, buildShackle, createWorkshop, gunBar, netTop, portRail,
 } from './arte.js';
@@ -483,36 +483,20 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
   jump(1);
   let paid = 0; // parte da rede largada
 
-  const boxTop = v3((box.inner + box.outer) / 2, box.top + 0.1, (box.aft + box.fore) / 2);
   return {
     /** Os cabos do mastro. */
     stays: parts.mast.meshes,
     meshes: [...netMeshes, ...Object.values(parts).flatMap((part) => part.meshes ?? [])],
-    /** Onde está cada material, para se lhe tocar, nas medidas do barco. */
-    materials: {
-      net: v3(0.45, 1.15, -2.0),
-      rings: v3(-0.15, 1.15, -0.9),
-      line: v3(0.3, FLOOR_Y + 0.5, 0.45),
-      coil: boxTop,
-      rail: portRail(-2.9).add(v3(0, 0.05, 0)),
-      mast: stays[0][0].add(v3(0, -0.7, 0)),
+    /** Tudo desarrumado, como no princípio da preparação, menos a borracha, que está sempre limpa. */
+    scatter() {
+      jump(0);
+      this.set('rail', 1);
     },
-    /** Sítio certo de cada material que se arruma. */
-    places: {
-      net: v3(0.1, 1.1, -1.7),
-      rings: gunBar(0.55).add(v3(0, 0.1, 0)),
-      line: gunBar(GUN.tip).add(v3(0, 0.05, 0)),
-      coil: boxTop,
-    },
-    /** Tudo desarrumado, como no princípio da preparação. */
-    scatter: () => jump(0),
     prepare(id) { state[id].target = 1; },
     get paid() { return paid; },
     /** Material que está a ser preparado agora. */
     get busy() { return Object.keys(parts).find((id) => state[id].time < state[id].target); },
     isReady: (id) => state[id].time >= 1,
-    /** Quantas argolas já estão na pistola. */
-    get ringsRacked() { return Math.floor(clamp01((state.rings.time * (knots.length + 2) - 2) / knots.length) * knots.length); },
     ringCount: knots.length,
     /** Alagem: tudo o que vem da água cai desarrumado no convés. */
     unpack() { for (const id of ['net', 'rings', 'line', 'coil', 'rail']) this.set(id, 0); },

@@ -44,13 +44,14 @@
     <button type="button" data-action="reverse" class="brake">TRAVAR<small>ré</small></button>
   </div>
 
-  <div id="prep-markers"></div>
-  <section id="prep" aria-label="Preparação da arte" hidden>
-    <h1>Preparação da arte <b id="prep-count">0/6</b></h1>
+  <section id="prep" class="sea" aria-labelledby="prep-title">
+    <h1 id="prep-title">Preparação da arte <b id="prep-count" role="status">0/5</b></h1>
     <div id="prep-list"></div>
-    <p id="prep-hint" role="status"></p>
   </section>
-  <button id="prep-next" type="button">AVANÇAR</button>
+  <div id="prep-end">
+    <button id="prep-next" type="button" disabled>AVANÇAR</button>
+    <p id="prep-missing">Falta preparar material</p>
+  </div>
 
   <section id="loba" aria-labelledby="loba-title" hidden>
     <h1 id="loba-title">Lobá</h1>
@@ -319,7 +320,7 @@
         <li><b>Fama e propostas:</b> lanços bons sobem a fama e trazem propostas melhores. Está tudo na Carreira, no botão do boneco, com os teus registos. Lanço fraco, rede rasgada ou batida afastam-nas uns dias. Ao mudar de rapa, a fama e o respeito vão contigo.</li>
         <li><b>Meta:</b> com 100.000.000 Kz juntos, as propostas passam a ser de barcos.</li>
         <li><b>De manhã:</b> escolhes dia ou noite, a hora que quiseres e as cubas. Quem pesca muito ganha mais gente, e mais gente trabalha melhor.</li>
-        <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material e depois no sítio dele. A artinida só entra com as argolas na pistola. Na borracha e no mastro basta um toque.</li>
+        <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material do quadro. A artinida só entra depois das argolas.</li>
       </ul>
       <h3>Encontrar o peixe</h3>
       <ul>

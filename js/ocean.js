@@ -534,7 +534,7 @@ export function createOcean(scene, environment) {
     .map((set) => [set, (name, value) => { for (const kind of kinds) kind[set](name, value); }]));
   /** Passa para a receita desta vista e desta hora, só quando ela já está pronta, para o mar nunca faltar. */
   const choose = () => {
-    const wanted = kinds[(above >= 0.5 ? 1 : 0) + (dusk.night > 0 ? 2 : 0)];
+    const wanted = kinds[(lofty() >= 0.5 ? 1 : 0) + (dusk.night > 0 ? 2 : 0)];
     const kind = check.bad ? kinds[4] : wanted;
     if (kind !== mesh.material && kind.isReady(mesh)) mesh.material = kind;
   };
@@ -576,6 +576,8 @@ export function createOcean(scene, environment) {
   const mood = new BABYLON.Vector2(0, 0);
   const dusk = { night: 0, glow: 0 };
   const trailData = new Array((MARKS + 1) * 4).fill(0);
+  let dull = false; // sem o brilho do sol
+  const lofty = () => (dull ? 1 : above);
   let above = 0; // quanto se está na vista de cerco, que tem a sua mancha
   const waveData = new Array(WAVES.length * 4).fill(0);
   const ripple = new BABYLON.Vector4(0, 0, 0, 0);
@@ -597,6 +599,8 @@ export function createOcean(scene, environment) {
     },
 
     settle,
+    /** Mar sem clarão nem cintilação, como na vista de cima. */
+    set plain(on) { dull = on; },
     /** Durante a venda a vaga abranda, para não chegar a quem está na areia. */
     set sheltered(on) { sheltered = on; },
     animate(dt) {
@@ -624,7 +628,7 @@ export function createOcean(scene, environment) {
       material.setVector4('school', schoolData);
       material.setVector2('mood', mood);
       material.setArray4('trail', trailData);
-      material.setFloat('aloft', above);
+      material.setFloat('aloft', lofty());
       material.setVector3('tint', tint);
       material.setArray4('waves', waveData);
       material.setVector4('ripple', ripple);

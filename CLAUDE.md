@@ -58,7 +58,7 @@
   - **Bidões:** depois de comprados os de 80 L, escolhe-se aqui se vão esses ou os de 60.
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
   - **Com uma só:** a divisão das contas não muda. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
-- **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
+- **Preparação da arte (feita, desenho do utilizador):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. **Nada desenhado por cima da arte:** só o quadro ao lado (`.sea`), só com letras: Rede, Argolas, Artinida, Cabos e Mastro, e a contagem 0/5. Um toque prepara logo, sem segundo passo; podem andar vários ao mesmo tempo. A artinida só se enfia com as argolas já na pistola: tocada antes, os homens tratam primeiro das argolas. A borracha não é um material (na alagem limpam-na sozinhos). AVANÇAR só acende com os cinco prontos; até lá, por baixo, "Falta preparar material". A água é azul e calma, sem brilho de espelho.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer. Do peixe não se diz nada antes do cerco.
   - **Frases:** só factos ("Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
   - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade e a qualquer hora. Nunca volta a aparecer só quando há peixe, e é sempre igual, bem ou mal posto. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
@@ -381,7 +381,7 @@
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
-- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, hora de embarque, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
+- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, preparação da arte, hora de embarque, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
   - Painel azul da noite, um pouco transparente, de borda fina e cantos redondos. Nunca painel branco.
   - Título ao centro, em letra simples creme, sem placa. Texto creme e grande, sem símbolos nem setas; linhas finas entre as linhas da lista.
   - Números à direita, num círculo só de contorno (`.ring`); com 3 algarismos ou mais, estica. O total destaca-se, em círculo cheio (`.total`).
@@ -512,8 +512,8 @@
 - `js/mast.js`: o mastro da arte e o pilo-pilo que pisca de noite
 - `js/roster.js`: tripulação: quantos são, como mudam com a produção, quantos vão em cada função e os efeitos na faina (constantes no topo)
 - `js/hiring.js`: tela da tripulação, só com as funções e os números
-- `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, mastro)
-- `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
+- `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos e mastro)
+- `js/prep.js`: fase da preparação: quadro dos materiais, câmara à volta da arte e AVANÇAR
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
 - `js/signs.js`: ritmo dos sinais novos e quantos são falsos, normais ou bons
 - `js/alarm.js`: alarme do cardume: o que o assusta, como acalma e quanto sai pela abertura

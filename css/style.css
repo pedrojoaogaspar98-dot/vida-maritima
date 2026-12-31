@@ -217,11 +217,9 @@ button {
 @keyframes dot-2 { 0%, 44% { opacity: 0; } 45%, 100% { opacity: 1; } }
 @keyframes dot-3 { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 
-/* Preparação da arte: cartões brancos de rebordo azul, como nas maquetes */
-#prep-markers, #prep-next { display: none; }
-.preparing #prep-markers, .preparing #prep-next { display: block; }
+/* Material da lobá: cartões brancos de rebordo azul, como nas maquetes */
 .preparing :is(#hud, #minimap, .pad) { display: none; }
-#prep, #loba {
+#loba {
   position: absolute;
   top: calc(10px + var(--safe-t));
   left: calc(10px + var(--safe-l));
@@ -229,7 +227,7 @@ button {
   max-width: 520px;
   pointer-events: none;
 }
-#prep h1, #loba h1 {
+#loba h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -240,8 +238,8 @@ button {
   background: #0e4f7d;
   font-size: 16px;
 }
-#prep h1 b, #loba h1 b { font-size: 18px; font-variant-numeric: tabular-nums; }
-#prep-list, #loba-list {
+#loba h1 b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#loba-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
@@ -265,12 +263,9 @@ button {
 .prep-icon { font-size: 14px; }
 .prep-name { flex: 1; overflow: hidden; text-align: left; text-overflow: ellipsis; }
 .prep-state { color: #7b8794; font-size: 16px; }
-.prep-item.selected { background: #ffe9b0; }
 .prep-item.ready { border-color: #2f8f1f; background: #dff5d6; color: #17560f; }
 .prep-item.ready .prep-state { color: #23860f; font-weight: 900; }
-.prep-item.alert { animation: prep-alert .45s 3; }
-@keyframes prep-alert { 50% { border-color: #c8321a; background: #ffd2c7; } }
-#prep-hint, #loba-hint {
+#loba-hint {
   width: fit-content;
   margin: 6px 0 0;
   padding: 5px 12px;
@@ -278,36 +273,7 @@ button {
   background: var(--panel);
   font-size: 14px;
 }
-.preparing #notice {
-  top: auto;
-  bottom: calc(84px + var(--safe-b));
-  left: 12px;
-  right: 12px;
-}
-.prep-marker {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: #e08a12;
-  box-shadow: 0 2px 8px rgba(0, 20, 35, .5);
-  font-size: 20px;
-  line-height: 1;
-}
-.prep-marker.ready { background: #2f9a1c; font-weight: 900; }
-.prep-place {
-  width: 84px;
-  height: 42px;
-  border-radius: 21px;
-  background: #1b6fb5;
-  font-size: 14px;
-  font-weight: 700;
-}
-#prep-next, #loba-next, #loba-mend {
+#loba-next, #loba-mend {
   position: absolute;
   bottom: calc(16px + var(--safe-b));
   left: 50%;
@@ -320,22 +286,18 @@ button {
   font-size: 20px;
   font-weight: 800;
 }
-#prep-next.ready, #loba-next.ready { background: #3d9a22; }
+#loba-next.ready { background: #3d9a22; }
 @media (orientation: landscape) and (max-height: 520px) {
-  #prep, #loba { display: grid; max-width: 230px; right: auto; width: 230px; }
-  #prep h1, #loba h1 { height: 36px; font-size: 14px; }
-  #prep-list, #loba-list { grid-template-columns: repeat(2, 1fr); margin-right: 0; }
+  #loba { display: grid; max-width: 230px; right: auto; width: 230px; }
+  #loba h1 { height: 36px; font-size: 14px; }
+  #loba-list { grid-template-columns: repeat(2, 1fr); margin-right: 0; }
   .prep-item { height: 36px; font-size: 12px; }
   #loba-next, #loba-mend { font-size: 16px; }
-  #prep-next, #loba-next, #loba-mend { left: auto; right: calc(14px + var(--safe-r)); width: 170px; transform: none; }
-  .preparing #notice { left: calc(10px + var(--safe-l)); right: auto; width: 230px; bottom: calc(12px + var(--safe-b)); }
+  #loba-next, #loba-mend { left: auto; right: calc(14px + var(--safe-r)); width: 170px; transform: none; }
 }
 
 @media (max-width: 359px) {
   .prep-icon { display: none; }
-  .prep-marker { width: 38px; height: 38px; font-size: 17px; }
-  .prep-place { width: 84px; font-size: 13px; }
-  #prep-hint { font-size: 13px; white-space: nowrap; }
 }
 
 /* Procura do peixe: sonda por cima dos comandos, como na maquete 10 */
@@ -885,6 +847,21 @@ body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-
 .sea .tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #0b1f40; }
 /* Número num círculo de contorno; com três algarismos ou mais, estica. */
 .ring { display: grid; flex: none; box-sizing: border-box; min-width: 34px; height: 34px; padding: 0 5px; place-items: center; border: 1.5px solid var(--ink); border-radius: 17px; font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1; }
+
+/* Preparação da arte: o quadro ao lado, com os cinco materiais, e AVANÇAR no canto. A arte fica limpa. */
+#prep, #prep-end { display: none; position: absolute; }
+.preparing #prep { display: block; top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); width: 230px; margin: 0; padding: 9px 12px 12px; }
+#prep h1 { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 7px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+#prep-count { font-size: 18px; font-variant-numeric: tabular-nums; }
+#prep-list { display: grid; gap: 6px; }
+#prep-list button { height: clamp(40px, calc((100dvh - 92px) / 5), 48px); font-size: 18px; text-align: left; transition: background .25s, color .25s; }
+#prep-list .busy { background: rgba(243, 232, 207, .25); }
+#prep-list .ready { border-color: var(--ink); background: var(--ink); color: #0b1f40; }
+.preparing #prep-end { display: block; right: calc(14px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); width: 176px; text-align: center; }
+#prep-next { width: 100%; height: 54px; border: 3px solid #fff; border-radius: 18px; background: #3d9a22; font-size: 20px; font-weight: 800; }
+#prep-next:disabled { border-color: rgba(255, 255, 255, .5); background: #5a6770; color: rgba(255, 255, 255, .7); }
+#prep-missing { margin: 4px 0 0; font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 20, 35, .8); }
+#prep-missing.done { visibility: hidden; }
 
 /* Tripulação: as oito linhas, o total e o botão cabem sem rolar. */
 #hiring { --row: clamp(21px, calc((100dvh - 128px) / 9), 48px); width: min(340px, calc(100vw - 16px)); padding: 6px 18px 10px; }

@@ -425,7 +425,7 @@ async function start() {
   const prepare = () => {
     stage = 'prep';
     search.rest();
-    preparation = createPreparation(scene, boat, hud, () => {
+    preparation = createPreparation(scene, boat, () => {
       preparation = null;
       stage = 'sea';
       chase.glide();
@@ -703,6 +703,7 @@ async function start() {
     if (selling && dourado.small) tow.sell(dt);
     if (!netway.open) countTrip(); // a rede vai a consertar por conta do dono
     netway.update(dt);
+    ocean.plain = Boolean(preparation); // ali a água é só fundo: sem o brilho do sol
     if (preparation) preparation.update(dt, chase.camera);
     else if (ashore) chase.stand(ashore.view(engine.getAspectRatio(chase.camera) < 1));
     else chase.update(dt, ocean, Boolean(search), search?.lookAside, (haul?.active ? haul : launch)?.view(engine.getAspectRatio(chase.camera) < 1));
