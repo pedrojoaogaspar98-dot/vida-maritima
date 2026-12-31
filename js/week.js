@@ -59,7 +59,8 @@ export function createWeek({ tell, job, proposals, player, records, shipyard, ca
     const leave = () => {
       open = false;
       onSail(calendar.opening);
-      if (urgent.length) tell(urgent.join(' '), !anchorage.news);
+      const words = [...urgent, anchorage.wait].filter(Boolean).join(' ');
+      if (words) tell(words, !anchorage.news);
     };
     carry(true, () => embark(leave));
   }
@@ -74,8 +75,8 @@ export function createWeek({ tell, job, proposals, player, records, shipyard, ca
         records.sail();
         sail();
       });
-      const when = () => hours.open(night, () => kit.open(night, crew, when), () => card.showModal());
-      when();
+      const when = (again) => hours.open(night, () => kit.open(night, crew, () => when(true)), again);
+      when(false);
     });
   }
   $('day-move').addEventListener('click', () => {

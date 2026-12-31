@@ -478,7 +478,7 @@ async function start() {
     clock,
     roster,
     stamina,
-    hours: createHours(clock, anchorage, bases),
+    hours: createHours(clock, anchorage),
     anchorage,
     away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,

@@ -46,13 +46,10 @@ export function createAnchorage({ hulls, tide, saved, exists = () => true }) {
     get news() {
       if (!trouble) return '';
       const { words, hours } = TROUBLES[at];
-      return `${words}: o casco ficou danificado e o embarque atrasa ${hours} h.`;
+      return `${words}: o casco ficou danificado e o embarque atrasou ${String(hours + BERTHS[at].delay).replace('.5', ' h 30').replace(/^\d$/, '$& h')}.`;
     },
-    /** Porque é que o embarque demora mais, para o ecrã da hora. */
-    get reason() {
-      if (trouble) return `O embarque atrasa ${this.delay === 2 ? '2 h' : '3 h 30'}, por causa do dourado.`;
-      return BERTHS[at].delay ? 'O dourado está longe: o embarque leva mais 30 minutos.' : '';
-    },
+    /** O atraso de o dourado ter ficado longe, dito já no mar; '' se não houve, ou se news já o diz. */
+    get wait() { return !trouble && BERTHS[at].delay ? 'O dourado estava longe: o embarque levou mais 30 minutos' : ''; },
     /** Acabou o dia: onde fica o dourado? */
     choose(next) {
       if (!exists()) return next();

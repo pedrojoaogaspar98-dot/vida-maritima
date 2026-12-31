@@ -19,17 +19,29 @@ function drawsFrom(seed) {
   };
 }
 
-/** O que se conta na praia: [o que se apanhou ontem, o rumo provável]. seed: a do dia, que se guarda com o jogo. miles: as do peixe de hoje. */
-export function rumourOf(seed, miles) {
+/** De onde sai tudo o que se conta na praia: quanto se apanhou, a que milhas do certo e os rumos, em índices de COURSES. */
+function drawRumour(seed) {
   const draw = drawsFrom(seed);
   const caught = draw();
-  const away = miles - 1 + Math.floor(draw() * 3);
+  const off = Math.floor(draw() * 3) - 1;
   const at = 2 * Math.floor(draw() * 5);
   const beside = draw() < 0.5 ? -1 : 1;
-  const course = COURSES[at + beside] ?? COURSES[at - beside];
+  return { caught, off, at, course: COURSES[at + beside] ? at + beside : at - beside };
+}
+
+/** O lembrete da hora de embarque: para onde e a que distância está a morrer o peixe, sem números. Vem do mesmo rumo provável. far: a distância em palavras. */
+export function reminderOf(seed, far) {
+  const { course } = drawRumour(seed);
+  const side = course <= 1 ? 'para norte' : course >= COURSES.length - 2 ? 'para sul' : 'ao largo';
+  return `Peixe a morrer ${side}, ${far}.`;
+}
+
+/** O que se conta na praia: [o que se apanhou ontem, o rumo provável]. seed: a do dia, que se guarda com o jogo. miles: as do peixe de hoje. */
+export function rumourOf(seed, miles) {
+  const { caught, off, at, course } = drawRumour(seed);
   return [
-    caught < CATCH[1] ? `Alguém apanhou ${caught < CATCH[0] ? 'muito' : 'pouco'} peixe a ${away} milhas a ${COURSES[at]}.` : 'Ninguém apanhou peixe ontem.',
-    `Rumo provável: ${course}.`,
+    caught < CATCH[1] ? `Alguém apanhou ${caught < CATCH[0] ? 'muito' : 'pouco'} peixe a ${miles + off} milhas a ${COURSES[at]}.` : 'Ninguém apanhou peixe ontem.',
+    `Rumo provável: ${COURSES[course]}.`,
   ];
 }
 

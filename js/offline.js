@@ -1,5 +1,5 @@
 // Jogar sem internet: depois de aberto uma vez com rede, o jogo fica guardado no telemóvel (ver sw.js).
-const FRAME = ['./', 'index.html', 'css/frame.css', 'js/frame.js', 'manifest.webmanifest']; // a moldura, que se lê fora desta página
+const FRAME = ['./', 'index.html', 'css/frame.css', 'js/frame.js', 'manifest.webmanifest', 'assets/porto.webp', 'assets/barco.webp']; // a moldura, que se lê fora desta página, e os fundos de ecrãs que ainda não se abriram
 
 const here = (url) => new URL(url, document.baseURI);
 

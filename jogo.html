@@ -188,11 +188,22 @@
     <button id="hire-confirm" class="go" type="button">SEGUIR</button>
   </dialog>
 
-  <dialog id="hours" class="cream" aria-labelledby="hours-title">
-    <div class="head"><button id="hours-back" class="back" type="button">← VOLTAR</button><h2 id="hours-title" tabindex="-1" autofocus>HORA DE EMBARQUE</h2></div>
+  <dialog id="hours" class="sea" aria-labelledby="hours-title">
+    <h2 id="hours-title" tabindex="-1" autofocus>HORA DE EMBARQUE</h2>
     <p id="hours-where"></p>
-    <div id="hours-list"></div>
-    <p id="hours-until"></p>
+    <div id="hours-pick">
+      <button id="hours-early" type="button">Mais cedo</button>
+      <output id="hours-hour" aria-live="polite">6:00</output>
+      <button id="hours-late" type="button">Mais tarde</button>
+    </div>
+    <button id="hours-go" class="go" type="button">EMBARCAR</button>
+  </dialog>
+
+  <dialog id="again" class="cream" aria-labelledby="again-title">
+    <div class="head"><button id="again-back" class="back" type="button">← VOLTAR</button><h2 id="again-title" tabindex="-1" autofocus>VOLTAR AO MAR</h2></div>
+    <p id="again-where"></p>
+    <div id="again-list"></div>
+    <p id="again-until"></p>
   </dialog>
 
   <dialog id="kit" class="cream" aria-labelledby="kit-title">
@@ -313,7 +324,7 @@
         <li><b>Rapa:</b> começas sem barco e escolhes uma proposta. Da embarcação só te dizem o estado geral: o resto descobres a trabalhar nela. No princípio falta sempre alguma coisa: ou traz dourado, ou cubas, e é isso que manda nas caixas a bordo.</li>
         <li><b>Fama e propostas:</b> lanços bons sobem a fama e trazem propostas melhores. Está tudo na Carreira, no botão do boneco, com os teus registos. Lanço fraco, rede rasgada ou batida afastam-nas uns dias. Ao mudar de rapa, a fama e o respeito vão contigo.</li>
         <li><b>Meta:</b> com 100.000.000 Kz juntos, as propostas passam a ser de barcos.</li>
-        <li><b>De manhã:</b> escolhes dia ou noite, a hora e as cubas. Quem pesca muito ganha mais gente, e mais gente trabalha melhor.</li>
+        <li><b>De manhã:</b> escolhes dia ou noite, a hora que quiseres e as cubas. Quem pesca muito ganha mais gente, e mais gente trabalha melhor.</li>
         <li><b>Preparar a arte:</b> na segunda-feira, toca em cada material e depois no sítio dele. A artinida só entra com as argolas na pistola. Na borracha e no mastro basta um toque.</li>
       </ul>
       <h3>Encontrar o peixe</h3>
@@ -347,7 +358,7 @@
       <ul>
         <li><b>Vender:</b> com o peixe na beira, toca em 💰 VENDER, a qualquer hora. O peixe vende-se todo no mesmo dia.</li>
         <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
-        <li><b>Voltar:</b> no mar, dois toques em 🏠 REGRESSAR. De noite, às 5 da manhã; de dia, às 17. Mais tarde, a moral desce e há menos compradores.</li>
+        <li><b>Voltar:</b> no mar, dois toques em 🏠 REGRESSAR. Quem embarca de manhã volta às 17; quem embarca depois do meio-dia, às 5 da manhã. Mais tarde, a moral desce e há menos compradores.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
         <li><b>Loja:</b> não compras nada, pedes ao dono. Ele aceita melhor o que faz falta e custa pouco, e quando te respeita. Insistir no que recusou baixa o respeito. As peças gastam-se: o motor bebe mais ou anda menos, e o guincho fecha mais devagar. O casco que encalha ou bate com força anda menos até ir à carpintaria. </li>

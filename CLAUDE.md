@@ -102,17 +102,23 @@
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
   - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
+  - **Tela (desenho do utilizador, `js/hours.js`):** painel das telas de informação, do tamanho do que lá está, com o porto de madrugada por trás (`assets/porto.webp`, tirado da imagem dele). Só letras: título, lembrete, Mais cedo, a hora em grande, Mais tarde e EMBARCAR. Sem VOLTAR.
+  - **Lembrete:** só para onde e a que distância, em palavras: "Peixe a morrer para sul, perto." Para norte, ao largo ou para sul, conforme o rumo provável do cartão; perto (5 milhas), longe (10) ou muito longe (15). Nunca números, nem o que acontece em cada hora.
+  - **Hora:** abre nas 6:00, também de noite, e anda de meia em meia hora, às voltas ao relógio, sem limite nem botão apagado. Com o dedo em cima, corre. Qualquer hora serve: o jogo não impede, só responde no mar.
+    - Em NOITE, das 0:00 às 4:30 é já a madrugada do dia seguinte; em DIA, a do próprio dia.
+    - Quem embarca antes do meio-dia costuma voltar às 17; quem embarca depois, às 5 da manhã, seja DIA ou NOITE.
+    - O atraso do dourado (ver Dourado ancorado) soma-se à hora escolhida e diz-se já no mar.
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
-    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), ao largo (10) ou longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
+    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
-    - **Limite, só de noite:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
+    - **Limite, só para quem volta às 5:** um lanço que não cabe inteiro antes das 5, com o regresso, não se começa. Dá 3, 2 e 1 lanços às 5, 10 e 15 milhas; com o guincho velho (peças gastas a tirar 10% ou mais, ou avariado), 2, 2 e 1.
     - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
     - **O dourado sozinho com o peixe:** 17 nós.
     - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
-  - **Horas:** de noite sai-se às 19 e volta-se às 5; de dia, sai-se às 6 ou 7. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
+  - **Horas:** sai-se à hora que o mestre der e volta-se às 17 ou às 5 (ver Hora). Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
   - **Céu:** escurece aos poucos, das 17:30 às 18:45, e amanhece das 5:00 às 6:15. As aves veem-se enquanto há claridade, também na tarde de uma ida à noite.
   - **Luzes das cubas:** podem largar-se de tarde, mas só se acendem com o escuro. Até lá pesca-se à sonda.
-  - **Voltar:** é às 5 da manhã (de dia, às 17), mas decide o jogador. Avisa-se uma hora antes. De dia pode continuar-se a pescar; de noite, só até ao último lanço que cabe. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
+  - **Voltar:** é às 17 ou às 5 da manhã, conforme a hora de embarque, mas decide o jogador. Avisa-se uma hora antes. De dia pode continuar-se a pescar; de noite, só até ao último lanço que cabe. **Sem limite** (dito pelo utilizador): ninguém leva a arte à boia por ele.
     - **Voltar mais cedo:** sem castigo.
     - **Cada hora a mais:** a moral desce 3 e a força recuperada entre lanços baixa 5 (de 75 até ao mínimo de 30). **Cada 2 horas:** menos um comprador à espera; a peixaria de seca fica sempre.
     - **Dias no mar:** contam de verdade. Quem chega até ao meio-dia ainda embarca nessa tarde; depois, só no dia seguinte. Quem entra pelo domingo perde a folga: a semana começa com força 60 e menos 10 de moral.
@@ -337,12 +343,12 @@
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
-- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
+- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, hora de embarque, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
   - Painel azul da noite, um pouco transparente, de borda fina e cantos redondos. Nunca painel branco.
   - Título ao centro, em letra simples creme, sem placa. Texto creme e grande, sem símbolos nem setas; linhas finas entre as linhas da lista.
   - Números à direita, num círculo só de contorno (`.ring`); com 3 algarismos ou mais, estica. O total destaca-se, em círculo cheio (`.total`).
   - Um só botão principal, em baixo, e é o único verde (`.go`). Os outros, com VOLTAR e PEDIR, são só contorno.
-- **Cartões (os outros: dia, hora, cubas, venda, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
+- **Cartões (os outros: dia, voltar ao mar, cubas, venda, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.

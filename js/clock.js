@@ -6,11 +6,11 @@ import { safeNumber } from './save.js';
 /** Onde está a morrer o peixe. miles: milhas da boia; range: m, no mar do pesqueiro, até onde ele anda; litres: gasóleo da ida. */
 export const AREAS = [
   { name: 'perto', miles: 5, range: [150, 230], litres: 25 },
-  { name: 'ao largo', miles: 10, range: [220, 340], litres: 50 },
-  { name: 'longe', miles: 15, range: [340, 480], litres: 100 },
+  { name: 'longe', miles: 10, range: [220, 340], litres: 50 },
+  { name: 'muito longe', miles: 15, range: [340, 480], litres: 100 },
 ];
 const OPEN = 1;                              // a do costume, quando não há outra guardada
-export const EMBARK = { day: [6, 7], night: [NIGHT.from] }; // horas que o mestre pode dar
+const NOON = 12;                             // quem sai até aqui volta às 17; quem sai depois, às 5
 const HOME = { day: 17, night: NIGHT.to };   // hora de voltar; 29 são as 5 da manhã seguinte
 const HALFWAY = { day: 7, night: 19 };       // hora a que se continua, sem relógio guardado
 const CATCH_UP = 30;                         // minutos por segundo, a acertar o relógio quando uma fase acaba mais cedo do que o costume
@@ -22,6 +22,11 @@ const FOUND = { day: [0.65, 0.25], night: [0.45, 0.45] };
 const TURN = 3;                              // horas até trocar, nos dias das duas coisas
 const REST = { hours: [3, 5, 7], left: 2, dusk: NIGHT.from }; // descanso a meio do dia: horas à escolha, quantas têm de sobrar para pescar até à hora de voltar, e a que horas já se embarca para a noite
 const DARK = 0.6;                            // escuridão a partir da qual já é noite
+
+/** A hora escolhida no relógio (de 0 a 23,5), na conta do dia: para a noite, a madrugada já é a do dia seguinte. */
+export const departureOf = (chosen, night) => (night && chosen < NIGHT.to - 24 ? chosen + 24 : chosen);
+/** A que horas se costuma voltar, saindo a esta. */
+export const homeOf = (hour) => (hour < NOON ? HOME.day : HOME.night);
 
 const smooth = ([from, to], x) => {
   const k = Math.max(0, Math.min(1, (x - from) / (to - from)));
@@ -51,6 +56,7 @@ export function createClock(night, saved, oldWinch = () => false) {
   let way = safeNumber(saved?.way, 0, 1, 1);   // parte do gasóleo da ida já gasto, nesta saída
   // O lanço que está a decorrer: cada fase leva os minutos dela, por muito ou pouco que o jogador demore.
   let spent = 0;      // minutos já passados
+  let home = Object.values(HOME).includes(saved?.home) ? saved.home : HOME[kind()];
   let owed = 0;       // minutos que o relógio ainda tem de acertar
   let phase = '';     // '' antes de começar
   let lamps = false;  // esperou-se pela luz das cubas
@@ -84,26 +90,25 @@ export function createClock(night, saved, oldWinch = () => false) {
     get hour() { return hour; },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },
-    get home() { return HOME[kind()]; },
-    /** Horas a que se costuma voltar, de dia e de noite. */
-    get homes() { return HOME; },
+    /** Hora a que se costuma voltar hoje. */
+    get home() { return home; },
     /** Horas de viagem até ao peixe. */
     get trip() { return trip(); },
     /** Lanços inteiros que cabem numa noite, saindo a esta hora, com o regresso antes das 5. */
     lancesAt: (from = NIGHT.from) => lancesPerNight(AREAS[area].miles, oldWinch(), from),
-    /** De noite, já não cabe outro lanço inteiro antes das 5, contando com o regresso. De dia não há limite. */
+    /** Quem volta às 5 já não tem tempo para outro lanço inteiro, contando com o regresso. Quem volta às 17 não tem limite. */
     get full() {
-      if (!night()) return false;
+      if (home !== HOME.night) return false;
       const { miles } = AREAS[area];
       if (!phase) return lancesFrom(due(), miles, oldWinch()) < 1;
       const rest = Math.max(0, until('luz') - spent) + minutesFrom('cerco', oldWinch());
       return !fits(due(), rest, miles);
     },
     /** Já passa da hora a que se costuma voltar. */
-    get late() { return hour >= HOME[kind()]; },
+    get late() { return hour >= home; },
     /** Horas no mar para lá dessa. */
-    get extra() { return Math.max(0, hour - HOME[kind()]); },
-    get state() { return { area, rolled, hour: Math.round(due() * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune, lean }; },
+    get extra() { return Math.max(0, hour - home); },
+    get state() { return { area, rolled, hour: Math.round(due() * 100) / 100, way: Math.round(way * 100) / 100, sea, fortune, lean, home }; },
     /** De manhã sabe-se onde está a morrer o peixe e que vento faz; são os mesmos o dia todo. */
     morning() {
       if (!rolled) {
@@ -126,8 +131,10 @@ export function createClock(night, saved, oldWinch = () => false) {
       });
       return slots.filter((slot, i) => (!slot.night || (canNight && lancesPerNight(AREAS[area].miles, oldWinch(), slot.hour) > 0)) && slot.hour !== slots[i - 1]?.hour);
     },
-    embark(at) {
+    /** back: hora a que se costuma voltar; sem ela, a do dia ou a da noite. */
+    embark(at, back = HOME[kind()]) {
       hour = at;
+      home = back;
       way = owed = 0;
       forget();
     },
