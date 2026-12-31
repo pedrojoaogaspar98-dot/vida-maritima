@@ -24,7 +24,8 @@ import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createJob } from './job.js';
 import { createProposals } from './proposals.js';
-import { createRapa } from './rapa.js';
+import { conditionOf, createRapa } from './rapa.js';
+import { fameLevel } from './fame.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createBases, here } from './bases.js';
@@ -70,6 +71,7 @@ import { weighArte } from './weight.js';
 import { createAutosave, loadGame, safeNumber } from './save.js';
 import { isMenuOpen, whenMenuCloses } from './menu.js';
 
+const ABOARD_DOURADO = 4;   // homens que o dourado leva: lancheiro, dois no salabardo e um na pá
 const START_MONEY = 15000; // Kz
 const OLD_WINCH = 0.1;       // parte do tempo a mais que as peças gastas dão ao guincho: daí para cima está velho e demora mais a alar
 const OUT_OF_SIGHT = 600;    // m da costa: daí para fora não se vê o que lá ficou
@@ -258,7 +260,7 @@ async function start() {
     const better = upgrades.improve(effects);
     // Com peças gastas fecha-se mais devagar do que o costume, e o peixe não espera mais por isso.
     return { ...better, purseTime: better.purseTime * (1 + winchParts.share('slow')), purseLimit: better.purseTime };
-  });
+  }, () => ({ fame: fameLevel(job.fame), condition: job.rapa ? conditionOf(rapa.read(job.rapa)) : 0 }));
   if (saved) roster.restore(saved.crew);
   const stamina = createStamina(() => roster.haulers, saved?.stamina);
   const ledger = createLedger(roster, saved?.ledger);
@@ -274,8 +276,8 @@ async function start() {
     boat.response = roster.effects.response;
     tune();
     boat.deckhands.board(roster.counts);
+    tow?.crew(roster.counts.chata);
   };
-  crewUp();
   boat.onReserve = (left) => hud.showMessage(`Bidões vazios: entrou a reserva de ${CAN} L${left ? `. Fica ${left}` : ''}`, true);
   const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, hud);
   const hold = SAILING ? { fish: 0, capacity: OLD_HOLD } : createCargo();
@@ -337,13 +339,17 @@ async function start() {
   const haul = SAILING ? null : createHaul({
     scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina,
     onEnd: () => launch.reset(),
-    onLance(boxes) { job.lance(boxes, harmed()); },
+    onLance(boxes) {
+      job.lance(boxes, harmed());
+      roster.lance(boxes);
+    },
   });
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
   await breathe();
   const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, kit, () => hulls.pace('cubas'), () => job.rapa?.cubas.length ?? null);
   crewBoats();
+  crewUp();
   search?.join(tow);
   if (tow) colliders.push(...tow.colliders);
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
@@ -614,7 +620,11 @@ async function start() {
     boat.helm = input.helm ?? given.steer;
     if (!selling) {
       wet = stage === 'sea' && (wet || seine?.paid > 0);
-      if (!SAILING) boat.weight = weighArte({ men: roster.total, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
+      // Os do salabardo saem dos marinheiros na rede e, com dois lancheiros, um deles ajuda. No dourado vão sempre; numa cuba, só enquanto ela carrega.
+      const { counts } = roster;
+      const scoopers = dourado.small && !dourado.beside ? 0 : ABOARD_DOURADO - counts.boatman;
+      boat.deckhands.lend(scoopers);
+      if (!SAILING) boat.weight = weighArte({ men: roster.total - counts.chata - scoopers - (dourado.small ? 0 : counts.boatman), fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       if (free()) whole = { net: faults.net, winch: faults.has('winch') };
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;

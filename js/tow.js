@@ -382,6 +382,13 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         beach(cuba);
       }
     },
+    /** Quantos chateiros há, para as duas chatas. O terceiro vai na que está sempre no mar. */
+    crew(men) {
+      for (const cuba of cubas) {
+        cuba.staff(cuba.index ? Math.ceil(men / 2) : Math.floor(men / 2));
+        posture(cuba);
+      }
+    },
     /** Quantas vão hoje ao mar. */
     get count() { return kit.cubas; },
     /** Durante a venda o resto espera, mas o peixe sai das cubas. */

@@ -1,7 +1,6 @@
 // O dia de trabalho, da manhã ao fim: cartão do dia, contratação, saída e regresso à boia.
 import { createMoving } from './moving.js';
 import { RENT } from './calendar.js';
-import { CUBA_MEN } from './kit.js';
 import { createMorning } from './morning.js';
 
 const $ = (id) => document.getElementById(id);
@@ -69,7 +68,8 @@ export function createWeek({ tell, job, proposals, shipyard, calendar, bases, mo
       calendar.night = night;
       card.close();
       const crew = () => hiring.open(() => {
-        ledger.openDay(night, kit.cubas * CUBA_MEN);
+        ledger.openDay(night);
+        roster.sail();
         sail();
       });
       const when = () => hours.open(night, () => kit.open(night, crew, when), () => card.showModal());

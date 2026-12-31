@@ -1,5 +1,5 @@
 // A cuba: um dourado mais pequenino, com o mesmo casco e a mesma pintura, mas sem a proa elevada, sem motor e sem divisões. Tem
-// um piso pequeno na popa, onde o chateiro ginga de pé, outro na proa e um só banco atravessado. Leva dois homens: um à ginga e outro nas luzes. De noite leva também o gerador e as luzes à
+// um piso pequeno na popa, onde o chateiro ginga de pé, outro na proa e um só banco atravessado. Leva um ou dois homens: o chateiro à ginga e, havendo mais, outro nas luzes. De noite leva também o gerador e as luzes à
 // volta, na borda; de dia não, que com claridade não fazem efeito.
 import { MID_RAIL, HOLD_Y, buildHull, closestSection, createWorkshop, crossPlank, railAt, widthAt } from './arte.js';
 import { createWorker } from './crew.js';
@@ -192,6 +192,7 @@ export function createCuba(scene, index) {
   let mode = '';
   let lit = false; // leva as suas luzes
   let sunk = '';
+  let alone = false; // só o chateiro, sem ninguém a ajudar
   return {
     root,
     lamps,
@@ -221,22 +222,28 @@ export function createCuba(scene, index) {
      */
     pose(next) {
       const working = next === 'post' && lit;
-      const key = `${next}${working}`;
+      const key = `${next}${working}${alone}`;
       if (key === mode) return;
       mode = key;
       drawn = '';
-      if (next === 'tow' || next === 'post') rower.rest(-0.23, seats.bench, seats.benchZ, 0.5);
+      const tend = (man) => {
+        man.sit(false);
+        man.stand(0.1, floor, 0.8);
+        man.face(0.1);
+        man.reach(v3(0.02, floor + 0.95, 1.18), v3(0.36, floor + 0.95, 1.16), 0.12);
+      };
+      lighter.holder.scaling.setAll(alone ? 0 : 1);
+      if (working && alone) tend(rower);
+      else if (next === 'tow' || next === 'post') rower.rest(alone ? 0 : -0.23, seats.bench, seats.benchZ, alone ? 0 : 0.5);
       else standUp();
-      if (working) {
-        lighter.sit(false);
-        lighter.stand(0.1, floor, 0.8);
-        lighter.face(0.1);
-        lighter.reach(v3(0.02, floor + 0.95, 1.18), v3(0.36, floor + 0.95, 1.16), 0.12);
-      } else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);
+      if (working) tend(lighter);
+      else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);
       else if (next === 'row') lighter.rest(0, seats.bench, seats.benchZ, 0);
       else lighter.rest(0.23, seats.bench, seats.benchZ, -0.5);
       men.sync(0, everyone);
     },
+    /** Quantos vão nela: um ou dois. */
+    staff(n) { alone = n < 2; },
     /** Os homens só lá estão no mar. */
     man(on) { men.mesh.setEnabled(on); },
     /** Ginga: stroke é o vaivém do remo, em rad; null: remo fora de água, a reboque. */

@@ -10,10 +10,9 @@ export const MASTER = 10;                // % da venda para o mestre, antes da d
 export const CREW_SHARE = 40;            // % do que resta, para todos os que foram ao mar, com o mestre
 const KEEPS = 0.1;                        // da parte do dono, o que ele põe de lado para o barco: conserto, material e renda
 const DEBT = { each: 500000, pays: 50000 }; // por cada meio milhão que fica, abate-se isto na dívida
-const DOURADO_MEN = 4;                   // homens que não se contratam, com os das cubas
 
 const between = ([low, high], step = 1) => low + Math.floor(Math.random() * ((high - low) / step + 1)) * step;
-const EMPTY = { litres: 0, lanterns: 0, boxes: 0, cubaMen: 4, sold: false };
+const EMPTY = { litres: 0, lanterns: 0, boxes: 0, sold: false };
 
 export function createLedger(roster, saved) {
   let debt = safeNumber(saved?.debt, 0, 1e12, 0); // Kz que o dono adiantou
@@ -35,10 +34,9 @@ export function createLedger(roster, saved) {
       Object.assign(bill, EMPTY);
     },
 
-    /** cubaMen: homens que vão nas cubas, para a divisão dos 40%. */
-    openDay(night, cubaMen) {
+    openDay(night) {
       const boxes = Math.random() < BROKEN.chance ? between(BROKEN.boxes) : 0;
-      Object.assign(bill, { cubaMen, boxes, lanterns: bill.lanterns + (night ? between(LANTERNS, 500) : 0), sold: false });
+      Object.assign(bill, { boxes, lanterns: bill.lanterns + (night ? between(LANTERNS, 500) : 0), sold: false });
     },
     /** Voltou-se ao mar no mesmo dia, agora de noite: faltam as lanternas. */
     addNight() { bill.lanterns += between(LANTERNS, 500); },
@@ -68,7 +66,7 @@ export function createLedger(roster, saved) {
       const repaid = pay(Math.min(debt, Math.floor(clear / DEBT.each) * DEBT.pays));
       debt += short - repaid;
       const crew = Math.round((left * CREW_SHARE) / 100);
-      const men = roster.total + DOURADO_MEN + bill.cubaMen;
+      const men = roster.total; // todos: arte, dourado e chatas
       const each = Math.floor(crew / men);
       const owner = left - crew;
       cash += Math.round(owner * KEEPS);

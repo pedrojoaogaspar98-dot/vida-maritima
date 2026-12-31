@@ -13,13 +13,13 @@ const check = (sum) => {
 
 test('da venda só saem as despesas, os 5% do dourado e os 10% do mestre', () => {
   for (const night of [false, true]) {
-    for (const men of [2, 4]) {
-      const ledger = createLedger({ total: 11 }, null);
-      ledger.openDay(night, men);
+    for (const men of [15, 25]) {
+      const ledger = createLedger({ total: men }, null);
+      ledger.openDay(night);
       ledger.burn(100);
       const sum = ledger.settle(TOTAL);
       check(sum);
-      assert.equal(sum.men, 11 + 4 + men); // os das cubas continuam na divisão dos 40%
+      assert.equal(sum.men, men); // a tripulação toda entra na divisão dos 40%
     }
   }
 });

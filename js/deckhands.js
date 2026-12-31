@@ -7,7 +7,9 @@ import { fuseParts } from './puppets.js';
 
 const EASE = 7;      // rapidez com que mudam de posição
 const EXIT = -0.7;   // z do meio do pano que entra pela borda (ver seine.js)
-const STERN_MAN = 5; // dos da rede, o que trabalha junto à popa
+const STERN_MAN = 5; // lugar do popeiro, que trabalha junto à popa
+const BOW_MAN = 5;   // dos da rede, o que vai na ponta da proa
+const LENT = [3, 4, 6]; // dos da rede, os que vão no dourado, no salabardo e na pá: um de cada borda e um do meio
 const PILE = 0.6;    // m do monte inteiro, onde se põem os pés
 const BOW_SEAT = 3.4; // z do homem da proa, sentado em cima da borda alta, com os pés no piso
 
@@ -17,8 +19,9 @@ const MEN = [
   ['net', 'orange', '#22242a'], ['net', 'bibBlue', '#b3261e'], ['net', 'bibOrange', '#2f6b3a'],
   ['net', 'blue', '#22242a'], ['net', 'orange', '#e9e3d2'],
   ['net', 'bibBlue', '#d9a322'], ['net', 'bibOrange', '#1d2b45'],
-  ['winch', 'bibBlue', '#e9e3d2'], ['bow', 'blue', '#b3261e'],
-  ['rings', 'orange', '#1d2b45'], ['bow', 'bibOrange', '#d9a322'], ['engine', 'orange', '#2f6b3a'],
+  ['net', 'blue', '#2f6b3a'], ['net', 'orange', '#1d2b45'],
+  ['winch', 'bibBlue', '#e9e3d2'], ['stern', 'blue', '#b3261e'],
+  ['rings', 'orange', '#1d2b45'], ['winch', 'blue', '#d9a322'], ['stern', 'bibOrange', '#d9a322'], ['engine', 'orange', '#2f6b3a'],
 ].map(([post, outfit, hat], i, all) => ({ post, outfit, hat, nth: all.slice(0, i).filter((man) => man[0] === post).length }));
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -156,12 +159,16 @@ function atBuoy(task, t) {
   return { ...stand, lean: 0.1 + 0.35 * swing, left: v3(out, up, -2.62), right: v3(out, up, -2.22) };
 }
 
-/** Os outros da rede, do 1 ao 7. top: altura do monte; left: parte da rede a bordo. */
+/** Onde trabalha cada um dos que estão em cima do monte: [x, z, para onde se vira]. */
+const ON_PILE = { 6: [0.05, -1.2, Math.PI], 7: [0.05, -2.1, 0.3], 8: [-0.42, -1.65, 1.2], 9: [0.46, -1.65, -1.2] };
+
+/** Os outros da rede, do 1 ao 9, e o popeiro. top: altura do monte; left: parte da rede a bordo. */
 function netman(nth, task, t, top, left) {
   if ((task === 'set' || task === 'clear') && nth === STERN_MAN) return atPost(t);
   if ((task === 'throw' || task === 'reel') && nth === STERN_MAN) return atBuoy(task, t);
   if (task === 'set' && nth === 4) return { x: -0.42, y: FLOOR_Y, z: -0.72, turn: -2.35, lean: 0.25, ...handOver(v3(-0.5, 1.12, -1.35), v3(-1, 1.38, -1.4), t) };
   const starboard = nth <= 3;
+  const [pileX, pileZ, pileTurn] = ON_PILE[nth] ?? [];
   const phase = t + nth * 1.3;
   const rail = (z) => { const p = portRail(z); return [p.x, p.y, z]; };
   if (task === 'haul') {
@@ -176,19 +183,20 @@ function netman(nth, task, t, top, left) {
     }
   }
   if (task === 'sew') {
-    if (nth >= 6) return stitching(0.05, top, nth === 6 ? -1.2 : -2.1, nth === 6 ? Math.PI : 0.3, phase);
+    if (nth >= 6) return stitching(pileX, top, pileZ, pileTurn, phase);
     if (nth !== STERN_MAN) return stitching(starboard ? 0.72 : -0.72, top, starboard ? -0.05 - 0.72 * nth : -1.65 - 0.75 * (nth - 4), starboard ? -Math.PI / 2 : Math.PI / 2, phase);
   }
   const working = task === 'net' || task === 'clear' || task === 'haul' || (task === 'set' && nth >= 6)
     || (['rings', 'line', 'coil', 'rail'].includes(task) && nth % 3 === 0);
   if (working) {
-    if (nth >= 6) return stooped(task === 'set' ? 0.35 : 0.05, top, nth === 6 ? -1.2 : -2.1, nth === 6 ? Math.PI : 0.3, phase);
+    if (nth >= 6) return stooped(task === 'set' && nth < 8 ? 0.35 : pileX, top, pileZ, pileTurn, phase);
     return stooped(starboard ? 0.72 : -0.72, top, starboard ? -0.05 - 0.72 * nth : -1.65 - 0.75 * (nth - 4), starboard ? -Math.PI / 2 : Math.PI / 2, phase);
   }
   // De folga: sentados nas bordas, virados para dentro, ou em cima do monte.
   if (nth >= 6) {
-    const z = nth === 6 ? -1.15 : -2.05;
-    return left > 0.8 ? seated(0.05, top + 0.36, z, nth === 6 ? 0.2 : -0.2) : standing(0.3, top, z, -1.2);
+    const z = pileZ + 0.05;
+    const turn = [0.2, -0.2, 0.6, -0.6][nth - 6];
+    return left > 0.8 ? seated(pileX, top + 0.36, z, turn) : standing(nth < 8 ? 0.3 : pileX, top, z, nth < 8 ? -1.2 : pileTurn);
   }
   const [x, y, z] = rail(starboard ? 0.05 - 0.75 * nth : -1.25 - 0.7 * (nth - 4)); // à frente do cunho
   return seated(starboard ? -x - 0.02 : x + 0.02, y, z, starboard ? -Math.PI / 2 : Math.PI / 2);
@@ -222,12 +230,20 @@ function winchman(task, t, going) {
   return { x: 0.2, y: HOLD_Y, z: 1.38, turn: 1.75, lean: 0.12, left: v3(0.46, 1.5, 1.62), right };
 }
 
+/** O segundo guincheiro: do outro lado do espaço aberto da proa, com as mãos no cabo quando ele puxa. */
+function secondWinchman(task, t, going) {
+  const spot = [-0.42, HOLD_Y, 1.5, 1.5];
+  if (task !== 'purse' || !going) return standing(...spot);
+  const [x, y, z, turn] = spot;
+  return { x, y, z, turn, lean: 0.15, ...handOver(v3(0.02, 1.32, 1.3), v3(-0.22, 1.25, 1.4), t) };
+}
+
 export function createDeckhands(scene, parent) {
   const frame = new BABYLON.TransformNode('deck-crew', scene); // parado na origem: as medidas são as do barco
   const front = createFront();
   const bowRail = portRail(BOW_SEAT);
   const crew = MEN.map((man) => ({
-    ...man, aboard: true, still: false, now: null,
+    ...man, aboard: true, signed: true, still: false, now: null,
     body: createWorker(scene, frame, man.outfit, { wear: { hat: man.hat, simple: true } }),
   }));
   const parts = crew.flatMap(({ body }) => body.meshes);
@@ -239,19 +255,33 @@ export function createDeckhands(scene, parent) {
   let grabbing = false;
   let hiking = 0; // de 0 a 1: chegados a estibordo, para compensar
   let left = 1; // parte da rede a bordo
+  let lent = 0; // quantos dos da rede estão no dourado
+
+  function muster() {
+    const gone = LENT.slice(0, lent);
+    crew.forEach((man, i) => {
+      man.aboard = man.signed && !(man.post === 'net' && gone.includes(man.nth));
+      man.still = false;
+      man.body.holder.scaling.setAll(man.aboard ? 1 : 0);
+      man.body.holder.position.set(0, 0.5, 0);
+      fused.sync(i * each, (i + 1) * each);
+    });
+  }
 
   function goalOf({ post, nth }, pair) {
     const top = FLOOR_Y + PILE * left;
-    if (post === 'net' && nth === STERN_MAN && grabbing) return reaching(time);
+    if (post === 'stern') {
+      // O primeiro trabalha à popa; o segundo senta-se na divisão, virado para a hélice.
+      if (nth) return seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1);
+      if (grabbing) return reaching(time);
+      const place = netman(STERN_MAN, task, time, top, left);
+      return hiking > 0 && (task === 'set' || task === 'haul') ? hike(STERN_MAN, place, hiking, task) : place;
+    }
+    if (post === 'net' && nth === BOW_MAN) return task === 'bow' ? atBow(time) : seated(-bowRail.x - 0.03, bowRail.y + BULWARK.height, BOW_SEAT, -0.95);
     if (post === 'net' && (task === 'set' || task === 'haul') && nth && hiking > 0) return hike(nth, netman(nth, task, time, top, left), hiking, task);
     if (post === 'net') return nth ? netman(nth, task, time, top, left) : { y: FLOOR_Y, ...pair[1] };
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
-    if (post === 'winch') return winchman(task, time, going);
-    if (post === 'bow') {
-      if (task === 'bow' && !nth) return atBow(time);
-      // O primeiro vai na ponta da proa; o vigia senta-se na divisão da popa, virado para a hélice.
-      return nth ? seated(0.46, STERN_BEARING_Y, -2.97, Math.PI + 0.1) : seated(-bowRail.x - 0.03, bowRail.y + BULWARK.height, BOW_SEAT, -0.95);
-    }
+    if (post === 'winch') return nth ? secondWinchman(task, time, going) : winchman(task, time, going);
     return seated(-0.55, 0.905, -4.05, 0.45); // segundo do motor, a descansar ao lado
   }
 
@@ -284,13 +314,14 @@ export function createDeckhands(scene, parent) {
     get port() { return crew.reduce((sum, { aboard, now }) => sum - (aboard && now ? now.x : 0), 0); },
     /** Quantos vão a bordo: counts de roster.js. */
     board(counts) {
-      crew.forEach((man, i) => {
-        man.aboard = man.nth < counts[man.post] - (man.post === 'engine' ? 1 : 0); // o primeiro do motor é o contramestre
-        man.still = false;
-        man.body.holder.scaling.setAll(man.aboard ? 1 : 0);
-        man.body.holder.position.set(0, 0.5, 0);
-        fused.sync(i * each, (i + 1) * each);
-      });
+      for (const man of crew) man.signed = man.nth < counts[man.post] - (man.post === 'engine' ? 1 : 0); // o primeiro do motor é o contramestre
+      muster();
+    },
+    /** Quantos dos da rede estão no dourado, a tratar do peixe. */
+    lend(n) {
+      if (n === lent) return;
+      lent = n;
+      muster();
     },
     /** Tarefa deste instante; moving: a mexer, ou parados nela. */
     work(name, moving = true) {

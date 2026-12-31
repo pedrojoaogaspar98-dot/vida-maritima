@@ -42,13 +42,15 @@
   - **Comparar:** "A tua rapa" por cima de "Proposta nova", com "melhor" a verde, "pior" a vermelho ou "igual". Mudar (principal) e Ficar.
   - **Aviso:** no cartão do jogo, "Nova proposta de rapa" com Ver. Nunca uma janela a tapar tudo.
   - **Proposta de barco:** ecrã inteiro só dela, com o barco grande (`assets/barco.webp`, tirado da maquete 05).
-- **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
-  - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. Daqui segue-se logo para o embarque.
-  - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
+- **Tripulação (feita, pedido do utilizador; todos os números no topo de `js/roster.js`; `node tests/roster.test.mjs`):** quem decide quantos vão é o jogo, nunca o jogador. São todos: arte, dourado e chatas da luz (as cubas).
+  - **Tela:** antes da preparação. Só letras, uma função por linha e o número num círculo à direita, por esta ordem: Mestre, Contramestre, Arguleiro, Lancheiro, Guincheiro, Popeiro, Chateiro, Marinheiros na rede. Mais nada além do título e de SEGUIR, ao lado dele, para as 8 linhas caberem sem rolar.
+  - **Total de 15 a 25:** conforme a produção recente (0,8), a fama (0,1) e o estado da embarcação (0,1). Muda no máximo um homem de uma saída para a outra. Num dia sem ir ao mar não muda.
+  - **Quem absorve:** os marinheiros na rede, de 7 a 10. As outras funções passam de 1 a 2 uma a uma: arguleiro com 18 ao todo, popeiro 20, contramestre 21, guincheiro 23, lancheiro 24. Os chateiros são 2, 3 com 19 e 4 com 25. A soma é sempre o total, seja qual for a rapa.
+  - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo popeiro corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha. Só se pergunta o que há para escolher na rapa.
   - **Bidões:** depois de comprados os de 80 L, escolhe-se aqui se vão esses ou os de 60.
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
-  - **Com uma só:** 2 homens a pagar em vez de 4, também nos 40%. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
+  - **Com uma só:** a divisão das contas não muda. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
 - **Sem ordens ao jogador (feito):** o jogador é o mestre e decide sozinho quando arrear, onde deixar as luzes e quando voltar. Só os empachos avisam, e dizem o problema, nunca o que fazer.
   - **Frases:** só factos ("O peixe fugiu!", "Luzes acesas", "Saco pesado", "Fundo aberto: está a fugir peixe"). Sem nada a dizer, a frase desaparece. Aves, água a ferver, mancha e sonda não têm palavras.
@@ -270,7 +272,7 @@
   - **Quadro branco, só 3 linhas em letra fina (texto do utilizador):** o que se apanhou ontem ("Alguém apanhou muito peixe a 6 milhas a norte.", "pouco peixe" ou "Ninguém apanhou peixe ontem."), "Rumo provável: norte-noroeste." e a lua, com os dias até à fase seguinte ("Lua nova hoje." no próprio dia). Sempre "Alguém", nunca nomes. **Mais nada:** nem gasóleo, rede, vento, maré, lanços, dívida, meta, dicas ou notícias.
   - **De onde vêm:** da semente do dia (`clock.sea`), que se guarda; por isso não mudam até ao dia seguinte. Muito peixe 45%, pouco 35%, ninguém 20%: é de ontem e não denuncia a sorte de hoje. As milhas são as do peixe de hoje, com 1 a mais ou a menos. Rumos só para o lado do mar, de norte a sul pelo oeste.
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
-- **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a contratação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
+- **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a tripulação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em 🌙 TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
 - **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: casco com menos 40% e 2 h de atraso.
@@ -284,7 +286,7 @@
   - **Meses (4 semanas):** o peixe anda de província em província: Luanda, Cuanza Sul, Benguela, Cuanza Sul, Luanda, Zaire. Onde está, 1,15 vezes o peixe; ao lado, 1; mais longe, 0,9 e 0,8. O ecrã diz "muito peixe", "peixe normal" ou "pouco peixe".
   - **Cenário:** areia, falésia, cais e lobá são iguais em todas. Contentores, grua e cidade só na Ilha de Luanda, no Soyo, em Porto Amboim e na Praia Morena.
   - **Por fazer, só com pedido:** cenário próprio de cada praia, conhecimento da praia e contactos que dão dicas.
-- **Embarque (feito, `js/embark.js`):** todos os dias, depois da contratação e da lobá, e antes da preparação. A arte está vazia até lá.
+- **Embarque (feito, `js/embark.js`):** todos os dias, depois da tela da tripulação e da lobá, e antes da preparação. A arte está vazia até lá.
   - **Cenas:** os homens empurram a cuba só até onde ela já flutua e se pode gingar, e saltam para dentro; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. O lancheiro vai no banco e os outros nas bordas, dois de cada lado. Dura cerca de 25 s e PASSAR salta-a.
   - **No fim:** essa cuba fica presa à popa da arte, a estibordo, e a outra a bombordo, até à saída.
 - **Motor da arte (feito, pedido do utilizador; `js/motor.js`):** há um só, com um estado único que todas as cenas leem: `LOBA`, `CUBA`, `A_CARREGAR` e `MONTADO`. Nunca se salta um estado e nenhuma cena faz outro motor.
@@ -293,7 +295,7 @@
   - **Dourado (cor):** só enquanto se lhe pode tocar, na lobá e ao montar. Nunca na cuba, nas mãos ou montado.
   - O motor do dourado nunca sai do dourado.
 - **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda o motor da arte, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
-  - **Segunda de manhã:** depois da contratação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
+  - **Segunda de manhã:** depois da tela da tripulação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
   - **Fim da semana** (depois da noite de sexta ou do sábado de dia): ao terminar, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
   - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%. **Nunca impede de pescar** (dito pelo utilizador): decide o mestre, e as consequências aumentam. O rasgo grande abre duas vezes mais: 25% e 10%, com a rede a prender no fundo 2 e 2,5 vezes mais (1,5 nos outros).
@@ -303,12 +305,12 @@
   - **Quem paga a rede (feito, `js/owner.js`, dito pelo utilizador):** o dono, do que põe de lado para o barco, e é ele que decide quanto gasta: entre 30 e 70% do que tem, mais com um rasgo maior. Com menos de 10.000 Kz não tem, e o mestre escolhe: TRABALHAR ASSIM, com a rede rasgada, ou ESPERAR 1 a 3 dias sem pescar, até ele arranjar o dinheiro e a rede ficar consertada.
   - **Caminho da rede (feito):** os marinheiros vão no dourado até à arte e passam a rede para ele, que a traz à beira. Tiram-na, em fila, para um carro de caixa aberta, que a leva à lobá. Consertada, volta pelo mesmo caminho. É sempre com luz do dia, e PASSAR salta a viagem. A meio não se perde nada: ao voltar ao jogo a rede está na arte, rasgada se ainda não foi consertada.
   - **Guincho avariado:** conserta-se assim que se chega (arte na boia ou contas fechadas) e até lá não se larga a rede. As peças custam 5.000 Kz ao dono.
-  - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da contratação e das contas, sem percentagem. Não perde a semana seguinte. Nunca se fica abaixo dos 11.
+  - **Castigo:** às vezes alguém falta ao conserto. Fica em terra nesse dia e nos 2 seguintes, fora da tripulação e das contas, sem percentagem. Não perde a semana seguinte. Com 15, nunca falta ninguém.
 - **Sem combustível (feito, `js/adrift.js`):** acabada também a reserva de 20 L, se a houver, o motor cala-se, já não há reserva, e a arte vai com a corrente e 0,3 do vento, à velocidade verdadeira. A meio da volta, perde-se o lanço; com a boia da safa na água, recolhe-se.
   - **⚓ ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Passados 50 a 120 s vem outra arte e deixa um bidão de 60 L.
   - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
   - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
-- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 2 homens cada uma: um à ginga e outro nas luzes. Entram nos 40%. Não se contratam.
+- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 1 ou 2 homens cada uma, conforme os chateiros: um à ginga e, havendo dois, outro nas luzes. Entram nos 40%.
   - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco. Leva o gerador.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Luz do fundo (feita, valores do utilizador):** lâmpada grande de LED, **uma só**, ligada ao gerador e sem bateria. Vai deitada no piso da proa da cuba que está sempre no mar; largada a cuba, desce para dentro de água, presa por um cabo à borda, e a água fica verde à volta.
@@ -412,14 +414,14 @@
   - **A levantar da cova:** puxam os dois juntos no cabo do salabardo, porque o arco pesa.
   - **No despejo:** só um vira o aro no monte; o outro segura o cabo.
   - **Pá:** entre despejos, espalha o cocuruto que o salabardo deixou.
-- **Convés da arte (contratados):** trabalham quando o jogador manda; de folga, sentam-se todos, menos o guincheiro. **Peso equilibrado (feito, em todos os barcos):** uns nos bancos ou nas divisões e outros nas bordas, dos dois lados.
-  - **Rede (6 a 8):** um na zona de trabalho, do lado das boias; os outros em cima do monte ou nas bordas da arte.
+- **Convés da arte:** trabalham quando o jogador manda; de folga, sentam-se todos, menos o guincheiro. **Peso equilibrado (feito, em todos os barcos):** uns nos bancos ou nas divisões e outros nas bordas, dos dois lados.
+  - **Rede (7 a 10):** um na zona de trabalho, do lado das boias; um na ponta da proa, sentado em cima da borda alta, com os pés no piso, nunca através do casco, que mete mão à âncora; os outros em cima do monte ou nas bordas da arte. É deles que saem os do salabardo e da pá, no dourado.
   - **Argolas (1 a 2):** na zona de trabalho, a bombordo, do lado do chumbo e das argolas.
   - **Gestos de cada passo (feito):** largar e recolher a boia da safa, segurar o pano no cunho, pegar a boia, resolver um empacho, puxar no fecho, alar, arrumar, coser a rede e, o da proa, meter mão ao cabo da âncora e da boia de amarração. Os outros esperam sentados ou prontos na borda.
-  - **Guincheiro (1):** no espaço aberto da proa, ao lado do guincho, com a mão na vareta.
-  - **Proa e vigia (1 a 2):** o primeiro na ponta da proa, sentado em cima da borda alta, com os pés no piso, nunca através do casco; o segundo na divisão da popa, de olho na hélice.
+  - **Guincheiro (1 a 2):** no espaço aberto da proa, ao lado do guincho, com a mão na vareta. O segundo fica do outro lado desse espaço e puxa o cabo com ele.
+  - **Popeiro (1 a 2):** o primeiro trabalha à popa, a bombordo: pano no cunho e boia da safa; o segundo na divisão da popa, de olho na hélice.
   - **Motor (1 a 2):** o contramestre com a cana; o segundo descansa ao lado, a bombordo.
-- **No jogo, agora:** 11 a 16 pessoas na arte, conforme a contratação, e 4 no dourado. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
+- **No jogo, agora:** 15 a 25 pessoas ao todo (ver Tripulação), 4 delas no dourado e 2 a 4 nas chatas. Os efeitos vêm do número de pessoas; a condução é sempre do jogador.
 - Roupa das fotografias reais: impermeáveis laranja ou azuis, botas e gorros.
 
 ## O ambiente
@@ -451,8 +453,8 @@
 - `js/ocean.js`: ondas (GPU para desenhar, `heightAt` para flutuar)
 - `js/arte.js`: modelo 3D da arte
 - `js/mast.js`: o mastro da arte e o pilo-pilo que pisca de noite
-- `js/roster.js`: tripulação contratada: postos, intervalos e efeitos na faina
-- `js/hiring.js`: ecrã de contratação
+- `js/roster.js`: tripulação: quantos são, como mudam com a produção, quantos vão em cada função e os efeitos na faina (constantes no topo)
+- `js/hiring.js`: tela da tripulação, só com as funções e os números
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos, borracha, mastro)
 - `js/prep.js`: fase da preparação: estações, lista, câmara à volta da arte e bloqueio
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
@@ -501,7 +503,7 @@
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam
 - `js/moon.js`: a lua de cada dia: escura, luar, ritmo dos sinais e maré
 - `js/calendar.js`: dias, semanas e renda da lobá
-- `js/week.js`: o dia de trabalho: notícias da manhã, contratação e fim do dia
+- `js/week.js`: o dia de trabalho: notícias da manhã, tripulação e fim do dia
 - `js/morning.js`: o que o cartão do jogo mostra
 - `js/parts.js`: peças da rede: preços, quantas há e o que gasta cada costura, conserto e rede nova
 - `js/wear.js`: peças que se gastam com as saídas ao mar: quanto resta, trocar e máquina nova

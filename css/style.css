@@ -688,49 +688,15 @@ button {
 #restart[hidden] { display: none; }
 #restart.sure { background: linear-gradient(#d8432b, #9c2413); font-size: 17px; }
 
-#hire-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.hire-post {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 0 6px;
-  border: 2px solid #a9c8ee;
-  border-radius: 12px;
-  background: #fff;
-}
-.hire-icon { font-size: 21px; }
-.hire-about { flex: 1; min-width: 0; line-height: 1.15; }
-.hire-about b, .hire-about small { display: block; }
-.hire-about b { font-size: 16px; }
-.hire-about small { color: #45597a; font-size: 12px; }
-.hire-count { min-width: 22px; font-size: 21px; font-weight: 900; text-align: center; }
-.hire-fixed { color: #45597a; font-size: 12px; }
-.hire-post:has(.hire-fixed) .hire-count { margin-right: 50px; }
-.hire-change {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 10px;
-  background: #1767cf;
-  color: #fff;
-  font-size: 26px;
-  font-weight: 900;
-  line-height: 1;
-}
-.hire-change:disabled { background: #d5dde8; color: #8090a6; }
-#hire-sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
-#hire-sums span {
-  padding: 4px 2px;
-  border-radius: 12px;
-  background: linear-gradient(#1c6fd6, #0f4da3);
-  color: #fff;
-  font-size: 12px;
-  text-align: center;
-}
-#hire-sums b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-#hire-sums small { font-size: 11px; }
-#hire-confirm, #accounts-end, #accounts-rest, #accounts-day, .go {
+#hiring[open] { display: flex; width: min(460px, calc(100vw - 16px)); flex-direction: column; }
+#hiring .head { flex: none; }
+#hiring .scrolls { display: flex; flex: 0 1 auto; flex-direction: column; }
+#hire-confirm { justify-self: end; height: 44px; padding: 0 18px; border: 3px solid #fff; border-radius: 14px; background: linear-gradient(#4db32a, #2c861a); color: #fff; font-size: 19px; font-weight: 900; }
+#hire-list { display: grid; min-height: 0; margin: 0; padding: 0 12px; border-radius: 12px; background: #fff; list-style: none; overflow-y: auto; }
+#hire-list li { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: clamp(28px, (100dvh - 92px) / 8, 48px); font-size: 19px; font-weight: 700; }
+#hire-list li + li { border-top: 1px solid #d9e2ee; }
+#hire-list b { display: grid; flex: none; box-sizing: border-box; height: calc(100% - 4px); aspect-ratio: 1; border: 2px solid #1767cf; border-radius: 50%; min-width: 0; font-size: 17px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1; place-items: center; }
+#accounts-end, #accounts-rest, #accounts-day, .go {
   width: 100%;
   height: 52px;
   border: 3px solid #fff;
@@ -741,14 +707,7 @@ button {
   font-weight: 900;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #hiring { width: min(720px, calc(100vw - 16px)); padding: 6px 10px; }
-  #hire-list { grid-template-columns: 1fr 1fr; }
-  .hire-end { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; align-items: center; }
-  #hire-sums { margin: 6px 0; }
-}
-@media (max-height: 600px) and (orientation: portrait) {
-  #hiring { padding: 6px 8px; }
-  .hire-post { min-height: 45px; }
+  #hiring { padding: 6px 10px; }
 }
 
 /* Venda na praia, no mesmo painel creme */
