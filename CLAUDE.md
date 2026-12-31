@@ -16,6 +16,7 @@
 - **Sem internet (feito):** depois de aberto uma vez com rede, o jogo abre sem ela. Com rede vem sempre a versão nova. Não há lista de ficheiros a manter: `js/offline.js` guarda o que a página leu.
 - **Como Jogar curto:** frases curtas, por temas, à volta de 30 pontos. Ao acrescentar uma regra, encurtar ou juntar outra.
 - Sem erros na consola.
+- **Água leve para a placa gráfica (`js/ocean.js`):** o mar tem quatro receitas curtas (de cima ou da proa, dia ou noite), nunca uma só comprida: num telemóvel real a comprida saiu aos quadrados às cores. Não lhe juntar contas sem tirar outras; o casco mede-se uma vez por ponto.
 - **Só na horizontal:** o jogo abre logo deitado, **sem aviso nenhum para virar o ecrã**. Com o telemóvel em pé, a moldura (`index.html`) mostra o jogo (`jogo.html`) rodado; JOGAR passa a ecrã inteiro e prende o ecrã deitado. Não desenhar ecrãs ao alto.
 
 ## Fases

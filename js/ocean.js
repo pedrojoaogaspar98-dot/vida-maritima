@@ -116,6 +116,12 @@ vec2 meetsHull(vec3 way, vec4 place, vec4 fit) {
   return vec2(met * smoothstep(0.0, 0.12, room / a) * (1.0 - smoothstep(rail - 0.12, rail + 0.12, high)), clamp(high / rail, 0.0, 1.0));
 }
 
+// Este sítio está ao pé deste casco? Só um de cada vez pode ter a água por dentro.
+bool near(vec4 place, vec4 fit) {
+  vec2 d = (vPos.xz - place.xy) / fit.x;
+  return abs(d.x * place.z + d.y * place.w) < 4.2 && abs(d.x * place.w - d.y * place.z) < 1.4;
+}
+
 // Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
 bool insideHull(vec4 place, vec4 fit) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
@@ -150,7 +156,6 @@ float hullEdge(vec2 at) {
 // A sombra que ele deita na água: tem a forma dele, colada ao costado, e desfaz-se para fora.
 float hullShade(vec4 place, vec4 fit) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
-  if (dot(d, d) > 90.0) return 0.0;
   vec2 at = vec2(d.x * place.w - d.y * place.z, d.x * place.z + d.y * place.w);
   vec2 way = vec2(sunDir.x * place.w - sunDir.z * place.z, sunDir.x * place.z + sunDir.z * place.w);
   float shade = 0.0;
@@ -159,6 +164,24 @@ float hullShade(vec4 place, vec4 fit) {
 }
 
 void main() {
+  // Primeiro, sozinha, a conta mais pesada: a água dentro dos barcos, que são abertos. É uma só, para o casco que está aqui.
+  vec4 place = boat;
+  vec4 fit = boatFit;
+  if (near(moored, mooredFit)) { place = moored; fit = mooredFit; }
+  if (near(laden[0], ladenFit[0])) { place = laden[0]; fit = ladenFit[0]; }
+  if (near(laden[1], ladenFit[1])) { place = laden[1]; fit = ladenFit[1]; }
+  if (near(boat, boatFit)) { place = boat; fit = boatFit; }
+  bool dry = insideHull(place, fit);
+  // Dos dois barcos grandes, o que está mais perto: é dele a sombra e o reflexo.
+  place = boat;
+  fit = boatFit;
+  if (distance(vPos.xz, moored.xy) / mooredFit.x < distance(vPos.xz, boat.xy) / boatFit.x) { place = moored; fit = mooredFit; }
+#ifdef ABOVE
+  float enter = clamp(2.0 * flowFrom.w - 1.0, 0.0, 1.0) / max(flowFrom.w, 0.01); // o que é só de cima aparece da metade para a frente
+#else
+  float leave = clamp(1.0 - 2.0 * flowFrom.w, 0.0, 1.0); // e o que é só da proa já se apagou
+#endif
+
   vec3 toEye = eye - vPos;
   float dist = length(toEye);
   vec3 V = toEye / dist;
@@ -197,27 +220,27 @@ void main() {
   float through = pow(max(dot(-V, sunDir), 0.0), 3.0) * clamp(vPos.y + 0.25, 0.0, 1.0);
   water += vec3(0.05, 0.22, 0.18) * through;
   // Sombra e reflexo dos dois barcos.
-  float shadow = max(hullShade(boat, boatFit), hullShade(moored, mooredFit));
+  float shadow = distance(vPos.xz, place.xy) < 9.5 * fit.x ? hullShade(place, fit) : 0.0;
   water *= 1.0 - 0.5 * shadow;
-  vec2 mirror = vec2(0.0);
-  if (flowFrom.w < 1.0) { // de cima, o reflexo do casco não se vê
-    mirror = meetsHull(R, boat, boatFit);
-    vec2 other = meetsHull(R, moored, mooredFit);
-    if (other.x > mirror.x) mirror = other;
-  }
+#ifndef ABOVE
+  vec2 mirror = meetsHull(R, place, fit); // de cima, o reflexo do casco não se vê
+  mirror.x *= leave;
   sky = mix(sky, mix(vec3(0.42, 0.10, 0.08), vec3(0.06, 0.40, 0.45), smoothstep(0.02, 0.16, mirror.y)) * mix(1.0, 0.25, night), mirror.x * 0.7);
   fresnel = mix(fresnel, max(fresnel, 0.3), mirror.x);
+#endif
   vec3 color;
   float day = mix(1.0, 0.3, night);
   color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight) + 0.22 * flowFrom.w, night), sky, fresnel);
-  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * (pow(max(dot(R, sunDir), 0.0), 220.0) + 0.22 * pow(max(dot(R, sunDir), 0.0), 28.0)) * 0.6 * (1.0 - shadow) * (1.0 - flowFrom.w); // de cima não há brilho de espelho
+#ifndef ABOVE
+  color += mix(vec3(1.0, 0.92, 0.75), vec3(0.30, 0.38, 0.50) * (0.15 + 1.5 * moonlight), night) * (pow(max(dot(R, sunDir), 0.0), 220.0) + 0.22 * pow(max(dot(R, sunDir), 0.0), 28.0)) * 0.6 * (1.0 - shadow) * leave; // de cima não há brilho de espelho
 
   // Cintilações do sol, miudinhas, nas faces da água viradas para ele.
-  if (flowFrom.w < 1.0) {
+  if (leave > 0.0) {
     vec3 c = texture2D(ripples, vPos.xz * 0.37 + a.xy * 0.6 - ripple.zw * 2.0).xyz - 0.5;
     float glint = smoothstep(0.30, 0.52, c.z * 0.6 + b.z * 0.6 + a.z * 0.45) * exp(-dist * 0.006);
-    color += mix(vec3(0.62, 0.72, 0.74), vec3(0.16, 0.2, 0.26) * (0.2 + moonlight), night) * glint * (1.0 - shadow) * (1.0 - mud * 0.6) * 0.22 * (1.0 - flowFrom.w);
+    color += mix(vec3(0.62, 0.72, 0.74), vec3(0.16, 0.2, 0.26) * (0.2 + moonlight), night) * glint * (1.0 - shadow) * (1.0 - mud * 0.6) * 0.22 * leave;
   }
+#endif
 
   // Carneirinhos no alto das ondas e a rebentação na beira.
   float crest = smoothstep(0.42, 0.66, vPos.y) * smoothstep(0.05, 0.2, a.z + b.z) * exp(-dist * 0.012);
@@ -245,17 +268,18 @@ void main() {
     color = mix(color, vec3(0.92, 0.96, 0.97) * day, bubbles * inside * shoal.z * 0.85);
   }
 
+#ifdef ABOVE
   // Vista de cima: por baixo da fervura (shimmer.js), só uma sombra azul-esverdeada, leve, com a mesma beira viva.
   if (school.w > 0.0 && distance(vPos.xz, school.xy) < 5.0 * school.z) {
     vec2 o = vPos.xz - school.xy;
     float r = length(o) / (school.z * edgeOf(atan(o.y, o.x), mood.x, mood.y));
     if (r < 1.5) {
       float body = (1.0 - smoothstep(0.35, 1.3, r + a.z * 0.5)) * smoothstep(4.0, 13.0, distance(vPos.xz, boat.xy));
-      color = mix(color, mix(vec3(0.04, 0.34, 0.36), vec3(0.08, 0.26, 0.27), night), body * school.w);
+      color = mix(color, mix(vec3(0.04, 0.34, 0.36), vec3(0.08, 0.26, 0.27), night), body * school.w * enter);
     }
   }
   // O rasto da arte: espuma a abrir em leque, cada vez mais rota, até se desfazer.
-  if (flowFrom.w > 0.0) {
+  if (enter > 0.0) {
     vec3 torn = texture2D(ripples, vPos.xz * 0.031 + vec2(shoalTime * 0.003, 0.0)).xyz;
     float path = 0.0;
     for (int i = 0; i < ${MARKS}; i++) {
@@ -265,6 +289,7 @@ void main() {
       float away = distance(vPos.xz, trail[i].xy + span * k) / max(now.x, 0.5) + (torn.z + a.z - 0.5) * 0.9 * (1.0 - 0.6 * now.y);
       path = max(path, now.y * (1.0 - smoothstep(0.3, 1.15, away)));
     }
+    path *= enter;
     color = mix(color, vec3(0.08, 0.30, 0.39) * mix(1.0, 0.4, night), path * 0.5); // o ar metido na água clareia-a
     color = mix(color, vec3(0.90, 0.95, 0.97) * mix(1.0, 0.5, night), max(0.85 * lace(vPos.xz, 0.68 * path), 0.3 * path * path));
   }
@@ -277,36 +302,40 @@ void main() {
     float some = step(fract(sin(row * 78.233 + floor(cell) * 37.719) * 437.585), 0.5);
     float u = fract(cell) / flowFrom.z;
     float thread = some * smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(0.5, 1.0, u)) * (1.0 - smoothstep(0.02, 0.07, abs(fract(across) - 0.5)));
-    color = mix(color, vec3(0.86, 0.95, 0.97) * mix(1.0, 0.45, night), thread * flow.w);
+    color = mix(color, vec3(0.86, 0.95, 0.97) * mix(1.0, 0.45, night), thread * flow.w * enter);
   }
   // Vista de cima, a arte assenta na água: só uma linha fina de espuma junto ao casco, com a forma dele.
   vec2 h = vec2((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z, (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w) / boatFit.x;
-  if (flowFrom.w > 0.0 && dot(h, h) < 60.0) {
+  if (dot(h, h) < 60.0) {
     float skirt = (1.0 - smoothstep(0.02, 0.2 + 0.14 * clamp(boatSpeed / 4.0, 0.0, 1.0) + 0.25 * b.z, hullEdge(h))) * (0.42 + 1.3 * a.z + 0.9 * b.z);
-    color = mix(color, vec3(0.88, 0.94, 0.96) * mix(1.0, 0.85, night), clamp(skirt, 0.0, 0.75) * flowFrom.w);
+    color = mix(color, vec3(0.88, 0.94, 0.96) * mix(1.0, 0.85, night), clamp(skirt, 0.0, 0.75) * flowFrom.w * enter);
   }
+#endif
 
-  // Espuma à volta do casco e esteira atrás da popa.
+  if (dry) discard;
+  float foam = 0.0;
+#ifndef ABOVE
+  // Espuma à volta do casco e esteira atrás da popa. De cima, a esteira é a do caminho.
   vec2 d = (vPos.xz - boat.xy) / boatFit.x;
   float side = abs(d.x * boat.w - d.y * boat.z);
   float ahead = d.x * boat.z + d.y * boat.w;
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
-  // Sem água dentro dos barcos, que são abertos.
-  if (insideHull(boat, boatFit) || insideHull(moored, mooredFit) || insideHull(laden[0], ladenFit[0]) || insideHull(laden[1], ladenFit[1])) discard;
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
-             * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed) * (1.0 - flowFrom.w); // de cima, é a do caminho
-  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed) * (1.0 - flowFrom.w);
+             * exp(-max(behind, 0.0) * 0.045) * speed * step(0.0, boatSpeed) * leave;
+  float hull = smoothstep(1.45, 0.75, length(vec2(side / 1.7, ahead / 4.5))) * (0.12 + 0.6 * speed) * leave;
   // A água que a proa abre: dois bigodes, um de cada lado, a alargar para trás.
   float aft = 4.0 - ahead;
   float brisk = clamp((boatSpeed - 0.6) / 3.0, 0.0, 1.0);
   float arm = 0.55 + 1.5 * (1.0 - exp(-max(aft, 0.0) * 0.45)) + aft * 0.17;
-  float whisker = smoothstep(0.75 + aft * 0.07, 0.0, abs(side - arm) - 0.25 * aft * 0.17) * smoothstep(-0.3, 1.0, aft) * exp(-max(aft, 0.0) * 0.055) * brisk * (1.0 - flowFrom.w); // só da proa
-  float foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
+  float whisker = smoothstep(0.75 + aft * 0.07, 0.0, abs(side - arm) - 0.25 * aft * 0.17) * smoothstep(-0.3, 1.0, aft) * exp(-max(aft, 0.0) * 0.055) * brisk * leave;
+  foam = clamp((wake + hull) * (0.75 + (a.z + b.z) * 1.6), 0.0, 0.85);
   if (whisker + wake > 0.02) foam = max(foam, 0.95 * lace(vPos.xz, min(0.72, whisker * 0.8 + 0.7 * wake)));
   color = mix(color, vec3(0.90, 0.95, 0.96) * day, foam);
+#endif
 
+#ifdef NIGHT
   // O fogo: a água revolta brilha, à volta do casco, na esteira e por cima do cardume.
   if (glow > 0.0) {
     color += vec3(0.10, 0.62, 0.55) * foam * glow * night * 0.8;
@@ -320,7 +349,7 @@ void main() {
   }
 
   // A luz das cubas entra na água à volta delas e faz brilhar a ondulação.
-  if (night > 0.0) {
+  {
     for (int i = 0; i < 2; i++) {
       float away = distance(vPos.xz, lamps[i].xy);
       float pool = lamps[i].z * exp(-away * away / 190.0);
@@ -330,6 +359,8 @@ void main() {
       color += lamps[i].w * exp(-away * away / 420.0) * (color * 0.6 + vec3(0.02, 0.26, 0.19));
     }
   }
+
+#endif
 
   float fog = exp(-pow(dist * fogDensity, 2.0));
   gl_FragColor = vec4(mix(horizonColor, color, fog), 1.0);
@@ -422,16 +453,28 @@ export function createOcean(scene, environment) {
   const ladenAt = [1e6, 1e6, 0, 1, 1e6, 1e6, 0, 1];
   const ladenFit = [1, 0, 0, 0, 1, 0, 0, 0];
   const mesh = createGridMesh(scene);
-  const material = new BABYLON.ShaderMaterial('ocean', scene, {
+  // Quatro receitas curtas em vez de uma muito comprida: há telemóveis em que a comprida saía aos quadrados.
+  const kinds = [[], ['ABOVE'], ['NIGHT'], ['ABOVE', 'NIGHT']].map((defines) => new BABYLON.ShaderMaterial('ocean', scene, {
     vertexSource: VERTEX, fragmentSource: FRAGMENT,
   }, {
+    defines: defines.map((name) => `#define ${name}`),
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit', 'laden', 'ladenFit',
       'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
     samplers: ['ripples'],
-  });
-  material.backFaceCulling = false;
+  }));
+  for (const kind of kinds) kind.backFaceCulling = false;
+  /** O que se diz ao mar vai para as quatro. */
+  const material = Object.fromEntries(['setTexture', 'setFloat', 'setVector2', 'setVector3', 'setVector4', 'setColor3', 'setArray4']
+    .map((set) => [set, (name, value) => { for (const kind of kinds) kind[set](name, value); }]));
+  /** Passa para a receita desta vista e desta hora, só quando ela já está pronta, para o mar nunca faltar. */
+  const choose = () => {
+    const kind = kinds[(above >= 0.5 ? 1 : 0) + (dusk.night > 0 ? 2 : 0)];
+    if (kind !== mesh.material && kind.isReady(mesh)) mesh.material = kind;
+  };
+  material.setVector4('moored', new BABYLON.Vector4(1e6, 1e6, 0, 1));
+  material.setVector4('mooredFit', new BABYLON.Vector4(1, 0, 0, 0));
   material.setArray4('laden', ladenAt);
   material.setArray4('ladenFit', ladenFit);
   material.setTexture('ripples', createRippleTexture(scene));
@@ -457,7 +500,7 @@ export function createOcean(scene, environment) {
   material.setVector4('fire', fireData);
   const lampData = new Array(8).fill(0);
   material.setArray4('lamps', lampData);
-  mesh.material = material;
+  mesh.material = kinds[0];
 
   const [schoolData, flowData, flowFrom] = Array.from({ length: 3 }, () => new BABYLON.Vector4(0, 0, 1, 0));
   schoolData.set(0, 0, 1, 0);
@@ -474,6 +517,7 @@ export function createOcean(scene, environment) {
   let [sea, seaTarget] = [0, 0];
   const boatData = new BABYLON.Vector4(0, 0, 0, 1);
   const center = new BABYLON.Vector2(0, 0);
+  for (const kind of kinds) kind.isReady(mesh); // começam já todas a preparar-se
 
   return {
     /** Altura da água no ponto (x, z), igual à que a GPU desenha perto do barco. */
@@ -503,6 +547,7 @@ export function createOcean(scene, environment) {
       ripple.z = (ripple.z - dt * (0.041 + current.z * 0.131)) % 1;
       ripple.w = (ripple.w + dt * (0.033 - current.x * 0.131)) % 1;
       shoalTime += dt;
+      choose();
       material.setFloat('shoalTime', shoalTime);
       material.setVector4('shoal', shoalData);
       material.setFloat('shoalSize', shoalSize);
