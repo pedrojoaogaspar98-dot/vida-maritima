@@ -29,6 +29,11 @@ export function createTanks(saved) {
       owned = big = true;
       return true;
     },
+    /** Outra rapa: os do princípio. */
+    reset() {
+      owned = big = false;
+      cans = 0;
+    },
     swap() { if (owned) big = !big; },
     buyCan(ledger) {
       if (cans >= MOST_CANS || !pay(CAN_PRICE, ledger)) return false;

@@ -1,10 +1,12 @@
-// A tua carreira: as quatro fases, entre o menu e o jogo. Só a de Mestre de Rapa está aberta. Tocar num cartão marca-o; se estiver
-// aberto, pergunta-se por cima se é para continuar ou para começar um jogo novo.
-import { loadGame, restartGame } from './save.js';
+// A tua carreira: as quatro fases em lista, entre o menu e o jogo. A atual é maior e mostra a fama, o respeito e o caminho para os
+// 100 milhões. Tocar nela pergunta, por cima, se é para continuar ou para começar um jogo novo. As outras ainda estão fechadas.
+import { FAMA, RESPEITO, META_SAIR_DAS_RAPAS } from './afinar.js';
+import { fameName, respectName } from './fame.js';
+import { formatNumber } from './hud.js';
+import { loadGame, restartGame, safeNumber } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const screen = $('career');
-const cards = [...screen.querySelectorAll('.card')];
 
 export const isCareerOpen = () => !screen.hidden;
 
@@ -21,8 +23,18 @@ export function createCareer({ onPlay, onBack }) {
     $('pick').hidden = !name;
     if (!name) return;
     $('pick-name').textContent = name;
-    $('pick-go').disabled = !loadGame();
+    $('pick-go').hidden = !loadGame(); // sem jogo guardado, só há um novo
     ask(false);
+  }
+
+  /** Onde vai o jogo guardado: a fama com nome e o caminho para os 100 milhões. */
+  function progress() {
+    const saved = loadGame();
+    const money = safeNumber(saved?.money, 0, 1e12, 0);
+    $('career-fame').textContent = fameName(safeNumber(saved?.job?.fame, 0, 100, FAMA.inicio));
+    $('career-respect').textContent = saved && (!saved.job || saved.job.rapa) ? respectName(safeNumber(saved.job?.respect, 0, 100, RESPEITO.inicio)) : 'sem dono';
+    $('career-money').textContent = `${formatNumber(Math.min(money, META_SAIR_DAS_RAPAS))} / ${formatNumber(META_SAIR_DAS_RAPAS)} Kz`;
+    $('career-bar').style.width = `${Math.min(100, (money / META_SAIR_DAS_RAPAS) * 100)}%`;
   }
 
   /** Confirmar antes de apagar o que está guardado. */
@@ -31,12 +43,7 @@ export function createCareer({ onPlay, onBack }) {
     $('pick-ask').hidden = $('pick-sure').hidden = !asking;
   }
 
-  for (const card of cards) {
-    card.addEventListener('click', () => {
-      for (const other of cards) other.classList.toggle('picked', other === card);
-      if (card.classList.contains('open')) pick(card.querySelector('strong').textContent);
-    });
-  }
+  $('career-mestre').addEventListener('click', () => pick('Mestre de Rapa'));
   $('career-back').addEventListener('click', () => close(onBack));
   $('pick-back').addEventListener('click', () => pick(null));
   $('pick-go').addEventListener('click', () => close(onPlay));
@@ -50,6 +57,7 @@ export function createCareer({ onPlay, onBack }) {
   return {
     open() {
       pick(null);
+      progress();
       screen.hidden = false;
     },
   };

@@ -64,6 +64,12 @@ export function createBases(week, saved, onEnter) {
       if (base.id !== to?.id) paid = false;
       to = base.id === here.id ? null : base;
     },
+    /** Mudou-se de rapa: já se está na base dela, sem viagem. */
+    settle(id) {
+      to = from = null;
+      travelling = paid = false;
+      enter(findBase(id));
+    },
     /** De manhã: o peixe do mês pode ter mudado de província. */
     morning() { here.season = seasonOf(here.province, week()); },
     /** Largou a boia. Devolve os litros da viagem, ou null se não ia mudar. */

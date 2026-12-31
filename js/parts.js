@@ -2,12 +2,12 @@
 import { safeNumber } from './save.js';
 
 export const PARTS = [
-  { id: 'needles', icon: '🪡', name: 'Agulhas', one: 'agulha', many: 'agulhas', says: 'Para coser a bordo', price: 2000, start: 2 },
-  { id: 'spools', icon: '🧵', name: 'Bobinas', one: 'bobina', many: 'bobinas', says: 'Fio de costurar a rede', price: 3000, start: 4 },
-  { id: 'cloth', icon: '🕸️', name: 'Balões de rede', one: 'balão', many: 'balões', says: 'Pano para os rombos', price: 15000, start: 0 },
-  { id: 'ropes', icon: '🪢', name: 'Cabos', one: 'cabo', many: 'cabos', says: 'Das boias e dos chumbos', price: 10000, start: 0 },
-  { id: 'corks', icon: '🟡', name: 'Cortiças', one: 'saco de cortiças', many: 'sacos de cortiças', says: 'Um saco: seguram em cima', price: 8000, start: 0 },
-  { id: 'leads', icon: '⚫', name: 'Chumbos', one: 'saco de chumbos', many: 'sacos de chumbos', says: 'Um saco: levam ao fundo', price: 10000, start: 0 },
+  { id: 'needles', name: 'Agulhas', one: 'agulha', many: 'agulhas', price: 2000, start: 2 },
+  { id: 'spools', name: 'Bobinas', one: 'bobina', many: 'bobinas', price: 3000, start: 4 },
+  { id: 'cloth', name: 'Balões de rede', one: 'balão', many: 'balões', price: 15000, start: 0 },
+  { id: 'ropes', name: 'Cabos', one: 'cabo', many: 'cabos', price: 10000, start: 0 },
+  { id: 'corks', name: 'Cortiças', one: 'saco de cortiças', many: 'sacos de cortiças', price: 8000, start: 0 },
+  { id: 'leads', name: 'Chumbos', one: 'saco de chumbos', many: 'sacos de chumbos', price: 10000, start: 0 },
 ];
 const MOST = 12;       // de cada, que cabem na lobá
 const SNAPS = 0.25;    // chance de a agulha se partir em cada costura
@@ -34,10 +34,22 @@ export function createParts(saved) {
     for (const [id, count] of Object.entries(needs)) stock[id] -= count;
     return true;
   };
-  return {
+  const parts = {
     count: (id) => stock[id],
     full: (id) => stock[id] >= MOST,
     has,
+    /** Outra rapa: a lobá só tem o do princípio. */
+    reset() { for (const { id, start } of PARTS) stock[id] = start; },
+    /** Kz do que falta para haver estas todas. */
+    short: (needs) => PARTS.reduce((sum, { id, price }) => sum + Math.max(0, (needs[id] ?? 0) - stock[id]) * price, 0),
+    /** O dono compra o que falta e gastam-se todas. */
+    form(needs, ledger) {
+      const price = parts.short(needs);
+      if (ledger.cash < price) return false;
+      ledger.ownerPays(price);
+      for (const [id, count] of Object.entries(needs)) stock[id] = Math.max(0, stock[id] - count);
+      return true;
+    },
     /** Gasta estas peças, se as houver todas. Devolve se as gastou. */
     take,
     /** O dono compra uma, se o dinheiro dele chega. */
@@ -64,4 +76,5 @@ export function createParts(saved) {
     },
     get state() { return { ...stock }; },
   };
+  return parts;
 }

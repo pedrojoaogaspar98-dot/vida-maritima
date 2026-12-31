@@ -266,7 +266,7 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
     start(next) {
       wet = false;
       ends = MONTADO;
-      open(next, 'Embarque', dourado.anchored ? ['push', 'off', 'dourado', 'board', 'arte'] : ['push', 'off', 'arte']);
+      open(next, 'Embarque', dourado.anchored && !dourado.small ? ['push', 'off', 'dourado', 'board', 'arte'] : ['push', 'off', 'arte']);
       // Se o motor está em terra, nunca se vai sem ele.
       if (motor.state === LOBA) {
         motor.to(CUBA);

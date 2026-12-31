@@ -47,9 +47,11 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, k) => a + (b - a) * k;
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
-export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onEnd }) {
+export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina, onLance, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
+  /** Quem recebe o peixe: o dourado ou, numa rapa sem ele, uma cuba. */
+  const words = () => (dourado.small ? { the: 'a cuba', in: 'na cuba', name: 'Cuba', full: 'Cuba cheia', beside: 'Cuba encostada' } : { the: 'o dourado', in: 'no dourado', name: 'Dourado', full: 'Dourado cheio', beside: 'Dourado encostado' });
   const fish = createCatch(scene, ocean);
   const work = createHoldButtons(['work-first', 'work-second']);
   const [buttons, first, second, clearButton, clearName, clearBar, viewButton, panel, dialog] = ['work', 'work-first', 'work-second', 'btn-clear', 'clear-name', 'clear-bar', 'btn-view', 'deck', 'lance'].map($);
@@ -253,7 +255,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       const before = scoop;
       scoop += dt / SCOOP_TIME;
       if (before < DUMP_AT && scoop >= DUMP_AT) {
-        for (let i = Math.min(bag, whole >= HEAVY ? BIG_SCOOP : SCOOP, hold.room); i > 0; i--) {
+        for (let i = Math.min(bag, whole >= HEAVY ? BIG_SCOOP : SCOOP, hold.room, dourado.small?.room ?? Infinity); i > 0; i--) {
           const id = kinds.pop();
           hold.add(id);
           landed[id] = (landed[id] ?? 0) + 1;
@@ -263,20 +265,21 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
         play('dump', 0.8, dourado.root.position, 30);
         dourado.setLoad(hold.fish);
       }
-      if (scoop >= 1) scoop = bag > 0 && hold.room > 0 && taking ? 0.001 : 0;
+      if (scoop >= 1) scoop = bag > 0 && hold.room > 0 && taking && !dourado.small?.full ? 0.001 : 0;
     }
+    if (scoop === 0 && bag > 0 && hold.room > 0 && dourado.small?.full && dourado.beside) return dourado.swap();
     const full = bag > 0 && hold.room === 0;
-    if (full && scoop === 0 && bag >= FEW) {
+    if (full && scoop === 0 && bag >= FEW && !dourado.small) { // o que não cabe numa cuba não entra: solta-se
       go('release');
       return tell('Dourado cheio! O resto fica no saco', '⚓', 'ok', 3);
     }
     if (full && scoop === 0) {
-      given.log.push({ text: `Dourado cheio: ${bag === 1 ? 'soltou-se 1 caixa viva' : `soltaram-se ${bag} caixas vivas`}. Vende o peixe para haver lugar.`, good: false });
+      given.log.push({ text: `${words().full}: ${bag === 1 ? 'soltou-se 1 caixa viva' : `soltaram-se ${bag} caixas vivas`}. Vende o peixe para haver lugar.`, good: false });
       bag = 0;
     }
     if (bag <= 0 && scoop === 0) {
       go('release');
-      tell(full ? 'Dourado cheio! O resto solta-se vivo' : 'Peixe todo no dourado!', full ? '!' : '✓', 'ok');
+      tell(full ? `${words().full}! O resto solta-se vivo` : `Peixe todo ${words().in}!`, full ? '!' : '✓', 'ok');
     }
     return undefined;
   }
@@ -314,10 +317,11 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
 
   function showSummary() {
     stamina.lance(moved);
+    onLance(moved);
     setText($('lance-title'), 'Rede arrumada');
     dialog.classList.remove('lost');
     setText($('lance-fish'), moved > 0
-      ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : dourado.escorting ? 'no dourado, que segue com a arte' : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
+      ? `${sayBoxes(moved)} ${trips ? `em ${trips + (hold.fish > 0 ? 1 : 0)} viagens do dourado` : dourado.escorting ? `${words().in}, que segue com a arte` : 'no dourado, a caminho de terra'}: ${describe(landed)}.`
       : 'Não veio peixe no saco, mas a arte está arrumada e pronta para outro lanço.');
     const log = $('lance-log');
     log.textContent = '';
@@ -348,8 +352,8 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       if (strain > 0.1 && Math.abs(boat.speed) > CREEP) return order.say('Depressa de mais: o saco vai rasgar!', '!', 'bad');
       return hold.fish === 0 && dourado.moored ? order.say('Dourado vazio, à espera na beira', '⚓', 'ok') : order.say('Saco cheio a bombordo', '⚓');
     }
-    if (stage === 'couple' || (stage === 'haul' && dourado.called)) return dourado.beside ? order.say('Dourado encostado', '⚓', 'ok') : order.say('O dourado vem aí', '⚓');
-    if (stage === 'release') return order.say(bag > 0 ? 'Dourado cheio' : 'Cova vazia', '⚓');
+    if (stage === 'couple' || (stage === 'haul' && dourado.called)) return dourado.beside ? order.say(words().beside, '⚓', 'ok') : order.say(`${words().the[0].toUpperCase()}${words().the.slice(1)} vem aí`, '⚓');
+    if (stage === 'release') return order.say(bag > 0 ? words().full : 'Cova vazia', '⚓');
     return stage === 'done' ? order.say('Convés arrumado e safo', '✓', 'ok') : order.quiet();
   }
 
@@ -376,6 +380,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     setText(netText, `${Math.round(share * LENGTH)} m`);
     setText(bagText, `${Math.round(stage === 'haul' ? bag * smooth(clamp01(share / BAG)) : bag)} cx`); // conta à medida que a rede entra
     setText(loadText, `${hold.fish} cx`);
+    setText($('deck-carrier'), words().name);
     setText(forceText, String(Math.round(stamina.force)));
     forceBar.style.width = `${stamina.force.toFixed(1)}%`;
     forceBar.classList.toggle('low', stamina.tired);
@@ -473,7 +478,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
           go('transfer');
           tell('Saco seguro entre os cascos', '✓', 'ok');
         }
-      } else if (stage === 'transfer') transfer(dt, main);
+      } else if (stage === 'transfer') transfer(dt, main && dourado.beside);
       else if (stage === 'release' && main) {
         tied = Math.max(0, tied - dt / PASS_TIME);
         if (tied === 0) {

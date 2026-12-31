@@ -41,7 +41,6 @@ const SIDE_DRAG = 1.3;   // 1/s, de lado a água resiste mais
 const SIDE_HOLD = 0.35;  // 1/s², o lancheiro mantém-no a direito
 
 // Viagem até à arte.
-const HALF_WIDTH = 1.3 * SCALE;
 const ARRIVAL = 13;      // s
 const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
@@ -57,6 +56,9 @@ const SLACK = 3;         // m do lugar dele: mais perto do que isto, pára
 const ROOM = 8;          // m, no mínimo, entre os dois barcos
 const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
+const SMALL = 0.46;       // tamanho de uma cuba (CUBA_SCALE), quando é ela que recebe o peixe
+const SMALL_SINK = 0.1;  // m que a cuba afunda, cheia
+const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -304,7 +306,10 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
   };
 }
 
-/** stern: onde fica a popa, na água rasa. stake: o poste, na beira. A proa fica virada para o mar. */
+/**
+ * stern: onde fica a popa, na água rasa. stake: o poste, na beira. A proa fica virada para o mar.
+ * Numa rapa sem dourado (small), este barco não se vê: faz só as contas de quem recebe o peixe, e é uma das cubas que anda onde ele diz (ver tow.js).
+ */
 export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const mats = hullMaterials(scene);
   const root = new BABYLON.TransformNode('dourado', scene);
@@ -360,9 +365,14 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let scooping = { k: 0, from: null };
 
   // Parado, o cabo está quase esticado e a popa aponta para o poste.
-  const aft = -BITT.z * SCALE;
+  let size = SCALE;
+  let small = null;
+  let aft = -BITT.z * size;
   const seaward = Math.atan2(stern.x - stake.x, stern.z - stake.z);
-  const home = v3(stern.x + Math.sin(seaward) * aft, 0, stern.z + Math.cos(seaward) * aft);
+  const home = v3(0, 0, 0);
+  const berthAt = () => home.set(stern.x + Math.sin(seaward) * aft, 0, stern.z + Math.cos(seaward) * aft);
+  berthAt();
+  const halfWidth = () => 1.3 * size;
   const reach = Math.hypot(stern.x - stake.x, stern.z - stake.z);
   const knot = buildStake(scene, mats, stake, groundAt);
   const length = Math.hypot(reach, knot.y - (BITT.foot + 0.06) * SCALE);
@@ -392,6 +402,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
 
   function sail(next) {
     mode = next;
+    if (small) return;
     const away = next !== 'moored';
     const idle = next === 'anchored';
     landed.show(!away || idle, !idle);
@@ -404,9 +415,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   /** Vem pela popa da arte e acaba paralelo a ela, a bombordo. */
   function approach(dt) {
     const arte = host();
-    trip = Math.min(1, trip + dt / ARRIVAL);
+    trip = Math.min(1, trip + dt / (from.seconds ?? ARRIVAL));
     const t = 1 - (1 - trip) ** 2;
-    const x = -(arte.side + HALF_WIDTH);
+    const x = -(arte.side + halfWidth());
     const along = (k) => {
       const u = 1 - k;
       return [u * u * from[0] + 2 * u * k * x + k * k * x, u * u * from[1] + 2 * u * k * -36 + k * k * -0.3];
@@ -430,6 +441,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
 
   /** Segue a arte pela popa; com a rede na água, espera afastado, ao sabor da corrente. */
   function escort(dt) {
+    if (small) return void Object.assign(position, byArte(BEHIND)); // vai na cuba, a reboque da arte
     if (!lance) spot = null;
     else if (lance === 'open') {
       spot ??= byArte(APART.open);
@@ -486,6 +498,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     heading = -Math.PI / 2 + 0.2 * Math.sin(time * 0.11) + 0.05 * Math.sin(time * 0.37);
     position.x = berth.x - Math.sin(heading) * 6;
     position.z = berth.z - Math.cos(heading) * 6;
+    if (small) return;
     const bow = BABYLON.Vector3.TransformCoordinates(v3(0, BOW.y, BOW.z), root.computeWorldMatrix(true));
     const deep = v3(bow.x + Math.sin(heading) * SCOPE, -6, bow.z + Math.cos(heading) * SCOPE);
     chain.draw(Array.from({ length: 13 }, (_, i) => {
@@ -530,6 +543,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     board() {
       if (mode !== 'anchored') return;
       manned = true;
+      if (small) return;
       landed.show(false);
       sailing.show(true);
     },
@@ -555,24 +569,53 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     },
     /** Como está a rede da arte: ver escort. */
     set lance(state) { lance = state; },
+    /** Sem dourado nesta rapa: { pick, done, full, load, share, scoop }, as cubas que recebem o peixe (ver tow.js); null: há dourado. */
+    get small() { return small; },
+    set small(cubas) {
+      small = cubas;
+      size = small ? SMALL : SCALE;
+      root.scaling.setAll(size);
+      aft = -BITT.z * size;
+      berthAt();
+      root.setEnabled(!concealed && !small);
+      if (small) {
+        cable.show(false);
+        chain.show(false);
+      } else sail(mode);
+      if (mode === 'moored') position.copyFrom(home);
+      this.setLoad(cargo.boxes);
+    },
+    /** A cuba encheu e há outra com lugar: troca-se. */
+    swap() {
+      small.done();
+      this.call(host);
+    },
     /** Homens do salabardo a bordo; não vão quando ele leva a rede. */
     unloaders: true,
     /** Chama-o para junto da arte; side: m do meio da arte até ao casco dele; done: parte da viagem já feita. */
     call(arte, done = 0) {
       host = arte;
       const { position: at, heading: way } = host();
+      if (small) Object.assign(position, small.pick());
       const [dx, dz] = [position.x - at.x, position.z - at.z];
-      const close = mode === 'escort' && Math.hypot(dx, dz) < NEAR;
-      from = close ? [dx * Math.cos(way) - dz * Math.sin(way), dx * Math.sin(way) + dz * Math.cos(way)] : [START[0] - host().side - HALF_WIDTH, START[1]];
+      const close = Boolean(small) || (mode === 'escort' && Math.hypot(dx, dz) < NEAR);
+      from = close ? [dx * Math.cos(way) - dz * Math.sin(way), dx * Math.sin(way) + dz * Math.cos(way)] : [START[0] - host().side - halfWidth(), START[1]];
       from.close = close;
+      if (small) from.seconds = Math.max(ARRIVAL, Math.hypot(dx, dz) / ROWED);
       trip = done;
       sail('coming');
     },
     /** Em viagem para outra praia: o peixe segue com a arte. */
     journey: false,
+    /** Caixas que leva, conforme a cuba da rapa. */
+    capacity: FULL_BOXES,
     leave() {
       if (mode !== 'coming' && mode !== 'beside') return;
-      if (this.journey ? cargo.boxes < FULL_BOXES : from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte; em viagem também com ele, enquanto couber mais
+      if (small) { // o peixe fica na cuba, que segue com a arte
+        small.done();
+        return void sail('escort');
+      }
+      if (this.journey ? cargo.boxes < this.capacity : from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte; em viagem também com ele, enquanto couber mais
       trip = pace = 0;
       mode = 'leaving';
     },
@@ -580,6 +623,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     conceal(on) {
       if (on === concealed) return;
       concealed = on;
+      if (small) return;
       root.setEnabled(!on);
       cable.show(!on && mode === 'moored');
       chain.show(!on && mode === 'anchored');
@@ -591,8 +635,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** boxes: caixas de peixe a bordo. */
     setLoad(boxes) {
       cargo.boxes = boxes;
-      weight = weighDourado(cargo);
-      pile.setLoad(boxes);
+      weight = small ? { ...weighDourado({ boxes: 0, net: 0 }), sink: SMALL_SINK * small.share } : weighDourado(cargo);
+      if (small) small.load(boxes);
+      pile.setLoad(small ? 0 : boxes);
     },
     /** share: parte da rede que leva, a caminho do conserto. */
     setNet(share) {
@@ -603,7 +648,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** Quanto gasta com o que leva e com o casco que tem, comparado com vazio e bom. */
     get burn() { return weight.burn * hull.thirst; },
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
-    scoop(k, from) { scooping = { k, from }; },
+    scoop(k, from) {
+      scooping = { k, from };
+      small?.scoop(k, from);
+    },
 
     /** Retângulo sólido, com o cabo, para os outros barcos não o atravessarem. */
     collider: { minX: home.x - 4.6 * SCALE, maxX: stake.x, minZ: home.z - 1.9, maxZ: home.z + 1.9 },
@@ -616,12 +664,15 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       else if (mode === 'escort') escort(dt);
       else approach(dt);
       settled += (weight.sink - settled) * (1 - Math.exp(-dt));
-      const rest = restOnWaves(support, position, heading, HALF_LENGTH, HALF_BEAM);
+      const rest = restOnWaves(support, position, heading, (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      position.y = follow(position.y, rest.level + FLOAT_Y * SCALE - settled, 8);
+      position.y = follow(position.y, rest.level + FLOAT_Y * size - settled, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);
+      const inside = mode === 'coming' || mode === 'beside' || mode === 'moored'; // é aqui que está a cuba, e não a reboque
+      ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading, scale: size, level: position.y / size, pitch, roll });
+      if (small) return;
       pile.update(dt);
       shiftPlank(this.called || !this.unloaders || cargo.boxes > 0, dt);
       const near = this.unloaders && (mode !== 'anchored' || manned) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
@@ -630,7 +681,6 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;
         men.update(dt, scooping.k, cova, mode === 'beside');
       }
-      ocean.moor({ x: position.x, z: position.z, heading, scale: SCALE, level: position.y / SCALE, pitch, roll });
       if (mode === 'moored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw();
     },
   };

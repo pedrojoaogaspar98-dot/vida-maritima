@@ -207,6 +207,7 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
     if (!set) furnish();
     home = back;
     then = next;
+    if (dourado.small) return finish(); // sem dourado, vai numa cuba, sem cenas
     title.textContent = back ? 'A rede volta para a arte' : 'A rede vai para a lobá';
     list.hidden = true;
     panel.hidden = skip.hidden = false;
@@ -214,7 +215,7 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
     dourado.unloaders = false;
     set.aboard.crowd.mesh.setEnabled(true);
     [current, ...scenes] = order;
-    enter(current);
+    return enter(current);
   }
 
   function finish() {

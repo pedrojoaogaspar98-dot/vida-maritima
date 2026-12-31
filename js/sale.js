@@ -66,7 +66,7 @@ export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
     for (const { id, n } of lines) hold.remove(id, n);
     record('Resto', count, total);
     refresh();
-    say(`Gerente: despachei o resto por ${kwanzas(total)}. O dourado está vazio.`);
+    say(`Gerente: despachei o resto por ${kwanzas(total)}. Já não há peixe a bordo.`);
   }
 
   function actionButton(className, label, onClick, ...content) {

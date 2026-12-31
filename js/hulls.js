@@ -3,9 +3,9 @@ import { safeNumber } from './save.js';
 
 // wear: pontos que cada saída ao mar tira, de 100. rate: Kz por ponto consertado.
 export const HULLS = [
-  { id: 'arte', icon: '🛥️', name: 'A arte', wear: 1, rate: 1000 },
-  { id: 'dourado', icon: '🚤', name: 'O dourado', wear: 1, rate: 1000 },
-  { id: 'cubas', icon: '🛶', name: 'As cubas', wear: 2, rate: 500 },
+  { id: 'arte', name: 'a arte', wear: 1, rate: 1000 },
+  { id: 'dourado', name: 'o dourado', wear: 1, rate: 1000 },
+  { id: 'cubas', name: 'as cubas', wear: 2, rate: 500 },
 ];
 export const AGROUND = 40; // pontos que tira um encalhe
 export const ADRIFT = 20;  // e a âncora a arrastar
@@ -29,6 +29,13 @@ export function createHulls(saved) {
   }
   const hulls = {
     hurt(id, points) { harm[id] = Math.min(100, half(harm[id] + points * (hulls.isNew(id) ? STURDY : 1))); },
+    /** Outra rapa: harms, o estrago de cada casco, sem barcos novos. */
+    reset(harms) {
+      for (const { id } of HULLS) {
+        harm[id] = harms[id];
+        delete built[id];
+      }
+    },
     isNew: (id) => id in built,
     /** Dia em que o novo chegou. */
     since: (id) => built[id],
@@ -61,6 +68,8 @@ export function createHulls(saved) {
       const enough = points >= LEAST;
       return { points: enough ? points : 0, price: (enough ? points : LEAST) * rate, whole: points === harm[id] };
     },
+    /** Kz do conserto mais pequeno que se faz. */
+    least: ({ rate }) => LEAST * rate,
     /** O dono paga o conserto que o dinheiro dele dá. */
     mend(hull, ledger) {
       const offer = hulls.offer(hull, ledger.cash);

@@ -29,6 +29,12 @@ export function createLedger(roster, saved) {
     /** Paga o dono, do que pôs de lado: conserto, material e renda nunca saem da conta do mestre. */
     ownerPays(cost) { cash = Math.max(0, cash - cost); },
 
+    /** Outro dono: a dívida e o que estava de lado para o barco eram do antigo. */
+    newOwner() {
+      debt = cash = 0;
+      Object.assign(bill, EMPTY);
+    },
+
     /** cubaMen: homens que vão nas cubas, para a divisão dos 40%. */
     openDay(night, cubaMen) {
       const boxes = Math.random() < BROKEN.chance ? between(BROKEN.boxes) : 0;

@@ -24,14 +24,29 @@
 - **Fase 1 (feita):** mar, porto de Luanda, lancha, condução, câmara, HUD, mini-mapa, abastecimento, ecrã inteiro.
 - **Fase 2 (atual, só o que for pedido):** feito: preparação, procura, lançamento, cerco, alagem e transbordo para o dourado. Por fazer, só com pedido: mercado.
 - **Menu de abertura (feito):** enche sempre o ecrã todo, de borda a borda, sem barras nem desfocado. O fundo (cais, da maquete 01) usa `cover` e corta-se nas bordas; o título e os botões são imagens à parte, sempre inteiros.
-- **Carreira (ecrã feito):** JOGAR no menu abre A TUA CARREIRA (maquete 03), com quatro cartões: 1 Mestre de Rapa, aberto; 2 Capitão, 3 Proprietário e 4 Império Marítimo, bloqueados. Por fazer, só com pedido: as fases 2 a 4.
-  - **Meta para Capitão (feita, `js/goal.js`, valor dito pelo utilizador):** juntar 100.000.000 Kz. De momento não se mostra em ecrã nenhum. Degraus: Marinheiro (50.000), Contramestre (1.000.000), Mestre (10.000.000) e Capitão. Os degraus não mudam mais nada no jogo. Atingida, Capitão continua fechado, porque ainda não existe.
-  - **Cartões limpos:** só número, imagem, nome e DESBLOQUEADO ou BLOQUEADO. Sem ✓, semana, dinheiro, cadeado ou botão. O cartão tocado fica com borda verde e fundo claro.
-  - **Tocar num aberto:** abre por cima a tela com o nome da carreira, CONTINUAR (cinzento sem jogo guardado), NOVO JOGO (pede confirmação se houver um guardado) e VOLTAR. Um bloqueado não abre nada.
+- **Carreira (ecrã feito, `js/career.js`):** JOGAR no menu abre A TUA CARREIRA: quatro fases em lista vertical. Por fazer, só com pedido: as fases 2 a 4.
+  - **Mestre de Rapa, a atual:** maior, com a fama e o respeito do dono em palavras, a barra e "12.400.000 / 100.000.000 Kz". Tocar nela abre CONTINUAR e NOVO JOGO (pede confirmação); sem jogo guardado, só NOVO JOGO.
+  - **As bloqueadas** (Capitão de Barco, Proprietário, Império Marítimo): cinzentas, só com o nome e uma linha do que são.
+- **Fase 1, Mestre de Rapa (feita, pedido do utilizador; todos os números em `js/afinar.js`; `node tests/job.test.mjs`):** o jogo começa sem barco e trabalha-se na rapa de um dono.
+  - **Rapas das propostas (`js/offers.js`, `js/rapa.js`):** no início falta sempre alguma coisa. **Se há dourado não há cubas, e se há cubas não há dourado;** só uma rapa completa tem as duas coisas. Uma cuba leva 55 a 60 caixas; duas, 40 a 45 e 30 a 35; o dourado, 115. O que cabe descobre-se dentro da embarcação.
+  - **Estado da embarcação:** uma palavra só: Ruim, Normal, Bom ou Novo. Vem do guincho, do motor, da arte e do que falta. **Nunca se mostra peça a peça.**
+  - **Fama (`js/fame.js`):** Por confirmar, Conhecido, Respeitado e Nome feito. Sobe com lanços bons, desce com estragos e batidas, e diz que rapas aparecem. Só palavras, nunca números.
+  - **Respeito do dono:** Baixo, Médio, Bom e Muito bom. **Fama e respeito vão sempre com o jogador, também ao mudar de rapa.**
+  - **Propostas (`js/job.js`):** lanços bons, sobretudo seguidos, trazem melhores; um lanço mau arrefece-as. Também se pode procurar, uma vez por dia. No máximo 3 à espera, 10 dias cada uma.
+  - **Pedir ao dono (`js/asking.js`):** aceita conforme a fama, o respeito, o preço e a falta que a coisa faz. Sem dinheiro recusa. Insistir na mesma coisa em 3 dias baixa o respeito.
+  - **Aos 100.000.000 Kz:** acabam as propostas de rapa e aparecem as de barco, que ficam guardadas. **O que se segue ainda não existe: não inventar.**
+  - **Sem dourado:** as cubas encostam uma de cada vez a receber o peixe, seguem com a arte e vendem na beira. O que não cabe solta-se. **Sem cubas:** de noite pesca-se só à sonda.
+  - **Jogos guardados antigos:** continuam com o dono Tio Zeca, dourado de 135 caixas e duas cubas.
+- **Telas da fase (feitas, regras do utilizador):** título em cima, conteúdo no meio, voltar sempre no mesmo sítio; um só botão principal; letra grande. Se não couber corta-se texto, nunca se encolhe a letra. Nada cortado; lista que rola tem uma sombra em baixo (`js/scrolls.js`).
+  - **Procurar rapa (`js/proposals.js`):** uma proposta de cada vez, com setas. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
+  - **Comparar:** "A tua rapa" por cima de "Proposta nova", com "melhor" a verde, "pior" a vermelho ou "igual". Mudar (principal) e Ficar.
+  - **Aviso:** no cartão do jogo, "Nova proposta de rapa" com Ver. Nunca uma janela a tapar tudo.
+  - **Proposta de barco:** ecrã inteiro só dela, com o barco grande (`assets/barco.webp`, tirado da maquete 05).
 - **Contratação (feita):** antes da preparação escolhe-se a tripulação da arte. Mestre 1 e guincho 1, fixos; motor 1 a 2; argolas 1 a 2; rede, tralha e safa 6 a 8; proa, boia e vigia de hélice 1 a 2. Total de 11 a 16, nunca abaixo de 11. Os 4 do dourado não se contratam.
   - **Ecrã:** mostra o total, o tempo de alagem e os 40% dos marinheiros antes de confirmar. Daqui segue-se logo para o embarque.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo na proa corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
-- **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha.
+- **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha. Só se pergunta o que há para escolher na rapa.
+  - **Bidões:** depois de comprados os de 80 L, escolhe-se aqui se vão esses ou os de 60.
   - **Que luz levar (feito, só de noite):** DA BORDA (as LED, 4 de cada lado), DO FUNDO ou AS DUAS. As duas últimas só depois de o dono comprar a luz do fundo.
   - **Com uma só:** 2 homens a pagar em vez de 4, também nos 40%. O peixe junta-se à volta dela logo que é largada. A de terra leva os homens à arte e volta à areia.
 - **Preparação da arte (feita):** o jogo começa com a arte parada, amarrada à boia, e os materiais desarrumados. Há seis estações: rede, argolas, artinida e cabos arrumam-se (toque no material e depois no sítio certo); borracha e mastro verificam-se (um toque). A artinida só se enfia com as argolas já na pistola. Só se avança com as seis prontas, e a fase acaba aí.
@@ -178,7 +193,7 @@
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
   - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
-- **Peixe e caixas (feito):** uma caixa são 25 kg, o dourado leva 135 (3.375 kg) e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
+- **Peixe e caixas (feito):** uma caixa são 25 kg, a bordo cabe o que a rapa leva (ver Fase 1; 135 nos jogos antigos) e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
   - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
 - **Zonas de pesca (feitas três, `js/waters.js`, valores do utilizador):** sempre nos mesmos sítios em cada praia (nem todas têm as três), sem nomes nem marcas no mapa. Quem lê o mar e a sonda aprende onde são.
@@ -224,12 +239,15 @@
   - **Cubas e guincho:** sem pagamento à parte (retirado a pedido do utilizador); entram só nos 40%. Como lhes pagar decide-se noutra tarefa: não inventar.
   - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
   - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
-- **Loja (feita, 5 lotes, lista do utilizador; `js/shop.js`):** no cartão do jogo, em 🛒 LOJA. O mestre pede e o dono paga, do que põe de lado para o barco; se não chega, o botão diz quanto falta. Balcões: REDE, MOTOR, GUINCHO, LUZES e CARPINTARIA. **Só se vende o que faz diferença na faina.**
+- **Loja (feita, lista do utilizador; `js/shop.js`):** no cartão do jogo, em LOJA. **O mestre não compra: pede ao dono**, que aceita e paga ou recusa, numa frase curta com o nome dele.
+  - **Só letras, sem símbolos nem ícones.** Cada linha tem só o nome, o preço e PEDIR. Nunca se mostra dinheiro do dono ou do mestre, percentagens, estado das peças ou descrições.
+  - **PEDIR nunca fica bloqueado**, nem depois de recusado, nem no que já há: aí o dono diz que já temos. Não se mostra o que é de um dourado ou de cubas que a rapa não tem.
+  - Balcões: Rede, Motor, Guincho, Luzes e Carpintaria. **Só se vende o que faz diferença na faina.**
   - **Rede (`js/parts.js`):** peças que se gastam, um toque por cada uma, até 12 de cada: agulhas (2.000 Kz), bobinas (3.000), balões de rede (15.000), cabos (10.000), cortiças (8.000 o saco) e chumbos (10.000 o saco). Começa-se com 2 agulhas e 4 bobinas.
     - **Coser a bordo:** 1, 2 ou 3 bobinas, conforme o rasgo; em 1 de cada 4 costuras parte-se uma agulha. Sem elas não se cose.
     - **Conserto na lobá:** leve, 1 balão e 1 bobina; moderado, 2, 2 e 1 cabo; grande, 3, 3, 1 cabo, 1 saco de cortiças e 1 de chumbos; mais aberto, mais. Com as peças todas gastam-se essas, e o dono não paga nada. Faltando alguma, não se gasta nenhuma e decide o dono.
     - **Rede nova:** forma-se com 4 balões, 4 bobinas, 2 cabos, 2 sacos de cortiças, 2 de chumbos e 1 agulha (130.000 Kz ao todo). Fica para sempre, tira o rasgo que houver e tem o efeito do antigo pano reforçado: metade dos rasgos no fecho, na alagem, na rapa presa e com o esforço sobre um rasgo antigo. Não conta na hélice nem no monte atravessado, que são erro de manobra.
-  - **Motor (`js/engine.js`):** as peças da arte gastam-se com as saídas ao mar. **Gasta, uma peça nunca pára o motor nem dá azar:** ele bebe mais ou anda menos, até se trocar. A Loja diz quais estão gastas. Só se trocam a partir de metade da vida, com dois toques.
+  - **Motor (`js/engine.js`):** as peças da arte gastam-se com as saídas ao mar. **Gasta, uma peça nunca pára o motor nem dá azar:** ele bebe mais ou anda menos, até se trocar. A Loja não diz quais estão gastas.
     - **Bebe mais:** velas (5.000 Kz, 12 saídas, 5%), mangueira (5.000, 18, 5%), juntas (6.000, 24, 5%), bobine e CDI (15.000, 30, 8%), carburador (18.000, 30, 10%).
     - **Anda menos:** retentores (6.000, 24, 3%), hélice (20.000, 20, 6%), eixos (25.000, 40, 5%), engrenagens (35.000, 45, 6%), bloco (70.000, 60, 8%).
     - **Motor novo (200.000 Kz):** traz as peças todas novas e, para sempre, o efeito da antiga revisão: menos 30% de combustível. Pode comprar-se outra vez.
@@ -237,18 +255,18 @@
     - **Fecha mais devagar:** parafusos e porcas (3.000 Kz, 14 saídas, 2%), filtro (4.000, 10, 3%), mangueiras (6.000, 18, 4%), escape (10.000, 30, 3%), depósito (12.000, 40, 3%), alavancas (12.000, 36, 3%), radiador (18.000, 30, 4%), embraiagens (25.000, 28, 6%), bomba injetora (25.000, 40, 5%), tambores (30.000, 45, 6%), motor a gasóleo (60.000, 60, 8%).
     - **Demora mais 1 s a pegar:** bateria (15.000, 20), motor de arranque (20.000, 35).
     - **Guincho novo (180.000 Kz):** traz as peças todas novas e, para sempre, o efeito das antigas peças do guincho: fecha a rede 20% mais depressa e o cabo encrava metade das vezes. Pode comprar-se outra vez.
-  - **Bidões (`js/tanks.js`):** seis de 80 L (60.000 Kz), 480 L em vez de 360, mais altos e mais pesados. Depois de comprados, escolhe-se na Loja se vão esses ou os de 60. **Reserva:** até dois de 20 L (8.000 Kz cada), deitados debaixo do banco do mestre; entram sozinhos quando os grandes acabam, mesmo a meio da volta.
-  - **O que fica para sempre (`js/upgrades.js`):** dois toques, uma vez cada. Não muda a forma dos barcos.
+  - **Bidões (`js/tanks.js`):** seis de 80 L (60.000 Kz), 480 L em vez de 360, mais altos e mais pesados. Os que vão escolhem-se em O que vai para o mar. **Reserva:** até dois de 20 L (8.000 Kz cada), deitados debaixo do banco do mestre; entram sozinhos quando os grandes acabam, mesmo a meio da volta.
+  - **O que fica para sempre (`js/upgrades.js`):** uma vez cada. Não muda a forma dos barcos.
     - **Sonda (balcão do motor):** sonda melhor (90.000 Kz), apanha o peixe a 55 m, em vez de 42.
     - **Luzes:** luzes mais fortes (75.000), de noite o peixe junta-se em menos 35% do tempo; luz do fundo (150.000), ver Luz do fundo, nas Cubas.
   - **Carpintaria, consertar (`js/hulls.js`):** cada casco vai de 100 a 0%. **Estragado, nunca mete água nem se perde:** anda até menos 25% e, na arte e no dourado, gasta até mais 30%; nas cubas é a ginga que fica mais lenta. Não se vê no barco, que está sempre pintado.
     - **O que estraga:** cada saída ao mar (arte e dourado 1%, cubas 2%), encalhar (40%), a âncora do dourado a arrastar (20%) e bater a mais de 3 m/s, cerca de 6 nós (até 15%).
-    - **Conserto:** 1.000 Kz por cada 1% na arte e no dourado, 500 nas duas cubas, com dois toques, pronto nessa manhã. O mestre é que decide quando. Se o dinheiro do dono não chega para tudo, conserta-se uma parte. A Loja diz como está cada um.
-  - **Carpintaria, construir novo (`js/shipyard.js`):** uma vez cada, com dois toques. O dono paga ao pedir e pesca-se com o barco velho até o novo chegar, de manhã. O velho não se vende. Motor, guincho e rede passam para o novo; forma, medidas e pintura não mudam.
+    - **Conserto:** 1.000 Kz por cada 1% na arte e no dourado, 500 nas duas cubas, pronto nessa manhã. O mestre é que decide quando. Se o dinheiro do dono não chega para tudo, conserta-se uma parte.
+  - **Carpintaria, construir novo (`js/shipyard.js`):** uma vez cada. O dono paga ao pedir e pesca-se com o barco velho até o novo chegar, de manhã. O velho não se vende. Motor, guincho e rede passam para o novo; forma, medidas e pintura não mudam.
     - **Arte:** 1.500.000 Kz, 12 dias. **Dourado:** 1.000.000 Kz, 8 dias. **As duas cubas:** 300.000 Kz, 4 dias. Contam-se todos os dias, também os domingos.
     - **Para sempre:** o casco sofre metade do estrago, a arte e o dourado andam mais 5% e a ginga das cubas mais 10%.
-    - A Loja diz quantos dias faltam; quando chega, há um aviso.
-- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco e quatro botões só com o desenho (sol, lua, carrinho e bússola). **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
+    - Quando chega, há um aviso. Pedido outra vez durante a obra, o dono diz que já está a ser feito.
+- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões: DIA, NOITE, LOJA, MUDAR e PROPOSTAS. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
   - **Quadro branco, só 3 linhas em letra fina (texto do utilizador):** o que se apanhou ontem ("Alguém apanhou muito peixe a 6 milhas a norte.", "pouco peixe" ou "Ninguém apanhou peixe ontem."), "Rumo provável: norte-noroeste." e a lua, com os dias até à fase seguinte ("Lua nova hoje." no próprio dia). Sempre "Alguém", nunca nomes. **Mais nada:** nem gasóleo, rede, vento, maré, lanços, dívida, meta, dicas ou notícias.
   - **De onde vêm:** da semente do dia (`clock.sea`), que se guarda; por isso não mudam até ao dia seguinte. Muito peixe 45%, pouco 35%, ninguém 20%: é de ontem e não denuncia a sorte de hoje. As milhas são as do peixe de hoje, com 1 a mais ou a menos. Rumos só para o lado do mar, de norte a sul pelo oeste.
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
@@ -306,7 +324,7 @@
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o 💡 dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
   - **Fim:** as cubas que ficam dentro do cerco saem sozinhas pela abertura, antes de a volta fechar (`js/gate.js`): apagam a luz, passam à frente da cabeça da rede e esperam do lado de fora, sem se prenderem à arte. A hora de partir conta com a distância e a pressa da arte. Se não der tempo, saem depois por cima das boias. Com a rede arrumada, voltam à ginga para o lugar delas e acendem a luz. Uma que esteja fora do cerco fica no mar, com a luz acesa.
   - **Lugar fixo:** cada cuba fica onde o mestre a largou, antes e depois do lanço, só com a deriva da corrente. Só muda se o mestre quiser: arte parada ao pé dela, 🪢 LEVAR CUBA, e larga-se noutro sítio. Na boia voltam ao que está em Paradas. De dia, sem luz, continuam a reboque.
-- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
+- **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, a rapa, a fama, o respeito, as propostas e os pedidos ao dono, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** ⏸ por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
@@ -417,9 +435,16 @@
 - `js/shade.js`: sombras da praia, da lobá e de quem está em terra
 - `js/menu.js`: menu de abertura (Jogar, Como jogar, Opções); imagem em `assets/`
 - `js/pause.js`: pausa: botão, cartão e paragem sozinha quando se sai do jogo
-- `js/career.js`: ecrã da carreira, entre o menu e o jogo: cartões, continuar e novo jogo
+- `js/career.js`: ecrã da carreira, entre o menu e o jogo: as quatro fases, continuar e novo jogo
+- `js/afinar.js`: todos os números da fase Mestre de Rapa: meta, fama, respeito, propostas, rapas, estado e pedidos
+- `js/fame.js`: nomes da fama e do respeito e o que vale um lanço
+- `js/offers.js`: inventa as rapas e os barcos das propostas
+- `js/job.js`: o emprego do mestre: rapa, fama, respeito, propostas e pedidos
+- `js/asking.js`: a chance de o dono aceitar e o que ele responde
+- `js/rapa.js`: põe no jogo o equipamento da rapa e diz o estado geral dela
+- `js/proposals.js`: ecrãs de procurar rapa, comparar e proposta de barco
+- `js/scrolls.js`: a sombra em baixo das listas que rolam
 - `js/landscape.js`: ecrã inteiro, preso deitado
-- `js/goal.js`: a meta do mestre para chegar a Capitão, em degraus
 - `sw.js`, `js/offline.js`: guardam o jogo no telemóvel, para abrir sem internet
 - `js/save.js`: progresso guardado no telemóvel: ler, gravar e apagar
 - `js/settings.js`: som e vibração, guardados no telemóvel

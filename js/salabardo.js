@@ -69,8 +69,8 @@ function createScoop(scene, parent, wood) {
   return { node, fish, pole: createStick(scene, parent, wood, POLE, 0.055), meshes: [hoop, bag] };
 }
 
-/** size: tamanho das pessoas face ao barco. pile: o monte, para saberem onde pisam. */
-export function createUnloaders(scene, parent, size, pile) {
+/** size: tamanho das pessoas face ao barco. pile: o monte, para saberem onde pisam. floor: numa cuba, o piso, e sem o homem da pá; null: o dourado. */
+export function createUnloaders(scene, parent, size, pile, floor = null) {
   const wood = plain(scene, 'wood', '#a5814f');
   const scoop = createScoop(scene, parent, wood);
   const shaft = createStick(scene, parent, wood, SHAFT, 0.045);
@@ -83,8 +83,11 @@ export function createUnloaders(scene, parent, size, pile) {
   const [aft, fore] = ['orange', 'bibBlue'].map((outfit) => createWorker(scene, parent, outfit, { turn: Math.PI / 2, size }));
   const digger = createWorker(scene, parent, 'blue', { turn: 0, size });
   const everything = [
-    ...aft.meshes, ...fore.meshes, ...digger.meshes, ...scoop.meshes, scoop.pole.mesh, shaft.mesh, blade,
+    ...aft.meshes, ...fore.meshes, ...scoop.meshes, scoop.pole.mesh,
   ];
+  const shovel = [...digger.meshes, shaft.mesh, blade];
+  if (floor === null) everything.push(...shovel);
+  else for (const mesh of shovel) mesh.setEnabled(false);
   let time = 0;
   let up = 0;       // 0: sentados, em viagem; 1: de pé, no trabalho
   let out = 0;      // 0: salabardo metido dentro; 1: pronto a trabalhar
@@ -106,7 +109,7 @@ export function createUnloaders(scene, parent, size, pile) {
   }
 
   /** Pés em cima do fundo ou metidos no peixe. */
-  const footing = (x, z) => Math.max(HOLD_Y, Math.min(DEEP[1], pile.topAt(x, z) - DEEP[0]));
+  const footing = (x, z) => floor ?? Math.max(HOLD_Y, Math.min(DEEP[1], pile.topAt(x, z) - DEEP[0]));
 
   /** Onde está o arco e para onde sai o cabo. */
   function carry(k, cova) {
@@ -200,7 +203,7 @@ export function createUnloaders(scene, parent, size, pile) {
       up = Math.max(0, Math.min(1, up + (wanted ? 1 : -1) * dt * 1.2));
       out += ((ready ? 1 : 0) - out) * (1 - Math.exp(-1.5 * dt));
       drawScoop(cova ? k : 0, cova);
-      drawShovel(dt, k);
+      if (floor === null) drawShovel(dt, k);
     },
   };
 }

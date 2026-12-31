@@ -19,17 +19,18 @@ const $ = (id) => document.getElementById(id);
  * anchorage: onde o dourado passa a noite.
  * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
+ * job e proposals: o dono para quem se trabalha e as propostas; sem trabalho, o dia não começa.
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
+export function createWeek({ tell, job, proposals, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
   let resting = false; // a voltar ao mar no mesmo dia, à hora que for
   const moving = createMoving(bases, () => calendar.week, () => show());
 
-  const sheet = createMorning({ calendar, bases, moon, clock });
+  const sheet = createMorning({ calendar, bases, moon, clock, job });
 
   let urgent = []; // o que aconteceu de noite e não pode passar sem se dizer
 
@@ -41,10 +42,12 @@ export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, cloc
 
   function morning() {
     open = true;
+    if (!job.rapa) return proposals.open(morning);
+    job.morning();
     clock.morning();
     bases.morning();
     overnight();
-    show();
+    return job.honour ? proposals.celebrate(show) : show();
   }
 
   function show() {
@@ -77,6 +80,15 @@ export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, cloc
     card.close();
     moving.open();
   });
+  const seeOffers = () => {
+    const { rapa } = job;
+    card.close();
+    proposals.open(() => {
+      if (job.rapa !== rapa) urgent = []; // o que se passou de noite foi com a rapa antiga
+      show();
+    });
+  };
+  for (const id of ['day-offers', 'day-see']) $(id).addEventListener('click', seeOffers);
   card.addEventListener('cancel', (event) => event.preventDefault());
 
   const slots = () => (bases.travelling ? [] : clock.rests(calendar.canNight, away.hours));

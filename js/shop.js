@@ -1,11 +1,14 @@
-// A Loja: de manhã, o mestre pede e o dono paga, do que põe de lado para o barco. Um balcão para cada coisa.
+// A Loja: de manhã, o mestre pede ao dono o que faz falta à rapa. Não compra nada: o dono aceita e paga, ou recusa e diz porquê (ver asking.js).
+// Só letras: cada peça mostra o nome e o preço, e pode pedir-se sempre, mesmo o que já há. O estado das peças não se diz.
+import { FALTA } from './afinar.js';
 import { UPGRADES } from './upgrades.js';
-import { PARTS, NEW_NET, sayParts } from './parts.js';
+import { PARTS, NEW_NET } from './parts.js';
 import { BIG_PRICE, CAN_PRICE, MOST_CANS } from './tanks.js';
 import { HULLS } from './hulls.js';
-import { BOATS, sayDays } from './shipyard.js';
-import { TEARS } from './faults.js';
+import { BOATS } from './shipyard.js';
+import { leftOf } from './rapa.js';
 import { formatNumber } from './hud.js';
+import { watchScroll } from './scrolls.js';
 
 const $ = (id) => document.getElementById(id);
 const element = (tag, className, text = '') => {
@@ -16,158 +19,112 @@ const element = (tag, className, text = '') => {
 };
 const COUNTERS = ['net', 'engine', 'winch', 'lights', 'wood'];
 
-/** onBuy: mudou o material. onTanks: mudaram os bidões. */
-export function createShop({ upgrades, parts, faults, ledger, tanks, engine, winch, hulls, shipyard, onBuy, onTanks }) {
-  const [dialog, list, money, note] = ['shop', 'shop-list', 'shop-money', 'shop-note'].map($);
-  let sure = null; // à espera do segundo toque
+/** job: o dono e o que ele responde. onBuy: mudou o material. onTanks: mudaram os bidões. */
+export function createShop({ job, upgrades, parts, faults, ledger, tanks, engine, winch, hulls, shipyard, onBuy, onTanks }) {
+  const [dialog, list, reply] = ['shop', 'shop-list', 'shop-reply'].map($);
   const rows = [];
+  const shade = watchScroll(list);
+  let said = null; // a última resposta do dono: { yes, words }
 
-  /** Uma linha do balcão. look(): { text, small, off, owned, count, says }. act(): o que o toque faz. */
-  function addRow(counter, { icon, name, says, wide = false }, look, act) {
-    const row = element('li', wide ? 'hire-post shop-wide' : 'hire-post');
-    const about = element('span', 'hire-about');
-    const [title, small] = [element('b', '', name), element('small', '', says)];
-    about.append(title, small);
-    const count = element('span', 'hire-count');
-    const button = element('button', 'shop-buy');
+  /**
+   * Uma linha do balcão. look(): { price, need, have }. need: a falta que faz, de 0 a 1. have: porque não vale a pena pedir ('ja', 'obra' ou 'casco').
+   * give(): o dono paga e o material entra no barco. of: o barco de que é, se nem todas as rapas o têm.
+   */
+  function addRow(counter, { id, name, of = null }, look, give) {
+    const row = element('li', 'shop-row');
+    const price = element('span', 'shop-price');
+    const button = element('button', 'shop-buy', 'PEDIR');
     button.type = 'button';
+    button.setAttribute('aria-label', `Pedir: ${name}`);
     button.addEventListener('click', () => {
-      act();
+      said = job.ask(`${counter}-${id}`, { ...look(), cash: ledger.cash });
+      if (said.yes && give()) onBuy();
       refresh();
     });
-    row.append(element('span', 'hire-icon', icon), about, count, button);
+    row.append(element('b', '', name), price, button);
     list.append(row);
-    rows.push({ counter, row, name, small, count, button, look });
+    const exists = { dourado: () => job.rapa.dourado, cubas: () => job.rapa.cubas.length > 0 }[of] ?? (() => true);
+    rows.push({ exists, counter, row, price, look });
   }
-  /** O preço, ou quanto falta ao dono. */
-  const cost = (price) => (ledger.cash < price
-    ? { text: `${formatNumber(price)} Kz`, small: `faltam ${formatNumber(price - ledger.cash)}`, off: true }
-    : { text: `${formatNumber(price)} Kz` });
-  /** O que é caro e fica para sempre pede dois toques. */
-  const twice = (id, act) => () => {
-    const again = sure === id;
-    sure = again ? null : id;
-    if (again && act()) onBuy();
-  };
 
-  const percent = (share) => `${Math.round(share * 100)}%`;
   /** A linha de uma máquina nova (ver wear.js), que também dá para sempre o material com o nome do balcão (ver upgrades.js). */
-  function addNew(counter, machine, about, then = () => {}) {
-    addRow(counter, { ...about, wide: true }, () => {
-      if (upgrades.has(counter) && machine.fresh) return { text: '✓ Já há', off: true, owned: true };
-      return sure === counter ? { text: 'PEDIR?' } : cost(machine.price);
-    }, twice(counter, () => {
+  function addNew(counter, machine, name, then = () => {}) {
+    addRow(counter, { id: 'new', name }, () => ({ price: machine.price, need: FALTA.maquinaNova * (1 - leftOf(machine)), have: upgrades.has(counter) && machine.fresh && 'ja' }), () => {
       if (!machine.replace(ledger)) return false;
       upgrades.gain(counter);
       then();
       return true;
-    }));
+    });
   }
-  /** As linhas das peças de uma máquina. harm(peça): o que faz, já gasta. */
-  function addWorn(counter, machine, harm) {
+  function addWorn(counter, machine) {
     for (const part of machine.parts) {
-      const id = `${counter}-${part.id}`;
       addRow(counter, part, () => {
         const left = machine.left(part);
-        const now = machine.canChange(part) ? (sure === id ? { text: 'TROCAR?' } : cost(part.price)) : { text: `${formatNumber(part.price)} Kz`, small: 'ainda serve', off: true, owned: true };
-        return { ...now, count: percent(left), says: left ? `No fim: ${harm(part)}` : `Já ${harm(part)}` };
-      }, twice(id, () => machine.change(part, ledger)));
+        return { price: part.price, need: 1 - left, have: left === 1 && 'ja' };
+      }, () => machine.change(part, ledger));
     }
   }
 
-  // Peças da rede: cada toque compra uma.
   for (const part of PARTS) {
-    addRow('net', part,
-      () => ({ ...(parts.full(part.id) ? { text: 'Cheio', off: true } : cost(part.price)), count: `×${parts.count(part.id)}` }),
-      () => {
-        sure = null;
-        if (parts.buy(part.id, ledger)) onBuy();
-      });
+    addRow('net', part, () => ({ price: part.price, need: FALTA.pecasDaRede[Math.min(parts.count(part.id), FALTA.pecasDaRede.length - 1)], have: parts.full(part.id) && 'ja' }), () => parts.buy(part.id, ledger));
   }
-  addRow('net', { icon: '🕸️', name: 'Rede nova', says: '', wide: true }, () => {
-    if (upgrades.has('net')) return { text: '✓ Já há', off: true, owned: true, says: 'Rasga metade das vezes' };
-    const have = PARTS.map(({ id, name }) => `${name.split(' ')[0]} ${Math.min(parts.count(id), NEW_NET[id])}/${NEW_NET[id]}`).join(' · ');
-    return { text: sure === 'net' ? 'FORMAR?' : 'FORMAR', off: !parts.has(NEW_NET), says: `Rasga metade das vezes. ${have}` };
-  }, twice('net', () => {
-    if (!parts.take(NEW_NET)) return false;
+  // O preço da rede nova é o das peças que faltam na lobá.
+  addRow('net', { id: 'new', name: 'Rede nova' }, () => ({ price: parts.short(NEW_NET), need: FALTA.redeNova + FALTA.redePorRasgo * faults.net, have: upgrades.has('net') && 'ja' }), () => {
+    if (!parts.form(NEW_NET, ledger)) return false;
     upgrades.gain('net');
     faults.mend('net');
     return true;
-  }));
-  addNew('engine', engine, { icon: '🚤', name: 'Motor novo', says: '40 cavalos, com as peças todas novas. Gasta menos 30% de combustível' });
-  addRow('engine', { icon: '🛢️', name: 'Bidões de 80 L', says: '' }, () => {
-    if (tanks.owned) return { text: `USAR ${tanks.spare} L`, says: `A bordo: 6 de ${tanks.litres} L` };
-    return { ...(sure === 'big' ? { text: 'PEDIR?' } : cost(BIG_PRICE)), says: 'Seis: 480 L, mais pesados' };
-  }, () => {
-    if (tanks.owned) {
-      sure = null;
-      tanks.swap();
-      onTanks();
-    } else twice('big', () => tanks.buyBig(ledger) && (onTanks(), true))();
   });
-  addRow('engine', { icon: '🧴', name: 'Bidão de 20 L', says: 'De reserva' },
-    () => ({ ...(tanks.cans >= MOST_CANS ? { text: '✓ Já há', off: true, owned: true } : cost(CAN_PRICE)), count: `×${tanks.cans}` }),
-    () => {
-      sure = null;
-      if (tanks.buyCan(ledger)) onTanks();
-    });
-  addWorn('engine', engine, ({ thirst, force }) => (thirst ? `gasta mais ${percent(thirst)}` : `anda menos ${percent(force)}`));
-  addNew('winch', winch, { icon: '🪢', name: 'Guincho novo', says: 'Peças todas novas. Fecha 20% mais depressa e encrava metade das vezes' }, () => faults.mend('winch'));
-  addWorn('winch', winch, ({ slow, crank }) => (slow ? `${percent(slow)} mais lento` : `pega ${crank} s depois`));
+  addWorn('engine', engine);
+  addRow('engine', { id: 'can', name: 'Bidão de 20 L' }, () => ({ price: CAN_PRICE, need: tanks.cans ? FALTA.melhoria : FALTA.reserva, have: tanks.cans >= MOST_CANS && 'ja' }), () => {
+    if (!tanks.buyCan(ledger)) return false;
+    onTanks();
+    return true;
+  });
+  addRow('engine', { id: 'big', name: 'Bidões de 80 L' }, () => ({ price: BIG_PRICE, need: FALTA.melhoria, have: tanks.owned && 'ja' }), () => {
+    if (!tanks.buyBig(ledger)) return false;
+    onTanks();
+    return true;
+  });
+  for (const upgrade of UPGRADES.filter(({ counter }) => counter)) {
+    addRow(upgrade.counter, upgrade, () => ({ price: upgrade.price, need: FALTA.melhoria, have: upgrades.has(upgrade.id) && 'ja' }), () => upgrades.buy(upgrade.id, ledger));
+  }
+  addNew('engine', engine, 'Motor novo');
+  addWorn('winch', winch);
+  addNew('winch', winch, 'Guincho novo', () => faults.mend('winch'));
   // Carpintaria: conserta-se um casco todo, ou só o que o dinheiro do dono dá.
   for (const hull of HULLS) {
-    const { id } = hull;
-    addRow('wood', { ...hull, says: '', wide: true }, () => {
+    addRow('wood', { id: hull.id, name: `Consertar ${hull.name}`, of: hull.id }, () => {
       const offer = hulls.offer(hull, ledger.cash);
-      const count = `${hulls.left(id)}%`;
-      if (!offer) return { text: '✓ Bom', off: true, owned: true, count, says: 'Casco em bom estado' };
-      const slower = `${percent(hulls.drag(id))} menos`;
-      const says = `Casco estragado: ${id === 'cubas' ? `a ginga anda ${slower}` : `anda ${slower} e gasta mais ${percent(hulls.thirst(id) - 1)}`}`;
-      if (sure === id && offer.points) return { text: 'CONSERTAR?', count, says };
-      const price = cost(offer.price);
-      return { ...price, ...(offer.points && !offer.whole ? { small: `fica a ${hulls.left(id) + offer.points}%` } : {}), count, says };
-    }, twice(id, () => hulls.mend(hull, ledger)));
+      return offer ? { price: offer.price, need: FALTA.casco * (100 - hulls.left(hull.id)) } : { price: hulls.least(hull), need: 0, have: 'casco' };
+    }, () => hulls.mend(hull, ledger));
   }
   for (const boat of BOATS) {
-    const id = `new-${boat.id}`;
-    addRow('wood', { ...boat, wide: true }, () => {
-      if (hulls.isNew(boat.id)) return { text: '✓ Já há', off: true, owned: true, says: boat.says };
-      const left = shipyard.left(boat.id);
-      if (left) return { text: 'Em obra', small: `faltam ${sayDays(left)}`.replace('faltam 1 ', 'falta 1 '), off: true, owned: true };
-      return { ...(sure === id ? { text: 'CONSTRUIR?' } : cost(boat.price)), says: `${boat.says}. Demora ${sayDays(boat.days)}` };
-    }, twice(id, () => shipyard.order(boat, ledger)));
-  }
-  for (const upgrade of UPGRADES.filter(({ counter }) => counter)) {
-    const { id, price } = upgrade;
-    addRow(upgrade.counter, upgrade, () => {
-      if (upgrades.has(id)) return { text: '✓ Já há', off: true, owned: true };
-      return sure === id ? { text: 'PEDIR?' } : cost(price);
-    }, twice(id, () => upgrades.buy(id, ledger)));
+    addRow('wood', { id: `new-${boat.id}`, name: boat.name, of: boat.id }, () => ({
+      price: boat.price, need: FALTA.barcoNovo * (100 - hulls.left(boat.id)), have: hulls.isNew(boat.id) ? 'ja' : shipyard.left(boat.id) ? 'obra' : false,
+    }), () => shipyard.order(boat, ledger));
   }
 
   function refresh() {
-    money.textContent = `O dono tem ${formatNumber(ledger.cash)} Kz para o barco`;
-    for (const { name, small, count, button, look } of rows) {
-      const now = look();
-      button.disabled = Boolean(now.off);
-      button.replaceChildren(now.text, ...(now.small ? [element('small', '', now.small)] : []));
-      button.classList.toggle('sure', now.text.endsWith('?'));
-      button.classList.toggle('owned', Boolean(now.owned));
-      button.setAttribute('aria-label', [name, now.text, now.small].filter(Boolean).join(': '));
-      if (now.says) small.textContent = now.says;
-      count.hidden = !now.count;
-      count.textContent = now.count ?? '';
-    }
-    note.textContent = faults.net ? `${TEARS[faults.net]}. Na lobá gasta: ${sayParts(parts.mends(faults.net))}.` : '';
-    note.hidden = !faults.net || $('shop-net').ariaPressed !== 'true';
+    reply.textContent = said ? `${job.rapa.owner}: “${said.words}”` : `O dono é ${job.rapa.owner}.`;
+    reply.className = said ? (said.yes ? 'yes' : 'no') : '';
+    for (const { price, look } of rows) price.textContent = `${formatNumber(look().price)} Kz`;
   }
 
   function show(counter) {
-    sure = null;
+    said = null;
     for (const id of COUNTERS) $(`shop-${id}`).setAttribute('aria-pressed', String(id === counter));
-    for (const row of rows) row.row.hidden = row.counter !== counter;
+    $('shop-lights').hidden = !job.rapa.cubas.length; // as luzes são das cubas
+    for (const row of rows) row.row.hidden = row.counter !== counter || !row.exists();
     refresh();
+    // A lista mostra só linhas inteiras: o resto vê-se a correr com o dedo.
+    list.style.maxHeight = '';
+    const row = list.querySelector('li:not([hidden])');
+    const gap = parseFloat(getComputedStyle(list).rowGap);
+    const step = row.offsetHeight + gap;
+    list.style.maxHeight = `${Math.floor((list.clientHeight + gap) / step) * step - gap}px`;
     list.scrollTop = 0;
+    shade();
   }
 
   for (const id of COUNTERS) $(`shop-${id}`).addEventListener('click', () => show(id));

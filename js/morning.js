@@ -33,7 +33,7 @@ export function rumourOf(seed, miles) {
   ];
 }
 
-export function createMorning({ calendar, clock, moon, bases }) {
+export function createMorning({ calendar, clock, moon, bases, job }) {
   const cells = DAYS.map((name, i) => {
     const cell = document.createElement('span');
     cell.textContent = SHORT[i];
@@ -55,6 +55,8 @@ export function createMorning({ calendar, clock, moon, bases }) {
       $('day-caught').textContent = caught;
       $('day-course').textContent = course;
       $('day-moon').textContent = moon.words;
+      $('day-notice').hidden = !job.unseen;
+      $('day-notice-words').textContent = `Nova proposta de ${job.boats ? 'barco' : 'rapa'}`;
       $('day-start').disabled = !canDay;
       $('day-night').disabled = !canNight;
     },

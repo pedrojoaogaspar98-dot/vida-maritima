@@ -10,6 +10,7 @@ const DEEP = 7;                    // m de fundura até onde se desenha
 const TURN = 0.35;                 // rad/s, no máximo, a virar a proa à corrente
 const HELP = [50, 120];            // s fundeada até passar outra arte
 const DRUM = 60;                   // L do bidão que ela deixa
+const TOWED = 6;                   // s à espera, sem dourado, até outra arte passar o cabo
 const HANDS = 4;                   // s a arrear ou a levantar a âncora, à vista
 const STUCK = 3;                   // h perdidas num encalhe
 const TOUCH = 1.8;                 // m da terra ou do cais: já bateu
@@ -42,6 +43,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
   const { node, cable } = buildAnchor(scene, boat.root);
   let down = false;
   let called = false;
+  let asked = 0; // s desde que se pediu reboque
   let working = 0; // s em que o homem da proa mexe no cabo
   let help = 0; // s que faltam para passar outra arte
 
@@ -100,6 +102,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
       const empty = boat.fuel <= 0 && !mooring.tied;
       if (down && (mooring.tied || (throttle !== 0 && !empty))) lift(); // com motor outra vez, levanta-se ao arrancar
       if (!empty) called = false;
+      asked = called ? asked + dt : 0;
       node.setEnabled(!down && !mooring.tied); // na boia fica em terra
 
       const lost = empty && free();
@@ -129,6 +132,10 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
       } else if (!called && (help -= dt) <= 0) {
         boat.fuel += DRUM;
         hud.showMessage(`Passou outra arte e deixou um bidão: mais ${DRUM} L`, true);
+        return;
+      }
+      if (called && dourado.small) {
+        if (asked > TOWED) home(voyage.back, `Outra arte rebocou a tua até à boia: ${sayHours(voyage.back)}`);
         return;
       }
       if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));

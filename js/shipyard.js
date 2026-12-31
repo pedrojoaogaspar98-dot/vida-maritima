@@ -1,11 +1,11 @@
 // O estaleiro da carpintaria: barcos novos. O dono paga ao pedir, pesca-se com o velho enquanto se constrói, e o novo chega de manhã e fica no lugar dele.
 import { safeNumber } from './save.js';
 
-// days: dias de calendário até ficar pronto. says: o que muda (ver hulls.js).
+// days: dias de calendário até ficar pronto. O que muda está em hulls.js.
 export const BOATS = [
-  { id: 'arte', icon: '🛥️', name: 'Arte nova', price: 1500000, days: 12, says: 'O casco gasta-se metade e anda mais 5%' },
-  { id: 'dourado', icon: '🚤', name: 'Dourado novo', price: 1000000, days: 8, says: 'O casco gasta-se metade e anda mais 5%' },
-  { id: 'cubas', icon: '🛶', name: 'Cubas novas', price: 300000, days: 4, says: 'As duas. Gastam-se metade e a ginga anda mais 10%' },
+  { id: 'arte', name: 'Arte nova', price: 1500000, days: 12 },
+  { id: 'dourado', name: 'Dourado novo', price: 1000000, days: 8 },
+  { id: 'cubas', name: 'Cubas novas', price: 300000, days: 4 },
 ];
 export const sayDays = (days) => (days === 1 ? '1 dia' : `${days} dias`);
 
@@ -19,6 +19,8 @@ export function createShipyard({ hulls, today, onArrive, saved }) {
   const yard = {
     /** Dias que faltam; 0 se não está pedido. */
     left: (id) => (id in orders ? Math.max(1, orders[id] - today()) : 0),
+    /** Outra rapa: as obras eram do outro dono. */
+    clear() { for (const id of Object.keys(orders)) delete orders[id]; },
     /** O dono paga e a obra começa. Cada barco faz-se uma vez só. */
     order({ id, price, days }, ledger) {
       if (id in orders || hulls.isNew(id) || ledger.cash < price) return false;

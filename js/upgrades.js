@@ -2,9 +2,9 @@
 // counter: o balcão da Loja onde se vende (ver shop.js). A rede nova forma-se com as peças (ver parts.js) e o motor e o guincho novos compram-se com as deles (ver wear.js).
 
 export const UPGRADES = [
-  { id: 'lights', counter: 'lights', icon: '💡', name: 'Luzes mais fortes', says: 'De noite, o peixe junta-se mais depressa', price: 75000 },
-  { id: 'sonar', counter: 'engine', icon: '📟', name: 'Sonda melhor', says: 'Apanha o peixe de mais longe', price: 90000 },
-  { id: 'deep', counter: 'lights', icon: '🔦', name: 'Luz do fundo', says: 'Debaixo de água, na escura junta o peixe e fá-lo subir', price: 150000 },
+  { id: 'lights', counter: 'lights', name: 'Luzes mais fortes', price: 75000 },
+  { id: 'sonar', counter: 'engine', name: 'Sonda melhor', price: 90000 },
+  { id: 'deep', counter: 'lights', name: 'Luz do fundo', price: 150000 },
   { id: 'net' },
   { id: 'engine' },
   { id: 'winch' },
@@ -15,6 +15,11 @@ export function createUpgrades(saved) {
   const pick = (id, better, normal) => (owned.has(id) ? better : normal);
   return {
     has: (id) => owned.has(id),
+    /** Outra rapa: fica só o que ela traz. */
+    set(ids) {
+      owned.clear();
+      for (const id of ids) owned.add(id);
+    },
     /** O dono compra, se ainda não há e o dinheiro dele chega. Devolve se comprou. */
     buy(id, ledger) {
       const { price } = UPGRADES.find((upgrade) => upgrade.id === id);

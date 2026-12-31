@@ -14,8 +14,8 @@ const TROUBLES = {
 
 const $ = (id) => document.getElementById(id);
 
-/** hulls: os cascos (ver hulls.js). tide(): força da maré de hoje, à volta de 1. */
-export function createAnchorage({ hulls, tide, saved }) {
+/** hulls: os cascos (ver hulls.js). exists(): esta rapa tem dourado? tide(): força da maré de hoje, à volta de 1. */
+export function createAnchorage({ hulls, tide, saved, exists = () => true }) {
   const dialog = $('anchorage');
   let at = saved?.at in BERTHS ? saved.at : 'near';
   let trouble = saved?.trouble === true;
@@ -37,6 +37,11 @@ export function createAnchorage({ hulls, tide, saved }) {
     get state() { return { at, trouble }; },
     /** Horas a mais no embarque de hoje. */
     get delay() { return BERTHS[at].delay + (trouble ? TROUBLES[at].hours : 0); },
+    /** Outra rapa: o dourado dela passou bem a noite, perto. */
+    reset() {
+      at = 'near';
+      trouble = false;
+    },
     /** O que aconteceu de noite, para o aviso do jogo; '' se correu bem. */
     get news() {
       if (!trouble) return '';
@@ -50,9 +55,11 @@ export function createAnchorage({ hulls, tide, saved }) {
     },
     /** Acabou o dia: onde fica o dourado? */
     choose(next) {
+      if (!exists()) return next();
       then = next;
       dialog.showModal();
       dialog.scrollTop = 0;
+      return undefined;
     },
   };
 }

@@ -3,7 +3,7 @@ import { here } from './bases.js';
 import { safeNumber } from './save.js';
 
 export const BOX_KG = 25;      // kg de uma caixa
-export const FULL_BOXES = 135; // caixas do dourado cheio
+export const FULL_BOXES = 135; // caixas que cabem no dourado, com a maior das cubas
 const SCATTERED = [5, 15];     // caixas do peixe espalhado, que só a sonda apanha
 
 /** Tamanhos de cardume, tabela do utilizador. kg: antes das perdas; big: alto e cerrado, pesa a alar. */
@@ -88,9 +88,10 @@ export function createCargo() {
   const boxes = {};
   return {
     boxes,
+    /** As que a cuba da rapa leva (ver job.js); nunca mais do que cabe no dourado. */
     capacity: FULL_BOXES,
     get fish() { return countBoxes(boxes); },
-    get room() { return FULL_BOXES - countBoxes(boxes); },
+    get room() { return Math.max(0, this.capacity - countBoxes(boxes)); },
     add(id) { boxes[id] = (boxes[id] ?? 0) + 1; },
     remove(id, n) { boxes[id] = Math.max(0, (boxes[id] ?? 0) - n); },
     restore(saved) {
