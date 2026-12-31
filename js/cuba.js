@@ -1,4 +1,4 @@
-// A cuba: um dourado mais pequenino, com o mesmo casco e a mesma pintura, mas sem a proa elevada, sem motor e sem divisões. Tem
+// A cuba: um dourado mais pequeno e mais baixo, quase da largura da arte, com o mesmo casco e a mesma pintura, mas sem a proa elevada, sem motor e sem divisões. Tem
 // um piso pequeno na popa, onde o chateiro ginga de pé, outro na proa e um só banco atravessado. Leva um ou dois homens: o chateiro à ginga e, havendo mais, outro nas luzes. De noite leva também o gerador e as luzes à
 // volta, na borda; de dia não, que com claridade não fazem efeito.
 import { MID_RAIL, HOLD_Y, buildHull, closestSection, createWorkshop, crossPlank, railAt, widthAt } from './arte.js';
@@ -6,12 +6,13 @@ import { createWorker } from './crew.js';
 import { buildBattens, hullMaterials } from './dourado.js';
 import { buildDeepLamp, buildLampCrate, createLamps } from './lamps.js';
 import { fuseParts } from './puppets.js';
+import { CUBA } from './weight.js';
 
-export const CUBA_SCALE = 0.46; // tamanho face à arte; o dourado tem 0,9
+const { wide: WIDE, high: HIGH, long: LONG } = CUBA;
 const LAMPS_Z = [-2.7, -0.95, 0.8, 2.4]; // no casco da arte: uma luz de cada lado em cada um destes sítios
 const KEEL = -0.62;             // daqui para cima, o casco baixa até à borda ficar direita
-const NOTCH = [0.06, 0.6, -2.09]; // m: onde o remo assenta, no corte da forquilha
-const FORK = { half: 0.1, slot: 0.045, low: 0.29, bend: 0.55, top: 0.68, thick: 0.05 }; // m: a tábua com corte em U (fotografia real)
+const NOTCH = [0.06, 0.67, -2.54]; // m: onde o remo assenta, no corte da forquilha
+const FORK = { half: 0.1, slot: 0.045, low: 0.34, bend: 0.62, top: 0.75, thick: 0.05 }; // m: a tábua com corte em U (fotografia real)
 const OAR = { inside: 1.2, outside: 2.2 };
 const DIP = 0.6;                // rad: quanto o remo desce para a água
 // Nas medidas do casco da arte: os dois pisos, de z a z e a que altura, e o banco.
@@ -79,7 +80,7 @@ function buildFork(shop, mats) {
 function buildShell(scene, mats, root) {
   const shell = new BABYLON.TransformNode('cuba-shell', scene);
   shell.parent = root;
-  shell.scaling.setAll(CUBA_SCALE);
+  shell.scaling.set(WIDE, HIGH, LONG);
   const shop = createWorkshop(scene);
   buildHull(shop, mats, { sternWall: null, bowWall: false, bulwark: false, motor: false });
   buildBattens(shop, mats);
@@ -99,14 +100,14 @@ export function createCuba(scene, index) {
   const root = new BABYLON.TransformNode(`cuba-${index}`, scene);
   buildShell(scene, mats, root);
 
-  const floor = HOLD_Y * CUBA_SCALE;
-  const deck = DECKS.y * CUBA_SCALE;
+  const floor = HOLD_Y * HIGH;
+  const deck = DECKS.y * HIGH;
   const shop = createWorkshop(scene);
   buildFork(shop, mats);
   shop.finish(root);
 
   // Só de noite. O gerador vai em cima do banco do meio; com peixe a bordo, passa para o piso da popa.
-  const SPOTS = { dry: [0, (BENCH.y + 0.03) * CUBA_SCALE, BENCH.z * CUBA_SCALE], wet: [-0.27, deck, -1.5] };
+  const SPOTS = { dry: [0, (BENCH.y + 0.03) * HIGH, BENCH.z * LONG], wet: [-0.46, deck, -1.78] };
   const plugAt = ([x, y, z]) => v3(x, y + 0.35, z);
   const rigs = Object.fromEntries(Object.entries(SPOTS).map(([name, at]) => {
     const node = new BABYLON.TransformNode(`cuba-rig-${name}`, scene);
@@ -127,7 +128,7 @@ export function createCuba(scene, index) {
   const spare = new BABYLON.TransformNode('cuba-spare', scene);
   spare.parent = root;
   const stowed = createWorkshop(scene);
-  for (const [build, y, z] of [[buildGenerator, floor, -0.77], [buildLampCrate, deck, -1.42]]) {
+  for (const [build, y, z] of [[buildGenerator, floor, -0.9], [buildLampCrate, deck, -1.75]]) {
     const spot = new BABYLON.TransformNode('cuba-stowed', scene);
     spot.position.set(0, y, z);
     spot.rotation.y = PI / 2;
@@ -139,23 +140,23 @@ export function createCuba(scene, index) {
   stowed.finish(spare);
 
   // As luzes, à volta, em cima da borda e viradas para a água.
-  const rail = (MID_RAIL + 0.085) * CUBA_SCALE;
+  const rail = (MID_RAIL + 0.085) * HIGH;
   const spots = LAMPS_Z.flatMap((z) => [-1, 1].map((side) => ({
-    x: side * (closestSection(z).beam - 0.055) * CUBA_SCALE, y: rail, z: z * CUBA_SCALE, side,
+    x: side * (closestSection(z).beam - 0.04) * WIDE, y: rail, z: z * LONG, side,
   })));
   const around = new BABYLON.TransformNode('cuba-leds', scene);
   around.parent = root;
   const lamps = createLamps(scene, around, spots, { dry: plugAt(SPOTS.dry), wet: plugAt(SPOTS.wet) });
 
-  const seats = { bench: (BENCH.y + 0.03) * CUBA_SCALE, benchZ: BENCH.z * CUBA_SCALE, rail }; // m: onde se sentam
+  const seats = { bench: (BENCH.y + 0.03) * HIGH, benchZ: BENCH.z * LONG, rail }; // m: onde se sentam
   const SIDE_Z = -0.04; // na borda, entre duas luzes
-  const edge = (closestSection(SIDE_Z / CUBA_SCALE).beam - 0.02) * CUBA_SCALE;
+  const edge = (closestSection(SIDE_Z / LONG).beam - 0.02) * WIDE;
 
   // A luz do fundo: deitada no piso da proa, em viagem; dentro de água, a estibordo, presa por um cabo à borda.
   const bulb = mats.white.clone('deep-bulb');
-  const DEEP_Z = -0.35;
+  const DEEP_Z = -0.42;
   const leads = {}; // o cabo dela, conforme o sítio do gerador
-  const deep = Object.fromEntries([['stowed', [0.21, deck + 0.14, 1.34], PI / 2], ['sunk', [0.86, -1.5, DEEP_Z], 0]].map(([name, at, lying]) => {
+  const deep = Object.fromEntries([['stowed', [0.21, deck + 0.14, 1.65], PI / 2], ['sunk', [1.32, -1.5, DEEP_Z], 0]].map(([name, at, lying]) => {
     const node = new BABYLON.TransformNode(`cuba-deep-${name}`, scene);
     node.parent = root;
     const lamp = new BABYLON.TransformNode('deep-lamp', scene);
@@ -166,7 +167,7 @@ export function createCuba(scene, index) {
     whole.place(goods, lamp);
     lamp.dispose();
     if (name === 'sunk') {
-      const over = closestSection(DEEP_Z / CUBA_SCALE).beam * CUBA_SCALE;
+      const over = closestSection(DEEP_Z / LONG).beam * WIDE;
       const path = (inner, out) => BABYLON.Curve3.CreateCatmullRomSpline([...inner, v3(over - 0.05, rail + 0.02, DEEP_Z + out), v3(over + 0.06, rail - 0.03, DEEP_Z + out), v3(at[0], 0, DEEP_Z + out), v3(at[0], at[1] + 0.42, DEEP_Z)], 6).getPoints();
       whole.tube(mats.rope, path([v3(0.3, seats.bench, DEEP_Z - 0.2)], 0), 0.014, 6);
       for (const [where, at] of Object.entries(SPOTS)) {
@@ -200,7 +201,7 @@ export function createCuba(scene, index) {
   /** O chateiro de pé no piso da popa, com o remo. */
   function standUp() {
     rower.sit(false);
-    rower.stand(lit && filled ? 0.24 : 0.13, deck, -1.28);
+    rower.stand(lit && filled ? 0.26 : 0.13, deck, -1.73);
     rower.face(PI + 0.25);
   }
 
@@ -220,9 +221,9 @@ export function createCuba(scene, index) {
   return {
     root,
     lamps,
-    half: 2.05, // m, da ponta ao meio
+    half: 2.45, // m, da ponta ao meio
     /** Olhal do cabo de reboque, à proa. */
-    bow: v3(0, 0.61, 1.65),
+    bow: v3(0, 0.68, 2.0),
     /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. leds: leva as luzes da borda. */
     rig(sets, leds = true) {
       const on = sets > 0;
@@ -253,7 +254,7 @@ export function createCuba(scene, index) {
      */
     pose(next) {
       const working = next === 'post' && lit;
-      const heap = lit || filled ? Math.max(0, 0.43 * filled - 0.16) : 0; // m a que pisam, enterrados no peixe
+      const heap = lit || filled ? Math.max(0, 0.48 * filled - 0.18) : 0; // m a que pisam, enterrados no peixe
       const key = `${next} ${working}${alone}${lit}${heap.toFixed(2)}`;
       if (key === mode) return;
       mode = key;
@@ -261,23 +262,23 @@ export function createCuba(scene, index) {
       const crowded = lit && !filled; // o gerador ocupa o banco
       const tend = (man) => {
         man.sit(false);
-        man.stand(filled ? -0.12 : 0.1, floor + heap, filled ? -0.62 : -0.05);
+        man.stand(filled ? -0.3 : 0.1, floor + heap, filled ? -0.9 : 0.06);
         man.face(filled ? PI : 0);
-        if (filled) man.reach(v3(-0.12, deck + 0.72, -1.12), v3(-0.38, deck + 0.7, -1.12), 0.3);
-        else man.reach(v3(-0.1, seats.bench + 0.7, 0.36), v3(0.22, seats.bench + 0.7, 0.36), 0.12);
+        if (filled) man.reach(v3(-0.32, deck + 0.72, -1.4), v3(-0.58, deck + 0.7, -1.4), 0.3);
+        else man.reach(v3(-0.1, seats.bench + 0.7, 0.47), v3(0.22, seats.bench + 0.7, 0.47), 0.12);
       };
       lighter.holder.scaling.setAll(alone ? 0 : 1);
       if (working && alone) tend(rower);
       else if (next === 'tow' || next === 'post') {
         if (crowded) rower.rest(-edge, seats.rail, SIDE_Z, PI / 2);
-        else rower.rest(alone ? 0 : -0.23, seats.bench, seats.benchZ, alone ? 0 : 0.5);
+        else rower.rest(alone ? 0 : -0.36, seats.bench, seats.benchZ, alone ? 0 : 0.5);
       }
       else standUp();
       if (working) tend(lighter);
-      else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);
+      else if (next === 'ferry') lighter.rest(0, seats.rail, 1.9, PI);
       else if (crowded) lighter.rest(edge, seats.rail, SIDE_Z, -PI / 2);
       else if (next === 'row') lighter.rest(0, seats.bench, seats.benchZ, 0);
-      else lighter.rest(0.23, seats.bench, seats.benchZ, -0.5);
+      else lighter.rest(0.36, seats.bench, seats.benchZ, -0.5);
       men.sync(0, everyone);
     },
     /** Quantos vão nela: um ou dois. */
@@ -294,7 +295,7 @@ export function createCuba(scene, index) {
       oar.rotation.set(stroke === null ? 0.02 : -DIP, swing, twist);
       const hand = (along) => BABYLON.Vector3.TransformCoordinates(v3(0, 0, along), BABYLON.Matrix.RotationYawPitchRoll(swing, oar.rotation.x, 0)).add(v3(...NOTCH));
       if (stroke === null && /^(tow|post)/.test(mode)) return; // sentado
-      if (stroke === null) rower.reach(v3(0.4, deck + 0.8, -1.38), v3(-0.14, deck + 0.8, -1.42), 0.04); // de folga
+      if (stroke === null) rower.reach(v3(0.4, deck + 0.8, -1.83), v3(-0.14, deck + 0.8, -1.87), 0.04); // de folga
       else rower.reach(hand(0.8), hand(0.54), 0.1);
       men.sync(0, rower.meshes.length);
     },

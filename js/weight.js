@@ -9,7 +9,9 @@ const WET = 1.4;         // quanto pesa mais, molhada
 const RIG = 90;          // kg do gerador e das luzes de uma cuba
 const USUAL = { men: 11, fuel: 360 };
 const SINK = { arte: 0.1, dourado: 0.2, cuba: 0.45 }; // m que afunda por tonelada
-const CUBA_FULL = 0.72;  // t que a cuba cheia de peixe parece levar: a borda fica quase rente à água, sem a deixar entrar
+const CUBA_FULL = 1.25;  // t que a cuba cheia de peixe parece levar: a borda fica quase rente à água, sem a deixar entrar
+/** O casco da cuba, face ao da arte: largo, baixo e com pouco mais de meio comprimento (4,9 por 2,2 m, 0,9 de alto). float: altura a que flutua vazia, nas medidas do casco. */
+export const CUBA = { wide: 0.78, high: 0.52, long: 0.56, float: 0.34 };
 const CUBA_SLOW = 0.4;   // parte da ginga que perde, cheia
 const TOWED = 0.4;       // o que custa a rebocar cada tonelada de peixe, face a levá-la dentro
 const BOW = 1.15;        // m do meio da arte ao peixe que leva na proa

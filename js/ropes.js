@@ -20,8 +20,9 @@ export function createRope(scene, material, radius) {
   let mesh = null;
   return {
     show(on) { mesh?.setEnabled(on); },
-    draw(path) {
-      const shape = { path, radius, tessellation: 7 };
+    /** thick: m de raio, se não for o de sempre. */
+    draw(path, thick = radius) {
+      const shape = { path, radius: thick, tessellation: 7 };
       if (mesh) {
         BABYLON.MeshBuilder.CreateTube('rope', { ...shape, instance: mesh });
         return;

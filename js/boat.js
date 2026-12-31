@@ -53,6 +53,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     impactSpeed: 0, // m/s contra a parede neste fotograma, só para efeitos
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     grow: 1, // vezes que cresce na vista de cima (só aparência)
+    tail: 0, // m que as cubas a reboque dela ocupam para trás da popa, como se veem (ver tow.js)
     heel: 0, // rad que o peso a bombordo a faz adernar
     weight: { sink: 0, list: 0, trim: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     water: 0, // litros de água embarcada: ver tilt.js

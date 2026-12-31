@@ -56,8 +56,7 @@ const SLACK = 3;         // m do lugar dele: mais perto do que isto, pára
 const ROOM = 8;          // m, no mínimo, entre os dois barcos
 const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
-const SMALL = 0.46;       // tamanho de uma cuba (CUBA_SCALE), quando é ela que recebe o peixe
-const BEACHED = -0.9;    // m da linha da popa do dourado ao meio da cuba: ela encalha de proa, já em cima da areia
+const BEACHED = -0.48;    // m da linha da popa do dourado ao meio da cuba: ela encalha de proa, já em cima da areia
 const ON_SAND = 0.6;     // parte do afundamento com a popa quase na areia, que o segura
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
@@ -374,7 +373,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const home = v3(0, 0, 0);
   const berthAt = () => home.set(stern.x + Math.sin(seaward) * aft, 0, stern.z + Math.cos(seaward) * aft);
   berthAt();
-  const halfWidth = () => 1.3 * size;
+  const halfWidth = () => (small ? 1.4 * small.size.wide : 1.3 * size);
   const reach = Math.hypot(stern.x - stake.x, stern.z - stake.z);
   const knot = buildStake(scene, mats, stake, groundAt);
   const length = Math.hypot(reach, knot.y - (BITT.foot + 0.06) * SCALE);
@@ -587,8 +586,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     get small() { return small; },
     set small(cubas) {
       small = cubas;
-      size = small ? SMALL : SCALE;
-      root.scaling.setAll(size);
+      size = small ? small.size.long : SCALE;
+      if (small) root.scaling.set(small.size.wide, small.size.high, size);
+      else root.scaling.setAll(size);
       aft = small ? BEACHED : -BITT.z * size;
       berthAt();
       root.setEnabled(!concealed && !small);
@@ -699,7 +699,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       settleTo(settled, weight.sink * (mode === 'moored' && !small ? ON_SAND : 1), dt);
       const rest = restOnWaves(support, position, bearing(), (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      position.y = follow(position.y, rest.level + FLOAT_Y * size - settled.at, 8);
+      position.y = follow(position.y, rest.level + (small ? small.size.float * small.size.high : FLOAT_Y * size) - settled.at, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, bearing(), roll);

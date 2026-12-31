@@ -152,7 +152,7 @@ export function createHands(scene, root, at) {
         const goal = at(...spot);
         const facing = counts ? -PI / 2 : Math.atan2(10 - spot[0], -5 - spot[1]); // virados para a venda; o da contagem, para o barco
         const k = (t - 0.15 - riders.indexOf(i) * 0.3) / HOP;
-        const wet = at(boat.small ? 1.7 - (i % 3) * 0.3 : 0.2 - (i % 3) * 0.5, seat[1] * (boat.small ? 1.1 : 1.9));
+        const wet = at(boat.small ? 1.7 - (i % 3) * 0.3 : 0.2 - (i % 3) * 0.5, seat[1] * (boat.small ? 1.5 : 1.9));
         const shore = [wet[0], Math.max(SHALLOW, wet[1]), wet[2]];
         const far = Math.hypot(goal[0] - shore[0], goal[2] - shore[2]);
         const walked = (k - 1) * HOP * PACE;

@@ -13,6 +13,8 @@ export const CAMARA = { alto: 108, atras: 62, sobe: 10, arte: 0.75, cerco: 0.42,
 export const NAVEGAR = { alto: 48, atras: 30, lado: 0.62 };
 /** O mesmo de noite: mais perto, com a arte grande e alumiada (ver lantern.js). Muda aos poucos com o escuro. */
 export const NOITE = { alto: 31, atras: 22.5 };
+/** Com cubas a reboque da arte, o meio do ecrã chega-se para trás, para elas não ficarem atrás da sonda: parte do comprimento delas, de dia e de noite. */
+export const REBOQUE = { dia: 0.15, noite: 0.5 };
 /** A arrear: de perto, por trás da arte e atrás da curva, para se ver a rede a sair e, em frente, o resto da volta. longe: m da câmara à arte; inclina: rad abaixo do horizonte; lado: rad que ela olha para bombordo da proa;
  * bombordo e popa: m que o meio do ecrã se chega para a rede; roda: por segundo, a vista a seguir a proa; abre: rad de alto. O 👁 mostra o cerco todo, de cima. */
 export const ARREAR = { longe: 29, inclina: 0.5, lado: 0.62, bombordo: 7.5, popa: 2.5, roda: 1.4, pressa: 2.6, abre: 0.9 };
@@ -60,6 +62,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
   let scatter = 0;     // quanto o peixe se espalhou
   let yaw = 0;         // para onde é o cimo do ecrã
   let astern = 0;      // o mesmo, a arrear: segue sempre a proa
+  let tail = 0;        // m de cubas atrás da arte, a mudar aos poucos
   let middle = null;   // para onde se olha: o cardume ou, sem ele, onde a rede daria a volta
   let last = { x: 0, z: 0 }; // onde estava o cardume na imagem anterior
   let flight = null;   // o peixe a fugir: { x, z, way, age }
@@ -126,6 +129,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       const seen = phase !== '' && !flight && (stage === 'livre' ? near : search.within(PERTO.sai));
       shoal.roam = seen || phase === 'cerco' || phase === 'safa' || stage === 'fechado';
       if (!flight) shown = clamp(shown + (seen ? dt : -dt) / FADE, 0, 1);
+      tail = chase(tail, boat.tail, 1.2, dt);
       if (phase) {
         const at = flight ?? (seen ? shoal : center);
         middle = middle ? { x: chase(middle.x, at.x, 1.2, dt), z: chase(middle.z, at.z, 1.2, dt) } : { x: at.x, z: at.z };
@@ -197,9 +201,11 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       if (phase === 'mar') {
         const from = yaw - NAVEGAR.lado;
         const [high, back] = ['alto', 'atras'].map((k) => NAVEGAR[k] + (NOITE[k] - NAVEGAR[k]) * ocean.dusk.night);
+        const lag = tail * (REBOQUE.dia + (REBOQUE.noite - REBOQUE.dia) * ocean.dusk.night);
+        const [x, z] = [bx - sin * lag, bz - cos * lag];
         return {
-          eye: [bx - Math.sin(from) * back, high, bz - Math.cos(from) * back],
-          aim: [bx, 0, bz],
+          eye: [x - Math.sin(from) * back, high, z - Math.cos(from) * back],
+          aim: [x, 0, z],
           pace: CAMARA.pressa * 1.6,
         };
       }

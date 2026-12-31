@@ -16,16 +16,16 @@ const TAP_RANGE = 90; // px à volta do motor
 const OUTFITS = ['orange', 'bibBlue', 'blue', 'bibOrange', 'orange'];
 const HATS = ['#e9e3d2', '#d9a322', '#2f8f4a', '#b3261e', '#22242a'];
 // Nas medidas da cuba: x e z de cada homem a empurrar e, depois, a bordo. O primeiro é o lancheiro.
-const PUSHING = [[-0.98, -0.75], [0.98, -0.75], [-1.02, 0.1], [1.02, 0.1], [0.98, 0.95]];
+const PUSHING = [[-1.4, -0.9], [1.4, -0.9], [-1.46, 0.1], [1.46, 0.1], [1.42, 1.1]];
 // O lancheiro ao meio do banco e os outros nas bordas, dois de cada lado, para ela ir direita.
-const ABOARD = [['bench', 0], [-0.59, -0.12], [0.59, -0.12], [-0.59, -0.64], [0.59, -0.64]];
+const ABOARD = [['bench', 0], [-1.03, -0.1], [1.03, -0.1], [-1.03, -0.75], [1.03, -0.75]];
 
 const SCENES = {
   push: { seconds: 4.5, words: 'Os homens empurram a cuba para a água.' },
   off: { seconds: 4, words: 'Já flutua: saltam para dentro e o chateiro ginga.' },
-  dourado: { seconds: 6.5, side: 2.05, words: 'O chateiro leva o lancheiro ao dourado.' },
-  board: { seconds: 2.5, side: 2.05, words: 'O lancheiro já está no dourado.' },
-  arte: { seconds: 7.5, side: 2.45, words: 'O chateiro leva os homens até à arte.' },
+  dourado: { seconds: 6.5, side: 2.5, words: 'O chateiro leva o lancheiro ao dourado.' },
+  board: { seconds: 2.5, side: 2.5, words: 'O lancheiro já está no dourado.' },
+  arte: { seconds: 7.5, side: 2.9, words: 'O chateiro leva os homens até à arte.' },
   // Só quando o motor vai ou vem. Estas veem-se da popa.
   carry: { seconds: 6.5, words: 'Dois homens passam o motor para a arte.' },
   mount: { seconds: Infinity, words: 'Toca no motor para o montar na popa.', same: true },
@@ -35,10 +35,10 @@ const SCENES = {
   leave: { seconds: 4, words: 'O chateiro leva o motor para terra.', same: true },
   land: { seconds: 4, words: 'A cuba chega à areia com o motor.' },
 };
-const ALONGSIDE = { side: 2.45, ahead: -3.6 }; // onde a cuba encosta à arte com o motor: ao pé da popa
+const ALONGSIDE = { side: 2.9, ahead: -3.6 }; // onde a cuba encosta à arte com o motor: ao pé da popa
 // Deitado de lado ao meio da cuba, com a tampa para a popa e a coluna por baixo do banco.
-const ABOARD_WITH_MOTOR = [['bench', 0], [-0.59, -0.12], [0.59, -0.12], [-0.59, 0.95], [0.59, 0.95]];
-const LYING = [0, 0.4, -0.1];
+const ABOARD_WITH_MOTOR = [['bench', 0], [-1.03, -0.05], [1.03, -0.05], [-0.98, 1.15], [0.98, 1.15]];
+const LYING = [0, 0.4, 0];
 const CARRIERS = [1, 2];        // os dois que o seguram e o passam
 const GRIPS = [0.5, -0.88];     // m ao longo do motor, da tampa à coluna: onde pega cada um
 const ON_DECK = { half: 0.52, z: -4.18, y: 0.89 }; // onde ficam, na popa da arte, um de cada lado do motor
@@ -94,7 +94,7 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
       const at = seenFrom({ position: cuba, heading: cuba.heading }, x, z);
       man.sit(false);
       man.walk(run > 0.05 && run < reach - 0.3 ? run + i * 0.17 : null);
-      const hands = [0.12, 0.5].map((on) => BABYLON.Vector3.TransformCoordinates(v3(Math.sign(x) * 0.6, 0.66, z + on), matrix));
+      const hands = [0.12, 0.5].map((on) => BABYLON.Vector3.TransformCoordinates(v3(Math.sign(x) * 1.04, 0.72, z + on), matrix));
       place(man, { ...at, y: groundAt(at.x, at.z) }, cuba.heading - Math.sign(x) * 0.35, x < 0 ? hands.reverse() : hands, 0.3);
     });
   }
@@ -115,7 +115,7 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
       if (motor.state !== CUBA || !CARRIERS.includes(i)) return;
       // Seguram-no, um de cada lado.
       const hands = [-0.24, 0.04].map((on) => BABYLON.Vector3.TransformCoordinates(v3(Math.sign(x) * 0.12, 0.52, z + on), matrix));
-      man.reach(...(x < 0 ? hands.reverse() : hands), 0.2);
+      man.reach(...(x < 0 ? hands.reverse() : hands), 0.7);
     });
   }
 

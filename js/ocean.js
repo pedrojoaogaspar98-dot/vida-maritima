@@ -4,6 +4,7 @@ import { MARKS } from './ringview.js';
 import { EDGE } from './shimmer.js';
 import { LINE, PLUME } from './waters.js';
 import { createSeaCheck } from './seacheck.js';
+import { CUBA } from './weight.js';
 
 const FAR = 8000; // m: fora de vista
 const SHORE = { x: 46.5, north: -88 }; // m: onde a água acaba na areia (wanderAt, em beach.js) e onde a praia dá lugar ao cais
@@ -93,20 +94,23 @@ ${EDGE}`;
 
 // A água que fica dentro dos barcos, que não se desenha.
 const HULLS = `
+// A largura e a altura da cuba, face ao comprimento dela: não é uma arte pequena, é mais larga e mais baixa.
+const vec2 CUBA = vec2(${glsl(CUBA.wide / CUBA.long)}, ${glsl(CUBA.high / CUBA.long)});
 // Este sítio está ao pé deste casco? Só um de cada vez pode ter a água por dentro.
-bool near(vec4 place, vec4 fit) {
+bool near(vec4 place, vec4 fit, float wide) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
-  return abs(d.x * place.z + d.y * place.w) < 4.2 && abs(d.x * place.w - d.y * place.z) < 1.4;
+  return abs(d.x * place.z + d.y * place.w) < 4.2 && abs(d.x * place.w - d.y * place.z) < 1.4 * wide;
 }
 
-// Dentro do casco (arte ou dourado), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
-bool insideHull(vec4 place, vec4 fit) {
+// Dentro do casco (arte, dourado ou cuba), à altura desta água? Segue as medidas de SECTIONS, em arte.js.
+bool insideHull(vec4 place, vec4 fit, vec2 shape) {
   vec2 d = (vPos.xz - place.xy) / fit.x;
   float a = d.x * place.z + d.y * place.w;
   if (a < -4.15 || a > 4.1) return false;
   float side = d.x * place.w - d.y * place.z;
+  float y = (vPos.y / fit.x - fit.y + fit.z * a - fit.w * side) / shape.y;
+  side /= shape.x;
   if (abs(side) > 1.4) return false;
-  float y = vPos.y / fit.x - fit.y + fit.z * a - fit.w * side;
   // As pontas são inclinadas: procura a secção que passa aqui a esta altura.
   float z = a;
   float t = 0.0;
@@ -127,11 +131,12 @@ bool insideHull(vec4 place, vec4 fit) {
 bool insideBoat() {
   vec4 place = boat;
   vec4 fit = boatFit;
-  if (near(moored, mooredFit)) { place = moored; fit = mooredFit; }
-  if (near(laden[0], ladenFit[0])) { place = laden[0]; fit = ladenFit[0]; }
-  if (near(laden[1], ladenFit[1])) { place = laden[1]; fit = ladenFit[1]; }
-  if (near(boat, boatFit)) { place = boat; fit = boatFit; }
-  return insideHull(place, fit);
+  vec2 shape = vec2(1.0);
+  if (near(moored, mooredFit, 1.0)) { place = moored; fit = mooredFit; }
+  if (near(laden[0], ladenFit[0], CUBA.x)) { place = laden[0]; fit = ladenFit[0]; shape = CUBA; }
+  if (near(laden[1], ladenFit[1], CUBA.x)) { place = laden[1]; fit = ladenFit[1]; shape = CUBA; }
+  if (near(boat, boatFit, 1.0)) { place = boat; fit = boatFit; shape = vec2(1.0); }
+  return insideHull(place, fit, shape);
 }`;
 
 const FRAGMENT = `${DECLARATIONS}
@@ -701,7 +706,8 @@ export function createOcean(scene, environment) {
     },
 
     /** Tira a água de dentro de uma cuba com peixe. index: 0 ou 1; root: a cuba, ou null se vai vazia. */
-    load(index, root, scale) {
+    load(index, root) {
+      const scale = CUBA.long * (root ? root.scaling.x : 1);
       const at = root ? [root.position.x, root.position.z, Math.sin(root.rotation.y), Math.cos(root.rotation.y)] : [1e6, 1e6, 0, 1];
       const fit = root ? [scale, root.position.y / scale, root.rotation.x, root.rotation.z] : [scale, 0, 0, 0];
       ladenAt.splice(index * 4, 4, ...at);
