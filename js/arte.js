@@ -1530,6 +1530,7 @@ export function createArte(scene, sun, motor) {
     root,
     gear,
     deckhands,
+    masterHand: master.hand,
     /** big: bidões de 80 L; count: quantos de reserva. */
     fitOut(big, count) {
       const times = big ? TALL : 1;
@@ -1542,12 +1543,12 @@ export function createArte(scene, sun, motor) {
     bare(on) { for (const mesh of [...mast, ...gear.stays]) mesh.isVisible = !on; },
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
-    animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief }) {
+    animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief, aim }) {
       if (motor.fitted) {
         outboard.node.rotation.y = -rudder * 0.5;
         hose.follow();
       }
-      master.update(dt, chief, order); // o mestre manda a direção e o contramestre segue-a com a cana
+      master.update(dt, chief, order, aim); // o mestre manda a direção e o contramestre segue-a com a cana
       if (motor.fitted) mate.follow();
       deckhands.update(dt, 1 - gear.paid);
       outboard.propeller.rotation.z += dt * power * 40;

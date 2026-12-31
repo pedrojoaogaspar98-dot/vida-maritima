@@ -5,7 +5,7 @@ import { STRONG, seaOf, currentAt, driftOf, ringDrift, windOf } from './current.
 import { play } from './effects.js';
 import { TEARS } from './faults.js';
 import { snagRisk } from './ground.js';
-import { circleIn, seekGap } from './gap.js';
+import { AS_ESCURAS, NOTA, circleIn, doorOf, seekGap } from './gap.js';
 import { gateOf } from './gate.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
@@ -33,6 +33,7 @@ const RADIUS = 50;             // m do cerco: com 53 a rede acabava, e assim sob
 const HELM = { port: 1 / 30, starboard: 1 / 45 }; // 1/m da curva com ◀ e com ▶ carregados, com a rede a sair; sem leme, a arte segue a direito
 const LIMIT = 0.55;            // força do motor com a rede na água
 const LAP = 110;               // s de uma volta normal: mais depressa, sai menos peixe antes de fechar
+const DARK = 0.4;              // daqui para cima é noite que chegue para a lanterna do mestre
 const QUICKEST = 0.4;          // o que ainda sai, no mínimo, na volta mais rápida
 const HOME = 14;               // m da boia: mais longe, com a rede toda fora, o cerco está aberto
 const SCARE = 0.6;             // do raio do cardume
@@ -89,7 +90,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const { shoal } = search;
   // Com a rede a sair, o peixe procura a folga; com a volta fechada, anda às voltas lá dentro.
   shoal.hem = (fish) => {
-    if (stage === 'set' && aimed) return seekGap({ fish, nodes: seine.nodes.filter(({ age }) => age >= 0), head: seine.head, boat: boat.position, center: middle(), radius: RADIUS, paid: seine.paid });
+    if (stage === 'set' && aimed) return seekGap({ fish, nodes: seine.nodes.filter(({ age }) => age >= 0), head: seine.head, boat: boat.position, center: middle(), radius: RADIUS, paid: seine.paid, lit: clock.darkness > DARK && !torchAt() ? null : door() });
     return trapped() ? circleIn({ fish, center: closedAt, radius: closedAt.radius }) : null;
   };
   const [pullWords, pullBar] = ['pull-words', 'pull-bar'].map($);
@@ -107,6 +108,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let astray = 0;       // argolas de engano no fecho: a artinida demora mais
   let sea = 0;          // mar deste lanço, de 0 a 1
   let lap = 0;          // s que a volta já leva
+  let unlit = 0;        // parte do peixe que saiu pela abertura às escuras
   let hurry = 0;        // 0 a 1: quanto da rede saiu às guinadas
   let kept = 1;         // parte do peixe que ainda não escapou
   let promised = 0;     // caixas que o lanço dá, antes dos azares (ver yield.js)
@@ -187,7 +189,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     kept = 1;
     holds = faults.netHolds;
     winchBroken = swapped = aimed = free = told = false;
-    adrift = sure = 0;
+    adrift = sure = unlit = 0;
     serrador.reset();
     tension.reset();
     snag = null;
@@ -224,6 +226,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const trapped = () => (stage === 'purse' || stage === 'done') && closedAt !== null && kept > 0;
 
   const middle = () => ({ x: start.x - Math.cos(start.heading) * start.radius, z: start.z + Math.sin(start.heading) * start.radius });
+
+  /** Onde a luz bate na abertura do cerco. */
+  const door = () => doorOf(middle(), RADIUS, seine.out ? seine.head : start, boat.position, seine.paid);
+  /** Para onde o mestre aponta a lanterna: de noite, com o cerco aberto. Num empacho larga-a para acudir. */
+  const torchAt = () => ((stage === 'call' || stage === 'set') && clock.darkness > DARK && !mishaps.active ? door() : null);
 
   /** Cabeça da rede à água: vê-se à volta de quê é que ela vai sair. */
   function cast() {
@@ -384,6 +391,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     if (runout.swerving) hurry = Math.min(1, hurry + dt * 0.12);
 
+    // De noite, sem a lanterna na abertura, há peixe que passa por ela.
+    if (aimed && seine.paid > NOTA[0] && clock.darkness > DARK && !torchAt()) {
+      unlit += (1 - unlit) * AS_ESCURAS * dt;
+      lose(AS_ESCURAS * dt);
+    }
+
     mishaps.check('set', progress, hurry);
     starboard = seine.paid < LENGTH && input.steer > 0 ? starboard + dt : 0;
 
@@ -479,6 +492,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       if (reason) note(`Peixe assustado com ${reason}: ${Math.round(lost * 100)}% saiu pela abertura antes de fechares a volta.`);
       lose(lost);
     }
+    if (unlit > 0.02) note(`A abertura ficou sem a lanterna enquanto se resolvia o empacho: ${Math.round(unlit * 100)}% do peixe saiu por ali.`);
     search.alarm.close();
     astray = ringman.astray;
     seine.gap = ringman.drift; // o engano do arguleiro desvia o fecho
@@ -727,6 +741,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Rede arrumada e nada em curso. */
     get idle() { return stage === 'off'; },
     get enclosed() { return enclosed; },
+    /** Para onde o mestre aponta a lanterna; null: apagada. */
+    get torchAt() { return torchAt(); },
     /** Por onde as cubas saem do cerco, enquanto está aberto (ver gate.js). */
     get gate() { return stage === 'set' ? gateOf(middle(), start.radius, start.heading, boat) : null; },
     /** O mar de hoje, de 0 a 1. */

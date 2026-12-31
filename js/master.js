@@ -24,6 +24,8 @@ const GESTURES = {
   set: (t, steer) => (t % GLANCE[0] < GLANCE[1]
     ? { turn: -2.7, lean: 0.06, hands: [onHip(-1), [0.3, 1.32 + 0.05 * Math.sin(t * 4), 0.5]] }
     : { turn: -0.5, lean: 0.05, hands: [[-0.42 + 0.2 * steer, 1.42 + 0.04 * Math.sin(t * 3), 0.38 + 0.12 * steer], onHip(1)] }),
+  /** De noite, na volta: a lanterna na mão direita, virada para a abertura do cerco (ver torch.js). */
+  light: (t, steer, aim) => ({ turn: aim, lean: 0.08, hands: [onHip(-1), [0.12, 1.42 + 0.02 * Math.sin(t * 2), 0.52]] }),
   /** Aponta a boia, à popa, por bombordo. */
   grab: (t) => ({ turn: -2.5, lean: 0.12, hands: [onHip(-1), [0.16, 1.4 + 0.05 * Math.sin(t * 6), 0.55]] }),
   /** Mão à roda no ar: puxa! */
@@ -51,6 +53,7 @@ export function createMaster(scene, parent, { bench, footAt, standAt }) {
   const upright = createWorker(scene, frame, 'master', {});
   const all = [...seated.meshes, ...upright.meshes];
   const fused = fuseParts(scene, 'master', all, parent);
+  const hand = v3(SPOT.x, standAt + 1.4, SPOT.z); // a direita, nas medidas do barco
   let time = 0;
   let now = null;   // o gesto em que está, de pé; null: sentado
   let drawn = null; // rumo desenhado, sentado
@@ -73,32 +76,36 @@ export function createMaster(scene, parent, { bench, footAt, standAt }) {
     fused.sync(0, all.length);
   }
 
-  function act(dt, gesture, steer) {
+  function act(dt, gesture, steer, aim) {
     time += dt;
-    const goal = GESTURES[gesture](time, steer);
+    const goal = GESTURES[gesture](time, steer, aim);
     // Levanta-se do banco: começa dobrado, com as mãos nos joelhos.
     now ??= { turn: 0, lean: 0.85, hands: [[-0.14, 0.6, 0.3], [0.14, 0.6, 0.3]] };
     const k = 1 - Math.exp(-EASE * dt);
-    now.turn += (goal.turn - now.turn) * k;
+    now.turn += Math.atan2(Math.sin(goal.turn - now.turn), Math.cos(goal.turn - now.turn)) * k;
     now.lean += (goal.lean - now.lean) * k;
     now.hands = now.hands.map((hand, i) => hand.map((n, axis) => n + (goal.hands[i][axis] - n) * k));
     const [sin, cos] = [Math.sin(now.turn), Math.cos(now.turn)];
     upright.face(now.turn);
-    upright.reach(...now.hands.map(([right, up, ahead]) => v3(
-      SPOT.x + right * cos + ahead * sin, standAt + up, SPOT.z - right * sin + ahead * cos)), now.lean);
+    const [left, right] = now.hands.map(([aside, up, ahead]) => v3(
+      SPOT.x + aside * cos + ahead * sin, standAt + up, SPOT.z - aside * sin + ahead * cos));
+    upright.reach(left, right, now.lean);
+    hand.copyFrom(right);
     fused.sync(0, all.length);
   }
 
   return {
     meshes: [fused.mesh],
-    /** gesture: um dos gestos de cima; null: sentado no banco. rudder: para onde manda virar, de -1 a 1. */
-    update(dt, gesture, rudder) {
+    /** Onde tem a mão direita, de pé. */
+    hand,
+    /** gesture: um dos gestos de cima; null: sentado no banco. rudder: para onde manda virar, de -1 a 1. aim: rad da proa para onde aponta a lanterna. */
+    update(dt, gesture, rudder, aim) {
       if (Boolean(gesture) !== Boolean(now)) {
         seated.holder.scaling.setAll(gesture ? 0 : 1);
         upright.holder.scaling.setAll(gesture ? 1 : 0);
         drawn = null;
       }
-      if (gesture) act(dt, gesture, rudder);
+      if (gesture) act(dt, gesture, rudder, aim);
       else {
         now = null;
         direct(rudder);

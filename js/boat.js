@@ -58,6 +58,8 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     weight: { sink: 0, list: 0, trim: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     water: 0, // litros de água embarcada: ver tilt.js
     chief: null, // o gesto do mestre, de pé (ver master.js); null: sentado no banco
+    aim: null, // rad da proa para onde o mestre aponta a lanterna; null: apagada (ver torch.js)
+    torchAt: () => model.masterHand,
     hands: null, // o que os camaradas estão a fazer, se não for o que se vê logo (ver deckhands.js)
     handsBusy: false, // a alagem é que manda nos camaradas
     response: 1, // rapidez do motor e das curvas a bombordo: com dois homens, mais (ver roster.js)
@@ -102,7 +104,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
       // Sem ordem da alagem, os camaradas ajudam no que estiver a ser preparado ou no guincho.
       if (!boat.handsBusy) boat.deckhands.work(boat.hands ?? boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
-      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, roped: boat.winch.roped, night: boat.night, chief: boat.chief });
+      model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, roped: boat.winch.roped, night: boat.night, chief: boat.chief === 'set' && boat.aim !== null ? 'light' : boat.chief, aim: boat.aim });
     },
   };
 

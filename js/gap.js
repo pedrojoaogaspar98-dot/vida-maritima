@@ -12,6 +12,10 @@ export const COM_LUZ = 0.6;
 export const DESVIO = { rede: 7, arte: 34 };
 /** Metros de folga: mais apertada do que isto, com a arte a tapá-la, já não vai para lá. */
 export const FOLGA = 42;
+/** A luz na abertura, a lanterna do mestre ou, de dia, o sol. longe: m da arte a que bate na água, no máximo; vira: m dela, contados da beira do cardume, a que o peixe volta para trás; medo: parte disso que perde com ele assustado. */
+export const LUZ = { longe: 48, vira: 30, medo: 0.5 };
+/** Por segundo, de noite e sem a lanterna na abertura, a parte do peixe que sai por ela. */
+export const AS_ESCURAS = 0.006;
 /** Rad/s que vira, no máximo. */
 export const VIRA = 0.5;
 // ===============================
@@ -28,11 +32,20 @@ export function gapOf(center, radius, head, boat) {
   return { x: center.x + Math.cos(middle) * radius * 1.3, z: center.z + Math.sin(middle) * radius * 1.3, width: open * radius };
 }
 
+/** Onde a luz bate na água: na abertura, à frente da arte, e sempre a meio dela quando já é estreita. paid: m de rede; no princípio está tudo aberto. */
+export function doorOf(center, radius, head, boat, paid) {
+  const angle = (p) => Math.atan2(p.z - center.z, p.x - center.x);
+  const from = angle(boat);
+  const open = paid < 20 ? TURN : (((angle(head) - from) % TURN) + TURN) % TURN;
+  const at = from + Math.min(open / 2, LUZ.longe / radius);
+  return { x: center.x + Math.cos(at) * radius, z: center.z + Math.sin(at) * radius };
+}
+
 /**
- * Enquanto a rede sai. fish: { x, z, radius }; nodes: a linha da rede; paid: m de rede na água. Devolve { way, force, urge }: para onde quer ir (rad, 0 é norte),
+ * Enquanto a rede sai. fish: { x, z, radius }; nodes: a linha da rede; paid: m de rede na água; lit: onde a luz bate na abertura, ou null às escuras. Devolve { way, force, urge }: para onde quer ir (rad, 0 é norte),
  * com que força vira e com que pressa nada, de 0 a 1; null: ainda não deu por nada.
  */
-export function seekGap({ fish, nodes, head, boat, center, radius, paid }) {
+export function seekGap({ fish, nodes, head, boat, center, radius, paid, lit = null }) {
   const urge = clamp((paid - NOTA[0]) / (NOTA[1] - NOTA[0]));
   if (urge === 0) return null;
   const away = { x: 0, z: 0 };
@@ -58,7 +71,13 @@ export function seekGap({ fish, nodes, head, boat, center, radius, paid }) {
   const goal = gap.width > FOLGA ? gap : center; // sem folga, volta para o meio
   const far = Math.max(0.1, Math.hypot(goal.x - fish.x, goal.z - fish.z));
   const pull = gap.width > FOLGA ? 1 : clamp(far / (0.5 * radius));
-  const [x, z] = [away.x + ((goal.x - fish.x) / far) * pull, away.z + ((goal.z - fish.z) / far) * pull];
+  // Ao chegar à luz, volta para dentro.
+  const reach = 0.5 * fish.radius + LUZ.vira;
+  const back = lit ? clamp((reach - Math.hypot(lit.x - fish.x, lit.z - fish.z)) / (0.5 * reach)) * (1 - LUZ.medo * (fish.alarm ?? 0)) : 0;
+  const home = Math.max(0.1, Math.hypot(center.x - fish.x, center.z - fish.z));
+  force = Math.max(force, back);
+  const toward = (axis) => away[axis] + ((goal[axis] - fish[axis]) / far) * pull * (1 - back) + ((center[axis] - fish[axis]) / home) * 1.5 * back;
+  const [x, z] = [toward('x'), toward('z')];
   return { way: Math.atan2(x, z), force, urge };
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FOLGA, NOTA, circleIn, gapOf, seekGap } from '../js/gap.js';
+import { FOLGA, LUZ, NOTA, circleIn, doorOf, gapOf, seekGap } from '../js/gap.js';
 
 const R = 50;
 const on = (angle) => ({ x: R * Math.cos(angle), z: R * Math.sin(angle) });
@@ -35,5 +35,22 @@ test('com a volta fechada continua às voltas, sem tocar na rede', () => {
     fish.x += Math.sin(course) * 0.03;
     fish.z += Math.cos(course) * 0.03;
     assert.ok(Math.hypot(fish.x, fish.z) < 0.7 * R);
+  }
+});
+test('o peixe que chega à abertura iluminada volta para dentro; às escuras, passa', () => {
+  const to = 4.2;
+  const lit = doorOf(center, R, on(0), on(to), to * R);
+  const fish = { x: lit.x * 0.62, z: lit.z * 0.62 };
+  const inward = ({ way }) => -(Math.sin(way) * fish.x + Math.cos(way) * fish.z);
+  const state = lap(to, fish);
+  assert.ok(inward(seekGap(state)) < 0, 'às escuras sai');
+  assert.ok(inward(seekGap({ ...state, lit })) > 0, 'com luz volta');
+});
+test('a luz bate sempre na abertura, ao alcance da lanterna', () => {
+  for (let to = 0.5; to < 6.1; to += 0.2) {
+    const { x, z } = doorOf(center, R, on(0), on(to), to * R);
+    const at = (Math.atan2(z, x) + 2 * Math.PI) % (2 * Math.PI);
+    assert.ok(at > to, 'à frente da arte');
+    assert.ok(Math.hypot(x - on(to).x, z - on(to).z) <= LUZ.longe);
   }
 });

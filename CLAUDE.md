@@ -188,6 +188,9 @@
     - **Painéis pequenos:** a rede, as argolas, os cabos a entrar e a sonda em cima, à esquerda; PUXAR ou ALAR no canto de baixo; ao meio, só a frase e, a alar, uma faixa fina. Sem desenho do plano: a forma da rede vê-se no mar.
     - **Malha:** ao longe desenha-se um fio em cada dois, quatro ou oito, para se ler sempre. Nunca um pano salpicado.
     - **De noite, luzes da arte (`js/lantern.js`):** duas, sempre acesas no mar: alumiam a arte e um círculo de água à volta. A trabalhar na rede alumiam também a malha.
+    - **Lanterna do mestre (feita, pedido do utilizador; `js/torch.js`, `LUZ` em `js/gap.js`):** só de noite, do arrear até pegar a boia. O mestre aponta-a à abertura, até 48 m à frente da arte: vê-se o feixe e a água alumiada. Acompanha a arte e apaga-se com a volta fechada. Automática, sem botão nem palavras.
+      - **O peixe que chega à luz volta para dentro**, menos quando está assustado. De dia o sol faz o mesmo, sem lanterna.
+      - **Sem ela na abertura:** só num empacho, que o mestre vai acudir. Sai 0,6% do peixe por segundo, e o resumo di-lo.
   - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado, procurou a folga ou não estava aqui.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
@@ -463,7 +466,7 @@
 
 ## A tripulação: quem conduz cada barco
 - **Mestre (arte):** vai à proa, no seu banco. Acompanha a sonda e as outras informações, decide o rumo e dá a direção. Não leva o motor.
-  - **Acompanha o lanço de pé (feito, `js/master.js`):** a navegar vai sentado e aponta o rumo com o braço. Da safa ao fim da alagem levanta-se, à frente do banco: manda largar, mostra a curva da volta e olha para a rede a sair, aponta a boia, manda puxar com a mão à roda, manda parar com os dois braços num empacho do fecho ou da alagem, marca o ritmo da alagem e conta as salabardadas. Senta-se com a rede arrumada.
+  - **Acompanha o lanço de pé (feito, `js/master.js`):** a navegar vai sentado e aponta o rumo com o braço. Da safa ao fim da alagem levanta-se, à frente do banco: manda largar, mostra a curva da volta e olha para a rede a sair (de noite, aponta a lanterna à abertura), aponta a boia, manda puxar com a mão à roda, manda parar com os dois braços num empacho do fecho ou da alagem, marca o ritmo da alagem e conta as salabardadas. Senta-se com a rede arrumada.
 - **Contramestre (arte):** vai atrás, na popa, com a mão na cana do leme. Acelera e vira o motor, seguindo a direção que o mestre manda. Vai sentado na ponta do piso da popa, sempre a estibordo, virado para a frente, com a mão esquerda na cana e a direita na perna. Tem os joelhos dobrados e os pés firmes na abertura entre os bidões, numa tábua a meia altura. Nunca com os pés em cima dos bidões. Essa abertura fica livre: sem bidões, sacos nem peixe.
 - **Lancheiro (dourado):** é ele que conduz o dourado, nunca o contramestre nem o mestre. A conduzir vai na mesma pose do contramestre: sempre a estibordo, com a mão na cana e os pés na abertura. Na venda, com o motor levantado, senta-se na divisão da popa, virado para a areia, sem tapar o lado direito.
 - Na realidade vão 1 ou 2 contramestres e 1 ou 2 lancheiros. Quando vão dois rendem-se, um na ida e o outro na volta, e o de folga descansa ao lado ou noutro lugar.
@@ -551,6 +554,7 @@
 - `js/plan.js`: rede e argolas largadas e, no fecho, os cabos a entrar
 - `js/closeview.js`: a câmara do fecho e da alagem, que enche o ecrã com a rede e a arte
 - `js/lantern.js`: as luzes da arte, de noite, no mar: a arte, a rede e o círculo de água à volta
+- `js/torch.js`: a lanterna do mestre, de noite: o feixe e a mancha de luz na abertura do cerco
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão

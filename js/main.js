@@ -22,6 +22,7 @@ import { hush } from './audio.js';
 import { createSounds } from './sounds.js';
 import { createRefuel } from './refuel.js';
 import { createLanterns } from './lantern.js';
+import { createTorch } from './torch.js';
 import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createJob } from './job.js';
@@ -395,6 +396,7 @@ async function start() {
     onFull: records.fill,
     onDrag: records.drag,
   });
+  const torch = SAILING ? null : createTorch({ scene, boat, ocean });
   const lanterns = SAILING ? null : createLanterns({ scene, boat, environment, ocean, seine });
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
@@ -683,6 +685,7 @@ async function start() {
       working: launch.working || (haul.active && !haul.laden),
       hidden: Boolean(launch.fore),
     }, dusk, moon.today.light);
+    torch?.update(dt, launch.torchAt, dusk, chase.camera.position);
     shade.update(dt, ashore !== null, sunHeight, yard && ashore === yard && !sale.buoy ? dourado.root.position : null);
     swash.update(dt, dusk, sunHeight);
     const waiting = selling || netway.open || Boolean(week?.open);
