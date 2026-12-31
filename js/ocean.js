@@ -213,6 +213,10 @@ void main() {
       float k = clamp(dot(vPos.xz - trail[i].xy, span) / max(dot(span, span), 0.01), 0.0, 1.0);
       tail = max(tail, trail[i].w * (1.0 - smoothstep(0.4, 1.15, distance(vPos.xz, trail[i].xy + span * k) / max(trail[i].z, 1.0) + ragged * 0.6)));
     }
+    // À volta da arte a mancha abre-se: nunca a tapa.
+    float open = smoothstep(4.0, 13.0, distance(vPos.xz, boat.xy));
+    body *= open;
+    tail *= open;
     float dark = max(body * mix(0.25 + 0.75 * shreds, 1.0, cloud.z) * mix(0.55, 1.0, cloud.z), tail * mix(0.6, 1.0, cloud.z));
     // De noite é ao contrário: o peixe vê-se um pouco mais claro do que a água preta.
     color = mix(color, mix(vec3(0.015, 0.075, 0.12), vec3(0.11, 0.26, 0.28), night), dark * cloud.x);
@@ -236,6 +240,22 @@ void main() {
     vec2 g = vPos.xz - guide.xy;
     float dash = smoothstep(0.02, 0.1, abs(fract(atan(g.y, g.x) * 36.0 / 6.28318) - 0.5) - 0.22);
     color = mix(color, vec3(1.0) * mix(1.0, 0.6, night), guide.w * dash * (1.0 - smoothstep(0.15, 0.5, abs(length(g) - guide.z))));
+  }
+
+  // Contorno claro da arte, com a proa em bico, e uma sombra por fora: vê-se sempre onde está e para onde aponta. De cima é mais grosso; de trás, fica rente ao casco dentro de água.
+  vec2 h = vec2(abs((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z), (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w);
+  if (h.x < 6.0 && abs(h.y) < 10.0) {
+    float rim = mix(0.22, 0.95, flowFrom.w);
+    vec2 rims = vec2(0.0);
+    for (int i = 0; i < 2; i++) {
+      float w = rim * (1.0 + float(i) * 1.1);
+      float fore = clamp(h.y, 0.0, 9.0) / (4.3 + w * 1.7);
+      float beamOut = (mix(0.92, 1.4, flowFrom.w) + w) * (1.0 - pow(fore, 2.2));
+      float cover = (1.0 - smoothstep(beamOut - 0.3 * w - 0.05, beamOut + 0.05, h.x)) * step(fore, 1.0) * smoothstep(-0.2 - w, -0.7 * w, h.y + mix(3.75, 4.2, flowFrom.w));
+      if (i == 0) rims.x = cover; else rims.y = cover;
+    }
+    color *= 1.0 - 0.45 * rims.y * flowFrom.w;
+    color = mix(color, vec3(0.96, 0.99, 1.0) * mix(1.0, 0.7, night), rims.x * mix(0.35, 0.9, flowFrom.w));
   }
 
   // Espuma à volta do casco e esteira atrás da popa.

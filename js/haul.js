@@ -8,6 +8,7 @@ import { BOX_KG, countBoxes, describe, sortCatch } from './fish.js';
 import { play } from './effects.js';
 import { createStrands } from './gear.js';
 import { createHoldButtons } from './hold.js';
+import { MOTOR_OFF } from './launch.js';
 import { LENGTH } from './seine.js';
 
 const BAG = 0.9;          // parte da rede a bordo quando só resta o saco
@@ -356,7 +357,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     }
     if (stage === 'couple' || (stage === 'haul' && dourado.called)) return dourado.beside ? order.say(words().beside, '⚓', 'ok') : order.say(`${words().the[0].toUpperCase()}${words().the.slice(1)} vem aí`, '⚓');
     if (stage === 'release') return order.say(bag > 0 ? words().full : 'Cova vazia', '⚓');
-    return stage === 'done' ? order.say('Convés arrumado e safo', '✓', 'ok') : order.quiet();
+    return stage === 'done' ? order.say('Convés arrumado e safo', '✓', 'ok') : boat.motorOff ? order.say(MOTOR_OFF, '⚓') : order.quiet();
   }
 
   /** Botões de cada etapa: [título, legenda] ou nada. */

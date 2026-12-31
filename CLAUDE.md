@@ -63,6 +63,10 @@
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
 - **Tela de navegação (feita, pedido do utilizador):** muito mar à vista e nada a tapar o meio. Em cima, à esquerda, só duas caixas: dia e hora, e combustível. À direita, o mapa, ecrã inteiro e pausa. Em baixo, setas, sonda (fundura, temperatura e a escala discreta de 10 em 10 m, sem palavras) e ACELERAR e TRAVAR/ré, com a velocidade por cima. Os avisos passam em cima, entre as caixas e o mapa.
+  - **Comandos nunca mortos (dito pelo utilizador):** ACELERAR, TRAVAR/ré e as setas respondem em todas as fases e estão por cima de tudo. O botão carregado mostra-se premido e os nós mudam logo; um toque curto conta 0,25 s e, com dois carregados, manda o último.
+    - **Com a arte parada**, as setas também a viram, com um toque de hélice do contramestre.
+    - **Um automático é só ajuda:** qualquer toque cancela-o na hora. No REGRESSAR, as setas passam o rumo para o jogador.
+    - **Sem comandos, diz-se porquê e até quando.** Só acontece da boia na mão à rede arrumada: "Motor desligado até arrumar a rede".
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
   - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, rasto aos pontinhos desde a boia (apaga-se em cada saída) e barra "0 — 2 milhas". Sem palavras de sítio, sem texto de rumo e sem peixe.
     - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e o rasto caberem sempre.
@@ -110,7 +114,7 @@
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
     - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
-    - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia.
+    - **🏠 REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia; tocando nas setas, o rumo passa para o jogador.
     - **O dourado sozinho com o peixe:** 17 nós.
     - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
   - **Horas:** sai-se à hora que o mestre der e chega-se conforme a distância. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
@@ -154,11 +158,12 @@
 - **Lançamento e cerco (feito):** com ARREAR REDE, depois da safa, a rede sai por bombordo e a arte dá a volta ao cardume.
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Jogado à mão (feito, pedido do utilizador):** o jogador procura, larga a safa, governa a volta, pega a boia, puxa e ala. O jogo faz sozinho só as transições, a rede a descer, a deriva, a tensão e as contas. Lido o resumo do lanço, segue-se sozinho para a alagem.
-  - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo.
+  - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo. Também faz marcha atrás; passar por cima da própria rede leva-a à hélice, para a frente ou para trás.
   - **Vista de cerco (feita, pedido do utilizador; `js/ringview.js`, constantes no topo):** de cima e perto, centrada entre a arte e o cardume. Entra com a SAFA acesa e peixe já dado por ele a menos de 62 m, e sempre da safa até se pegar a boia; entra e sai devagar. 👁 mostra a arte.
-    - **Mancha:** aproximada, sem contorno. Densa é muito peixe, rala é pouco, com os escalões da sonda. À superfície é escura e definida, com espuma; mais fundo é clara e desfocada; abaixo dos 20 m quase não se vê. De noite é um pouco mais clara do que a água, e na escura brilha.
+    - **Mancha:** aproximada, sem contorno. Densa é muito peixe, rala é pouco, com os escalões da sonda. À superfície é escura e definida, com espuma; mais fundo é clara e desfocada; abaixo dos 20 m quase não se vê. De noite é um pouco mais clara do que a água, e na escura brilha. **É pequena e transparente (dito pelo utilizador):** abre-se à volta da arte e nunca a tapa, nem ao círculo.
+    - **A arte destaca-se sempre:** contorno claro, com a proa em bico, e sombra por fora (`js/ocean.js`); na vista normal é só um fio junto ao casco.
     - **O cardume nada de verdade:** 0,14 a 0,3 m/s, mais se assustado, com um rumo que muda devagar. Vira antes da rede. Na luz das cubas fica quieto. O rasto mostra de onde vem, 2,6 vezes mais comprido para se notar.
-    - **Guia:** círculo tracejado e ténue, de 38 a 50 m, que segue o cardume. Os fios de água andam com a corrente, sem seta nem texto.
+    - **Guia:** círculo tracejado, bem visível, de 38 a 50 m, que segue o cardume. Os fios de água andam com a corrente, sem seta nem texto.
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
@@ -166,7 +171,7 @@
   - **Serrador (feito, `js/serrador.js`):** cabo de **12 braças** (26,4 m), cor de corda, que a tripulação deixa amarrado à borda de **estibordo**, junto à popa. Prende a ponta final da rede e passa por trás da popa, longe da hélice. Trabalha sozinho: o jogador não o prende nem confirma nada.
     - **Estados:** `em_espera` enquanto há rede no convés; `ativo_sob_tensao` quando ela sai toda; alivia aos poucos no fecho e na alagem; no fim volta a `em_espera`.
     - **Solta-se só com o cerco aberto e o cabo esticado:** depressa de mais, com corrente forte ou muito tempo assim. Avisa antes, e abrandar dá-lhe folga.
-    - **Solto:** a ponta fica à deriva, sai 0,6% do peixe por segundo e o jogador escolhe: RECUPERAR PONTA (arte a menos de 8 m e quase parada, a governar para os dois lados) ou ABANDONAR LANÇO (dois toques, sem estragar a rede).
+    - **Solto:** a ponta fica à deriva, sai 0,6% do peixe por segundo e o jogador escolhe: RECUPERAR PONTA (arte a menos de 8 m e quase parada, a governar para os dois lados; o contramestre pára-a ali, até o jogador tocar num comando) ou ABANDONAR LANÇO (dois toques, sem estragar a rede).
   - **Pegar a boia (feito, `js/pickup.js`):** o botão PEGAR BOIA está à mão desde meio da volta; só resulta a menos de 9 m da boia ou do cabo. O homem da popa (um dos da rede, a bombordo) apanha-a à mão e o guincho puxa o cabo.
     - **Pode escapar:** cerca de 5% com a arte quase parada e mar manso, até 20% com ele picado; mais depressa, até 70%. Um segundo homem na proa, de vigia à popa, baixa o risco para 0,6.
     - **Escapou:** atraso de 1 a 4 minutos, com 3 a 6% do peixe a fugir em cada um, e tenta-se outra vez. Nunca acaba o lanço.

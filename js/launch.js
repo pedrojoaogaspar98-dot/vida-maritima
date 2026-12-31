@@ -61,6 +61,9 @@ function saveCount(count) {
   try { localStorage.setItem(KEY, String(count)); } catch { /* fica só para esta sessão */ }
 }
 
+/** O que se lê enquanto a arte não se governa. */
+export const MOTOR_OFF = 'Motor desligado até arrumar a rede';
+
 export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sayLoad, onHaul, onLost }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
@@ -101,6 +104,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let leaked = 0;
   let towed = 0;
   let starboard = 0;    // s a pedir curva para estibordo
+  let handsOff = true;  // ao pé da ponta à deriva, o contramestre pára a arte, até o jogador tocar num comando
   let free = false;     // o serrador soltou-se: com a rede toda fora, a arte governa-se à vontade até ao fim da volta
   let adrift = 0;       // parte do peixe que saiu com a ponta à deriva
   let sure = 0;         // s em que um segundo toque confirma o abandono
@@ -327,14 +331,14 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   /** O que a tripulação faz com os comandos do jogador. */
   function drive(given) {
-    if (stage === 'off' || stage === 'safa' || stage === 'recall') return given;
+    if (['off', 'safa', 'recall', 'lost'].includes(stage)) return given;
     if (stage !== 'set' && stage !== 'call') return { throttle: Math.abs(boat.speed) > 0.15 ? -Math.sign(boat.speed) : 0, steer: 0, limit: 0.4 };
-    let { throttle } = given;
+    const { throttle } = given;
     if (serrador.loose) {
-      if (serrador.near && boat.speed > 1) throttle = -1; // o contramestre pára ao pé da ponta
-      return { throttle, steer: given.steer, limit: FREE_LIMIT };
+      if (!serrador.near) handsOff = true;
+      else if (throttle || given.steer) handsOff = false;
+      return { throttle: serrador.near && handsOff && boat.speed > 1 ? -1 : throttle, steer: given.steer, limit: FREE_LIMIT };
     }
-    if (throttle < 0 && boat.speed < 0.15) throttle = 0; // à ré, ia para cima da rede
     if (free) return { throttle, steer: given.steer, limit: FREE_LIMIT };
     // Dar a volta com ◀ não é guinar: ao peixe só chega o que for brusco.
     return { throttle, steer: 0, curve: given.steer * (given.steer < 0 ? HELM.port : HELM.starboard), helm: given.steer > 0 || runout.swerving ? given.steer : 0, limit: LIMIT };
@@ -366,7 +370,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (search.posts.some((cuba) => Math.hypot(cuba.x - boat.position.x, cuba.z - boat.position.z) < CUBA)) {
       return fail('Havia uma cuba no caminho: a rede embrulhou-se nela.');
     }
-    if (speed > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < crew.foul)) {
+    if (Math.abs(boat.speed) > 0.8 && seine.nodes.some((n, i) => i > 6 && i * 2 < seine.paid - 20 && Math.hypot(n.x - boat.position.x, n.z - boat.position.z) < crew.foul)) {
       faults.add('net', 2);
       return fail('Passaste por cima da própria rede: foi à hélice e o motor teve de parar.');
     }
@@ -384,7 +388,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       return undefined;
     }
     if (!homing()) return undefined;
-    const result = pickup.update(dt, distance, { sea, current: water.speed / STRONGEST, speed, clumsy: crew.clumsy, spared: mishaps.spent });
+    const result = pickup.update(dt, distance, { sea, current: water.speed / STRONGEST, speed: Math.abs(boat.speed), clumsy: crew.clumsy, spared: mishaps.spent });
     if (!result) return undefined;
     lose(result.lost);
     if (result.missed) {
@@ -653,6 +657,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     else if (safa.taut) order.say('Cabo esticado', '!');
   }
 
+  /** Sem comandos no ecrã, diz-se porquê e até quando. */
+  const stopped = () => (boat.motorOff ? order.say(MOTOR_OFF, '⚓') : order.say('A parar a arte', '⚓'));
+
   /** O que a tripulação diz agora. */
   function speak() {
     const { active } = mishaps;
@@ -665,9 +672,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'call') return order.say('Arreia!', '⚓', 'ok');
     if (stage === 'purse') {
       const [a, b] = seine.pulls;
-      if (!heads.ready) return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : order.quiet();
+      if (!heads.ready) return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : stopped();
       if (Math.abs(a - b) > 0.2 && Math.min(a, b) < 1) return order.say('O fundo está a fechar torto', '!', 'bad');
-      return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : order.quiet();
+      return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : stopped();
     }
     if (stage === 'done') return order.say(seine.stowed < 1 ? 'Cerco fechado' : 'Argolas a bordo', '✓', 'ok');
     if (stage === 'lost') return order.say('Lanço perdido', '✕', 'bad');

@@ -351,7 +351,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   /** O que o cardume ouve e vê da arte e da luz. */
   function listen(dt, distance) {
-    const turn = dt > 0 && boat.helm ? wrap(boat.heading - heading) / dt : 0; // só o que o jogador vira
+    const turn = dt > 0 && boat.helm ? (wrap(boat.heading - heading) / dt) * Math.min(1, Math.abs(boat.speed) / 1.2) : 0; // só o que o jogador vira; rodar parada não é guinar
     heading = boat.heading;
     if (mooring.tied || shoal.fleeing) alarm.reset();
     else alarm.update(dt, { distance, power: boat.power, speed: boat.speed, turn, drawn: light ? drawn : 1, dazzle: light?.deep && cubas.shining(light) ? DEEP_LAMP.scares * Math.max(0, 2 * moon.today.light - 1) : 0, hearing: zoneAt(shoal.x, shoal.z).hearing * (clock.dark ? 1 - CALMER * moon.today.dark : 1), ringed: paused });

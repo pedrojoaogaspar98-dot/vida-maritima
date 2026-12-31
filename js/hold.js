@@ -11,9 +11,9 @@ export function createHoldButtons(ids) {
     };
     button.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      button.setPointerCapture(e.pointerId);
       held[i].add(e.pointerId);
       button.classList.add('pressed');
+      try { button.setPointerCapture(e.pointerId); } catch { /* o dedo já saiu */ }
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, release);
   });

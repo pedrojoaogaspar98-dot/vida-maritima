@@ -32,6 +32,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
   let last = boat.position.x; // o da imagem anterior
   let pace = 1;       // andamento pedido ao contramestre: 1 são 6,5 nós; abaixo de 0, à ré
   let pushed = 0;     // 1 a acelerar, -1 a travar
+  let mine = false;   // no regresso, o jogador tocou nas setas: daí em diante o rumo é dele
   let events = [];
   let marked = 0;     // minutos que a sonda ainda mostra a mancha
   let sure = 0;
@@ -72,7 +73,11 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
       if (!voyage.under || boat.fuel <= 0) return given;
       pushed = given.throttle;
       let [want, steer] = [PACE, given.steer];
-      if (mode === 'home') {
+      if (mode === 'home' && steer && !mine) {
+        mine = true;
+        hud.showMessage('O rumo é teu', true);
+      }
+      if (mode === 'home' && !mine) {
         const [dx, dz] = [mooring.mapMarker.x - boat.position.x, mooring.mapMarker.z - boat.position.z];
         want = Math.max(0, Math.min(FULL, (Math.hypot(dx, dz) - STOP) / Math.max(1.5, total() - minutes)));
         steer = clamp(2 * wrap(Math.atan2(dx, dz) - boat.heading), -1, 1);
@@ -103,7 +108,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
         if (mode === 'out' && minutes >= total()) {
           end('sea');
           hud.showMessage('Chegaste ao peixe', true);
-        } else if (mode === 'home' && minutes >= total() && (away < STOP + 1.5 || minutes > total() + LATE)) {
+        } else if (mode === 'home' && minutes >= total() && (mine || away < STOP + 1.5 || minutes > total() + LATE)) {
           end('');
           arrived = true;
         }
@@ -126,6 +131,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, free, on
   function begin(next) {
     mode = next;
     minutes = marked = pushed = 0;
+    mine = false;
     pace = 1;
     events = eventsOf((clock.sea + (next === 'home' ? 0.5 : 0)) % 1, total());
     if (next !== 'out') return;

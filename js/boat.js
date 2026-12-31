@@ -11,6 +11,9 @@ const MAX_REVERSE = 2.6;       // m/s, cerca de 5 nós
 const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
 const TURN_RATE = 0.6;         // rad/s
+const PICKUP = 8;              // 1/s: a força do motor segue logo o botão
+const PIVOT = 0.3;             // com a arte parada, o contramestre dá um toque de hélice para o lado das setas: parte da viragem normal
+const PIVOT_CURVE = 3;         // m/s: o mesmo, com a rede a sair
 const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte (com os de 80, mais: ver tanks.js)
 const FUEL_IDLE = 0.01;        // L/s
 const FUEL_FULL = 0.5;         // L/s (acelerado face à realidade, para se notar)
@@ -111,7 +114,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     const engine = boat.fuel > 0 && !boat.motorOff ? 1 : 0; // sem combustível, cala-se (ver adrift.js)
     const targetPower = throttle * engine * limit * (throttle < 0 ? MAX_REVERSE / MAX_SPEED : 1);
     const { weight } = boat;
-    power = smooth(power, targetPower, 3 * boat.response * weight.turn, dt);
+    power = smooth(power, targetPower, PICKUP * boat.response * weight.turn, dt);
     rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4 * toPort, dt);
 
     const braking = throttle * boat.speed < 0;
@@ -120,9 +123,12 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     if (throttle === 0 && Math.abs(boat.speed) < 0.03) boat.speed = 0;
 
     // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.
-    const flow = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
+    const astern = boat.speed < -0.3 ? -1 : 1;
+    const wash = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
+    const flow = steer && engine ? astern * Math.max(PIVOT, wash * astern) : wash;
+    const pull = curve && engine ? astern * Math.max(Math.abs(boat.speed), PIVOT_CURVE * (1 - Math.abs(boat.speed) / 1.5)) : boat.speed;
     const highSpeed = 1 - 0.35 * Math.min(1, Math.abs(boat.speed) / MAX_SPEED);
-    turning = smooth(turning, curve === null ? 0 : curve * boat.speed, 2.5 * toPort, dt);
+    turning = smooth(turning, curve === null ? 0 : curve * pull, 2.5 * toPort, dt);
     boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE * weight.turn * (rudder < 0 ? toPort : 1) : turning) * dt;
 
     boat.position.x += Math.sin(boat.heading) * boat.speed * dt;

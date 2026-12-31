@@ -9,15 +9,15 @@ export const CAMARA = { alto: 92, atras: 40, sobe: 9, arte: 0.42, pressa: 1.1, v
 /** Metros da arte ao cardume: a que a vista se aproxima, antes da safa, e a que se afasta outra vez. */
 export const PERTO = { entra: 62, sai: 95 };
 /** A mancha. tamanho: vezes o raio do cardume; escura: quanto escurece a água, com ele à superfície; aberta: quanto alarga no fundo; turva: o que ainda se vê em água barrenta. */
-export const MANCHA = { tamanho: 1.05, escura: 0.8, aberta: 0.45, turva: 0.3 };
+export const MANCHA = { tamanho: 0.8, escura: 0.45, aberta: 0.2, turva: 0.3 };
 /** Metros a que anda o meio do cardume: até ao primeiro vê-se todo e definido; do segundo para baixo quase não se vê. */
 export const FUNDURA = { nitida: 6, some: 20, resto: 0.06 };
 /** Quanto a mancha é fechada em cada escalão da nuvem da sonda, de 0 (rala, aos bocados) a 1. */
 export const DENSA = { solto: 0.1, ralo: 0.35, medio: 0.7, denso: 1 };
 /** O rasto. dura: s até desaparecer; passo: s entre marcas; largo: comparado com a mancha; estica: vezes mais comprido do que o caminho verdadeiro, senão ficava tapado pela mancha; forca: comparado com a mancha. */
-export const RASTO = { dura: 104, passo: 13, largo: 0.42, estica: 2.6, forca: 1 };
+export const RASTO = { dura: 104, passo: 13, largo: 0.36, estica: 2.6, forca: 0.7 };
 /** O círculo de guia. raio: m, do menor ao maior; forca: quanto se vê; atraso: por segundo, a seguir o cardume. */
-export const GUIA = { raio: [38, 50], forca: 0.42, atraso: 0.8 };
+export const GUIA = { raio: [38, 50], forca: 0.75, atraso: 0.8 };
 /** Os fios de água. forca: quanto se veem; vezes: quantas vezes mais depressa do que a corrente andam, para se notarem lá de cima. */
 export const FIOS = { forca: 0.22, vezes: 4 };
 /** Vezes que a boia da safa e as boias da rede crescem, para se verem lá de cima. */
