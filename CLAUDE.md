@@ -81,7 +81,7 @@
   - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (os pontos claros marcam as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
-  - **Patrulha de dia (feita, pedido do utilizador; `js/patrol.js`, constantes no topo; `node --test tests/patrol.test.mjs`):** o peixe não vem de bandeja. De noite nada disto conta.
+  - **Patrulha de dia (feita, pedido do utilizador; `js/patrol.js`, constantes no topo; `node --test tests/patrol.test.mjs`):** o peixe não vem de bandeja. De noite nada disto conta (ver Como se encontra o peixe).
     - **Quase sempre só sinais fracos:** aves altas e espalhadas, a mancha de outra cor ao perto e um peixe a saltar sozinho. De vez em quando as aves juntam-se e mergulham num ponto e, a seguir, a água ferve pouco e breve (3 a 6 s) e some. A fervura grande e clara é 8% das vezes.
     - **Andamento contra leitura:** até 4,5 nós lê-se tudo; daí aos 12 vai-se perdendo, até 0,3. Depressa, os sinais veem-se mais fracos e de mais perto, e a sonda fica rala, aos bocados e demora mais a dar a certeza. Nunca se diz.
     - **Achado com a sonda:** vê-se uma fervura fraca e constante, para se poder cercar. Com a rede a sair, vê-se toda, como antes.
@@ -89,12 +89,15 @@
     - **Nunca:** marcador no mar, seta para o peixe nem distância a ele.
   - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
-  - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
+  - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, de vez em quando, por uma fervura que se vê ou se ouve.
   - **Sonda:** só apanha o que está perto, até 42 m. Rola com o andamento da arte, da direita (o agora) para a esquerda: parada, não rola. Cabem 110 m de caminho. **O único número é a fundura**, pequena, num canto: a do fundo desenhado à direita. **Nunca se desliga ao arrear:** no fecho passa para cima, à esquerda. Mostra se o peixe está dentro ou fora do cerco. Na volta apanha até 62 m: peixe ao centro, sinal fraco; por baixo da rede, forte; fora e longe, nada.
-  - **Dias de sonda e dias de luz (feito, pedido do utilizador; `FOUND` em `js/clock.js` e `js/search.js`):** cada dia tem a sua maneira de se encontrar o peixe, e nunca se diz ao jogador.
-    - **De dia:** 65% dos dias é mais à sonda, 25% mais às aves e 10% as duas coisas. **De noite:** 45% mais à sonda, 45% mais à luz e 10% as duas. Nestes 10%, troca a cada 3 horas do jogo.
-    - **Mais à sonda:** 3 cardumes sem sinal no mar em cada saída, além do principal, que em 70% das vezes também não o dá; 85% dos cardumes novos ficam no caminho da arte, também de dia; sinais 40% mais depressa. A luz demora mais 30% e chama 0,7 do peixe.
-    - **Mais às aves ou à luz:** só 1 cardume sem sinal; de dia, 25% dos novos são só da sonda; de noite, os sinais demoram mais, e a luz junta em menos 30% do tempo. A sonda nunca fica a zero.
+  - **Como se encontra o peixe, por ordem (feito, pedido do utilizador; `js/methods.js`, constantes no topo; `node --test tests/methods.test.mjs`):** cada saída tem a sua maneira, que nunca se diz: o jogador descobre qual está a trabalhar.
+    - **De dia:** 1, a olho: 8 em cada 10 dias, com quase todos os cardumes a dar sinal. 2, à sonda, sempre ligada: quase sempre só confirma, mas há sempre pelo menos um cardume que o olho não vê. Nos outros 2 dias em 10 é ela que mostra a maior parte.
+    - **De noite:** 1, na luz (54%); 2, à sonda (32%); com a Lua Cheia, 20% passam da luz para a sonda. Quando manda uma, a outra vem fraca (60%) ou falha (40%). As duas boas, 7%; as duas a falhar, 7%.
+    - **Luz fraca:** chama 0,35 do peixe e demora mais. **Luz que falha:** fica acesa e não chama nenhum; não se avisa.
+    - **Sonda fraca:** 1 cardume sem sinal no mar, em vez de 3, e metade dos novos é só peixe espalhado. **A falhar:** quase só peixe espalhado.
+    - **A olho, no escuro, pouco frequente:** uma fervura breve a cada 80 a 170 s, que se vê a 130 m e se ouve. Na noite em que tudo falha é o que sobra: a cada 28 a 60 s, e quase todos os cardumes novos dão sinal.
+    - **Sem cubas:** a vez da luz é da sonda.
   - **Nuvem e lanço (feito, pedido do utilizador; constantes no topo de `js/yield.js`):** a nuvem mostra o que o lanço pode dar, não o resultado certo. O tamanho, a cor e a densidade da mancha vêm da quantidade de peixe, em parte do lanço máximo (160 caixas); ao lado do cardume é mais rala, da mesma cor.
     - **Escalões:** só manchinhas soltas, 0 a 10%; mancha pequena, rala e verde, 10 a 35%; média, verde e amarela, 35 a 70%; grande e densa, de miolo laranja, 70 a 100%.
     - **Ordem das contas (pedido do utilizador):** escalão da nuvem × posição do cerco, já com a deriva × fundura contra os 26 m × sorte (tira até 30%). Nunca acima de 160 caixas. Conta a nuvem de quando se arreia a rede.
@@ -103,9 +106,9 @@
     - **Só os azares passam para baixo do escalão:** cardume cortado pela rede, susto, rasgo, atrasos, rede presa e luz por acabar de juntar. Os primeiros 10% da fuga pela abertura já estão no escalão.
     - **A sonda não fala:** sem etiquetas nem palavras. O fundo é uma risca laranja muito fina, só na base, que ondula pouco e nunca se tapa; por cima, água escura e manchas difusas, nunca peixe a peixe. A altura da mancha é a fundura a que o peixe anda.
   - **Peixe espalhado (feito):** 3 a 5 sítios em cada saída (metade numa fraca), mais os que aparecem com os sinais novos, de dia e de noite, sem sinais no mar nem no mini-mapa. Só a sonda os encontra, e podem pescar-se. Dá 5 a 15 caixas; o cardume, 8 a 160. A menos de 90 m de uma cuba com luz não há peixe espalhado. Indo embora, o cardume e o peixe já junto na luz continuam à espera.
-  - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. Num dia de sonda, 40% mais depressa. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
+  - **Sinais novos (feito, `js/signs.js`, tabela do utilizador):** enquanto se navega à procura aparece um a cada 45 a 100 s, à frente da arte. De dia, 1,7 vezes mais depressa num dia de olho e 1,3 num de sonda; de noite, conforme a sonda. Numa saída fraca, metade; numa boa, mais 40%. Não conta parada, no lanço, nem com peixe à vista ou na sonda por decidir.
     - **O que são:** 40% falsos ou fracos (aves sem peixe, peixe espalhado ou peixe fundo de mais para a rede), 45% um cardume normal e 15% um bom, junto e entre 4 e 15 m. Com as cubas bem postas, o bom sobe a 25%.
-    - **De dia:** as aves e a água a ferver mudam-se para o cardume novo se o anterior ficou a mais de 150 m; ele continua lá, sem sinais. **No escuro:** fica no caminho da arte e só a sonda o apanha.
+    - **De dia:** as aves e a água a ferver mudam-se para o cardume novo se o anterior ficou a mais de 150 m; ele continua lá, sem sinais. **No escuro:** quase sempre fica no caminho da arte e só a sonda o apanha.
     - **Peixe fundo de mais:** só com 33 m de fundo ou mais. Vê-se na sonda, cá em baixo, e fogem-lhe 40% ou mais por baixo da rede.
   - **Susto:** passar por cima a mais de 6 nós faz o cardume fugir para outro sítio, e a procura continua.
   - **Alarme (feito, `js/alarm.js`):** o cardume vai de 0 (calmo) a 1 (assustado). O perigo maior é ele sair pela abertura antes de a volta fechar.
@@ -145,7 +148,7 @@
     - **O resto do dia continua:** mesma tripulação, mesma quantidade de cubas, mesma sorte. A arte já está preparada e embarca-se outra vez. Quem chega de manhã, depois da noite, usa TERMINAR O DIA e embarca nessa tarde.
 - **Lua, escura e marés (feito, `js/moon.js`, tabela do utilizador):** ciclo de 29,5 dias, que começa dois dias antes da Lua Nova. A lua do dia diz-se no cartão do jogo, como facto; a maré não. Tudo muda aos poucos, sem corte.
   - **Escura (até 6 dias da Lua Nova):** sinais a cada 28 a 62 s e mais 10% de bons; o peixe assusta-se até 35% menos e junta-se mais debaixo da luz (união +0,08).
-  - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado, até 130 m da arte, e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
+  - **Fogo na água:** só na escura. O cardume brilha a azul-esverdeado quando ferve, até 130 m da arte, ou com ela quase em cima (45 m); achado, na luz ou cercado, brilha sempre; e também a esteira e a água à volta do casco. Peixe espalhado brilha pouco; o fundo de mais, nada; na foz, quase nada.
   - **Luar:** sinais a cada 75 a 167 s na Lua Cheia, com mais 20% de falsos; o cardume desce mais, está menos junto e as cubas chamam-no devagar e trazem 60% menos. Sair é sempre escolha do jogador, e o peixe grande também aparece.
   - **Maré:** viva na Lua Nova e na Cheia, morta nos quartos: de 0,8 a 1,3 vezes a corrente do dia, sem passar de 2 nós (0,8 nos dias normais e nos três primeiros lanços). É a corrente que puxa mais pela boia da safa e pelo serrador.
   - **Luz da noite:** azul-escura e sempre legível, mais escura na Lua Nova e mais clara na Cheia, **nunca preta**; a lua no céu mostra a fase. De dia a lua não muda os sinais, só a maré conta.
@@ -532,6 +535,7 @@
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos e mastro)
 - `js/prep.js`: fase da preparação: quadro dos materiais, câmara à volta da arte e AVANÇAR
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
+- `js/methods.js`: como se encontra o peixe em cada saída: a olho, à sonda ou na luz (constantes no topo)
 - `js/patrol.js`: a patrulha de dia: quando o cardume se mostra, quanto se lê a cada andamento e a zona do rumor (constantes no topo)
 - `js/signs.js`: ritmo dos sinais novos e quantos são falsos, normais ou bons
 - `js/alarm.js`: alarme do cardume: o que o assusta, como acalma e quanto sai pela abertura

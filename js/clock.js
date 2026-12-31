@@ -18,9 +18,6 @@ const CATCH_UP = 30;                         // minutos por segundo, a acertar o
 const DUSK = [17.5, 18.75];                  // horas entre o pôr do sol e o escuro
 const DAWN = [5, 6.25];
 const LUCK = [0.2, 0.8];                     // 1 em cada 5 saídas é fraca e 1 em cada 5 é boa
-// Como se encontra hoje o peixe: parte dos dias em que é mais à sonda e em que é mais à vista (aves de dia, luz de noite); no resto, as duas coisas.
-const FOUND = { day: [0.65, 0.25], night: [0.45, 0.45] };
-const TURN = 3;                              // horas até trocar, nos dias das duas coisas
 const REST = { hours: [3, 5, 7], light: 2 }; // descanso a meio do dia: horas à escolha, e quantas de claridade tem de haver no pesqueiro para se ir sem as luzes
 const DARK = 0.6;                            // escuridão a partir da qual já é noite
 
@@ -54,7 +51,7 @@ export function createClock(night, saved, oldWinch = () => false) {
   let hour = safeNumber(saved?.hour, 0, 1000, HALFWAY[kind()]);
   let sea = safeNumber(saved?.sea, 0, 1, Math.random()); // de onde saem o vento e as correntes do dia (current.js)
   let fortune = safeNumber(saved?.fortune, 0, 1, 0.5); // de onde sai a sorte do dia
-  let lean = safeNumber(saved?.lean, 0, 1, Math.random()); // de onde sai como hoje se encontra o peixe
+  let lean = safeNumber(saved?.lean, 0, 1, Math.random()); // de onde sai como hoje se encontra o peixe (methods.js)
   // O lanço que está a decorrer: cada fase leva os minutos dela, por muito ou pouco que o jogador demore.
   let spent = 0;      // minutos já passados
   let left = safeNumber(saved?.left, 0, hour, Math.min(hour, LEFT[kind()])); // a que horas se embarcou
@@ -80,14 +77,8 @@ export function createClock(night, saved, oldWinch = () => false) {
     get sea() { return sea; },
     /** Como está hoje o mar de peixe: não se diz, nota-se. */
     get luck() { return fortune < LUCK[0] ? 'fraca' : fortune < LUCK[1] ? 'normal' : 'boa'; },
-    /** Como se encontra o peixe agora: 'sonda' ou 'vista'. Também não se diz. */
-    get found() {
-      const [sonar, sight] = FOUND[kind()];
-      if (lean < sonar) return 'sonda';
-      if (lean < sonar + sight) return 'vista';
-      const swapped = lean > (1 + sonar + sight) / 2;
-      return (Math.floor(hour / TURN) % 2 === 1) !== swapped ? 'sonda' : 'vista';
-    },
+    /** De onde sai como hoje se encontra o peixe, de 0 a 1 (ver methods.js). Também não se diz. */
+    get lean() { return lean; },
     get hour() { return hour; },
     get darkness() { return darknessAt(hour); },
     get dark() { return isDark(hour); },

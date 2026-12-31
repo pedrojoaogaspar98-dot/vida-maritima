@@ -46,6 +46,10 @@ function tone(sound, points, { shape = 'sine', volume, delay = 0, through = null
 const EFFECTS = {
   /** Peixe ou coisa pequena a bater na água. */
   splash: { every: 0.07, make: (s, v) => puff(s, { from: 1700 + 900 * Math.random(), to: 420, volume: 0.5 * v, seconds: 0.22 + 0.12 * Math.random() }) },
+  /** A água a ferver com peixe, no escuro: muitas chapadas miudinhas. */
+  simmer: { every: 0.3, make(s, v) {
+    for (let i = 0; i < 7; i++) puff(s, { from: 1500 + 1700 * Math.random(), to: 600, volume: (0.12 + 0.2 * Math.random()) * v, seconds: 0.07 + 0.07 * Math.random(), delay: 0.34 * Math.random() });
+  } },
   /** Boia ou cuba a ir à água. */
   plunge: { every: 0.3, make(s, v) {
     puff(s, { from: 900, to: 180, volume: 0.9 * v, seconds: 0.6 });

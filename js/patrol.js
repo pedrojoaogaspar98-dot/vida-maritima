@@ -1,9 +1,9 @@
 // A patrulha de dia: quando é que o cardume se mostra, quanto se lê do mar conforme o andamento, e a zona de que se fala na praia.
-// Só contas e números. Nada disto se diz ao jogador: quem vai devagar e atento vê, quem vai distraído passa ao lado. De noite não conta.
+// Só contas e números. Nada disto se diz ao jogador: quem vai devagar e atento vê, quem vai distraído passa ao lado. De noite, só o ritmo com que a água ferve (ver methods.js).
 
 // ===== VALORES PARA AFINAR =====
 /** Como o cardume se mostra, em s: sossego, só com sinais fracos; junta, as aves a juntar antes de a água ferver; ferve, pequena e breve; fica, as aves ainda por lá. */
-export const RITMO = { sossego: [16, 38], junta: [5, 8], ferve: [3, 6], fica: [3, 5] };
+export const RITMO = { sossego: [12, 28], junta: [5, 8], ferve: [3, 6], fica: [3, 5] };
 /** A fervura grande e clara. parte: das vezes que ferve; dura: s. */
 export const CLARA = { parte: 0.08, dura: [9, 14] };
 /** Tamanho e força da fervura pequena, em parte da grande. */
@@ -27,6 +27,7 @@ export const readAt = (speed) => mix(1, LEITURA.resto, clamp01((Math.abs(speed) 
 /** O cardume a mostrar-se e a sumir. boil: força da fervura; size: tamanho dela; birds: quanto as aves se juntam e mergulham; todos de 0 a 1. */
 export function createShowing() {
   const ORDER = ['sossego', 'junta', 'ferve', 'fica'];
+  let pace = RITMO;
   let at = 0;
   let left = between(RITMO.sossego) * Math.random();
   let clear = false;
@@ -37,15 +38,21 @@ export function createShowing() {
     /** Outro cardume, com o seu ritmo. */
     reset() {
       at = 0;
-      left = between(RITMO.sossego) * Math.random();
+      left = between(pace.sossego) * Math.random();
       showing.boil = showing.birds = 0;
     },
-    update(dt) {
+    /** ritmo: o de dia ou o do escuro (ver methods.js), onde nunca ferve em grande. */
+    update(dt, ritmo = RITMO) {
+      if (ritmo !== pace) {
+        pace = ritmo;
+        at = 0;
+        left = between(pace.sossego) * Math.random();
+      }
       left -= dt;
       if (left <= 0) {
         at = (at + 1) % ORDER.length;
-        if (ORDER[at] === 'junta') clear = Math.random() < CLARA.parte;
-        left = between(ORDER[at] === 'ferve' && clear ? CLARA.dura : RITMO[ORDER[at]]);
+        if (ORDER[at] === 'junta') clear = pace === RITMO && Math.random() < CLARA.parte;
+        left = between(ORDER[at] === 'ferve' && clear ? CLARA.dura : pace[ORDER[at]]);
       }
       const name = ORDER[at];
       const want = name === 'ferve' ? (clear ? 1 : PEQUENA.forca) : 0;
