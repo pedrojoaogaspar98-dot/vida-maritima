@@ -25,7 +25,7 @@ html, body {
   font-family: system-ui, Roboto, sans-serif;
 }
 
-[hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
+[hidden] { display: none !important; }
 
 #game { display: block; width: 100%; height: 100%; outline: none; }
 
@@ -727,7 +727,7 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 /* Venda na praia: a cena ocupa o ecrã todo e, em baixo, na descarga, o contador; no fim, a conta e CONTINUAR. Um toque em qualquer sítio acelera. */
 #sale { position: absolute; z-index: 1; inset: 0; display: grid; place-items: end center; padding: 0 calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
 #sale[hidden] { display: none; }
-#sale-panel[hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
+#sale-panel[hidden] { display: none !important; }
 #sale .sea { display: flex; flex-direction: row; margin: 0; align-items: center; justify-content: center; gap: 4px 22px; width: auto; max-width: 100%; min-height: 48px; padding: 8px 22px; background: rgba(8, 25, 54, .8); }
 #sale-sum { display: flex; flex: none; align-items: baseline; gap: 7px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 #sale-count { min-width: 2.1ch; color: #fffaf0; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
@@ -884,7 +884,7 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 }
 .sea[open] { display: flex; flex-direction: column; }
 .sea > * { flex: none; }
-.sea [hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
+.sea [hidden] { display: none !important; }
 .sea::backdrop { background: rgba(4, 18, 38, .4); }
 .sea p { margin: 0; }
 .sea h2 { margin: 0; outline: none; font-size: 23px; font-weight: 500; letter-spacing: .5px; line-height: 1.25; text-align: center; }
