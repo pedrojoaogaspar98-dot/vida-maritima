@@ -376,7 +376,7 @@ async function start() {
     },
     onBurn: (litres) => ledger.burn(litres),
   });
-  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades, voyage);
+  const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades, voyage, () => minimap.at);
   const record = (boxes) => {
     records.lance({ boxes, night: calendar.night, found: search.found, south: minimap.north < 0 });
     if (boxes > 0) rumour.caught(minimap.at, clock.hour);

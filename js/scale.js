@@ -34,10 +34,10 @@ export const offingAfter = (offing, west, sailed) => Math.min(sailed, Math.max(M
 
 export const phaseMinutes = (phase, oldWinch = false) => (phase === 'alar' && oldWinch ? OLD_WINCH : PHASES[phase]);
 
-// O que pode acontecer pelo caminho: a que parte da viagem, e em que parte dos dias.
+// O que pode acontecer pelo caminho: a que parte da viagem, e em que parte dos dias. A mancha não tem palavras: só se vê na sonda.
 const EVENTS = [
   { id: 'vento', at: 0.28, share: 0.5, words: 'O vento levantou' },
-  { id: 'mancha', at: 0.45, share: 0.6, words: 'A sonda marcou uma mancha a meio do caminho' },
+  { id: 'mancha', at: 0.45, share: 0.6, words: '' },
   { id: 'arte', at: 0.68, share: 0.6, words: 'Outra arte ao longe' },
 ];
 /** O que acontece hoje na viagem: [{ id, minute, words }]. seed: de 0 a 1, um por dia. */

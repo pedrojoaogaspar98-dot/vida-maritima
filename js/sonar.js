@@ -18,6 +18,8 @@ const LEAST = 8;        // m, no mínimo, de cima até ao fundo
 const SOFT = 11;        // px de largura de cada fatia da mancha: as vizinhas misturam-se
 const LAP_REACH = 50;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
+const BLUR = 0.35;      // parte da mancha que ainda se vê com a leitura no mínimo
+const GAPS = 0.5;       // e quantas falhas ela ganha
 const FADE = 8;         // s sem eco até deixar de marcar
 const LOOSE = 0.6;      // parte dos pontos que se perde com o cardume assustado
 const [GREEN, LIME, YELLOW, ORANGE, RED] = ['#2fe04a', '#b4ec3a', '#ffe23a', '#ff9a2e', '#ff4326'];
@@ -72,18 +74,20 @@ export function createSonar(upgrades) {
   let nextStray = 12;  // e até ao próximo peixe solto
   let certain = 0;     // 0 a 1: quanto os ecos já mostram que é cardume
   let marks = false;
+  let clarity = 1;     // quanto se lê, conforme o andamento (ver patrol.js)
 
   /** A aspereza do fundo neste metro do caminho, em px. */
   const bump = (kind, at) => FLOORS[kind].rough * (0.5 * Math.sin(at * 0.9) + 0.3 * Math.sin(at * 2.3 + 1) + 0.2 * Math.sin(at * 5.1));
 
   /** A fatia da mancha neste metro do caminho. */
-  function cloud(fish, strength, depth, at, slices) {
+  function cloud(fish, echo, depth, at, slices) {
+    const strength = echo * (BLUR + (1 - BLUR) * clarity); // devagar, a mancha engrossa e fecha-se; depressa, fica rala e aos bocados
     const look = CLOUDS[tierOf(fish)];
     const [top, belly] = [Math.max(1.2, fish.top), Math.min(depth - 0.5, Math.max(fish.top + 2, fish.belly))];
     const half = (belly - top) / 2;
     const middle = top + half + 0.2 * half * Math.sin(at * 0.16); // ondula
     const packed = strength ** 0.6 * (1 - LOOSE * (fish.alarm ?? 0));
-    const hole = 0.5 + 0.5 * Math.sin(at * 0.9 + 2 * Math.sin(at * 0.37)) < look.holes;
+    const hole = 0.5 + 0.5 * Math.sin(at * 0.9 + 2 * Math.sin(at * 0.37)) < look.holes + GAPS * (1 - clarity);
     if (look.mass > 0 && !hole) {
       const ragged = 0.86 + 0.14 * Math.sin(at * 1.7) + 0.16 * (Math.random() - 0.5);
       slices.push({ way: at, middle, whole: half, half: half * look.mass, body: strength ** 1.1 * ragged, least: look.least, thick: look.thick * packed, layers: look.layers });
@@ -220,8 +224,9 @@ export function createSonar(upgrades) {
       certain = 0;
       marks = false;
     },
-    /** fish: o que está mais perto, { distance, top, belly, scattered, boxes, alarm, circled }; boxes: as que o lanço pode apanhar; alarm: quanto está assustado; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. */
-    update(dt, position, fish, passing) {
+    /** fish: o que está mais perto, { distance, top, belly, scattered, boxes, alarm, circled }; boxes: as que o lanço pode apanhar; alarm: quanto está assustado; circled: a arte anda à volta dele, a arrear; top e belly: m do cimo e do fundo do cardume. passing: há uma luz a chamar peixe, e passa mais do solto. reading: quanto se lê a este andamento, de 0 a 1. */
+    update(dt, position, fish, passing, reading = 1) {
+      clarity = reading;
       if (!floor.length) { // a sonda já vinha ligada
         const kind = groundAt(position.x, position.z);
         const depth = seabedAt(position.x, position.z, here, here.out);
@@ -234,7 +239,7 @@ export function createSonar(upgrades) {
       trim();
 
       const strength = echoAt(fish.distance, fish.circled ? LAP_REACH : upgrades.reach);
-      certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength) / SURE : -dt / FADE)));
+      certain = Math.max(0, Math.min(1, certain + (strength > 0 ? (dt * strength * clarity) / SURE : -dt / FADE)));
       if (certain >= 1) marks = true;
       else if (certain === 0) marks = false;
 

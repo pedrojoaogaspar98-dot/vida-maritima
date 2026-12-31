@@ -3,6 +3,7 @@
 const SPEED = 7;         // m/s
 const HIGH = [10, 18];  // m, sem peixe por baixo
 const LOW = [2.5, 7];    // m, por cima do cardume
+const WIDE = 1.7;        // vezes mais espalhadas, a andar às voltas; por cima do peixe juntam-se
 const TRAVEL = 15;       // m/s do bando a mudar de sítio
 const DIVE = 2.4;        // s de um mergulho
 const TOO_CLOSE = 9;     // m da câmara: tapariam a vista
@@ -79,17 +80,17 @@ function createFlock(scene, bodyModel, wingModel, count) {
     /** Voa até este sítio. */
     head({ x, z }) { target = { x, z }; },
 
-    /** fish: 0 sem peixe por baixo; 1 com o peixe à superfície. */
-    update(dt, fish, eye, ocean) {
+    /** fish: 0 sem peixe por baixo; 1 com o peixe à superfície. seen: quanto crescem ao longe, de 0 a 1: depressa, dá-se menos por elas. */
+    update(dt, fish, eye, ocean, seen = 1) {
       const [dx, dz] = [target.x - flock.x, target.z - flock.z];
       const step = Math.min(1, (TRAVEL * dt) / Math.max(0.01, Math.hypot(dx, dz)));
       flock.x += dx * step;
       flock.z += dz * step;
       const low = fish > 0 ? 0.6 + 0.4 * fish : 0;
-      const size = Math.max(1, Math.min(MAX_SIZE, Math.hypot(flock.x - eye.x, flock.z - eye.z) / FULL_SIZE));
+      const size = 1 + (Math.max(1, Math.min(MAX_SIZE, Math.hypot(flock.x - eye.x, flock.z - eye.z) / FULL_SIZE)) - 1) * (0.35 + 0.65 * seen);
 
       for (const gull of gulls) {
-        const radius = gull.radius * (1 + 0.15 * Math.sin(gull.beat * 0.3)) * Math.sqrt(size);
+        const radius = mix(WIDE, 1, gull.low ?? low) * gull.radius * (1 + 0.15 * Math.sin(gull.beat * 0.3)) * Math.sqrt(size);
         gull.angle += (gull.way * SPEED * dt) / gull.radius;
         gull.beat += dt;
         gull.rest -= dt;

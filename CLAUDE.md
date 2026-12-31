@@ -81,6 +81,12 @@
   - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (os pontos claros marcam as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
+  - **Patrulha de dia (feita, pedido do utilizador; `js/patrol.js`, constantes no topo; `node --test tests/patrol.test.mjs`):** o peixe não vem de bandeja. De noite nada disto conta.
+    - **Quase sempre só sinais fracos:** aves altas e espalhadas, a mancha de outra cor ao perto e um peixe a saltar sozinho. De vez em quando as aves juntam-se e mergulham num ponto e, a seguir, a água ferve pouco e breve (3 a 6 s) e some. A fervura grande e clara é 8% das vezes.
+    - **Andamento contra leitura:** até 4,5 nós lê-se tudo; daí aos 12 vai-se perdendo, até 0,3. Depressa, os sinais veem-se mais fracos e de mais perto, e a sonda fica rala, aos bocados e demora mais a dar a certeza. Nunca se diz.
+    - **Achado com a sonda:** vê-se uma fervura fraca e constante, para se poder cercar. Com a rede a sair, vê-se toda, como antes.
+    - **Zona do rumor:** o rumo provável aponta uma zona verdadeira. O meio dela foge até 1,2 milhas do que se conta e anda 0,3 milhas por hora desde as 6:00. O cardume principal e os que só a sonda apanha nascem para esse lado e nunca estão parados. Longe da zona os sinais novos vêm mais devagar, até 0,4.
+    - **Nunca:** marcador no mar, seta para o peixe nem distância a ele.
   - **Saltos e mancha prateada (feito):** de dia, com o peixe em cima e sossegado, salta um ou outro por cima do cardume. A mancha é escura com ele mais fundo e fica prateada quando sobe todo junto. Assustado, deixa de saltar. Peixe espalhado e fundo de mais não dão nenhum destes sinais.
   - **Sinais enganadores:** bandos altos, às voltas, sem peixe por baixo. Confirma-se chegando perto.
   - **Aves só com claridade:** no escuro não há bandos, gritos nem frases sobre aves. Procura-se com a sonda, com a luz das cubas ou, na escura, pelo fogo na água.
@@ -526,6 +532,7 @@
 - `js/gear.js`: materiais que se preparam, do desarrumado ao pronto (rede, argolas, artinida, cabos e mastro)
 - `js/prep.js`: fase da preparação: quadro dos materiais, câmara à volta da arte e AVANÇAR
 - `js/search.js`: fase da saída e da procura: sinais, peixe que a sonda encontra, espera pela luz das cubas, onde há mar para largar a rede e susto do cardume
+- `js/patrol.js`: a patrulha de dia: quando o cardume se mostra, quanto se lê a cada andamento e a zona do rumor (constantes no topo)
 - `js/signs.js`: ritmo dos sinais novos e quantos são falsos, normais ou bons
 - `js/alarm.js`: alarme do cardume: o que o assusta, como acalma e quanto sai pela abertura
 - `js/shoal.js`: cardume escondido (peso, união, raio e fundura) e fundura do mar

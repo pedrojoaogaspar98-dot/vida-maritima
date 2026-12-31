@@ -180,7 +180,7 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
     if (id === 'mancha') marked = MARK;
     else if (id === 'vento') ocean.setSea(GUST);
     else passing.start(boat);
-    hud.showMessage(words, true);
+    if (words) hud.showMessage(words, true);
   }
 
   return voyage;

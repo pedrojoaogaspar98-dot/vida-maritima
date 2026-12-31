@@ -47,17 +47,17 @@ export function createBoil(scene, ocean) {
   splash.startDirectionFunction = (_, way) => way.set(Math.random() - 0.5, 1.8 + 3.8 * Math.random() ** 1.5, Math.random() - 0.5);
 
   return {
-    /** clear: quanto se vê a mancha na água (na foz, nada); loose: à solta, sem rede à volta, e só assim salta em borrifos. */
-    update(dt, shoal, eye, from, clear = 1, loose = false) {
+    /** clear: quanto se vê a mancha na água (na foz, nada); loose: à solta, sem rede à volta, e só assim salta em borrifos. mood: { boil, size, stain }, quanto ferve agora, de que tamanho e quanto se lê da mancha, de 0 a 1. */
+    update(dt, shoal, eye, from, clear = 1, loose = false, mood = { boil: 1, size: 1, stain: 1 }) {
       const distance = Math.hypot(shoal.x - eye.x, shoal.z - eye.z);
       const size = Math.max(1, Math.min(MAX_SIZE, distance / FULL_SIZE)) * Math.max(0.35, Math.min(1, shoal.radius / 9)); // apertado no saco, salpica menos
       const thin = (shoal.layer === 'fundo' || shoal.hushed ? 0 : shoal.scattered ? SPARSE : Math.min(1, 0.4 + 0.4 * shoal.compact + shoal.boxes / 160)) * (1 - 0.9 * shoal.alarm); // assustado, a água acalma
-      const strength = thin * shoal.surface * (0.55 + 0.45 * shoal.shallow);
+      const strength = mood.boil * thin * shoal.surface * (0.55 + 0.45 * shoal.shallow);
       const near = Math.hypot(shoal.x - from.x, shoal.z - from.z); // da arte, não da câmara
-      ocean.showShoal(shoal, strength, clear * thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])), shoal.compact * clamp01((shoal.shallow - SILVER) / (1 - SILVER)));
+      ocean.showShoal(shoal, strength, mood.stain * clear * thin * shoal.surface * clamp01((STAIN[0] - near) / (STAIN[0] - STAIN[1])), shoal.compact * clamp01((shoal.shallow - SILVER) / (1 - SILVER)));
 
       const low = clamp01((LOW[1] - eye.y) / (LOW[1] - LOW[0]));
-      Object.assign(area, { x: shoal.x, z: shoal.z, radius: shoal.radius });
+      Object.assign(area, { x: shoal.x, z: shoal.z, radius: shoal.radius * mood.size });
       splash.emitRate = BURSTS * strength * low * (loose && distance < FAR[Number(ocean.dusk.night > 0.4)] ? 1 : 0);
       [splash.minSize, splash.maxSize] = [Math.sqrt(size), 3 * Math.sqrt(size)];
       const light = 1 - 0.6 * ocean.dusk.night;
@@ -70,11 +70,11 @@ export function createBoil(scene, ocean) {
         if (drop.age >= 1) {
           drop.age %= 1;
           const angle = Math.random() * 2 * Math.PI;
-          const away = shoal.radius * 0.85 * Math.sqrt(Math.random());
+          const away = shoal.radius * mood.size * 0.85 * Math.sqrt(Math.random());
           drop.x = Math.cos(angle) * away;
           drop.z = Math.sin(angle) * away;
           drop.tall = 0.4 + 0.6 * Math.random();
-          drop.on = i / DROPS < strength * Math.min(1, Math.max(0.5, shoal.radius / 15));
+          drop.on = i / DROPS < strength * mood.size * Math.min(1, Math.max(0.5, shoal.radius / 15));
         }
         drop.mesh.setEnabled(Boolean(drop.on));
         if (!drop.on) return;

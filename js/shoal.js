@@ -79,13 +79,15 @@ export function createShoal(from, range) {
   let hemmed = null; // cercado: para onde quer ir (ver gap.js)
   let loose = { compact: 0.8, spread: RADIUS[0] }; // como anda sem luz nenhuma
 
-  /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
-  function pickSpot(others) {
+  /** Um sítio ao largo, a esta distância da partida e longe dos outros. aim: { heading, width }, para que lado, em rad; não cabendo aí, procura-se mais ao largo. */
+  function pickSpot(others, aim = null) {
     const [near, far] = range();
     let spot;
     let apart = APART;
+    let width = aim?.width ?? SPREAD;
     do {
-      const angle = (Math.random() * 2 - 1) * SPREAD;
+      const angle = Math.max(-SPREAD, Math.min(SPREAD, (aim ? aim.heading + Math.PI / 2 : 0) + (Math.random() * 2 - 1) * width));
+      width = Math.min(2 * SPREAD, width * 1.02);
       const distance = near + Math.random() * (far - near);
       apart *= 0.98; // se não couberem todos, ficam mais juntos
       spot = { x: from.x - Math.cos(angle) * distance, z: from.z + Math.sin(angle) * distance };
@@ -157,8 +159,8 @@ export function createShoal(from, range) {
     get fleeing() { return refuge !== null; },
 
     /** Outro cardume, noutro sítio, longe do anterior. fishAt({ x, z }): o que ele é nesse sítio (ver rollFish). */
-    move(fishAt, ...others) {
-      home = pickSpot([home, ...others]);
+    move(fishAt, others, aim) {
+      home = pickSpot([home, ...others], aim);
       Object.assign(shoal, fishAt(home));
       loose = { compact: shoal.compact, spread: shoal.spread };
       setOff();

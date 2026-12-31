@@ -142,7 +142,9 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       boat.grow = chase(boat.grow, phase && !fore ? (phase === 'cerco' ? ARTE.cercar : ARTE.navegar) : 1 + (ARTE.cercar - 1) * wide, 2.5, dt);
       if (Math.abs(boat.grow - 1) < 0.004 && !phase && !wide) boat.grow = 1;
 
-      const { dots, radius: spread } = boilOf({ boxes: shoal.boxes * search.drawn, radius: shoal.radius });
+      const { boil, size } = search.mood; // de dia, quase sempre só a sombra; a fervura aparece e some
+      const full = boilOf({ boxes: shoal.boxes * search.drawn, radius: shoal.radius });
+      const [dots, spread] = [Math.round(full.dots * size ** 1.5), full.radius * size];
       const school = {
         ...last, ...(flight && { x: flight.x, z: flight.z }), radius: spread, dots, scatter, time, stride: shoal.stride,
         strength: (phase ? 1 : share) * shown * sightOf(shoal) * Math.max(0.55, clear) * (flight ? 1 - (flight.age / SUSTO.dura) ** 2 : shoal.surface),
@@ -159,10 +161,10 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
         air = clamp(air + (fore ? -dt : dt) / 1.5, PROA.ar, 1);
         ocean.setAir(air);
       }
-      shimmer.show(school, boat, ocean.dusk);
+      shimmer.show({ ...school, strength: school.strength * boil }, boat, ocean.dusk);
       ocean.showRing({
         share,
-        school: { ...school, strength: share * school.strength * SOMBRA },
+        school: { ...school, radius: full.radius, strength: share * school.strength * SOMBRA * search.mood.stain },
         wake: share > 0 ? foam(dt) : [],
       });
     },

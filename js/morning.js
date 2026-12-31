@@ -29,6 +29,9 @@ function drawRumour(seed) {
   return { caught, off, at, course: COURSES[at + beside] ? at + beside : at - beside };
 }
 
+/** O rumo provável de hoje, de 0 (norte) a 8 (sul) pelo oeste: é para lá que fica a zona do peixe (ver patrol.js). */
+export const courseOf = (seed) => drawRumour(seed).course;
+
 /** O lembrete da hora de embarque: para onde e a que distância está a morrer o peixe, sem números. Vem do mesmo rumo provável. far: a distância em palavras. */
 export function reminderOf(seed, far) {
   const { course } = drawRumour(seed);
