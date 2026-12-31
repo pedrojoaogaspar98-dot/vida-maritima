@@ -11,6 +11,7 @@ test('a tripulação diz o que aconteceu', () => {
   assert.match(verdictOf({ ...base, side: 40, share: 0.3 }), /por um lado.*para fora/);
   assert.match(verdictOf({ ...base, side: -40, share: 0.3 }), /por um lado.*encostado/);
   assert.match(verdictOf({ ...base, side: 30, crossed: true }), /por cima/);
+  assert.match(verdictOf({ ...base, ahead: 40, share: 0.5, placed: 8 }), /procurou a folga/);
   assert.match(verdictOf({ ...base, ahead: 300, share: 0 }), /não estava aqui/);
 });
 test('mais peixe, fervura mais densa e maior', () => {

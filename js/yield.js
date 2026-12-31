@@ -14,7 +14,7 @@ export const ESCALOES = {
   denso: [0.7, 1],     // nuvem densa com núcleo amarelo: lanço cheio
 };
 /** Metros do meio do cerco ao meio do cardume: até ao primeiro rende o topo do escalão; do segundo para lá, o fundo. */
-export const POSICAO = { centro: 12, borda: 45 };
+export const POSICAO = { centro: 20, borda: 45 };
 /** Metros que se somam a essa distância por cada metro que a rede, em média, foge do círculo certo. */
 export const TORTO = 0.5;
 /** Cardume fora do cerco: parte do lanço máximo que ainda pode vir. */

@@ -1,7 +1,7 @@
 // Salpicos que a proa levanta dos dois lados, mais altos e mais cheios quanto mais depressa a arte anda.
 
 // ===== VALORES PARA AFINAR =====
-const GOTAS = 300;      // borrifos por segundo, a toda a força
+const GOTAS = 130;      // borrifos por segundo, a toda a força
 const NOS = [1.2, 4.6]; // m/s da arte: a que começam e a que estão cheios
 // ===============================
 const MOST = 300;

@@ -853,10 +853,10 @@ const BENCH_Z = 2.73; // banco do mestre
 const benchY = () => closestSection(BENCH_Z).rail;
 
 /** Proa: piso só na ponta, com o mastro em cima e o banco do mestre à frente dele. */
-function buildBow(shop, mats) {
+function buildBow(shop, mats, rig) {
   buildBowFloor(shop, mats, BOW_DECK_Z); // do pico até logo atrás do mastro
 
-  const { front, sides } = buildMast(shop, mats, MAST_Z, bowDeckY(MAST_Z));
+  const { front, sides } = buildMast(rig, mats, MAST_Z, bowDeckY(MAST_Z));
   // Cabos: um da frente, atado ao pico, e um de cada lado, presos ao piso junto ao mastro.
   const stays = [[front, v3(0, 1.76, 4.11)]];
   shop.ring(mats.metal, 0.07, 0.018, [0, 1.74, 4.13], [0, 0, Math.PI / 2], 12);
@@ -1469,7 +1469,8 @@ export function createArte(scene, sun, motor) {
   buildHull(shop, mats, { sternPlank: STERN_PLANK });
   const netShop = createWorkshop(scene);
   const knots = buildNet(netShop, mats);
-  const { stays, box } = buildBow(shop, mats);
+  const rig = createWorkshop(scene); // o mastro à parte: visto pelos olhos do mestre, não tapa o mar
+  const { stays, box } = buildBow(shop, mats, rig);
   const winch = new BABYLON.TransformNode('winch', scene);
   winch.position.set(WINCH.x, WINCH.y, WINCH.z);
   winch.rotation.y = WINCH.turn;
@@ -1489,10 +1490,11 @@ export function createArte(scene, sun, motor) {
   buildGun(shop, mats);
   buildCleat(shop, mats);
   buildGear(shop, mats);
-  const piloPilo = createPiloPilo(scene, shop, mats, root, MAST_Z);
+  const piloPilo = createPiloPilo(scene, rig, mats, root, MAST_Z);
   const drumNode = new BABYLON.TransformNode('fuel-drums', scene);
   drumNode.parent = root;
-  const meshes = [...shop.finish(root), ...drumShop.finish(drumNode)];
+  const mast = rig.finish(root);
+  const meshes = [...shop.finish(root), ...mast, ...drumShop.finish(drumNode)];
   const cans = CANS.map((x) => buildCan(scene, mats, root, x));
   // A rede vira-se para o lado certo: os cabos das argolas ficam a bombordo.
   const flip = new BABYLON.TransformNode('net-flip', scene);
@@ -1536,6 +1538,8 @@ export function createArte(scene, sun, motor) {
       hose.stretch(times);
       cans.forEach((can, i) => can.setEnabled(i < count));
     },
+    /** Sem o mastro nem os cabos dele, que se põem mesmo à frente dos olhos do mestre. */
+    bare(on) { for (const mesh of [...mast, ...gear.stays]) mesh.isVisible = !on; },
     /** Com gente a bordo, ou vazia. */
     people(on) { for (const mesh of [...master.meshes, ...mate.meshes, ...deckhands.meshes]) mesh.setEnabled(on); },
     animate(dt, { rudder, power, order, winchOn, winch, roped, night, chief }) {

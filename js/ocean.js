@@ -80,7 +80,6 @@ uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do
 uniform vec4 school;       // cardume: x, z, raio e força da sombra
 uniform vec2 mood;         // tempo e quanto se espalhou
 uniform vec4 trail[${MARKS + 1}]; // espuma da arte, da mais velha até à popa: x, z, largura e força
-uniform vec4 guide;        // círculo de guia: x, z, raio e força
 uniform vec4 flow;         // fios de água: para onde correm (x, z), m que já andaram e força
 uniform vec4 flowFrom;     // de onde se contam (x, z), o comprimento deles e quanto se está na vista
 uniform sampler2D ripples;
@@ -278,13 +277,6 @@ void main() {
     float thread = some * smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(0.5, 1.0, u)) * (1.0 - smoothstep(0.02, 0.07, abs(fract(across) - 0.5)));
     color = mix(color, vec3(0.86, 0.95, 0.97) * mix(1.0, 0.45, night), thread * flow.w);
   }
-  // O círculo de guia, aos tracinhos.
-  if (guide.w > 0.0) {
-    vec2 g = vPos.xz - guide.xy;
-    float dash = smoothstep(0.02, 0.1, abs(fract(atan(g.y, g.x) * 36.0 / 6.28318) - 0.5) - 0.22);
-    color = mix(color, vec3(1.0) * mix(1.0, 0.6, night), guide.w * dash * (1.0 - smoothstep(0.15, 0.5, abs(length(g) - guide.z))));
-  }
-
   // Vista de cima, a arte assenta na água: só uma linha fina de espuma junto ao casco, com a forma dele.
   vec2 h = vec2((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z, (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w) / boatFit.x;
   if (flowFrom.w > 0.0 && dot(h, h) < 60.0) {
@@ -432,7 +424,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'guide', 'flow', 'flowFrom'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
@@ -461,7 +453,7 @@ export function createOcean(scene, environment) {
   material.setArray4('lamps', lampData);
   mesh.material = material;
 
-  const [schoolData, guideData, flowData, flowFrom] = Array.from({ length: 4 }, () => new BABYLON.Vector4(0, 0, 1, 0));
+  const [schoolData, flowData, flowFrom] = Array.from({ length: 3 }, () => new BABYLON.Vector4(0, 0, 1, 0));
   schoolData.set(0, 0, 1, 0);
   const mood = new BABYLON.Vector2(0, 0);
   const dusk = { night: 0, glow: 0 };
@@ -511,7 +503,6 @@ export function createOcean(scene, environment) {
       material.setVector4('school', schoolData);
       material.setVector2('mood', mood);
       material.setArray4('trail', trailData);
-      material.setVector4('guide', guideData);
       material.setVector4('flow', flowData);
       material.setVector4('flowFrom', flowFrom);
       material.setArray4('waves', waveData);
@@ -541,6 +532,11 @@ export function createOcean(scene, environment) {
       lampData.splice(i * 4, 4, x, z, strength, deep);
       material.setArray4('lamps', lampData);
     },
+    /** Quanto a neblina tapa, de 0 a 1: da proa vê-se mais longe. */
+    setAir(k) {
+      scene.fogDensity = environment.fogDensity * k;
+      material.setFloat('fogDensity', scene.fogDensity);
+    },
     /** m a que a praia ficou para trás, em viagem. */
     setCoast(away) { material.setFloat('coast', away); },
     /** Mar mexido, de 0 (manso) a 1. */
@@ -553,8 +549,8 @@ export function createOcean(scene, environment) {
       shoalSize = radius / 9;
     },
 
-    /** A vista de cerco (ver ringview.js): a sombra do cardume, a espuma da arte, o tamanho da rede e os fios de água. */
-    showRing({ share, school, wake, guide, flow }) {
+    /** A vista de cerco (ver ringview.js): a sombra do cardume, a espuma da arte e os fios de água. */
+    showRing({ share, school, wake, flow }) {
       above = share;
       schoolData.set(school.x, school.z, school.radius, school.strength);
       mood.set(school.time, school.scatter);
@@ -562,7 +558,6 @@ export function createOcean(scene, environment) {
         const { x, z, radius, strength } = wake[i - MARKS - 1 + wake.length] ?? { x: wake[0]?.x ?? 0, z: wake[0]?.z ?? 0, radius: 1, strength: 0 };
         trailData.splice(i * 4, 4, x, z, radius, strength);
       }
-      guideData.set(guide.x, guide.z, guide.radius, guide.strength);
       const speed = Math.max(0.001, flow.speed);
       flowData.set(flow.x / speed, flow.z / speed, flow.run, flow.strength * Math.min(1, flow.speed / 0.06));
       flowFrom.set(flow.origin.x, flow.origin.z, Math.min(0.8, 0.2 + flow.speed), share);

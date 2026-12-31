@@ -10,6 +10,7 @@ const STAIN = [80, 35];   // m: a mancha começa a ver-se e vê-se toda
 const SILVER = 0.45;      // daqui para cima, perto da superfície, os costados já espelham a luz
 const LOW = [9, 30];       // m de altura da câmara: vista de baixo, a água salta em borrifos; de cima, mal se veriam
 const BURSTS = 230;        // borrifos por segundo, no maior cardume
+const FAR = [700, 160];     // m: até onde os borrifos se veem, de dia e de noite
 const SPARSE = 0.35;      // peixe espalhado: quase não mexe a água
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -57,7 +58,7 @@ export function createBoil(scene, ocean) {
 
       const low = clamp01((LOW[1] - eye.y) / (LOW[1] - LOW[0]));
       Object.assign(area, { x: shoal.x, z: shoal.z, radius: shoal.radius });
-      splash.emitRate = BURSTS * strength * low * (loose && distance < 400 ? 1 : 0);
+      splash.emitRate = BURSTS * strength * low * (loose && distance < FAR[Number(ocean.dusk.night > 0.4)] ? 1 : 0);
       [splash.minSize, splash.maxSize] = [Math.sqrt(size), 3 * Math.sqrt(size)];
       const light = 1 - 0.6 * ocean.dusk.night;
       splash.color1.set(light, light, light, 1);

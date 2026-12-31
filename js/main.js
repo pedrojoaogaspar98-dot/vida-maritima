@@ -79,6 +79,7 @@ const START_MONEY = 15000; // Kz
 const OLD_WINCH = 0.1;       // parte do tempo a mais que as peças gastas dão ao guincho: daí para cima está velho e demora mais a alar
 const JUMP = 150;            // m de uma vez: a câmara já não vai atrás, aparece lá
 const OUT_OF_SIGHT = 600;    // m da costa: daí para fora não se vê o que lá ficou
+const IN_SIGHT = 60;         // m da boia a que se chega, no regresso
 const DOURADO_THIRST = 0.12; // L/m (acelerado, como o da arte)
 const OLD_HOLD = 200; // kg de peixe, só na pesca antiga
 const MAX_PIXEL_RATIO = 1.5;
@@ -136,10 +137,15 @@ function createChaseCamera(scene, engine, boat, canvas) {
   let shown = 0;
   let left = 1.5; // s a sair da última vista própria
   const look = createLook(canvas);
+  let lens = 0.98; // rad que a vista abarca
   let glide = null; // passagem de outra câmara para esta: { eye, aim, fov, share }
 
   return {
     camera,
+    /** A arte mudou de sítio de repente: a câmara vai com ela. */
+    shift({ x, z }) {
+      for (const point of [eye, aim, last.eye, last.aim, camera.position]) point.addInPlaceFromFloats(x, 0, z);
+    },
     /** Fica parada a ver outro sítio: { eye, aim }. */
     stand(view) {
       camera.fov = engine.getAspectRatio(camera) < 1 ? 1.05 : 0.75;
@@ -166,6 +172,8 @@ function createChaseCamera(scene, engine, boat, canvas) {
       const z = boat.position.z - Math.cos(yaw) * distance;
       camera.position.set(x, Math.max(baseY + (raised ? 7.2 : 5.6), ocean.heightAt(x, z) + 1.5), z);
       target.set(boat.position.x + Math.sin(yaw) * 5, baseY + (raised ? (portrait ? -2 : -0.9) : 2), boat.position.z + Math.cos(yaw) * 5);
+      lens += ((view?.fov ?? camera.fov) - lens) * (1 - Math.exp(-2.5 * dt)); // da proa vê-se mais longe
+      if (Math.abs(lens - camera.fov) > 0.002) camera.fov = lens;
       if (view) {
         last.eye.set(...view.eye);
         last.aim.set(...view.aim);
@@ -343,8 +351,22 @@ async function start() {
   const kit = createKit(upgrades, saved?.kit, () => job.rapa?.cubas.length ?? 0, tanks, fitTanks);
   const voyage = SAILING ? null : createVoyage({
     scene, boat, mooring, clock, ocean, hud,
-    free: () => free() && !dourado.called && !sewing.busy,
+    at: () => minimap.at,
+    free: () => free() && !dourado.called && !sewing.busy && !search.ahead,
     onLeave() {
+      if (!tow.posts.length) return;
+      tow.regroup();
+      fade();
+    },
+    /** O mar do jogo é mais curto do que as milhas: ao chegar, a boia aparece à frente da proa, do lado do mar. */
+    onArrive() {
+      const way = Math.max(0.35, Math.min(Math.PI - 0.35, Math.atan2(Math.sin(boat.heading), Math.cos(boat.heading))));
+      const { x, z } = mooring.mapMarker;
+      const by = { x: x - Math.sin(way) * IN_SIGHT - boat.position.x, z: z - Math.cos(way) * IN_SIGHT - boat.position.z };
+      boat.position.x += by.x;
+      boat.position.z += by.z;
+      chase.shift(by);
+      if (dourado.escorting) dourado.follow(() => boat, true);
       tow.regroup();
       fade();
     },
@@ -691,7 +713,6 @@ async function start() {
     sailed ||= !mooring.tied;
     if (voyage && !waiting && !preparation) voyage.update(dt, phaseNow());
     if (voyage) {
-      voyage.show(dt, waiting || Boolean(preparation));
       const far = !ashore && voyage.coast > OUT_OF_SIGHT;
       const none = !job.rapa; // sem trabalho ainda não há barco nenhum
       document.body.classList.toggle('jobless', none);

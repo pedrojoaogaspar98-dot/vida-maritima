@@ -67,12 +67,12 @@ button {
   position: absolute;
   top: calc(10px + var(--safe-t));
   right: calc(10px + var(--safe-r));
-  width: 50px;
+  width: 38px;
   height: 38px;
   padding: 0;
   border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 19px;
+  line-height: 1;
 }
 /* Pequenos à vista, mas com folga para o dedo. */
 #btn-fullscreen::after, #btn-pause::after { content: ''; position: absolute; inset: -3px -8px; }
@@ -81,13 +81,16 @@ button {
   position: absolute;
   top: calc(54px + var(--safe-t));
   right: calc(10px + var(--safe-r));
-  width: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 38px;
   height: 38px;
   padding: 0;
   border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
 }
+#btn-pause i { width: 4px; height: 15px; border-radius: 2px; background: #fff; }
 
 #minimap {
   position: absolute;
@@ -443,23 +446,6 @@ button {
   white-space: nowrap;
 }
 #btn-cubas, #btn-free { background: #b36b00; }
-/* No pesqueiro: voltar à boia, ao lado de LARGAR CUBA. */
-#btn-home {
-  position: absolute;
-  bottom: calc(142px + var(--safe-b));
-  right: calc(168px + var(--safe-r));
-  height: 42px;
-  padding: 0 10px;
-  border: 2px solid #fff;
-  border-radius: 14px;
-  background: #1767cf;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-#btn-home small:empty { display: none; }
-#btn-home small { display: block; font-size: 11px; font-weight: 600; }
 #btn-recall { top: calc(256px + var(--safe-t)); background: #1767cf; }
 #btn-launch:disabled { border-color: #c5ccd4; background: #8d98a5; color: #dfe4e9; }
 #phone {
@@ -583,9 +569,6 @@ button {
     #btn-clear { min-width: 150px; padding: 0 12px; font-size: 16px; line-height: 1.1; }
   }
   body:has(#btn-launch:not([hidden])) #btn-refuel { bottom: calc(100px + var(--low)) !important; } /* nunca ao mesmo tempo no mesmo canto */
-  /* REGRESSAR, por cima da SAFA e, se a houver, de COSER A REDE. */
-  #btn-home { right: auto; bottom: calc(54px + var(--low)); left: calc(10px + var(--safe-l)); }
-  body:has(:is(#btn-sew, #btn-recall, #btn-tow):not([hidden])) #btn-home { bottom: calc(92px + var(--low)); }
   /* Longe da SAFA, que de noite pode aparecer ao mesmo tempo. */
   #btn-cubas, #btn-free { bottom: calc(130px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(104px + var(--safe-t)); height: 42px; }
@@ -772,8 +755,8 @@ body:has(#hours[open]) :is(#btn-fullscreen, #btn-pause) { z-index: 41; opacity: 
 }
 
 /* A ver a beira: só fica a descarga, com um botão para a passar à frente */
-body.ashore :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
-body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #notice) { display: none; }
+body.ashore :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #order, #btn-refuel, #notice) { display: none; }
+body.inland :is(#btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-end-day, #btn-mend, #hud, #minimap, .pad, #sonar, #deck, #btn-free, #order, #btn-refuel, #notice) { display: none; }
 #game.cut { animation: cut .5s ease-out; }
 @keyframes cut { from { filter: brightness(0); } }
 #btn-skip {
@@ -1111,7 +1094,7 @@ body:has(#shop[open]) #day::backdrop { opacity: 0; }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
   #btn-cubas, #btn-free { bottom: calc(126px + var(--safe-b)); height: 34px; }
-  #btn-home, #btn-clear { height: 34px; }
+  #btn-clear { height: 34px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
   #btn-recall, #btn-sew, #btn-tow { bottom: calc(39px + var(--low)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }

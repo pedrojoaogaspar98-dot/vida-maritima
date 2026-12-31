@@ -20,10 +20,10 @@
 
   <div id="hud">
     <div class="stat"><b id="hud-hour">6:00</b></div>
-    <div class="stat"><b id="hud-fuel">0</b> litros</div>
+    <div class="stat"><b id="hud-fuel">0</b> Litros</div>
   </div>
-  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">ECRÃ</button>
-  <button id="btn-pause" type="button">PAUSA</button>
+  <button id="btn-fullscreen" type="button" aria-label="Ecrã inteiro">⛶</button>
+  <button id="btn-pause" type="button" aria-label="Pausa"><i></i><i></i></button>
   <canvas id="minimap" role="img" aria-label="Mini-mapa"></canvas>
   <div id="notice" hidden></div>
 
@@ -73,7 +73,6 @@
   </section>
   <button id="btn-launch" type="button" hidden>SAFA</button>
   <button id="btn-recall" type="button" hidden>RECOLHER BOIA</button>
-  <button id="btn-home" type="button" hidden>REGRESSAR<small id="home-words"></small></button>
   <button id="btn-anchor" type="button" hidden>ARREAR ÂNCORA</button>
   <button id="btn-tow" type="button" hidden>PEDIR REBOQUE</button>
   <button id="btn-sew" type="button" hidden>COSER A REDE<span class="bar"><i id="sew-bar"></i></span></button>
@@ -335,7 +334,7 @@
       <h3>O lanço</h3>
       <ul>
         <li><b>Safa:</b> larga só a boia, para veres a corrente. Ela leva também a arte parada, a cuba e o cerco, enquanto a rede sai. RECOLHER BOIA desfaz.</li>
-        <li><b>Arrear a rede:</b> com o peixe à esquerda, toca em ARREAR REDE e governa a volta: ◀ curva, sem leme vai a direito, ▶ abre. O tracejado é só uma guia. O peixe nada e o rasto diz para onde: cerca-o pela frente e deixa-o ao meio. Depressa é melhor; guinadas estragam.</li>
+        <li><b>Arrear a rede:</b> com o peixe à esquerda, toca em ARREAR REDE e governa a volta: ◀ curva, sem leme vai a direito, ▶ abre. O peixe nada, foge da rede e procura a folga: cerca-o pela frente e fecha depressa. Guinadas estragam.</li>
         <li><b>Pegar a boia:</b> no fim da volta, abranda até menos de 9 m dela e toca em PEGAR BOIA. A arte não pára sozinha.</li>
         <li><b>Fechar:</b> PUXAR sobe a tensão dos cabos; largar alivia. No máximo, o cabo escorrega e volta a sair. Primeiro chegam as cubas da rede, depois fecha o fundo.</li>
         <li><b>Alar:</b> mantém ALAR: a rede entra e vê-se a olho quanto peixe vem. Os homens cansam-se: parar descansa-os e endireita a arte. Com muito peixe, alar sem parar rasga a rede.</li>
@@ -353,7 +352,7 @@
       <ul>
         <li><b>Vender:</b> a venda corre sozinha quando voltas à boia, ou com o dourado cheio. O gerente trata do preço: conta o peixe, a hora e a gente que está. Um toque acelera.</li>
         <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
-        <li><b>Voltar:</b> quando quiseres, com o que tiveres: no mar, dois toques em REGRESSAR. O ponto laranja do mapa é a boia de amarração. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
+        <li><b>Voltar:</b> quando quiseres, com o que tiveres. O ponto laranja do mapa é a boia de amarração: aponta a arte para ele. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>
         <li><b>Loja:</b> não compras nada, pedes ao dono. Ele aceita melhor o que faz falta e custa pouco, e quando te respeita. Insistir no que recusou baixa o respeito. As peças gastam-se: o motor bebe mais ou anda menos, e o guincho fecha mais devagar. O casco que encalha ou bate com força anda menos até ir à carpintaria. </li>
@@ -362,7 +361,7 @@
       <h3>O jogo</h3>
       <ul>
         <li><b>Olhar à volta:</b> arrasta o dedo.</li>
-        <li><b>Pausa:</b> no botão PAUSA. O som liga-se e desliga-se em Opções.</li>
+        <li><b>Pausa:</b> no botão dos dois traços. O som liga-se e desliga-se em Opções.</li>
         <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia; um lanço ou uma viagem a meio recomeçam.</li>
         <li><b>Sem internet:</b> depois de abrires o jogo uma vez com rede, ele também abre sem ela.</li>
       </ul>

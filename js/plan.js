@@ -48,14 +48,6 @@ export function createPlan() {
         ctx.fill();
       };
 
-      ctx.setLineDash([4, 5]);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(255, 255, 255, .35)';
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, start.radius * scale, 0, 2 * Math.PI);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
       if (shoal.surface > 0.3) dot(shoal, shoal.radius * scale, 'rgba(120, 230, 150, .55)');
       const line = seine.nodes.filter((n) => n.age >= 0);
       if (line.length > 1) {

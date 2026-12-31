@@ -14,6 +14,7 @@ import { createSigns } from './signs.js';
 import { here } from './bases.js';
 import { zoneAt } from './waters.js';
 
+const AHEAD = [260, 0.5];      // m e rad: o que se tem à frente da proa
 const FLOCKS = [14, 7, 6];     // aves: o primeiro bando anda por cima do peixe, os outros enganam
 const OVER = 0.6;              // do raio do cardume: a arte está por cima do peixe
 const PASSED = 95;             // m: tão longe, já é outra aproximação
@@ -415,6 +416,11 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     sighted(range) {
       if (!offshore() || mooring.tied || shoal.fleeing || shoal.surface < 0.5 || distanceTo(boat, shoal) > range) return false;
       return sonar.marks || elsewhere !== null || light !== null || (!shoal.hushed && (!clock.dark || moon.today.dark > GLOWS));
+    },
+    /** À frente da proa vê-se um bando, uma cuba com a luz ou o peixe a mexer a água: ainda se anda à pesca. */
+    get ahead() {
+      const seen = [...(clock.dark ? [] : flocks), ...(cubas?.posts ?? []), ...(this.sighted(150) ? [shoal] : [])];
+      return seen.some((spot) => distanceTo(boat, spot) < AHEAD[0] && Math.abs(bearing(boat, spot)) < AHEAD[1]);
     },
     /** O mesmo durante o lanço: visto de cima, já nada o esconde. */
     within: (range) => !shoal.fleeing && distanceTo(boat, shoal) < range,

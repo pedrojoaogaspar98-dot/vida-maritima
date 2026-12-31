@@ -5,6 +5,7 @@ import { STRONG, seaOf, currentAt, driftOf, ringDrift, windOf } from './current.
 import { play } from './effects.js';
 import { TEARS } from './faults.js';
 import { snagRisk } from './ground.js';
+import { circleIn, seekGap } from './gap.js';
 import { gateOf } from './gate.js';
 import { PURSE_LOAD, TWIST_LEAK, createHeads } from './heads.js';
 import { createHoldButtons } from './hold.js';
@@ -15,7 +16,7 @@ import { createPlan } from './plan.js';
 import { ALTURA_REDE, REDE_PRESA, TORTO, ringOf, shareIn, yieldOf } from './yield.js';
 import { createRingman } from './ringman.js';
 import { CAMARA, createRingView } from './ringview.js';
-import { verdictOf } from './verdict.js';
+import { CLEAN as CLEAN_START, verdictOf } from './verdict.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
 import { LENGTH } from './seine.js';
@@ -47,7 +48,6 @@ const LOOSE_LEAK = 0.006;      // parte do peixe que sai por segundo com a ponta
 const FREE_LIMIT = 0.4;        // força do motor para ir buscar essa ponta
 const OPEN_TIME = 22;          // s com o fundo aberto até o peixe começar a sair
 const CROOKED = 5;             // m que a rede, em média, foge do círculo até se dizer no resumo
-const WALL = 7;                // m: o cardume não atravessa a rede, vira antes
 const THROWING = 1.8;   // s do gesto de largar a boia da safa
 const KEY = 'vida-maritima-lancos';
 
@@ -70,7 +70,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
   const tilt = createTilt();
-  const ring = createRingView({ scene, boat, ocean, search, seine, safa, radius: RADIUS });
+  const ring = createRingView({ scene, boat, ocean, search, seine, safa });
   const tension = createTension();
   const plan = createPlan();
   const mishaps = createMishaps();
@@ -82,7 +82,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const leaps = createLeaps(scene, ocean);
   const pulls = createHoldButtons(['pull']);
   const { shoal } = search;
-  shoal.wall = (x, z) => stage === 'set' && seine.nodes.some((n) => n.age >= 0 && Math.hypot(n.x - x, n.z - z) < WALL);
+  // Com a rede a sair, o peixe procura a folga; com a volta fechada, anda às voltas lá dentro.
+  shoal.hem = (fish) => {
+    if (stage === 'set' && aimed) return seekGap({ fish, nodes: seine.nodes.filter(({ age }) => age >= 0), head: seine.head, boat: boat.position, center: middle(), radius: RADIUS, paid: seine.paid });
+    return trapped() ? circleIn({ fish, center: closedAt, radius: closedAt.radius }) : null;
+  };
   const [pullWords, pullBar] = ['pull-words', 'pull-bar'].map($);
   const [action, recall, clearButton, clearName, clearBar, viewButton, scope, purse, dialog] = ['btn-launch', 'btn-recall', 'btn-clear', 'clear-name', 'clear-bar', 'btn-view', 'plan', 'purse', 'lance'].map($);
   let stage = 'off';    // off, safa (boia na água), recall (a recolhê-la), call, set, purse, done, lost, handed (já na alagem)
@@ -112,6 +116,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let snag = null;      // a rede engatou no fundo, e ainda não se deu por isso: { depth }
   let winchBroken = false;
   let caught = 0;
+  let placed = 0;       // m do meio do cerco ao do cardume, quando a rede começou a sair
+  let closedAt = null;  // o cerco que a rede fez, com a volta fechada: { x, z, radius }
   let off = 0;          // m do meio do cerco ao do cardume, com a volta fechada, e o que ele tem de torto
   let cloud = null;     // a nuvem quando se arreou: { top, belly, sea }
   let log = [];
@@ -183,6 +189,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     stuck.reset();
     pickup.reset();
     enclosed = [];
+    closedAt = null;
     log = [];
     verdict = '';
     notice = null;
@@ -208,6 +215,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     start = { x: boat.position.x, z: boat.position.z, heading: boat.heading, radius: RADIUS };
   }
 
+  /** Há peixe preso dentro da volta fechada. */
+  const trapped = () => (stage === 'purse' || stage === 'done') && closedAt !== null && kept > 0;
+
   const middle = () => ({ x: start.x - Math.cos(start.heading) * start.radius, z: start.z + Math.sin(start.heading) * start.radius });
 
   /** Cabeça da rede à água: vê-se à volta de quê é que ela vai sair. */
@@ -215,6 +225,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     trace();
     const center = middle();
     aimed = search.surround(center, start.radius);
+    placed = Math.hypot(shoal.x - center.x, shoal.z - center.z);
     cloud = { top: shoal.depth, belly: shoal.belly, sea: seabedAt(shoal.x, shoal.z) };
     enclosed = search.posts.filter((cuba) => Math.hypot(cuba.x - center.x, cuba.z - center.z) < start.radius);
     seine.begin();
@@ -425,16 +436,18 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const share = inside / samples;
     // O meio do círculo que se fez, já com a deriva, contra o meio do cardume, agora. Um cerco torto conta como mais longe.
     const net = ringOf(seine.nodes.filter(({ age }) => age >= 0));
+    closedAt = net;
     const apart = Math.hypot(shoal.x - net.x, shoal.z - net.z);
     off = apart > RADIUS ? apart : Math.min(RADIUS, apart + TORTO * net.crooked);
     enclosed = search.posts.filter((cuba) => enclosed.includes(cuba) || seine.contains(cuba.x, cuba.z));
     aimed ||= share > 0; // acabou por ficar à volta dele
     const [sin, cos] = [Math.sin(start.heading), Math.cos(start.heading)];
     const [dx, dz] = [shoal.x - net.x, shoal.z - net.z];
-    verdict = verdictOf({ ahead: dx * sin + dz * cos, side: dz * sin - dx * cos, share, crossed: search.crossed });
+    verdict = verdictOf({ ahead: dx * sin + dz * cos, side: dz * sin - dx * cos, share, placed, crossed: search.crossed });
     if (share > 0 && net.crooked > CROOKED) note('O cerco saiu torto: a rede fechou menos água à volta do peixe.');
     if (share < 0.9) {
       if (!aimed && share < 0.05) note('Não havia peixe onde largaste a rede.');
+      else if (placed <= CLEAN_START) note(share < 0.05 ? 'O peixe procurou a folga e passou todo antes de fechares a volta.' : 'O peixe procurou a folga e parte dele passou antes de fechares a volta.');
       else note(share < 0.05 ? 'O cerco fechou ao lado do cardume: não ficou peixe dentro.' : 'O arco fechou por cima do cardume: parte do peixe ficou de fora.');
     }
     if (share <= 0) kept = 0;
@@ -747,7 +760,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
     update(dt) {
       ring.update(dt, {
-        stage: { off: 'livre', recall: 'livre', safa: 'safa', call: 'cerco', set: 'cerco' }[stage] ?? 'outra',
+        stage: { off: 'livre', recall: 'livre', safa: 'safa', call: 'cerco', set: 'cerco', purse: 'fechado', done: 'fechado' }[stage] ?? 'outra',
         sailing: sailing(),
         ready: stage === 'off' && !search.paused && search.canLaunch(RADIUS),
         water: stage === 'off' ? currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide) : water,
@@ -789,6 +802,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       boat.position.z += current.z * dt;
       start.x += current.x * dt;
       start.z += current.z * dt;
+      if (closedAt) closedAt = { ...closedAt, x: closedAt.x + current.x * dt, z: closedAt.z + current.z * dt };
       if (aimed && seine.closed) shoal.drift(current.x * dt, current.z * dt); // só depois de cercado: até lá, a rede deriva e ele não
       boat.order = stage === 'set' ? -0.55 : 0;
 

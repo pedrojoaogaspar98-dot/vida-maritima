@@ -10,6 +10,7 @@ const TAMANHO = [0.28, 0.62];
 const ZONA = [0.5, 1];
 // ===============================
 
+const FULL_SWIM = 0.45; // m/s: daqui para cima, todos os pontos vão com o cardume
 const MOST = 160; // caixas do maior cardume
 
 /** Quantos pontos e que zona tem um cardume: quanto mais peixe, mais e maior. */
@@ -36,6 +37,7 @@ uniform mat4 viewProjection;
 uniform vec4 school;   // x, z, raio e quanto se vê
 uniform vec4 mood;     // tempo, quanto se espalhou, parte dos pontos que há e altura da água
 uniform vec4 boat;     // x, z, seno e cosseno do rumo
+uniform vec2 swim;     // para onde o cardume nada e com que pressa, até 1
 uniform float grow;    // vezes que a arte está maior
 varying vec2 vAt;
 varying float vShine;
@@ -51,9 +53,10 @@ void main() {
   float angle = r.x * 6.28318;
   vec2 outward = vec2(cos(angle), sin(angle));
   float course = 6.28318 * hash(vec2(turn, seed * 13.1));
-  vec2 way = normalize(mix(vec2(cos(course), sin(course)), outward, 0.85 * mood.y));
+  // Andam quase todos para onde o cardume vai: é assim que se lê o rumo dele.
+  vec2 way = normalize(mix(vec2(cos(course), sin(course)), outward, 0.85 * mood.y) + 1.7 * swim);
   vec2 at = school.xy + outward * pow(r.y, 0.58) * school.z * edgeOf(angle, mood.x, mood.y)
-    + way * (f - 0.5) * (mix(1.1, 2.8, jumper) + 7.0 * mood.y);
+    + way * (f - 0.5) * (mix(1.1, 2.8, jumper) + 7.0 * mood.y + 2.4 * length(swim));
   vShine = sin(3.14159 * f) * (0.6 + 0.4 * sin(mood.x * 19.0 + seed * 400.0)) * school.w;
   float size = mix(${TAMANHO[0].toFixed(2)}, ${TAMANHO[1].toFixed(2)}, r.x) * (1.0 + 0.6 * jumper * sin(3.14159 * f));
   // Nunca por cima da arte.
@@ -83,7 +86,7 @@ void main() {
 export function createShimmer(scene, ocean) {
   const material = new BABYLON.ShaderMaterial('shimmer', scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
     attributes: ['position', 'uv'],
-    uniforms: ['viewProjection', 'school', 'mood', 'boat', 'grow', 'night', 'glow'],
+    uniforms: ['viewProjection', 'school', 'mood', 'boat', 'swim', 'grow', 'night', 'glow'],
     needAlphaBlending: true,
   });
   material.backFaceCulling = false;
@@ -103,16 +106,20 @@ export function createShimmer(scene, ocean) {
   mesh.alwaysSelectAsActiveMesh = true;
   mesh.isPickable = false;
   mesh.setEnabled(false);
+  const swim = new BABYLON.Vector2(0, 0);
   const [school, mood, place] = Array.from({ length: 3 }, () => new BABYLON.Vector4(0, 0, 0, 0));
 
   return {
-    /** Onde está, quantos pontos, quanto se vê e quanto se espalhou, de 0 a 1. time: o mesmo da sombra. */
-    show({ x, z, radius, dots, strength, scatter, time }, boat, { night, glow }) {
+    /** Onde está, quantos pontos, quanto se vê e quanto se espalhou, de 0 a 1. time: o mesmo da sombra. stride: m/s a que nada, { x, z }. */
+    show({ x, z, radius, dots, strength, scatter, time, stride }, boat, { night, glow }) {
       mesh.setEnabled(strength > 0.01);
       if (strength <= 0.01) return;
       material.setVector4('school', school.set(x, z, radius, strength));
       material.setVector4('mood', mood.set(time, scatter, dots / count, ocean.heightAt(x, z)));
       material.setVector4('boat', place.set(boat.position.x, boat.position.z, Math.sin(boat.heading), Math.cos(boat.heading)));
+      const fast = Math.max(FULL_SWIM, Math.hypot(stride.x, stride.z));
+      swim.set(swim.x + 0.03 * (stride.x / fast - swim.x), swim.y + 0.03 * (stride.z / fast - swim.y)); // vira aos poucos
+      material.setVector2('swim', swim);
       material.setFloat('grow', boat.grow);
       material.setFloat('night', night);
       material.setFloat('glow', glow);

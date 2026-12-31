@@ -11,27 +11,25 @@ export function createTrack(buoy, shore) {
   const beach = (shore - buoy.x) / MILE; // milhas da boia à beira, para leste
   let leg = '';
   let last = null;
-  let from = null; // donde se começou a voltar
   const track = {
     beach,
     /** Milhas a leste (x) e a norte (z) da boia. */
     at: { x: 0, z: 0 },
     /** Por onde se passou nesta saída, do princípio para o fim. */
     trail: [],
-    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.share: 0 a 1, quanto dela já se fez; voyage.offing: milhas à costa. pushed: milhas que a corrente levou a arte, no pesqueiro. */
+    /** voyage.leg: '' junto à boia, out, sea ou home; voyage.offing: milhas à costa. pushed: milhas que a corrente levou a arte, no pesqueiro. */
     update({ x, z }, voyage, pushed = null) {
       const next = voyage?.leg ?? '';
       const { at } = track;
       if (next !== leg) {
-        if (next === 'out') track.trail = [{ x: 0, z: 0 }]; // saída nova, rasto novo
-        if (next === 'home') from = { ...at };
+        if (next === 'out' && leg === '') track.trail = [{ x: 0, z: 0 }]; // saída nova, rasto novo
         leg = next;
       }
       if (leg === '') [at.x, at.z] = [(x - buoy.x) / MILE, (z - buoy.z) / MILE];
-      else if (leg === 'home') [at.x, at.z] = [from.x * (1 - voyage.share), from.z * (1 - voyage.share)];
       else if (last) {
-        at.x = leg === 'out' ? -voyage.offing : Math.min(beach - OFFING, at.x + (x - last.x) / MILE);
-        at.z += (z - last.z) * (leg === 'out' ? HASTE : 1 / MILE);
+        const pace = leg === 'sea' ? 1 / MILE : HASTE;
+        at.x = leg === 'out' ? -voyage.offing : Math.min(beach - OFFING, at.x + (x - last.x) * pace);
+        at.z += (z - last.z) * pace;
       }
       if (leg === 'sea' && pushed) {
         at.x = Math.min(beach - OFFING, at.x + pushed.x);

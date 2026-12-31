@@ -2,6 +2,7 @@
 
 import { here } from './bases.js';
 import { weigh } from './fish.js';
+import { COM_LUZ, PRESSA, VIRA } from './gap.js';
 import { depthAt } from './scale.js';
 
 const SPREAD = 1.3;         // rad para cada lado do largo (oeste)
@@ -17,7 +18,7 @@ const HUGE = [0.9, 24];     // o cardume grande é alto e cerrado, mas a rede qu
 const SNUG = [4, 15];       // m, do cimo ao fundo, de um cardume à fundura certa para a rede
 const LOW = 0.55;           // o peixe fundo começa a esta parte da fundura do sítio e vai até quase ao fundo
 const SWIM = [3, 0.035];     // m que o cardume sobe e desce, devagar, e quão depressa (rad/s: uma volta em 3 minutos)
-const STRIDE = [0.14, 0.3];  // m/s a que o cardume se desloca, enquanto se olha para ele de cima (ver ringview.js)
+const STRIDE = [0.2, 0.4];   // m/s a que o cardume se desloca, enquanto se olha para ele de cima (ver ringview.js)
 const BOLT = 0.3;           // m/s a mais, com ele assustado
 const SWAY = [0.45, 0.045];  // rad que o rumo dele balança para cada lado, e quão depressa (rad/s)
 const RADIUS = [15, 25];    // m do cardume à solta, do mais pequeno e junto ao maior e mais aberto
@@ -75,6 +76,7 @@ export function createShoal(from, range) {
   let rising = 1;    // quanto sobe à superfície
   let course = 0;    // para onde nada
   let pace = STRIDE[0];
+  let hemmed = null; // cercado: para onde quer ir (ver gap.js)
   let loose = { compact: 0.8, spread: RADIUS[0] }; // como anda sem luz nenhuma
 
   /** Um sítio ao largo, a esta distância da partida e longe dos outros. */
@@ -99,10 +101,12 @@ export function createShoal(from, range) {
 
   /** Nada para onde ia; ao chegar a pouco fundo, ou ao fim do mar, dá a volta. */
   function swimOn(dt) {
+    hemmed = shoal.hem?.(shoal) ?? null;
+    if (hemmed) course += Math.max(-1, Math.min(1, Math.atan2(Math.sin(hemmed.way - course), Math.cos(hemmed.way - course)))) * hemmed.force * VIRA * dt;
     const { x, z } = shoal.stride;
     const [ahead, side] = [home.x + x * 40, home.z + z * 40];
-    const open = ahead < SEA.maxX && side > SEA.minZ && side < SEA.maxZ && seabedAt(ahead, side) > SHALLOWEST + 1 && !shoal.wall?.(ahead, side);
-    if (!open) course += 0.25 * dt;
+    const open = ahead < SEA.maxX && side > SEA.minZ && side < SEA.maxZ && seabedAt(ahead, side) > SHALLOWEST + 1;
+    if (!open && !hemmed) course += 0.25 * dt;
     home = { x: home.x + x * dt, z: home.z + z * dt };
   }
 
@@ -121,13 +125,13 @@ export function createShoal(from, range) {
     scattered: false, // peixe espalhado, e não um cardume
     big: false,     // cardume grande, raro
     quiet: false,   // sem aves nem água a ferver: só a sonda o encontra
-    wall: null,     // (x, z) => há rede aqui (ver launch.js)
+    hem: null,      // (peixe) => para onde o cerco o empurra (ver gap.js e launch.js)
     roam: false,    // desloca-se de verdade, e não só à volta do seu sítio
-    /** Como se desloca agora, em m/s; debaixo da luz ou preso na rede, nada. */
+    /** Como se desloca agora, em m/s; debaixo da luz ou preso na rede, nada; mas a luz não o segura quando a rede o cerca. */
     get stride() {
-      if (held || lured || refuge || calm) return { x: 0, z: 0 };
+      if (held || (lured && !hemmed) || refuge || calm) return { x: 0, z: 0 };
       const heading = course + SWAY[0] * Math.sin(time * SWAY[1]);
-      const speed = pace + BOLT * shoal.alarm;
+      const speed = (pace + BOLT * shoal.alarm + PRESSA * (hemmed?.urge ?? 0)) * (lured ? COM_LUZ : 1);
       return { x: Math.sin(heading) * speed, z: Math.cos(heading) * speed };
     },
     alarm: 0,       // quanto está assustado, de 0 a 1 (ver alarm.js)
@@ -244,6 +248,7 @@ export function createShoal(from, range) {
       } else if (calm || shoal.surface > rising) shoal.surface = Math.max(calm ? 0 : rising, shoal.surface - dt / SINK);
       else shoal.surface = Math.min(rising, shoal.surface + dt / RISE);
       if (shoal.roam && !refuge) swimOn(dt);
+      else hemmed = null;
       const wander = held || lured ? 0 : WANDER;
       shoal.x = home.x + wander * Math.sin(time * 0.05);
       shoal.z = home.z + wander * Math.sin(time * 0.037 + 1);

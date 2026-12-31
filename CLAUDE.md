@@ -62,18 +62,18 @@
   - **SAFA sempre à mão:** no pesqueiro, com fundo para a volta toda e o guincho bom, a qualquer velocidade e a qualquer hora. Nunca volta a aparecer só quando há peixe, e é sempre igual, bem ou mal posto. ARREAR REDE só existe depois da safa. A volta é um círculo de 50 m de raio, a bombordo.
   - **Consequências:** sem peixe lá dentro, o cerco vem vazio e o cardume continua onde estava; com a luz ainda a juntar, só se apanha o que já subiu; com uma cuba no caminho, a rede embrulha-se nela e perde-se o lanço. O resumo diz porquê.
   - **LARGAR CUBA sempre à mão:** de noite, ao largo e com fundo, mesmo perto da outra. Longe do cardume (mais de 110 m), ou com as duas a menos de 100 m, a luz demora mais e traz menos peixe.
-- **Tela de navegação (feita, pedido do utilizador):** joga-se com o telemóvel deitado. **O mar é pelo menos dois terços da tela; os instrumentos são faixas finas** e nada tapa o meio. Em cima, à esquerda, só a hora ("7:04") e o combustível ("357 litros"); à direita, o mapa pequeno, ECRÃ, PAUSA e o 👁.
-  - **Só letras (pedido do utilizador):** no mar não há ícones nem símbolos nos botões, frases e avisos; o único é o 👁 (e as setas do leme). Também não há nome da etapa nem dizeres como "A caminho do peixe".
+- **Tela de navegação (feita, pedido do utilizador):** joga-se com o telemóvel deitado. **O mar é pelo menos dois terços da tela; os instrumentos são faixas finas** e nada tapa o meio. Em cima, à esquerda, só a hora ("7:04") e o combustível ("357 Litros"); à direita, o mapa pequeno, os botões de ecrã inteiro e de pausa e o 👁.
+  - **Só letras (pedido do utilizador):** no mar não há ícones nem símbolos nos botões, frases e avisos; só os botões de ecrã inteiro e de pausa, o 👁 e as setas do leme. Também não há nome da etapa nem dizeres como "A caminho do peixe".
   - Os avisos passam em cima, entre as caixas e o mapa.
-  - **Cantos dos polegares:** à esquerda, as setas e, por cima delas, SAFA (ou ARREAR REDE e RECOLHER BOIA) e REGRESSAR; à direita, ACELERAR e TRAVAR/ré, com os nós por cima, e LARGAR CUBA.
+  - **Cantos dos polegares:** à esquerda, as setas e, por cima delas, SAFA (ou ARREAR REDE e RECOLHER BOIA); à direita, ACELERAR e TRAVAR/ré, com os nós por cima, e LARGAR CUBA.
   - **Sonda:** faixa fina (38 px) no fundo da tela, entre os dois polegares.
   - **Comandos nunca mortos (dito pelo utilizador):** ACELERAR, TRAVAR/ré e as setas respondem em todas as fases e estão por cima de tudo. O botão carregado mostra-se premido e os nós mudam logo; um toque curto conta 0,25 s e, com dois carregados, manda o último.
     - **Com a arte parada**, as setas também a viram, com um toque de hélice do contramestre.
-    - **Um automático é só ajuda:** qualquer toque cancela-o na hora. No REGRESSAR, as setas passam o rumo para o jogador.
+    - **Um automático é só ajuda:** qualquer toque cancela-o na hora.
     - **Sem comandos, diz-se porquê e até quando.** Só acontece da boia na mão à rede arrumada: "Motor desligado até arrumar a rede".
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
   - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, rasto aos pontinhos desde a boia (apaga-se em cada saída) e barra "0 — 2 milhas". Sem palavras de sítio, sem texto de rumo e sem peixe. Nunca foto de satélite.
-    - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: REGRESSAR não diz milhas nem tempo.
+    - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: não há botão de regressar (retirado a pedido do utilizador), nem milhas nem tempo.
     - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e o rasto caberem sempre.
     - As cubas (pontos claros; verde na que tem muito peixe) e, de perto, a boia estão a metros da arte: ficam à volta da seta, no lado certo, sem escala.
   - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
@@ -90,7 +90,7 @@
   - **Nuvem e lanço (feito, pedido do utilizador; constantes no topo de `js/yield.js`):** a nuvem mostra o que o lanço pode dar, não o resultado certo. O tamanho, a cor e a densidade da mancha vêm da quantidade de peixe, em parte do lanço máximo (160 caixas); ao lado do cardume é mais rala, da mesma cor.
     - **Escalões:** só manchinhas soltas, 0 a 10%; mancha pequena, rala e verde, 10 a 35%; média, verde e amarela, 35 a 70%; grande e densa, de miolo laranja, 70 a 100%.
     - **Ordem das contas (pedido do utilizador):** escalão da nuvem × posição do cerco, já com a deriva × fundura contra os 26 m × sorte (tira até 30%). Nunca acima de 160 caixas. Conta a nuvem de quando se arreia a rede.
-    - **Posição:** conta o meio do círculo que a rede fez mesmo, já com a deriva, contra o meio do cardume quando se pega a boia. Até 12 m rende o topo; a 45 m, o fundo; fora do cerco, até 3%. Um cerco torto soma metade do que a rede foge do círculo (`TORTO`), e do cardume só conta a parte que ficou dentro.
+    - **Posição:** conta o meio do círculo que a rede fez mesmo, já com a deriva, contra o meio do cardume quando se pega a boia. Até 20 m rende o topo; a 45 m, o fundo; fora do cerco, até 3%. Um cerco torto soma metade do que a rede foge do círculo (`TORTO`), e do cardume só conta a parte que ficou dentro.
     - **Fundura da nuvem:** de 0 a 5 m rende metade (sai por cima); de 5 a 20, tudo; de 20 a 26, metade (foge por baixo); abaixo de 26, 0 a 10%. Uma nuvem alta conta por partes. Com o fundo acima dos 26 m a rede fecha tudo, mas pode prender.
     - **Só os azares passam para baixo do escalão:** cardume cortado pela rede, susto, rasgo, atrasos, rede presa e luz por acabar de juntar. Os primeiros 10% da fuga pela abertura já estão no escalão.
     - **A sonda não fala:** sem etiquetas nem palavras. O fundo é uma risca laranja muito fina, só na base, que ondula pouco e nunca se tapa; por cima, água escura e manchas difusas, nunca peixe a peixe. A altura da mancha é a fundura a que o peixe anda.
@@ -119,7 +119,7 @@
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
     - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós, a gastar mais por milha) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20.
-    - **REGRESSAR:** no pesqueiro, sem nada em curso, com dois toques. O contramestre leva a arte até ao pé da boia; tocando nas setas, o rumo passa para o jogador.
+    - **Voltar:** o jogador aponta a arte ao ponto laranja. Ao fim de 90 m a direito, sem nada em curso nem peixe, aves ou cubas à frente da proa, o mapa passa a andar à escala da viagem. O rumo é sempre dele. Dando meia volta, fica outra vez onde estava a pescar. As cubas largadas vêm a reboque passadas 0,6 milhas.
     - **O dourado sozinho com o peixe:** 17 nós.
     - Longe, gasta-se mais combustível (25, 50 ou 100 L na ida).
   - **Horas:** sai-se à hora que o mestre der e chega-se conforme a distância. Amarrada, na venda, na pausa e nos ecrãs o relógio está parado.
@@ -142,7 +142,7 @@
   - **Ler a corrente:** a boia deriva com a corrente e 0,3 do vento, à velocidade verdadeira, sem setas nem números. Cada sítio tem a sua corrente (`js/current.js`), a mesma se lá se voltar nesse dia: até 0,8 nós na maioria dos dias e até 2 em 1 dia em cada 8. Nos três primeiros lanços, nunca passa de 0,8. A sonda continua ligada e conduz-se à vontade; com o cabo esticado, a boia vem atrás.
   - **Vento do dia:** fraco, de 0,5 a 2 m/s. O mar vai com ele: quase sempre manso, picado só com o vento mais forte (15% dos dias).
   - **Deriva (feita, pedido do utilizador; constantes no topo de `js/current.js`):** a corrente nunca se diz, nem em seta nem em texto. Vê-se pela boia, pela arte e pela cuba.
-    - **O cerco:** enquanto a rede sai, o círculo vai com a corrente e o cardume fica. Largar contra ela, para a deriva o trazer para cima do peixe, rende mais. Vai com ela toda até 0,4 m/s; do que passar, um quarto. O segundo homem na proa tira 20%.
+    - **O cerco:** enquanto a rede sai, o círculo vai com a corrente e o cardume não. Largar contra ela, para a deriva o trazer para cima do peixe, rende mais. Vai com ela toda até 0,4 m/s; do que passar, um quarto. O segundo homem na proa tira 20%.
     - **A arte:** parada leva 0,4 da corrente; a andar, cada vez menos, até aos 4 nós. No mapa anda à hora do jogo.
     - **A cuba largada:** leva 0,8, e o peixe junto na luz vai com ela.
     - A corrente já não abre o cerco. O erro de fecho (`js/closing.js`) é só o do arguleiro.
@@ -165,7 +165,7 @@
   - **Jogado à mão (feito, pedido do utilizador):** o jogador procura, larga a safa, governa a volta, pega a boia, puxa e ala. O jogo faz sozinho só as transições, a rede a descer, a deriva, a tensão e as contas. Lido o resumo do lanço, segue-se sozinho para a alagem.
   - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo. Também faz marcha atrás; passar por cima da própria rede leva-a à hélice, para a frente ou para trás.
   - **Vista de cima e vista da proa (feitas, da imagem do utilizador; `js/ringview.js`):** largada a boia, navega-se e procura-se visto de cima, sempre com o mesmo enquadramento, **haja peixe perto ou não: a vista nunca o denuncia**.
-    - **Da proa:** só com o 👁, e só quando o jogador quer. Vê-se pelos olhos do mestre, sentado: a ponta da arte, o horizonte, as aves e o peixe a ferver. O dedo no mar vira a cabeça. Ao arrear volta a ser de cima.
+    - **Da proa:** só com o 👁, e só quando o jogador quer. Vê-se pelos olhos do mestre: só o bico da arte e o mar limpo, **sem mastro, cabos nem gente à frente**. O longe vê-se mais perto e com menos neblina: o horizonte, as aves e o peixe a ferver. O dedo no mar vira a cabeça. Ao arrear volta a ser de cima.
     - **De cima, inclinada (pedido do utilizador):** cerca de 60 graus, um pouco para estibordo da popa, para se ver o costado, a proa em bico, a rede e os homens. Nunca a pique.
     - **Mar:** azul-escuro e calmo, ondulação discreta, sem brilho de espelho nem cintilação. Só da proa há salpicos (`js/spray.js`) e um brilho leve.
     - **Rasto:** espuma a abrir em leque atrás da popa, cada vez mais larga e rota, até se apagar. Nunca duas linhas direitas.
@@ -175,10 +175,11 @@
     - **Fervura (`js/shimmer.js`):** 70 a 1.000 pontos prateados que aparecem, brilham, saltam e desaparecem; mais peixe, mais densa e maior. Por baixo, só uma sombra azul-esverdeada muito leve. **Nunca mancha escura, nunca por cima da arte.** Muda de forma, aperta e alarga; mais fundo vê-se menos; na escura brilha a verde.
     - **Susto:** os brilhos espalham-se, a zona abre e o peixe foge para longe da arte. Sem palavras.
     - **Arte:** 2,2 vezes maior a navegar e 1,6 a cercar (só aparência), com sombra e um rasto de espuma mais comprido quanto mais depressa anda. Nunca fica atrás da sonda.
-    - **O cardume nada de verdade:** 0,14 a 0,3 m/s, mais se assustado, com um rumo que muda devagar. Vira antes da rede. Na luz das cubas fica quieto.
-    - **Círculo tracejado:** é só o tamanho da rede (50 m), onde ela vai cair. Aparece a menos de 64 m do peixe, **sempre branco e fraco, nunca muda de cor**. Os fios de água andam com a corrente.
+    - **O cardume nada de verdade:** 0,2 a 0,4 m/s, mais se assustado, e os brilhos correm para onde ele vai. Na luz das cubas fica quieto, até a rede o cercar.
+    - **Procura a folga (feito, pedido do utilizador; `js/gap.js`, constantes no topo; `node --test tests/gap.test.mjs`):** com 60 m de rede na água começa a dar por ela; daí em diante desvia-se da rede e da arte e nada para a parte da volta por fechar, até 0,32 m/s mais depressa. Uma volta rápida segura-o; uma lenta, com ele assustado, deixa-o passar. Fechada a volta, continua às voltas lá dentro.
+    - **Sem círculos (pedido do utilizador):** nem na safa nem a arrear há círculo ou guia. Os fios de água andam com a corrente.
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
-  - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado ou não estava aqui.
+  - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado, procurou a folga ou não estava aqui.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
   - **Rede:** 334 m por 26 de altura, com 39 argolas. O cerco tem 50 m de raio; nunca pode passar dos 53, porque a rede não chega. Asas e corpo de malha aberta, saco de malha apertada, emendas verticais reforçadas, barriga e nunca parede rígida. Cada argola cai com o seu troço de chumbo.
@@ -517,8 +518,9 @@
 - `js/gate.js`: a abertura do cerco, por onde a cuba sai antes de a volta fechar
 - `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
 - `js/spray.js`: salpicos da proa e o borrifo de gotas, também usado na água a ferver
-- `js/ringview.js`: as vistas de cima e da proa, a navegar, a chegar ao peixe e a cercar: câmara, susto, espuma, círculo da rede e fios de água (constantes no topo; desenha-se em `ocean.js`)
-- `js/shimmer.js`: a fervura do cardume: os pontos prateados e a beira viva dele
+- `js/ringview.js`: as vistas de cima e da proa, a navegar, a chegar ao peixe e a cercar: câmara, susto, espuma e fios de água (constantes no topo; desenha-se em `ocean.js`)
+- `js/shimmer.js`: a fervura do cardume: os pontos prateados, para onde correm e a beira viva dele
+- `js/gap.js`: para onde nada o peixe cercado: a folga, a rede e a arte
 - `js/verdict.js`: o que a tripulação diz do cerco, depois de fechado
 - `js/tension.js`: a tensão dos cabos no guincho
 - `js/yield.js`: quanto dá um lanço: altura da rede, escalões, posição, fundura e sorte (constantes no topo)

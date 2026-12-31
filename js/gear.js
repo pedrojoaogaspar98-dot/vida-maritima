@@ -485,6 +485,8 @@ export function createGear(scene, root, mats, { netMeshes, knots, stays, box }) 
 
   const boxTop = v3((box.inner + box.outer) / 2, box.top + 0.1, (box.aft + box.fore) / 2);
   return {
+    /** Os cabos do mastro. */
+    stays: parts.mast.meshes,
     meshes: [...netMeshes, ...Object.values(parts).flatMap((part) => part.meshes ?? [])],
     /** Onde está cada material, para se lhe tocar, nas medidas do barco. */
     materials: {
