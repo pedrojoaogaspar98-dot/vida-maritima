@@ -103,12 +103,12 @@
     <button id="work-second" type="button"><span>ARRUMAR</span><small>a rede</small></button>
   </div>
 
-  <dialog id="lance" class="panel" aria-labelledby="lance-title">
+  <dialog id="lance" class="cream note" aria-labelledby="lance-title">
     <form method="dialog">
       <h2 id="lance-title">Cerco fechado</h2>
       <p id="lance-fish"></p>
       <ul id="lance-log"></ul>
-      <button id="lance-close">VER O CERCO</button>
+      <button id="lance-close" class="go">SEGUIR</button>
     </form>
   </dialog>
 
@@ -130,17 +130,16 @@
   </dialog>
 
   <dialog id="moving" class="cream" aria-labelledby="moving-title">
-    <h2 id="moving-title" tabindex="-1" autofocus>MUDAR DE BASE</h2>
+    <div class="head"><button id="moving-back" class="back" type="button">← VOLTAR</button><h2 id="moving-title" tabindex="-1" autofocus>MUDAR DE BASE</h2></div>
     <p>A viagem leva o dia todo. Pesca-se pelo caminho e chega-se com o peixe.</p>
     <div id="moving-list"></div>
-    <button id="moving-back" type="button">VOLTAR</button>
   </dialog>
 
   <dialog id="shop" class="cream" aria-labelledby="shop-title">
-    <div class="shop-head">
+    <div class="head">
+      <button id="shop-close" class="back" type="button">← VOLTAR</button>
       <h2 id="shop-title" tabindex="-1" autofocus>LOJA</h2>
       <p id="shop-money" role="status"></p>
-      <button id="shop-close" class="go" type="button">VOLTAR</button>
     </div>
     <div id="shop-counters">
       <button id="shop-net" type="button">🕸️ REDE</button>
@@ -167,15 +166,14 @@
   </dialog>
 
   <dialog id="hours" class="cream" aria-labelledby="hours-title">
-    <h2 id="hours-title" tabindex="-1" autofocus>HORA DE EMBARQUE</h2>
+    <div class="head"><button id="hours-back" class="back" type="button">← VOLTAR</button><h2 id="hours-title" tabindex="-1" autofocus>HORA DE EMBARQUE</h2></div>
     <p id="hours-where"></p>
     <div id="hours-list"></div>
     <p id="hours-until"></p>
-    <button id="hours-back" type="button">VOLTAR</button>
   </dialog>
 
   <dialog id="kit" class="cream" aria-labelledby="kit-title">
-    <h2 id="kit-title" tabindex="-1" autofocus>O QUE VAI PARA O MAR</h2>
+    <div class="head"><button id="kit-back" class="back" type="button">← VOLTAR</button><h2 id="kit-title" tabindex="-1" autofocus>O QUE VAI PARA O MAR</h2></div>
     <h3 id="kit-cubas">Cubas</h3>
     <div class="kit-row" role="group" aria-labelledby="kit-cubas">
       <button id="kit-cubas-1" type="button">UMA CUBA <small>2 homens a pagar</small></button>
@@ -189,7 +187,7 @@
         <button id="kit-both" type="button">AS DUAS <small></small></button>
       </div>
     </div>
-    <div class="two"><button id="kit-back" class="go" type="button">VOLTAR</button><button id="kit-go" class="go" type="button">SEGUIR</button></div>
+    <button id="kit-go" class="go" type="button">SEGUIR</button>
   </dialog>
 
   <dialog id="owner" class="cream" aria-labelledby="owner-title">
@@ -211,7 +209,7 @@
   </dialog>
 
   <dialog id="sale" class="cream" aria-labelledby="sale-title">
-    <h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2>
+    <div class="head"><button id="sale-back" class="back" type="button">← VOLTAR</button><h2 id="sale-title" tabindex="-1" autofocus>VENDA NA PRAIA</h2></div>
     <p id="sale-manager" role="status"></p>
     <h3>No dourado: <span id="sale-left"></span></h3>
     <ul id="sale-fish"></ul>
@@ -219,7 +217,7 @@
     <ul id="sale-buyers"></ul>
     <div class="sale-foot">
       <p>Vendido<b id="sale-sum">0 Kz</b></p>
-      <button id="sale-end" type="button">VOLTAR</button>
+      <button id="sale-end" class="go" type="button">FECHAR CONTAS</button>
     </div>
   </dialog>
 
@@ -276,9 +274,9 @@
     </div>
   </div>
 
-  <dialog id="panel-help" class="panel" aria-labelledby="help-title">
+  <dialog id="panel-help" class="cream note" aria-labelledby="help-title">
     <form method="dialog">
-      <h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2>
+      <div class="head"><button class="back">← VOLTAR</button><h2 id="help-title" tabindex="-1" autofocus>Como jogar</h2></div>
       <h3>O teu trabalho</h3>
       <ul>
         <li><b>O mestre és tu:</b> lês o mar e a sonda e decides quando arrear, onde deixar as luzes e quando voltar. Ninguém te manda.</li>
@@ -330,17 +328,15 @@
         <li><b>Progresso:</b> fica guardado neste telemóvel. Ao voltar, a arte está na boia; um lanço ou uma viagem a meio recomeçam.</li>
         <li><b>Sem internet:</b> depois de abrires o jogo uma vez com rede, ele também abre sem ela.</li>
       </ul>
-      <button>FECHAR</button>
     </form>
   </dialog>
 
-  <dialog id="panel-options" class="panel" aria-labelledby="options-title">
+  <dialog id="panel-options" class="cream note" aria-labelledby="options-title">
     <form method="dialog">
-      <h2 id="options-title">Opções</h2>
+      <div class="head"><button class="back">← VOLTAR</button><h2 id="options-title" tabindex="-1" autofocus>Opções</h2></div>
       <label>Som <input type="checkbox" data-setting="sound"></label>
       <label>Vibração <input type="checkbox" data-setting="vibration"></label>
-      <button id="restart" type="button" hidden>COMEÇAR DE NOVO</button>
-      <button>FECHAR</button>
+      <button id="restart" class="go" type="button" hidden>COMEÇAR DE NOVO</button>
     </form>
   </dialog>
 

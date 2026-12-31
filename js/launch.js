@@ -623,9 +623,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
 
   function showSummary() {
     const lost = stage === 'lost';
-    $('lance-title').textContent = lost ? '✕ Lanço perdido' : caught > 0 ? '✓ Cerco fechado' : 'Cerco vazio';
+    $('lance-title').textContent = lost ? 'Lanço perdido' : caught > 0 ? 'Cerco fechado' : 'Cerco vazio';
+    dialog.classList.toggle('lost', lost);
     $('lance-fish').textContent = lost ? 'O peixe foi-se e a rede tem de voltar para bordo.'
-      : caught > 0 ? `Cerca de ${sayBoxes(caught)} de peixe dentro do cerco. Agora é alar a rede.` : 'O fundo fechou, mas não há peixe dentro.';
+      : caught > 0 ? `Cerca de ${sayBoxes(caught)} de peixe dentro do cerco.` : 'O fundo fechou, mas não há peixe dentro.';
     const list = $('lance-log');
     list.textContent = '';
     for (const { text, good } of log.length ? log : [{ text: 'Lanço limpo: rede bem largada e fundo fechado sem empacho.', good: true }]) {
@@ -634,7 +635,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       item.textContent = text;
       list.append(item);
     }
-    $('lance-close').textContent = 'VER O CERCO';
+    $('lance-close').textContent = 'SEGUIR';
     dialog.showModal();
     told = true;
   }

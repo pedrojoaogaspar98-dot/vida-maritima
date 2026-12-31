@@ -11,6 +11,7 @@ const $ = (id) => document.getElementById(id);
  * embark(then): os homens embarcam, da praia para o dourado e para a arte.
  * canEnd: a arte está amarrada, sem nada em curso nem peixe por vender? onMoor: a arte volta para a boia, de um dia para o outro.
  * onWaited: passaram os dias à espera de dinheiro para a rede.
+ * onStay: afinal não se descansa, volta-se às contas.
  * onRest: a arte e o dourado voltam ao lugar deles, a meio do dia.
  * hours: a hora de embarque, antes da contratação.
  * kit: quantas cubas vão ao mar e com que luz.
@@ -21,7 +22,7 @@ const $ = (id) => document.getElementById(id);
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onWaited, onSail }) {
+export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -96,7 +97,10 @@ export function createWeek({ tell, shipyard, calendar, bases, moon, ledger, cloc
         open = resting = false;
         onSail(false);
       }), true);
-    }, () => { open = false; });
+    }, () => {
+      open = false;
+      onStay();
+    });
   }
 
   /** À espera de que o dono arranje dinheiro para a rede: a arte fica na boia estes dias, sem pescar. */

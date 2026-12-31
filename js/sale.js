@@ -22,6 +22,7 @@ export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
   const dialog = $('sale');
   const skip = $('btn-skip');
   const [button, manager, fishList, buyerList, sum, end] = ['btn-sale', 'sale-manager', 'sale-fish', 'sale-buyers', 'sale-sum', 'sale-end'].map($);
+  const back = $('sale-back'); // só enquanto não se vendeu nada; depois fecham-se as contas
   let market = null; // muda a cada chegada do dourado
   let landed = true;
   let stage = 'closed'; // closed, arriving, dealing, unloading
@@ -128,8 +129,8 @@ export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
     buyerList.replaceChildren(...(unwanted ? [restCard()] : []), ...here.filter(({ perKg }) => perKg).map(haggleCard), ...market.buyers.map(buyerCard));
     $('sale-left').textContent = sayBoxes(hold.fish);
     sum.textContent = kwanzas(sales.reduce((all, { paid }) => all + paid, 0));
-    end.textContent = sales.length ? 'FECHAR CONTAS' : 'VOLTAR';
-    end.classList.toggle('plain', !sales.length);
+    back.hidden = sales.length > 0;
+    end.parentElement.hidden = !sales.length;
     if (!here.length) say('Gerente: está tudo vendido!');
   }
 
@@ -175,7 +176,7 @@ export function createSale({ hold, dourado, yard, canSell, late, onSold }) {
     dialog.scrollTop = 0;
   }
   skip.addEventListener('click', () => { if (stage === 'unloading') yard().skip(); });
-  end.addEventListener('click', close);
+  for (const leave of [back, end]) leave.addEventListener('click', close);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();

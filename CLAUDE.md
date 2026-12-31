@@ -312,6 +312,7 @@
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
+- **Cartões (estilo único, feito, pedido do utilizador):** todos em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.

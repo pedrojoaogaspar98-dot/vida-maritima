@@ -27,6 +27,8 @@ export function createAccounts(ledger, player, canRest, onClose) {
   }
   return {
     get open() { return dialog.open; },
+    /** Voltar às mesmas contas, já feitas. */
+    again: () => dialog.showModal(),
     /** sales: [{ paid }]: o que se vendeu. left: caixas por vender; com peixe a bordo o dia não acaba. waiting: as que
      * ainda estão no saco, à espera do dourado. */
     settle(sales, left, waiting = 0) {

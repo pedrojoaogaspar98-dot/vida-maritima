@@ -441,6 +441,7 @@ async function start() {
       stage = 'morning';
     },
     onRest: () => layUp(),
+    onStay: () => accounts.again(),
     onWaited: () => faults.mend('net'),
     onSail(unprepared) {
       ledger.burn(anchorage.spot.litres);
