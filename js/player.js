@@ -14,7 +14,11 @@ const element = (tag, ...inside) => {
 const TABS = ['fame', 'values', 'offers', 'records'];
 
 /** Uma informação por linha: nome à esquerda, valor à direita. */
-const line = (name, value) => element('li', element('span', name), element('b', typeof value === 'number' ? formatNumber(value) : value));
+const line = (name, value) => {
+  const shown = element('b', typeof value === 'number' ? formatNumber(value) : value);
+  if (typeof value === 'number') shown.className = 'ring'; // os números vão num círculo
+  return element('li', element('span', name), shown);
+};
 
 /** job: ver job.js. records: ver records.js. money(): Kz juntos. proposals: a tela de comparar. */
 export function createPlayer({ job, records, money, proposals }) {
@@ -41,7 +45,7 @@ export function createPlayer({ job, records, money, proposals }) {
     fame: () => [line('Fama', job.fameName), line('Respeito do dono', job.respectName)],
     values: () => [line('Dinheiro junto', `${formatNumber(money())} Kz`), line('Meta', `${formatNumber(META_SAIR_DAS_RAPAS)} Kz`)],
     offers: () => (job.offers.length ? job.offers.map(offerRow) : [element('li', element('span', told || 'Ainda sem propostas'))]),
-    records: () => records.sections.flatMap(([name, lines]) => [element('li', element('h3', name)), ...lines.map(([what, value]) => line(what, value))]),
+    records: () => records.sections.flatMap(([name, lines]) => [Object.assign(element('li', element('h3', name)), { className: 'title' }), ...lines.map(([what, value]) => line(what, value))]),
   };
 
   function draw() {

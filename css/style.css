@@ -612,7 +612,7 @@ button {
 #menu button:active { filter: brightness(1.2); }
 #menu button:focus-visible { outline: 3px solid #fff; }
 
-/* Contratação da tripulação: painel creme com faixa verde, como nas Peixeiras. */
+/* Cartões do dia, da venda e das contas: painel creme com faixa verde, como nas Peixeiras. */
 .cream {
   box-sizing: border-box;
   width: min(440px, calc(100vw - 16px));
@@ -688,14 +688,6 @@ button {
 #restart[hidden] { display: none; }
 #restart.sure { background: linear-gradient(#d8432b, #9c2413); font-size: 17px; }
 
-#hiring[open] { display: flex; width: min(460px, calc(100vw - 16px)); flex-direction: column; }
-#hiring .head { flex: none; }
-#hiring .scrolls { display: flex; flex: 0 1 auto; flex-direction: column; }
-#hire-confirm { justify-self: end; height: 44px; padding: 0 18px; border: 3px solid #fff; border-radius: 14px; background: linear-gradient(#4db32a, #2c861a); color: #fff; font-size: 19px; font-weight: 900; }
-#hire-list { display: grid; min-height: 0; margin: 0; padding: 0 12px; border-radius: 12px; background: #fff; list-style: none; overflow-y: auto; }
-#hire-list li { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: clamp(28px, (100dvh - 92px) / 8, 48px); font-size: 19px; font-weight: 700; }
-#hire-list li + li { border-top: 1px solid #d9e2ee; }
-#hire-list b { display: grid; flex: none; box-sizing: border-box; height: calc(100% - 4px); aspect-ratio: 1; border: 2px solid #1767cf; border-radius: 50%; min-width: 0; font-size: 17px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1; place-items: center; }
 #accounts-end, #accounts-rest, #accounts-day, .go {
   width: 100%;
   height: 52px;
@@ -705,9 +697,6 @@ button {
   color: #fff;
   font-size: 21px;
   font-weight: 900;
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  #hiring { padding: 6px 10px; }
 }
 
 /* Venda na praia, no mesmo painel creme */
@@ -886,8 +875,7 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 #day-see { height: 44px; padding: 0 20px; border: 2px solid #1767cf; border-radius: 12px; background: #fff; color: #0f4da3; font-size: 17px; font-weight: 900; }
 .day-end { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .day-end button { position: relative; display: grid; height: 62px; padding: 0; place-content: center; justify-items: center; color: #fff; border: 3px solid #fff; border-radius: 13px; }
-.day-end svg { display: block; width: 34px; height: 34px; }
-.day-end small { font-size: 12px; font-weight: 900; line-height: 1.15; }
+.day-end svg { display: block; width: 44px; height: 44px; }
 #day-start { background: linear-gradient(#66b51c, #418c12); }
 #day-night { background: linear-gradient(#24488c, #132a5c); }
 #day-shop { background: linear-gradient(#dd6200, #a93c00); }
@@ -903,7 +891,7 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
   #day-week span { height: 32px; }
   #day-facts { padding: 4px 9px; font-size: 15px; }
   .day-end button { height: 54px; }
-  .day-end svg { width: 30px; height: 30px; }
+  .day-end svg { width: 38px; height: 38px; }
 }
 
 /* Uma lista que rola: sombra discreta em baixo enquanto houver mais. */
@@ -911,62 +899,97 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 .scrolls::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 18px; border-radius: 0 0 12px 12px; background: linear-gradient(rgba(18, 48, 92, 0), rgba(18, 48, 92, .32)); opacity: 0; pointer-events: none; }
 .scrolls.more::after { opacity: 1; }
 
-/* Propostas, uma de cada vez, com setas para passar. */
-#offers { width: min(640px, calc(100vw - 16px)); padding: 12px 14px; }
-#offers p { margin: 0; }
+/* Modelo das telas de informação (desenho do utilizador): painel azul da noite, texto creme, linhas finas e um só botão verde. */
+.sea {
+  --ink: #f3e8cf;
+  --line: rgba(243, 232, 207, .2);
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 16px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  margin: auto;
+  padding: 10px 18px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(243, 232, 207, .28);
+  border-radius: 20px;
+  background: rgba(8, 25, 54, .88);
+  color: var(--ink);
+}
+.sea[open] { display: flex; flex-direction: column; }
+.sea > * { flex: none; }
+.sea [hidden] { display: none !important; }
+.sea::backdrop { background: rgba(4, 18, 38, .4); }
+.sea p { margin: 0; }
+.sea h2 { margin: 0; outline: none; font-size: 23px; font-weight: 500; letter-spacing: .5px; line-height: 1.25; text-align: center; }
+.sea .head h2 { grid-column: 2; }
+.sea ul { min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.sea li { display: flex; gap: 14px; align-items: center; justify-content: space-between; box-sizing: border-box; min-height: 46px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.sea li:has(button) { min-height: 56px; }
+.sea .scrolls { display: flex; flex: 0 1 auto; flex-direction: column; }
+.sea .scrolls::after { border-radius: 0; background: linear-gradient(rgba(3, 12, 30, 0), rgba(3, 12, 30, .75)); }
+/* Botões que não são o principal: só contorno. */
+.sea button:not(.go) { height: 44px; padding: 0 16px; border: 1.5px solid rgba(243, 232, 207, .55); border-radius: 12px; background: none; color: var(--ink); font-size: 17px; font-weight: 700; white-space: nowrap; }
+.sea button:not(.go):active { background: rgba(243, 232, 207, .18); }
+.sea button:not(.go):disabled { opacity: .4; }
+.sea .go { height: 48px; border: 0; }
+.sea .tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+.sea .tabs button { flex: 1 1 auto; padding: 0 6px; }
+.sea .tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #0b1f40; }
+/* Número num círculo de contorno; com três algarismos ou mais, estica. */
+.ring { display: grid; flex: none; box-sizing: border-box; min-width: 34px; height: 34px; padding: 0 5px; place-items: center; border: 1.5px solid var(--ink); border-radius: 17px; font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1; }
+
+/* Tripulação: as oito linhas, o total e o botão cabem sem rolar. */
+#hiring { --row: clamp(21px, calc((100dvh - 128px) / 9), 48px); width: min(340px, calc(100vw - 16px)); padding: 6px 18px 10px; }
+#hire-list { margin: 0 -4px; padding: 0 4px 3px; } /* folga para o círculo do 10 não se cortar */
+#hire-list li { height: var(--row); min-height: 0; }
+#hire-list b { display: grid; flex: none; box-sizing: border-box; width: calc(var(--row) - 2px); height: calc(var(--row) - 2px); place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 16px; line-height: 1; }
+#hire-list b.wide { width: calc(var(--row) + 3px); height: calc(var(--row) + 3px); margin: 0 -2.5px; letter-spacing: -.5px; } /* dois algarismos sem apertar */
+.total { display: flex; align-items: center; justify-content: space-between; color: #fffaf0; font-size: 23px; font-weight: 800; line-height: 1; }
+#hiring .total { margin: 0 -4px 9px 0; }
+#hire-total { display: grid; width: calc(var(--row) + 6px); height: calc(var(--row) + 6px); place-items: center; border-radius: 50%; background: var(--ink); color: #0b1f40; font-size: 18px; letter-spacing: -.3px; }
+#hiring .go { height: 44px; }
+
+/* Propostas: a escolher a primeira rapa ou a comparar com a de agora. */
 #offers #offers-title { text-transform: none; }
-#offers #offers-say { margin: 4px 0 10px; font-size: 17px; font-weight: 700; line-height: 1.25; text-align: center; }
+#offers #offers-say { margin: 2px 0 8px; font-size: 17px; line-height: 1.25; text-align: center; }
+#offers-list { display: grid; }
+.offer { min-width: 0; padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: center; }
+.offer-owner { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; }
+.offer-base { display: block; font-size: 17px; font-weight: 500; }
+#offers .offer-state { margin-top: 8px; font-size: 20px; }
+.offer-state b { font-weight: 800; }
+.offer-state em { margin-left: 10px; font-style: normal; font-weight: 800; }
+/* A comparar, as duas uma por cima da outra. */
+.comparing .offer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 8px 4px; text-align: left; }
+.offer h3 { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.25; }
+.comparing .offer-owner { grid-column: 1 / -1; font-size: 21px; }
+.comparing .offer-base { font-size: 16px; line-height: 1.25; text-align: right; }
+#offers.comparing .offer-state { grid-column: 1 / -1; margin: 1px 0 0; font-size: 19px; line-height: 1.25; }
+#offers-turn { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 17px; }
+.offers-end { display: flex; gap: 10px; margin-top: 12px; }
+.offers-end .go { flex: 2; }
+#offers .offers-end #offers-stay { flex: 1; height: 48px; font-size: 20px; }
+@media (max-height: 345px) {
+  .sea { padding: 7px 14px 9px; }
+  #hire-list b { font-size: 15px; }
+  #hire-total { font-size: 16px; }
+  .offer { padding: 7px 4px; }
+  .comparing .offer { padding: 5px 4px; }
+  #offers #offers-say { margin: 0 0 3px; }
+  .offers-end { margin-top: 8px; }
+}
+
+/* A Carreira por dentro: secções em letras, uma informação por linha. */
+#me { height: min(calc(100dvh - 12px), 400px); }
+#me-list b { text-align: right; }
+#me-list small { display: block; font-size: 16px; font-weight: 500; }
+#me-list h3 { margin: 6px 0 0; font-size: 20px; font-weight: 500; }
+#me-search { margin-top: 8px; }
+
 .turns { display: flex; gap: 10px; align-items: center; }
 .turn { flex: none; width: 48px; height: 64px; padding: 0; border: 2px solid #1767cf; border-radius: 14px; background: #fff; color: #0f4da3; font-size: 40px; font-weight: 700; line-height: 1; }
 .turn:disabled { border-color: #cbd3dd; color: #b4bfcc; }
-#offers-list { display: grid; flex: 1; gap: 10px; min-width: 0; }
-.offer { min-width: 0; padding: 14px 18px; border: 3px solid #cdbf9c; border-radius: 16px; background: #fff; color: #22303a; text-align: center; }
-.offer-owner { display: block; font-size: 27px; font-weight: 900; line-height: 1.15; }
-.offer-base { display: block; color: #45597a; font-size: 17px; font-weight: 700; }
-#offers .offer-state { margin-top: 10px; font-size: 20px; }
-.offer-state b { font-weight: 900; }
-.offer-state em { margin-left: 10px; color: #45597a; font-style: normal; font-weight: 900; }
-.offer-state .better { color: #22641a; }
-.offer-state .worse { color: #b02a12; }
-/* A comparar, as duas uma por cima da outra. */
-.comparing .offer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 7px 14px; text-align: left; }
-.offer h3 { margin: 0; color: #0f4da3; font-size: 16px; line-height: 1.2; }
-.comparing .offer:last-child { border-color: #2e9e44; }
-.comparing .offer-owner { grid-column: 1 / -1; font-size: 20px; }
-.comparing .offer-base { font-size: 16px; line-height: 1.2; text-align: right; }
-#offers.comparing .offer-state { grid-column: 1 / -1; margin: 2px 0 0; font-size: 19px; line-height: 1.2; }
-#offers-count { margin-top: 6px; font-size: 16px; font-weight: 700; text-align: center; }
-.offers-end { display: flex; gap: 10px; margin-top: 10px; }
-.offers-end button { flex: 2; }
-#offers-stay { flex: 1; border: 2px solid #1767cf; border-radius: 14px; background: #fff; color: #0f4da3; font-size: 20px; font-weight: 900; }
-@media (max-height: 345px) {
-  #offers { padding: 7px 10px; }
-  #offers .head { margin-bottom: 4px; }
-  #offers #offers-say { margin: 0 0 6px; font-size: 16px; }
-  .offer { padding: 9px 14px; }
-  .comparing .offer { padding: 5px 12px; }
-  #offers-list { gap: 7px; }
-  #offers-count { margin-top: 3px; line-height: 1.1; }
-  .offers-end { margin-top: 6px; }
-  .offers-end button { height: 48px; }
-}
-
 /* Proposta de barco: ecrã inteiro, com o barco grande. */
-/* A Carreira por dentro: secções em letras, uma informação por linha. */
-#me { width: min(640px, calc(100vw - 16px)); height: min(calc(100dvh - 12px), 400px); padding: 10px 14px; overflow: hidden; }
-#me[open] { display: flex; flex-direction: column; }
-#me > * { flex: none; }
-#me .scrolls { display: flex; flex: 0 1 auto; flex-direction: column; }
-#me-list { min-height: 0; margin: 0; padding: 0 14px; border-radius: 13px; background: #fff; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
-#me-list li { display: flex; gap: 16px; align-items: center; justify-content: space-between; min-height: 44px; font-size: 18px; line-height: 1.2; }
-#me-list li + li { border-top: 1px solid #d9e2ee; }
-#me-list b { text-align: right; }
-#me-list small { display: block; color: #45597a; font-size: 16px; }
-#me-list h3 { margin: 6px 0 0; color: #0f4da3; font-size: 20px; }
-#me-list button { flex: none; height: 44px; margin: 5px 0; padding: 0 20px; border: 2px solid #1767cf; border-radius: 12px; background: #fff; color: #0f4da3; font-size: 17px; font-weight: 900; }
-#me-search { margin-top: 8px; }
-#me-search[hidden] { display: none; }
-
 #boat { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #0b5f8c url("../assets/barco.webp") center bottom 34px / cover no-repeat; color: #fff; }
 #boat .back { position: absolute; top: calc(8px + var(--safe-t)); left: calc(12px + var(--safe-l)); }
 #boat-title { position: absolute; top: calc(8px + var(--safe-t)); right: calc(150px + var(--safe-r)); left: calc(150px + var(--safe-l)); margin: 0; outline: none; color: #ffc93c; font-size: clamp(26px, 4.8vw, 46px); font-weight: 900; line-height: 1.1; text-align: center; white-space: nowrap; text-shadow: 0 0 6px #0b2f63, 0 2px 0 #0b2f63, 2px 0 0 #0b2f63, -2px 0 0 #0b2f63, 0 -2px 0 #0b2f63, 0 5px 0 #0b2f63; }
@@ -994,24 +1017,15 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
   #moving-list h3 { margin-bottom: 2px; font-size: 13px; line-height: 1.15; }
   #moving-list button { min-height: 44px; margin-bottom: 3px; padding: 1px 3px; line-height: 1.15; }
 }
-#shop { width: min(640px, calc(100vw - 16px)); height: min(calc(100dvh - 12px), 400px); padding: 10px 14px; overflow: hidden; }
-#shop[open] { display: flex; flex-direction: column; }
-#shop > * { flex: none; }
-#shop .scrolls { display: flex; flex: 0 1 auto; flex-direction: column; }
-#shop-list { display: grid; gap: 8px; min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; scroll-snap-type: y mandatory; }
-.shop-row { display: flex; gap: 14px; align-items: center; height: 54px; padding: 0 5px 0 14px; border: 2px solid #a9c8ee; border-radius: 13px; background: #fff; scroll-snap-align: start; }
-.shop-row[hidden] { display: none; }
-.shop-row b { flex: 1; min-width: 0; font-size: 18px; }
-.shop-price { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.shop-buy { height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #2f8f1f; color: #fff; font-size: 17px; font-weight: 900; white-space: nowrap; }
-.shop-buy:active { filter: brightness(.85); }
-.tabs, #shop-counters { display: flex; gap: 6px; margin-bottom: 7px; }
-.tabs button, #shop-counters button { flex: 1 1 auto; height: 44px; padding: 0 6px; border: 2px solid #a9c8ee; border-radius: 10px; background: #fff; color: #22303a; font-size: 16px; font-weight: 800; white-space: nowrap; }
-.tabs button[aria-pressed="true"], #shop-counters button[aria-pressed="true"] { border-color: #0f4da3; background: #1767cf; color: #fff; }
-#shop-reply { margin: 0 0 7px; padding: 5px 10px; border-radius: 10px; background: #e6eef8; font-size: 16px; line-height: 1.25; font-weight: 700; text-align: center; }
-#shop-reply.yes { background: #dff5d6; color: #22641a; }
-#shop-reply.no { background: #fbe0d8; color: #8c2410; }
-@media (max-height: 345px) { #shop-list { gap: 6px; } .shop-row { height: 48px; padding-right: 2px; } #shop { padding: 6px 10px; } #shop .head { margin-bottom: 5px; } #shop-counters, #shop-reply { margin-bottom: 5px; } }
+/* O painel é transparente: o cartão do dia, por baixo, não se vê enquanto a Loja está aberta. */
+body:has(#shop[open]) #day { visibility: hidden; }
+body:has(#shop[open]) #day::backdrop { opacity: 0; }
+#shop { height: min(calc(100dvh - 12px), 400px); }
+#shop-list { display: grid; gap: 0; scroll-snap-type: y mandatory; }
+.sea .shop-row { height: 52px; scroll-snap-align: start; }
+.shop-row b { flex: 1; min-width: 0; font-weight: 600; }
+.shop-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#shop-reply { margin-bottom: 4px; font-size: 17px; line-height: 1.3; font-weight: 600; text-align: center; }
 #btn-sew:disabled { background: #5b6673; }
 #btn-end-day {
   position: absolute;

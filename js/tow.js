@@ -382,7 +382,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         beach(cuba);
       }
     },
-    /** Quantos chateiros há, para as duas chatas. O terceiro vai na que está sempre no mar. */
+    /** Quantos chateiros há, para as duas chatas. São 2, um em cada, ou 4, dois em cada. */
     crew(men) {
       for (const cuba of cubas) {
         cuba.staff(cuba.index ? Math.ceil(men / 2) : Math.floor(men / 2));

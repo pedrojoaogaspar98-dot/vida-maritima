@@ -1,4 +1,4 @@
-// Ecrã das propostas, uma de cada vez: a escolher a primeira rapa, a comparar com a atual e, aos 100 milhões, os barcos, num ecrã só deles.
+// Ecrã das propostas: a escolher a primeira rapa, a comparar com a atual e, aos 100 milhões, os barcos, num ecrã só deles.
 import { META_SAIR_DAS_RAPAS } from './afinar.js';
 import { PROVINCES, findBase } from './bases.js';
 import { conditionName, conditionOf } from './rapa.js';
@@ -21,7 +21,7 @@ function cardOf(offer, head = '', against = null) {
   const state = element('p', 'offer-state', 'Estado da embarcação: ', element('b', '', conditionName(offer)));
   if (against) {
     const more = conditionOf(offer) - conditionOf(against);
-    state.append(element('em', more > 0 ? 'better' : more < 0 ? 'worse' : '', more > 0 ? 'melhor' : more < 0 ? 'pior' : 'igual'));
+    state.append(element('em', '', more > 0 ? 'melhor' : more < 0 ? 'pior' : 'igual'));
   }
   const [owner, place] = [element('b', 'offer-owner', offer.owner), element('small', 'offer-base', placeOf(offer))];
   return element('section', 'offer', ...(head ? [element('h3', '', head), place, owner] : [owner, place]), state);
@@ -43,14 +43,13 @@ export function createProposals({ job, now, onHire }) {
     back.hidden = !rapa;
     say.hidden = Boolean(rapa);
     count.textContent = `${at + 1} de ${all.length}`;
-    before.hidden = after.hidden = all.length < 2;
-    count.hidden = all.length < 2 || Boolean(rapa); // a comparar, a conta vai no título da proposta
+    $('offers-turn').hidden = all.length < 2 || Boolean(rapa); // a comparar, vem-se da lista da Carreira
     before.disabled = at === 0;
     after.disabled = at === all.length - 1;
     if (!rapa) cards.replaceChildren(cardOf(offer));
     else {
       const mine = now();
-      cards.replaceChildren(cardOf(mine, 'A tua rapa'), cardOf(offer, all.length > 1 ? `Proposta nova, ${at + 1} de ${all.length}` : 'Proposta nova', mine));
+      cards.replaceChildren(cardOf(mine, 'A tua rapa'), cardOf(offer, 'Proposta nova', mine));
     }
     dialog.classList.toggle('comparing', Boolean(rapa));
     stay.hidden = !rapa;
@@ -92,9 +91,7 @@ export function createProposals({ job, now, onHire }) {
   });
   stay.addEventListener('click', () => {
     job.refuse(job.offers[at]);
-    if (!job.offers.length) return leave();
-    at = Math.min(at, job.offers.length - 1);
-    return draw();
+    leave();
   });
   back.addEventListener('click', leave);
   dialog.addEventListener('cancel', (event) => {

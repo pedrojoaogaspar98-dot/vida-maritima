@@ -14,6 +14,7 @@ export function createHiring(roster, onSeen) {
   let next = null;
   const [dialog, list] = ['hiring', 'hire-list'].map($);
   const shadow = watchScroll(list);
+  const total = $('hire-total');
   const rows = POSTS.map(({ id, name }) => {
     const [row, count] = [element('li'), element('b')];
     row.append(element('span', name), count);
@@ -31,7 +32,11 @@ export function createHiring(roster, onSeen) {
     open(then) {
       next = then;
       const { counts } = roster;
-      for (const { id, count } of rows) count.textContent = counts[id];
+      for (const { id, count } of rows) {
+        count.textContent = counts[id];
+        count.classList.toggle('wide', counts[id] > 9);
+      }
+      total.textContent = roster.total;
       if (!dialog.open) dialog.showModal();
       list.scrollTop = 0;
       shadow();

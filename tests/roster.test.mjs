@@ -31,7 +31,9 @@ test('a soma bate sempre com o total, e as funções passam uma de cada vez', ()
     const counts = crewFor(total);
     assert.equal(sum(counts), total);
     assert.equal(counts.master, 1);
-    if (before) for (const id of Object.keys(counts)) assert.ok(counts[id] >= before[id] && counts[id] - before[id] <= 1);
+    if (before) for (const id of Object.keys(counts)) assert.ok(id === 'net' ? Math.abs(counts.net - before.net) <= 1 : counts[id] - before[id] === 0 || counts[id] - before[id] === (id === 'chata' ? 2 : 1));
+    assert.ok(counts.chata === 2 || counts.chata === 4);
+    assert.ok(counts.net >= 7 && counts.net <= 10);
     before = counts;
   }
   assert.deepEqual(crewFor(TRIPULACAO_MIN), { master: 1, engine: 1, rings: 1, boatman: 1, winch: 1, stern: 1, chata: 2, net: 7 });

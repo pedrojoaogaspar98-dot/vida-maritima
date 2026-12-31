@@ -13,12 +13,12 @@ export const PRODUCAO_CHEIA = 100;     // caixas por saída, em média, que já 
 export const MEMORIA_PRODUCAO = 0.35;  // quanto pesa a última saída na média: mais alto, esquece mais depressa
 export const FAMA_CHEIA = 3;           // nome feito
 export const ESTADO_CHEIO = 3;         // embarcação nova
-// Total a partir do qual a função ganha mais um homem. O que não está aqui vai para os marinheiros na rede.
+// Total a partir do qual a função ganha mais um homem; o mesmo total duas vezes, mais dois. O que não está aqui vai para os marinheiros na rede.
 export const PASSAGENS = {
   rings: [18],        // arguleiro: passa a 2 com 18 homens ao todo
-  chata: [19, 25],    // chateiro: 2, um em cada chata; com 19 são 3, com 25 são 4, dois em cada
-  stern: [20],        // popeiro
-  engine: [21],       // contramestre
+  chata: [20, 20],    // chateiro: 2, um em cada chata; com 20 passam logo a 4, dois em cada, nunca 3
+  stern: [21],        // popeiro
+  engine: [22],       // contramestre
   winch: [23],        // guincheiro
   boatman: [24],      // lancheiro
 };

@@ -43,14 +43,14 @@
   - **Sem dourado:** as cubas encostam uma de cada vez a receber o peixe, seguem com a arte e vendem na beira. O que não cabe solta-se. **Sem cubas:** de noite pesca-se só à sonda.
   - **Jogos guardados antigos:** continuam com o dono Tio Zeca, dourado de 135 caixas e duas cubas.
 - **Telas da fase (feitas, regras do utilizador):** título em cima, conteúdo no meio, voltar sempre no mesmo sítio; um só botão principal; letra grande. Se não couber corta-se texto, nunca se encolhe a letra. Nada cortado; lista que rola tem uma sombra em baixo (`js/scrolls.js`).
-  - **Procurar rapa (`js/proposals.js`):** só no jogo novo, uma proposta de cada vez, com setas. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
-  - **Comparar:** "A tua rapa" por cima de "Proposta nova", com "melhor" a verde, "pior" a vermelho ou "igual". Mudar (principal) e Ficar.
+  - **Procurar rapa (`js/proposals.js`):** só no jogo novo, uma proposta de cada vez, com ANTERIOR e SEGUINTE. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
+  - **Comparar:** "A tua rapa" por cima de "Proposta nova", com "melhor", "pior" ou "igual". Mudar (principal) e Ficar.
   - **Aviso:** no cartão do jogo, "Nova proposta de rapa" com Ver, que abre a Carreira em Propostas. Nunca uma janela a tapar tudo.
   - **Proposta de barco:** ecrã inteiro só dela, com o barco grande (`assets/barco.webp`, tirado da maquete 05).
 - **Tripulação (feita, pedido do utilizador; todos os números no topo de `js/roster.js`; `node tests/roster.test.mjs`):** quem decide quantos vão é o jogo, nunca o jogador. São todos: arte, dourado e chatas da luz (as cubas).
-  - **Tela:** antes da preparação. Só letras, uma função por linha e o número num círculo à direita, por esta ordem: Mestre, Contramestre, Arguleiro, Lancheiro, Guincheiro, Popeiro, Chateiro, Marinheiros na rede. Mais nada além do título e de SEGUIR, ao lado dele, para as 8 linhas caberem sem rolar.
+  - **Tela (desenho do utilizador, o modelo das telas de informação):** antes da preparação. Uma função por linha e o número num círculo, por esta ordem: Mestre, Contramestre, Arguleiro, Lancheiro, Guincheiro, Popeiro, Chateiro, Marinheiros na rede. No fim o total, maior, em círculo cheio, e SEGUIR em baixo. Cabe tudo sem rolar.
   - **Total de 15 a 25:** conforme a produção recente (0,8), a fama (0,1) e o estado da embarcação (0,1). Muda no máximo um homem de uma saída para a outra. Num dia sem ir ao mar não muda.
-  - **Quem absorve:** os marinheiros na rede, de 7 a 10. As outras funções passam de 1 a 2 uma a uma: arguleiro com 18 ao todo, popeiro 20, contramestre 21, guincheiro 23, lancheiro 24. Os chateiros são 2, 3 com 19 e 4 com 25. A soma é sempre o total, seja qual for a rapa.
+  - **Quem absorve:** os marinheiros na rede, de 7 a 10. As outras funções passam de 1 a 2 uma a uma: arguleiro com 18 ao todo, popeiro 21, contramestre 22, guincheiro 23, lancheiro 24. Os chateiros são 2 ou 4, nunca 3: passam a 4 com 20 ao todo, e nesse passo sai um homem da rede. A soma é sempre o total, seja qual for a rapa.
   - **Efeitos** (o mínimo é o jogo normal; valores em `js/roster.js`): mais gente na rede ala e arruma mais depressa e perde menos peixe se rasgar; o segundo nas argolas dá fecho mais rápido, com metade das voltas cruzadas; o segundo no motor responde 40% mais depressa no regime e nas curvas a bombordo; o segundo popeiro corta para metade o risco nas boias e na ponta de caça e dá mais folga à hélice.
 - **O que vai para o mar (feito, `js/kit.js`):** a seguir à hora de embarque escolhe-se todos os dias levar **UMA CUBA** ou **DUAS CUBAS**. O jogo lembra a última escolha. Só se pergunta o que há para escolher na rapa.
   - **Bidões:** depois de comprados os de 80 L, escolhe-se aqui se vão esses ou os de 60.
@@ -273,7 +273,7 @@
     - **Arte:** 1.500.000 Kz, 12 dias. **Dourado:** 1.000.000 Kz, 8 dias. **As duas cubas:** 300.000 Kz, 4 dias. Contam-se todos os dias, também os domingos.
     - **Para sempre:** o casco sofre metade do estrago, a arte e o dourado andam mais 5% e a ginga das cubas mais 10%.
     - Quando chega, há um aviso. Pedido outra vez durante a obra, o dono diz que já está a ser feito.
-- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões: DIA, NOITE, LOJA, MUDAR e CARREIRA. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
+- **Cartão do jogo (nome e desenho do utilizador; `js/morning.js`):** abre todas as manhãs e nada nele é escrito à mão. De cima para baixo: o dia na placa verde, a praia, os sete dias (domingo apagado), um quadro branco, o aviso de proposta nova, se a houver, e cinco botões só com o símbolo, sem letras (pedido do utilizador, só nesta tela): dia, noite, loja, mudar e carreira. **Sem "Semana 1".** O fundo fica escurecido, sem desfocado, e o HUD vê-se mas não recebe toques.
   - **Quadro branco, só 3 linhas em letra fina (texto do utilizador):** o que se apanhou ontem ("Alguém apanhou muito peixe a 6 milhas a norte.", "pouco peixe" ou "Ninguém apanhou peixe ontem."), "Rumo provável: norte-noroeste." e a lua, com os dias até à fase seguinte ("Lua nova hoje." no próprio dia). Sempre "Alguém", nunca nomes. **Mais nada:** nem gasóleo, rede, vento, maré, lanços, dívida, meta, dicas ou notícias.
   - **De onde vêm:** da semente do dia (`clock.sea`), que se guarda; por isso não mudam até ao dia seguinte. Muito peixe 45%, pouco 35%, ninguém 20%: é de ontem e não denuncia a sorte de hoje. As milhas são as do peixe de hoje, com 1 a mais ou a menos. Rumos só para o lado do mar, de norte a sul pelo oeste.
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
@@ -337,7 +337,12 @@
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
-- **Cartões (estilo único, feito, pedido do utilizador):** todos em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
+- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
+  - Painel azul da noite, um pouco transparente, de borda fina e cantos redondos. Nunca painel branco.
+  - Título ao centro, em letra simples creme, sem placa. Texto creme e grande, sem símbolos nem setas; linhas finas entre as linhas da lista.
+  - Números à direita, num círculo só de contorno (`.ring`); com 3 algarismos ou mais, estica. O total destaca-se, em círculo cheio (`.total`).
+  - Um só botão principal, em baixo, e é o único verde (`.go`). Os outros, com VOLTAR e PEDIR, são só contorno.
+- **Cartões (os outros: dia, hora, cubas, venda, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
