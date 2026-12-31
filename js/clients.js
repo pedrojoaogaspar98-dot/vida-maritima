@@ -1,23 +1,28 @@
-// Quem compra na praia: as senhoras e os senhores em meia-lua, com banheiras e lonas, os homens dos carros e o gerente, que diz o preço.
+// Quem compra na praia: as senhoras e os senhores em meia-lua, com as banheiras pousadas na areia, os homens dos carros, com a lona, e o gerente.
+// Cheia a banheira, vêm duas senhoras: uma ajuda a outra a pô-la à cabeça, e ela leva-a.
 import { createWorker } from './crew.js';
 import { createSwarm } from './catch.js';
-import { createBasins, createSheets, plain } from './crates.js';
+import { SHEET, createBasins, createSheets, plain } from './crates.js';
+import { frontOf } from './market.js';
 import { fuseParts } from './puppets.js';
 import { buildTruck } from './truck.js';
 
 const { PI } = Math;
-export const CENTRE = [7.4, -5];             // meio da meia-lua, a partir da popa do dourado: m para terra e m para norte
-const ROWS = [3.2, 4.15];                    // m do meio a cada fila
+export const CENTRE = [10.6, -5];            // meio da meia-lua, em areia seca, a partir da popa do dourado: m para terra e m para norte
+export const MANAGER = [9.3, -5];
+const ROWS = [3.2, 4.4];                     // m do meio a cada fila
 const REACH = { each: 0.17, most: 1.25 };    // rad que cada um ocupa, para cada lado do meio
 const MOST = 14;                             // na meia-lua, no máximo
-const GROUND = 2.2;                          // m do meio a que se pousam as banheiras
-const SHEETED = 9;                           // caixas a partir das quais uma banheira não chega: estende-se uma lona
-const FISH = 26;                             // peixes à vista em cada monte
+const BEFORE = 0.85;                         // m de cada um à sua banheira, pousada à frente
+const FISH = { basin: 26, sheet: 150 };      // peixes à vista em cada monte
 const TURNS = 3;                             // quantos se mexem em cada imagem, à vez
-export const MANAGER = [6.15, -5];
-const TRUCKS = [[9.6, 2.9], [12.4, 6.6]];     // carros, com a traseira para o mar, a norte do cabo
+const TRUCKS = [[12.7, 3.1], [13.4, 7.2]];   // carros, com a traseira para o mar, a norte do cabo
 const TAIL = 3.4;                            // m do meio do carro até à porta de trás
-const HEAD_Y = 1.72;                         // m a que se leva a banheira à cabeça
+const SHEET_OUT = 1.65;                      // m da porta de trás ao meio da lona
+const HEAD_Y = 1.72;                         // m a que vai a banheira à cabeça
+/** s de cada parte: chegarem as duas à banheira, erguê-la até à cabeça, e a que ajudou voltar ao lugar. */
+const LIFT = { come: 0.9, raise: 1.4, back: 0.9, beside: 0.56 };
+const AWAY = { pace: 1.35, metres: 11 };     // m/s e m a que a senhora se vai embora com o peixe
 
 const LADIES = [
   { jacket: '#c8327a', cloth: '#1f7a5a', print: '#f0c23c', look: 0 },
@@ -34,7 +39,7 @@ const MEN = [
 ];
 const DRIVERS = [{ jacket: '#f0ece0', trousers: '#262b38', hat: '#1d2b45' }, { jacket: '#c9b27a', trousers: '#30343c', hat: '#7a2f22' }];
 const TINTS = ['#d6322c', '#2f7fc8', '#e8b423', '#2f9a57', '#c9d0d4', '#8a4fb0', '#e8762c'];
-const SHEET_TINTS = ['#2a62a8', '#d9792a', '#3f8f5a'];
+const SHEET_TINTS = ['#2a62a8', '#d9792a'];
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -87,8 +92,8 @@ export function createClients(scene, root, at) {
   const fused = fuseParts(scene, 'yard-clients', all.flatMap(({ meshes }) => meshes), root);
 
   const basins = createBasins(scene, Array.from({ length: MOST }, (_, i) => TINTS[i % TINTS.length]));
-  const sheets = createSheets(scene, Array.from({ length: MOST }, (_, i) => SHEET_TINTS[i % SHEET_TINTS.length]));
-  const fish = createSwarm(scene, 'yard-fish', FISH * MOST);
+  const sheets = createSheets(scene, SHEET_TINTS);
+  const fish = createSwarm(scene, 'yard-fish', FISH.basin * MOST + FISH.sheet * TRUCKS.length);
   const book = BABYLON.MeshBuilder.CreateBox('notebook', { width: 0.3, height: 0.02, depth: 0.22 }, scene);
   book.material = plain(scene, 'notebook', '#f4efe0');
   book.isPickable = false;
@@ -102,7 +107,9 @@ export function createClients(scene, root, at) {
     return truck;
   });
 
-  let people = []; // quem veio: { i, spot, turn, big, head, drop, boxes, bought }
+  let people = []; // quem veio: { i, lady, spot, angle, turn, drop (a banheira dela), boxes, job }
+  let lonas = [];  // uma por carro que compra: { mid, tilt, dumps }
+  let work = null; // s desde o princípio da descarga
   let clock = 0;
   let turnOf = 0;
 
@@ -114,23 +121,93 @@ export function createClients(scene, root, at) {
     body.stand(x, y, z);
   }
 
-  /** mood: { heat, sour, laid }: de 0 a 1, quanto disputam e quanto reclamam; laid: parte de pousar as banheiras. */
-  function pose(one, { heat, sour, laid }) {
-    const { i, spot, turn, head } = one;
+  const flat = (from, to, k) => at(mix(from[0], to[0], k) - at.stern.x, mix(from[2], to[2], k) - at.stern.z); // de um ponto a outro, pela areia
+  const headed = (from, to) => Math.atan2(to[0] - from[0], to[2] - from[2]);
+
+  /** Onde está a banheira, com que inclinação e se vai com alguém. */
+  function basinOf(one) {
+    const { drop, job } = one;
+    const u = job && work !== null ? work - job.start : 0;
+    if (u <= LIFT.come) return drop;
+    const k = (u - LIFT.come) / LIFT.raise;
+    if (k < 1) {
+      const [up, over] = [smooth(clamp01(k / 0.5)), smooth(clamp01((k - 0.45) / 0.55))];
+      const top = job.beside[1] + HEAD_Y;
+      return [mix(drop[0], job.beside[0], over), mix(mix(drop[1], drop[1] + 1.15, up), top, over) + 0.22 * Math.sin(PI * over), mix(drop[2], job.beside[2], over)];
+    }
+    const { spot } = leaving(one, u - LIFT.come - LIFT.raise);
+    return [spot[0], spot[1] + HEAD_Y, spot[2]];
+  }
+  /** A senhora a ir-se embora, s segundos depois de a ter à cabeça: volta ao seu lugar e segue para terra. */
+  function leaving({ spot, angle, job }, s) {
+    const first = Math.hypot(spot[0] - job.beside[0], spot[2] - job.beside[2]);
+    const gone = s * AWAY.pace;
+    if (gone < first) return { spot: flat(job.beside, spot, gone / first), turn: headed(job.beside, spot), out: false };
+    const far = gone - first;
+    return { spot: at(spot[0] - at.stern.x + far * Math.cos(angle), spot[2] - at.stern.z + far * Math.sin(angle)), turn: PI / 2 - angle, out: far > AWAY.metres };
+  }
+  /** Mãos na borda da banheira, de um lado e do outro de quem a segura. */
+  const rim = (basin, turn, side) => v3(basin[0] + side * 0.27 * Math.cos(turn) - 0.16 * Math.sin(turn), basin[1] + 0.2, basin[2] - side * 0.27 * Math.sin(turn) - 0.16 * Math.cos(turn));
+
+  /** Quem está a pegar numa banheira: a dona, ou a que a ajuda. Devolve falso se não está. */
+  function lifting(one) {
+    if (work === null) return false;
+    const { i, spot, job } = one;
     const { body } = ring[i];
+    const own = job && work >= job.start;
+    const task = own ? one : people.find((other) => other.job?.helper === one && work >= other.job.start && work < other.job.start + LIFT.come + LIFT.raise + LIFT.back);
+    if (!task) return false;
+    const u = work - task.job.start;
+    const beside = own ? job.beside : task.job.across;
+    const basin = basinOf(task);
+    const held = u - LIFT.come;
+    const loose = (at0, turn) => [by(at0, turn, -0.27, 0.86, 0.08), by(at0, turn, 0.27, 0.86, 0.08)];
+    if (held < 0) {
+      const k = smooth(u / LIFT.come);
+      const now = flat(spot, beside, k);
+      const turn = k < 0.8 ? headed(spot, beside) : headed(beside, basin);
+      place(ring[i], now, turn);
+      body.reach(...loose(now, turn), 0.05);
+    } else if (held < LIFT.raise) {
+      const turn = headed(beside, task.drop);
+      place(ring[i], beside, turn);
+      body.reach(rim(basin, turn, -1), rim(basin, turn, 1), 0.75 * (1 - smooth(clamp01(held / (LIFT.raise * 0.5)))));
+    } else if (own) {
+      const { spot: now, turn, out } = leaving(one, held - LIFT.raise);
+      if (out) body.holder.scaling.setAll(0);
+      now[1] += 0.02 * Math.abs(Math.sin(work * 6));
+      place(ring[i], now, turn);
+      body.reach(by(now, turn, -0.3, HEAD_Y + 0.12, 0.04), by(now, turn, 0.27, 0.88, 0.1 + 0.12 * Math.sin(work * 6)), 0);
+    } else {
+      const k = smooth((held - LIFT.raise) / LIFT.back);
+      const now = flat(beside, spot, k);
+      const turn = k < 0.85 ? headed(beside, spot) : one.turn;
+      place(ring[i], now, turn);
+      body.reach(...loose(now, turn), 0.03);
+    }
+    one.moved = true;
+    fused.sync(...spans[i]);
+    return true;
+  }
+
+  /** mood: { heat, sour }: de 0 a 1, quanto disputam e quanto reclamam. */
+  function pose(one, { heat, sour }) {
+    if (lifting(one)) return;
+    const { i, spot, turn } = one;
+    const { body } = ring[i];
+    if (one.moved) {
+      one.moved = false;
+      place(ring[i], spot, turn);
+    }
     const t = clock * (1 + 0.3 * pick(i)) + i * 2.1;
-    const down = one.boxes ? smooth(laid) : 0;
     const keen = clamp01((Math.sin(t * 1.7) - 1 + 1.6 * heat) * 3); // de mão no ar
     const cross = clamp01((Math.sin(t * 1.3 + 1) - 1 + 1.6 * sour) * 3) * (1 - keen); // de mão à frente, a reclamar
-    const sway = 0.05 * Math.sin(t * 0.8);
-    body.face(turn + sway + 0.25 * cross * Math.sin(t * 2.3));
-    const rest = down ? [0.88, 0.1] : [0.98, 0.34];
-    const low = 0.45 * Math.sin(PI * down); // dobra-se a pousar
+    body.face(turn + 0.05 * Math.sin(t * 0.8) + 0.25 * cross * Math.sin(t * 2.3));
     const right = keen > 0 ? by(spot, turn, 0.24, mix(0.98, 1.85 + 0.06 * Math.sin(t * 9), keen), 0.3)
-      : cross > 0 ? by(spot, turn, 0.22 + 0.12 * Math.sin(t * 5) * cross, mix(rest[0], 1.25, cross), mix(rest[1], 0.52, cross))
-        : by(spot, turn, 0.29, rest[0] - low, rest[1]);
-    const left = head && !down ? by(spot, turn, -0.27, HEAD_Y + 0.06, 0.06) : by(spot, turn, -0.29, rest[0] - low, rest[1]);
-    body.reach(left, right, 0.04 + 0.1 * keen + low);
+      : by(spot, turn, 0.27 + 0.12 * Math.sin(t * 5) * cross, mix(0.86, 1.25, cross), mix(0.08, 0.52, cross));
+    // Umas de mão na anca, outras de braços caídos.
+    const left = i % 3 === 1 ? by(spot, turn, -0.21, 1.0, 0.06) : by(spot, turn, -0.27, 0.86, 0.08);
+    body.reach(left, right, 0.04 + 0.1 * keen);
     fused.sync(...spans[i]);
   }
 
@@ -156,28 +233,39 @@ export function createClients(scene, root, at) {
     book.rotation.set(-0.35, turn, 0);
   }
 
+  /** laid: parte da lona já estendida. */
   function drawGoods(laid) {
-    const [round, flat] = [[], []];
-    for (const { i, spot, turn, big, head, drop, boxes } of people) {
-      const down = boxes ? smooth(clamp01(laid)) : 0;
-      const held = by(spot, turn, 0, head ? HEAD_Y : 0.98, head ? 0 : 0.4);
-      const point = [mix(held.x, drop[0], down), mix(held.y, drop[1] + 0.01, down) + 0.2 * Math.sin(PI * down), mix(held.z, drop[2], down)];
-      if (big) flat.push({ at: point, turn, tilt: head ? 0 : 0.3 * (1 - down), size: [mix(0.42, 1, down), mix(3, 1, down), mix(0.36, 1, down)] });
-      else round[i] = { at: point, turn, tilt: head ? 0 : 1.0 * (1 - down) };
-    }
-    basins.draw(Array.from({ length: round.length }, (_, i) => round[i] ?? { at: [0, -50, 0] })); // cada uma com a sua cor
-    sheets.draw(flat);
+    basins.draw(Array.from({ length: MOST }, (_, i) => {
+      const one = people[i];
+      const gone = !one || (one.job && work !== null && ring[i].body.holder.scaling.x === 0);
+      if (gone) return { at: [0, -50, 0] }; // cada uma com a sua cor
+      const [x, y, z] = basinOf(one);
+      return { at: [x, y + 0.01, z], turn: one.turn };
+    }));
+    const open = smooth(clamp01(laid));
+    sheets.draw(lonas.map(({ mid, tilt }) => ({ at: [mid[0] + SHEET.depth * 0.5 * (1 - open), mid[1] + 0.03, mid[2]], turn: PI / 2, tilt, size: [1, mix(5, 1, open), mix(0.12, 1, open)] })));
   }
 
-  /** O monte de cada cliente, conforme as caixas que já lhe despejaram. */
+  /** O peixe nas banheiras e nas lonas, conforme o que já lá despejaram. */
   function drawFish() {
     let n = 0;
-    for (const { drop, big, boxes, got, turn } of people) {
-      const shown = boxes ? Math.round(FISH * clamp01(got / boxes)) : 0;
+    const share = (dumps) => (work === null || !dumps?.length ? 0 : dumps.filter((time) => work >= time).length / dumps.length);
+    for (const one of people) {
+      if (ring[one.i].body.holder.scaling.x === 0) continue;
+      const shown = Math.round(FISH.basin * share(one.dumps));
+      const [x, y, z] = shown ? basinOf(one) : one.drop;
       for (let k = 0; k < shown; k++) {
-        const [angle, far] = [k * 2.4, Math.sqrt((k + 0.5) / FISH)];
-        const [across, along] = [Math.cos(angle) * far * (big ? 0.46 : 0.15), Math.sin(angle) * far * (big ? 0.36 : 0.15)];
-        fish.put(n++, drop[0] + across * Math.cos(turn) + along * Math.sin(turn), drop[1] + (big ? 0.07 : 0.1) + 0.12 * (1 - far) * (shown / FISH), drop[2] - across * Math.sin(turn) + along * Math.cos(turn), k * 1.9, 0.2 * Math.sin(k * 3), k * 0.7);
+        const [angle, far] = [k * 2.4, Math.sqrt((k + 0.5) / FISH.basin)];
+        fish.put(n++, x + Math.cos(angle) * far * 0.14, y + 0.1 + 0.12 * (1 - far) * (shown / FISH.basin), z + Math.sin(angle) * far * 0.14, k * 1.9, 0.2 * Math.sin(k * 3), k * 0.7);
+      }
+    }
+    for (const { mid, tilt, dumps } of lonas) {
+      const part = share(dumps);
+      const shown = Math.round(FISH.sheet * part);
+      for (let k = 0; k < shown; k++) {
+        const [angle, far] = [k * 2.4, Math.sqrt((k + 0.5) / FISH.sheet)];
+        const [dx, dz] = [Math.cos(angle) * far * 1.15 - 0.1, Math.sin(angle) * far * 1.3];
+        fish.put(n++, mid[0] + dx, mid[1] - dx * Math.tan(tilt) + 0.08 + 0.26 * part * (1 - far), mid[2] + dz, k * 1.9, 0.2 * Math.sin(k * 3), k * 0.7);
       }
     }
     fish.show(n);
@@ -189,21 +277,26 @@ export function createClients(scene, root, at) {
     gather(many, deals, carts) {
       const buyers = deals.filter(({ car }) => !car);
       const cars = deals.length - buyers.length;
-      const here = Math.min(MOST, Math.max(buyers.length, many - cars));
-      const front = Math.ceil(here * (here > 7 ? 0.55 : 1));
+      const here = Math.min(MOST, many - cars);
+      const front = frontOf(here);
       const wide = Math.min(REACH.most, REACH.each * here);
+      work = null;
       people = Array.from({ length: here }, (_, i) => {
         const row = Number(i >= front);
         const [nth, size] = row ? [i - front, here - front] : [i, front];
         const angle = size > 1 ? mix(-wide, wide, (nth + (row ? 0.5 : 0)) / (size - (row ? 0 : 1))) : 0;
-        const spot = at(CENTRE[0] + ROWS[row] * Math.cos(angle), CENTRE[1] + ROWS[row] * Math.sin(angle));
-        return { i, spot, angle, turn: -PI / 2 - angle, head: i % 4 === 1, big: false, boxes: 0, got: 0, drop: spot };
+        const out = (r) => at(CENTRE[0] + r * Math.cos(angle), CENTRE[1] + r * Math.sin(angle));
+        return { i, lady: i % 3 !== 2, front: !row, spot: out(ROWS[row]), drop: out(ROWS[row] - BEFORE), angle, turn: -PI / 2 - angle, boxes: 0, dumps: [], job: null, moved: false };
       });
-      // Compram os da frente, espalhados pela meia-lua.
-      buyers.forEach(({ boxes }, n) => {
-        const one = people[Math.floor(((n + 0.5) * front) / buyers.length)];
-        const away = GROUND - (boxes >= SHEETED ? 0.25 : 0);
-        Object.assign(one, { boxes, big: boxes >= SHEETED, drop: at(CENTRE[0] + away * Math.cos(one.angle), CENTRE[1] + away * Math.sin(one.angle)) });
+      // Compram senhoras da frente, espalhadas pela meia-lua.
+      const near = people.filter(({ lady, front: first }) => lady && first);
+      buyers.forEach(({ boxes }, n) => { near[Math.floor(((n + 0.5) * near.length) / buyers.length)].boxes = boxes; });
+      lonas = Array.from({ length: cars }, (_, n) => {
+        const [dx, dz] = [TRUCKS[n][0] - TAIL - SHEET_OUT, TRUCKS[n][1]];
+        const [low, high] = [at(dx - SHEET.depth / 2, dz), at(dx + SHEET.depth / 2, dz)];
+        const mid = at(dx, dz);
+        mid[1] = Math.max(mid[1], (low[1] + high[1]) / 2);
+        return { mid, tilt: -Math.atan2(high[1] - low[1], SHEET.depth), dumps: [] };
       });
       ring.forEach(({ body }, i) => {
         body.holder.scaling.setAll(i < here ? 1 : 0);
@@ -212,33 +305,51 @@ export function createClients(scene, root, at) {
       });
       drivers.forEach(({ body }, n) => body.holder.scaling.setAll(n < Math.max(cars, carts) ? 1 : 0));
       trucks.forEach((truck, n) => truck.setEnabled(n < Math.max(cars, carts)));
-      for (const one of people) pose(one, { heat: 0, sour: 0, laid: 0 });
+      for (const one of people) pose(one, { heat: 0, sour: 0 });
       drawFish();
     },
-    /** Onde se despeja para cada compra, por ordem: [dx, dz] e se é num carro. */
+    /** Onde se despeja cada compra, por ordem: { car, at }; as dos carros, na lona. */
     drops(deals) {
       const buyers = people.filter(({ boxes }) => boxes);
       let [lady, car] = [0, 0];
       return deals.map((deal) => {
-        if (deal.car) {
-          const [dx, dz] = TRUCKS[car++];
-          return { car: true, at: at(dx - TAIL - 0.25, dz) };
-        }
-        return { car: false, at: buyers[lady++].drop };
+        if (!deal.car) return { car: false, at: buyers[lady++].drop };
+        const { mid } = lonas[car++];
+        return { car: true, at: at(mid[0] - 0.6 - at.stern.x, mid[2] - at.stern.z) };
       });
     },
-    /** got: caixas já despejadas em cada compra das da meia-lua. */
-    fill(got) {
-      people.filter(({ boxes }) => boxes).forEach((one, n) => { one.got = got[n]; });
-      drawFish();
+    /** dumps: s de cada despejo, por compra. Marca quem ajuda quem; devolve s a que a última banheira já vai à cabeça. */
+    schedule(deals, dumps) {
+      const buyers = people.filter(({ boxes }) => boxes);
+      let [lady, car] = [0, 0];
+      deals.forEach((deal, i) => { (deal.car ? lonas[car++] : buyers[lady++]).dumps = dumps[i]; });
+      const free = new Map(people.map((one) => [one, 0]));
+      let last = 0;
+      for (const one of [...buyers].sort((a, b) => a.dumps.at(-1) - b.dumps.at(-1))) {
+        const ready = Math.max(one.dumps.at(-1) + 0.5, free.get(one)); // já com os rapazes a afastarem-se
+        const wait = (other) => Math.max(ready, free.get(other));
+        const cost = (other) => wait(other) * 10 + (other.boxes ? 4 : 0) + Math.abs(other.angle - one.angle);
+        const helper = people.filter((other) => other !== one && other.lady && !other.job).sort((a, b) => cost(a) - cost(b))[0];
+        const start = wait(helper);
+        const side = helper.angle >= one.angle ? 1 : -1;
+        const beside = (way) => at(one.drop[0] - at.stern.x - way * LIFT.beside * Math.sin(one.angle), one.drop[2] - at.stern.z + way * LIFT.beside * Math.cos(one.angle));
+        one.job = { start, helper, beside: beside(-side), across: beside(side) };
+        free.set(helper, start + LIFT.come + LIFT.raise + LIFT.back);
+        last = Math.max(last, start + LIFT.come + LIFT.raise);
+      }
+      return last;
     },
-    /** mood: ver pose. speaking: ver manage. */
+    /** A descarga, com t segundos. */
+    work(t) { work = t; },
+    /** mood: ver pose, e laid: parte da lona já estendida. speaking: ver manage. */
     update(dt, mood, speaking) {
       clock += dt;
       for (let n = 0; n < Math.min(TURNS, people.length); n++) pose(people[turnOf++ % people.length], mood);
+      if (work !== null) for (const one of people) lifting(one); // quem pega em peso mexe-se em todas as imagens
       DRIVERS.forEach((_, n) => driver(n, mood.laid));
       manage(speaking);
       drawGoods(mood.laid);
+      if (work !== null) drawFish();
     },
   };
 }

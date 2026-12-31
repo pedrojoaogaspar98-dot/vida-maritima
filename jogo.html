@@ -248,11 +248,10 @@
     </div>
   </dialog>
 
-  <!-- A venda corre sozinha: só uma linha em baixo e, na descarga, o contador. -->
-  <div id="sale" role="status" hidden>
-    <div class="sea">
-      <p id="sale-line"></p>
-      <p id="sale-sum" hidden><b id="sale-count"></b> <span id="sale-unit"></span><strong id="sale-money" hidden></strong></p>
+  <!-- A venda corre sozinha: sem dizeres, só o contador da descarga e a conta. -->
+  <div id="sale" hidden>
+    <div id="sale-panel" class="sea" hidden>
+      <p id="sale-sum"><b id="sale-count"></b> <span id="sale-unit"></span><strong id="sale-money" hidden></strong></p>
       <button id="sale-go" class="go" type="button" hidden>CONTINUAR</button>
     </div>
   </div>

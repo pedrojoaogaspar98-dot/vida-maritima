@@ -12,10 +12,10 @@ const HOP = 0.85;          // s de um salto
 const EACH = 0.5;          // s entre dois a saltar da arte
 const FIRST = 0.5;         // s até ao primeiro
 const PACE = 2.4;          // m/s a andar na areia
-const CARRY = 4.4;         // m/s com a caixa: vão quase a correr
+const CARRY = 5;           // m/s com a caixa: vão quase a correr
 const LOAD = 0.65;         // s a encher uma caixa
 const TIP = 0.5;           // s a despejá-la
-const TRIPS = 3;           // voltas de cada caixa, no máximo; o contador anda ao ritmo delas
+const TRIPS = 3;           // voltas de cada caixa, se as compras não pedirem mais; o contador anda ao ritmo delas
 const APART = 0.56;        // m do meio da caixa a cada rapaz
 const HOLD = 0.82;         // m do chão a que vai a caixa
 const POLE = 2.9;          // m do cabo do salabardo (ver salabardo.js)
@@ -23,9 +23,9 @@ const SHALLOW = -0.62;     // m: daqui para baixo já não têm pé que chegue
 
 // Onde se senta cada um, nas medidas do barco: [z, lado]. stays: fica a bordo, a acompanhar.
 const SEATS = [
-  { seat: [1.5, 1], spot: [1.3, 4.6] }, { seat: [0.6, 1], spot: [2.4, 5.6] }, { seat: [-0.3, 1], spot: [1.0, 6.4] },
-  { seat: [-1.2, 1], spot: [3.4, 7.0] }, { seat: [1.7, -1], stays: true }, { seat: [0.8, -1], stays: true },
-  { seat: [-1.5, -1], spot: [2.5, -2.9], counts: true }, { seat: [-2.1, 1], spot: [4.6, 8.0] },
+  { seat: [1.5, 1], spot: [6.6, 9.4] }, { seat: [0.6, 1], spot: [7.8, 10.4] }, { seat: [-0.3, 1], spot: [6.2, 11.0] },
+  { seat: [-1.2, 1], spot: [8.9, 9.7] }, { seat: [1.7, -1], stays: true }, { seat: [0.8, -1], stays: true },
+  { seat: [-1.5, -1], spot: [5.7, -1.0], counts: true }, { seat: [-2.1, 1], spot: [9.6, 11.2] },
 ];
 const IN_CUBA = [1, 3, 6, 7]; // numa cuba só cabem estes; os outros já vieram à frente
 const WEAR = [['orange', '#22242a'], ['blue', '#d9a322'], ['bibOrange', '#e9e3d2'], ['bibBlue', '#b3261e'], ['orange', '#2f8f4a'], ['bibBlue', '#22242a'], ['blue', '#e9e3d2'], ['bibOrange', '#1d2b45']];
@@ -149,7 +149,7 @@ export function createHands(scene, root, at) {
       if (stays) sit(man, seatOf(seat), inward(seat[1], boat.root));
       else {
         const goal = at(...spot);
-        const facing = counts ? 0.15 : Math.atan2(7 - spot[0], -5 - spot[1]); // virados para a venda; o da contagem, para o barco
+        const facing = counts ? -PI / 2 : Math.atan2(10 - spot[0], -5 - spot[1]); // virados para a venda; o da contagem, para o barco
         const k = (t - 0.15 - riders.indexOf(i) * 0.3) / HOP;
         const wet = at(boat.small ? 0.7 : 0.2 - (i % 3) * 0.5, seat[1] * (boat.small ? 0.9 : 1.9));
         const shore = [wet[0], Math.max(SHALLOW, wet[1]), wet[2]];
@@ -248,7 +248,17 @@ export function createHands(scene, root, at) {
     });
   }
 
-  const wait = (pair) => at(4.1 + pair * 0.2, pair ? -2.75 : -1.75);
+  const WAIT = [[7.3, -1.4], [7.5, -2.4]]; // onde esperam, em areia seca
+  const wait = (pair) => at(...WAIT[pair]);
+  /** Os dois rapazes ao lado da caixa vazia. */
+  function idle(pair) {
+    [0, 1].forEach((n) => {
+      const man = boys[pair * 2 + n];
+      stand(man, at(WAIT[pair][0] + (n ? 0.62 : -0.62), WAIT[pair][1]), PI * 0.75);
+      sync(man);
+    });
+    return { crate: wait(pair), full: false };
+  }
   const sands = ([x, , z]) => at(x - at.stern.x, z - at.stern.z);
 
   /** Uma volta. t: s dentro dela. Devolve { crate, full, loading, dumped }. */
@@ -256,7 +266,7 @@ export function createHands(scene, root, at) {
     const lip = lipAt(side);
     const start = [lip[0] + 0.75, 0, lip[2]];
     const way = Math.atan2(drop.at[0] - start[0], drop.at[2] - start[2]);
-    const stop = drop.car ? 0.15 : 0.62; // m antes do sítio
+    const stop = 0.62; // m antes do sítio
     const goal = [drop.at[0] - Math.sin(way) * stop, 0, drop.at[2] - Math.cos(way) * stop];
     const far = Math.hypot(goal[0] - start[0], goal[2] - start[2]);
     const height = (p) => sands(p)[1] + HOLD;
@@ -276,7 +286,7 @@ export function createHands(scene, root, at) {
     if (s < go + TIP) {
       const k = (s - go) / TIP;
       const over = Math.sin(PI * k);
-      const p = [goal[0] + 0.25 * over * Math.sin(way), height(goal) + (drop.car ? 0.42 : -0.2) * over, goal[2] + 0.25 * over * Math.cos(way)];
+      const p = [goal[0] + 0.25 * over * Math.sin(way), height(goal) - 0.2 * over, goal[2] + 0.25 * over * Math.cos(way)];
       carry(pair, p, way, null, over);
       return { crate: p, turn: way, tilt: 1.5 * over, full: k < 0.4, loading: false, dumped: k >= 0.4 };
     }
@@ -310,29 +320,41 @@ export function createHands(scene, root, at) {
     cross,
     /** s que os homens levam a passar da arte. */
     get crossing() { return FIRST + (riders.length + extras.length - 1) * EACH + HOP; },
-    /** Reparte as compras pelas duas caixas. drops: ver clients.js. Devolve s, do princípio ao último despejo. */
+    /**
+     * Reparte as compras pelas duas caixas: havendo peixeiras e carros, uma serve só as peixeiras e a outra vai só à lona; senão, as duas ao mesmo.
+     * drops: ver clients.js. Devolve { first, last, dumps }: s do primeiro e do último despejo, e os de cada compra.
+     */
     plan(deals, drops) {
-      const all = deals.map((deal, i) => ({ ...deal, drop: drops[i] }));
+      const all = deals.map((deal, i) => ({ ...deal, i, drop: drops[i], turns: 1 }));
       const [ladies, cars] = [all.filter(({ car }) => !car), all.filter(({ car }) => car)];
       const both = ladies.length > 0 && cars.length > 0;
-      const work = both ? [ladies, cars] : [all, all]; // sem carros ou sem senhoras, as duas caixas servem o mesmo lado
+      /** As voltas desta lista: pelo menos uma por compra, e as que sobram para quem leva mais. */
+      const turnsOf = (list, most) => {
+        for (let left = most - list.length; left > 0; left--) {
+          const next = list.filter(({ boxes, turns }) => turns < boxes).sort((a, b) => b.boxes / b.turns - a.boxes / a.turns)[0];
+          if (next) next.turns += 1;
+        }
+        return list.flatMap((one) => Array(one.turns).fill(one));
+      };
+      const mixed = both ? null : turnsOf(all, TRIPS * 2 - 2);
+      const served = both ? turnsOf(ladies, TRIPS) : null;
+      const work = both ? [served, turnsOf(cars, served.length + 1)] : // a da lona, que fica mais perto, dá mais uma volta
+        [0, 1].map((pair) => mixed.filter((_, n) => n % 2 === pair));
+      const dumps = deals.map(() => []);
       queues = work.map((list, pair) => {
-        const boxes = list.reduce((sum, one) => sum + one.boxes, 0);
-        const share = both ? boxes : boxes / 2;
-        const turns = Math.max(both || pair === 0 || boxes > 1 ? 1 : 0, Math.min(TRIPS, Math.ceil(share)));
         let begins = both || pair === 0 ? 0 : 1.6; // a segunda espera pela vez
-        return Array.from({ length: turns }, (_, n) => {
-          let left = ((n + (both ? 0.5 : pair ? 0.75 : 0.25)) / turns) * boxes;
-          const { drop } = list.find((one) => (left -= one.boxes) <= 0) ?? list.at(-1);
-          const lip = lipAt(drop.car ? 1 : -1);
+        return list.map(({ i, drop }) => {
+          const side = drop.car ? 1 : -1;
+          const lip = lipAt(side);
           const go = Math.max(0.7, Math.hypot(drop.at[0] - lip[0] - 0.75, drop.at[2] - lip[2]) / CARRY);
-          const one = { drop, side: drop.car ? 1 : -1, go, begins, seconds: LOAD + 2 * go + TIP };
+          const one = { drop, side, go, begins, seconds: LOAD + 2 * go + TIP };
+          dumps[i].push(begins + LOAD + go + TIP * 0.4);
           begins += one.seconds;
           return one;
         });
       });
-      const dumps = queues.flat().map(({ begins, go }) => begins + LOAD + go + TIP * 0.4);
-      return { first: Math.min(...dumps), last: Math.max(...dumps) };
+      const times = dumps.flat();
+      return { first: Math.min(...times), last: Math.max(...times), dumps };
     },
     /** t: s desde que o barco pousou. sample: de 0 a 1, a caixa de mostra a caminho do meio da meia-lua. */
     ashore(t, sample = null, centre = null) {
@@ -342,21 +364,11 @@ export function createHands(scene, root, at) {
       const lip = lipAt(-1);
       fish(sample !== null && sample < 0.25 ? 0.9 : 0, 1, lip);
       const crates = [];
-      const idle = (pair) => {
-        const spot = wait(pair);
-        crates.push({ crate: spot, full: false });
-        [0, 1].forEach((n) => {
-          const man = boys[pair * 2 + n];
-          const place = at(4.1 + pair * 0.2 + (n ? 0.62 : -0.62), pair ? -2.75 : -1.75);
-          stand(man, place, PI * 0.75);
-          sync(man);
-        });
-      };
-      if (sample === null) idle(0);
+      if (sample === null) crates.push(idle(0));
       else {
         // Só a ida: pousam-na e ficam atrás dela, ao lado do gerente.
         const goal = { at: centre, car: false };
-        const go = 1.5;
+        const go = 2.2;
         const s = Math.min(LOAD + go, sample * (LOAD + go) * 1.25);
         const one = trip(0, { drop: goal, side: -1, go }, s);
         const set = smooth(clamp01((sample - 0.8) / 0.2));
@@ -365,15 +377,15 @@ export function createHands(scene, root, at) {
         crates.push(set === 1 ? { ...one, crate: centre, full: true } : one);
         if (set > 0) [0, 1].forEach((n) => {
           const man = boys[n];
-          stand(man, at(5.2 - n * 0.6, -3.5 + n * 0.5), 2.1);
+          stand(man, at(8.4 - n * 0.6, -3.5 + n * 0.5), 2.1);
           sync(man);
         });
       }
-      idle(1);
+      crates.push(idle(1));
       drawCrates(crates);
     },
-    /** A descarga. t: s desde que começou; left: parte do peixe ainda a bordo; centre: onde ficou a caixa de mostra, já vazia. */
-    unload(t, left, centre) {
+    /** A descarga. t: s desde que começou; left: parte do peixe ainda a bordo. */
+    unload(t, left) {
       spread(1e3);
       let lip = lipAt(-1);
       let loading = false;
@@ -381,22 +393,12 @@ export function createHands(scene, root, at) {
       queues.forEach((list, pair) => {
         const one = list.findLast(({ begins }) => t >= begins);
         const over = !one || (one === list.at(-1) && t >= one.begins + one.seconds);
-        if (over) {
-          const spot = wait(pair);
-          crates.push({ crate: spot, full: false });
-          [0, 1].forEach((n) => {
-            const man = boys[pair * 2 + n];
-            stand(man, at(4.1 + pair * 0.2 + (n ? 0.62 : -0.62), pair ? -2.75 : -1.75), PI * 0.75);
-            sync(man);
-          });
-          return;
-        }
+        if (over) return void crates.push(idle(pair));
         const now = trip(pair, one, t - one.begins);
         crates.push(now);
         if (now.loading) [lip, loading] = [lipAt(one.side), true];
       });
       fish(left > 0 ? (loading ? 1.3 : 0.7) : 0, left, lip);
-      void centre;
       drawCrates(crates);
     },
     update(dt) { clock += dt; },

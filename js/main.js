@@ -612,7 +612,7 @@ async function start() {
     ocean.animate(dt);
     const selling = Boolean(sale?.open || accounts.open || repair.open); // enquanto se vende, a arte e o cardume esperam
     const place = embark?.open ? embark : repair.open ? mending : netway.open ? netway : store.open ? loba : selling ? yard : null;
-    ocean.sheltered = place !== null && place === yard && !sale.buoy;
+    ocean.sheltered = place !== null && place === yard;
     if (place !== ashore) {
       if (ashore === yard) yard?.hide();
       ashore = place;

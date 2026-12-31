@@ -2,7 +2,7 @@
 
 export const CRATE = { width: 0.62, height: 0.3, depth: 0.42 };
 const BASIN = { top: 0.68, foot: 0.46, height: 0.22 };
-const SHEET = { width: 1.25, depth: 1.0 };
+export const SHEET = { width: 3.6, depth: 3.0 }; // a lona dos carros, grande
 
 /** Cor lisa, sem brilho. */
 export function plain(scene, name, hex) {
@@ -78,7 +78,7 @@ export function createBasins(scene, colors) {
   return scatter(mesh, colors.length, colors);
 }
 
-/** Lonas: estendidas têm o tamanho certo; dobradas, desenham-se mais pequenas e mais grossas. */
+/** Lonas: enroladas, desenham-se mais estreitas e mais grossas. */
 export function createSheets(scene, colors) {
   const mesh = BABYLON.MeshBuilder.CreateBox('sheets', { width: SHEET.width, height: 0.03, depth: SHEET.depth }, scene);
   mesh.material = plain(scene, 'sheet', '#ffffff');

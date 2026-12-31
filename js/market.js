@@ -17,16 +17,17 @@ const TIRED = 6;                            // horas fora de água a partir das 
 const PRIZED = ['grande', 'caxuxu', 'pescada', 'corvina', 'garoupa', 'choco', 'peixao'];
 // Onde fica o preço, dentro do intervalo de cada espécie (de 0 a 1).
 const PRICE = { base: 0.52, crowd: 0.5, prized: 0.14, small: -0.12, tired: -0.25, luck: 0.15 };
-/** Como corre a conversa: o primeiro preço e a oferta delas, face ao preço em que se fecha. */
-const TALK = {
-  disputa: { first: 1, offer: 0.92 },
-  normal: { first: 1.14, offer: 0.9 },
-  queda: { first: 1.3, offer: 0.82 },
-  fraca: { first: 1.2, offer: 0.85 },
-};
 const BASIN = [1, 20];                      // caixas que leva uma peixeira
 const CAR = 15;                             // caixas, no mínimo, que leva um carro
-const LADIES = 6;                           // peixeiras que compram, no máximo
+const LADIES = 4;                           // peixeiras que compram, no máximo
+
+/** Quantos ficam na fila da frente da meia-lua. */
+export const frontOf = (people) => Math.ceil(people * (people > 7 ? 0.55 : 1));
+/** Peixeiras que podem comprar: senhoras da frente (em cada três pessoas, duas são senhoras), com outra livre para as ajudar. */
+const ladiesOf = (people) => {
+  const among = (n) => n - Math.floor(n / 3);
+  return Math.min(LADIES, among(frontOf(people)), among(people) - 1);
+};
 
 /** Quanta gente há a esta hora, de 0 a 1, com esta quantidade anunciada. */
 export function crowdAt(hour, boxes) {
@@ -54,9 +55,10 @@ function share(n, people, most, random) {
 function shareOut(total, people, crowd, random) {
   let cars = total < CAR ? 0 : total < 20 ? Number(random() < 0.4) : total >= 70 && random() < crowd ? 2 : 1;
   let toCars = cars ? Math.max(CAR * cars, Math.round(total * (cars === 2 ? mix(0.65, 0.85, random()) : mix(0.5, 0.75, random())))) : 0;
-  const most = Math.min(LADIES, people);
+  const most = ladiesOf(people - cars);
   toCars = Math.max(toCars, cars ? total - most * BASIN[1] : 0);
   if (toCars >= total) [cars, toCars] = [1, total];
+  if (cars === 2 && toCars < 2 * CAR) cars = 1;
   const rest = total - toCars;
   const ladies = rest ? Math.max(Math.ceil(rest / BASIN[1]), Math.min(most, rest, Math.ceil(rest / whole(4, 12, random)))) : 0;
   const first = cars === 2 ? Math.max(CAR, Math.min(toCars - CAR, Math.round(toCars * mix(0.5, 0.65, random())))) : toCars;
@@ -69,7 +71,7 @@ function shareOut(total, people, crowd, random) {
 
 /**
  * boxes: caixas de cada espécie; hour: a que se chega; age: horas que o peixe tem fora de água.
- * Devolve crowd (0 a 1), people, tired, main (a espécie que mais vem), talk, first, offer e agreed (Kz por caixa), deals ([{ car, boxes }]) e total (Kz).
+ * Devolve crowd (0 a 1), people, tired, main (a espécie que mais vem), talk (como corre a conversa) e agreed (Kz por caixa), deals ([{ car, boxes }]) e total (Kz).
  */
 export function openMarket({ boxes, hour, age }, random = Math.random) {
   const here = SPECIES.filter(({ id }) => boxes[id] > 0).sort((a, b) => boxes[b.id] - boxes[a.id]);
@@ -85,11 +87,8 @@ export function openMarket({ boxes, hour, age }, random = Math.random) {
   const priceOf = ({ price: [low, high], perKg }) => (perKg ? round(mix(low, high, k), 50) * BOX_KG : round(mix(low, high, k), 500));
   // Um preço só por caixa: com espécies misturadas, vale a média das caixas que vêm.
   const agreed = round(here.reduce((sum, species) => sum + boxes[species.id] * priceOf(species), 0) / total, 500);
-  const { first, offer } = TALK[talk];
   return {
     crowd, people, tired, main, talk, agreed,
-    first: round(agreed * first, 500),
-    offer: round(agreed * offer, 500),
     deals: shareOut(total, people, crowd, random),
     total: agreed * total,
   };

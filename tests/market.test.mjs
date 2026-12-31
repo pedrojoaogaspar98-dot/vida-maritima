@@ -11,11 +11,10 @@ const average = (from, n = 400) => Array.from({ length: n }, () => openMarket(fr
 test('vende-se sempre tudo, com 1 a 20 caixas por peixeira e 15 ou mais por carro', () => {
   for (let total = 1; total <= 160; total++) {
     for (const hour of [3, 7, 14, 23, 30]) {
-      const { deals, people, first, offer, agreed, total: paid } = openMarket({ boxes: { medio: total - Math.floor(total / 4), grande: Math.floor(total / 4) }, hour, age: 1 });
+      const { deals, people, agreed, total: paid } = openMarket({ boxes: { medio: total - Math.floor(total / 4), grande: Math.floor(total / 4) }, hour, age: 1 });
       assert.equal(sum(deals), total);
       for (const { car, boxes } of deals) assert.ok(car ? boxes >= 15 : boxes >= 1 && boxes <= 20, `${total}: ${car} ${boxes}`);
       assert.ok(deals.length <= people && people >= 5 && people <= 14);
-      assert.ok(offer < agreed && agreed <= first);
       assert.equal(paid, agreed * total);
     }
   }

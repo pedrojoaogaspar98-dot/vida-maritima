@@ -12,7 +12,7 @@ const HALF_CELLS = 64;     // células para cada lado
 const UNIFORM_CELLS = 32;  // células de tamanho fixo antes de começarem a crescer
 const GROWTH = 1.16;
 
-const LULL = 0.6; // parte da altura que a vaga perde na beira, durante a venda
+const LULL = 0.8; // parte da altura que a vaga perde na beira, durante a venda
 // Direção (x, z), comprimento de onda (m) e amplitude (m).
 const WAVES = [
   { dir: [0.80, 0.60], length: 62, amp: 0.34 },

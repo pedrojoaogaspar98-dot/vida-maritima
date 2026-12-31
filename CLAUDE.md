@@ -236,14 +236,16 @@
     - **Alar sem parar com muito peixe:** embarca água. Com meia carga, folgam a rede e foge 15% do peixe; cheia, só se volta a alar com metade da água tirada.
     - **Com o dourado a segurar o saco** endireita-se.
 - **Quantidade a olho (feita, palavras do utilizador; `sayLoad` em `js/fish.js`):** antes da última caixa vendida nunca se diz o número exato, nem na alagem nem nos resumos. Uma esteira (cerca de 20 caixas), uma esteira avança, meio dourado, quase um dourado, um dourado; na cuba, meia cuba ou cuba cheia. Só com 12 caixas ou menos se estima em caixas ("umas dez caixas").
-- **Venda na praia (feita, pedido do utilizador; `js/sale.js` manda no tempo e nas palavras):** uma cena que corre sozinha, em menos de um minuto. O jogador só vê: **sem botões de vender, sem regatear, sem lista de compradores e sem VOLTAR.** Um toque acelera 4 vezes até ao fim da fase. No fim, só o botão CONTINUAR, que abre as contas.
+- **Venda na praia (feita, pedido do utilizador; `js/sale.js` manda no tempo):** uma cena que corre sozinha, em menos de um minuto. O jogador só vê: **sem dizeres na tela, sem botões de vender, sem regatear, sem lista de compradores e sem VOLTAR.** Um toque acelera 4 vezes até ao fim da fase. No fim, só o botão CONTINUAR, que abre as contas.
   - **Quando começa:** com a arte na boia e peixe a bordo, ou com o dourado cheio e a arte ainda no mar (aí sem a passagem na boia). Vende-se tudo no mesmo dia; vários lanços podem juntar-se.
   - **Chamada (nunca se vê nem se diz):** a tripulação liga ao gerente e ao dono, que chamam os clientes. A meia-lua tem de 5 a 14 pessoas, conforme a hora (cheia de manhã e ao fim da tarde) e a quantidade anunciada, que enche mais quando a hora é má. É dela que nasce o rumor do cartão do jogo (`js/rumour.js`).
-  - **Fases:** boia (saltam para o dourado ou para as cubas, na borda, nunca em cima do peixe); encalhar (os marinheiros saltam, um tira a contagem e os outros espalham-se); "Que peixe é?"; uma caixa na areia, com o gerente em frente; preço; banheiras e lonas no chão; descarga com contador; última caixa, com o número exato e o dinheiro.
+  - **Fases:** boia (saltam para o dourado ou para as cubas, na borda, nunca em cima do peixe); encalhar (os marinheiros saltam, um tira a contagem e os outros espalham-se); perguntam que peixe é; uma caixa na areia, com o gerente em frente; preço, só por gestos e vozes; lona estendida, se há carros a comprar; descarga com contador; no fim, o número exato e o dinheiro.
+  - **Tudo em terra seca:** ninguém espera nem fica de pé na água. Só a pisam quem salta do barco e os rapazes ao encher a caixa.
+  - **Banheiras:** sempre pousadas no chão, à frente de cada cliente, nunca nas mãos nem à cabeça à espera. Os rapazes despejam lá o peixe. Cheia, vêm duas senhoras: uma ajuda a outra a pô-la à cabeça, e ela leva-a.
   - **Preço (`js/market.js`; `node tests/market.test.mjs`):** sempre dentro do intervalo de cada espécie, conforme a gente, o peixe e o fresco (cansado com 6 horas ou mais fora de água). Grande e fresco: disputam e o gerente aguenta. Miúdo ou cansado: reclamam e cai. Pouca gente: preço fraco. Um preço só por caixa, também com espécies misturadas, e o total é esse preço vezes as caixas.
-  - **Quem leva:** peixeiras, 1 a 20 caixas cada, despejadas na banheira ou na lona; carros, 15 ou mais e a maior parte, despejadas dentro do carro.
-  - **Descarga:** duas caixas só, cada uma com dois rapazes. Dentro do barco, um com o salabardo e outro a juntar o peixe com os pés e as mãos. Nenhum marinheiro vende.
-  - **Painel:** uma linha curta em baixo, em creme sobre azul (`.sea`), só letras. Às senhoras nunca se anuncia a quantidade.
+  - **Quem leva:** até 4 peixeiras, 1 a 20 caixas cada, na banheira; carros, 15 ou mais e a maior parte, na lona deles, grande (3,6 por 3 m), estendida atrás do carro.
+  - **Descarga:** duas caixas só, cada uma com dois rapazes. Havendo peixeiras e carros, uma atende as peixeiras e a outra despeja na lona; senão, as duas servem o mesmo lado. Dentro do barco, um com o salabardo e outro a juntar o peixe com os pés e as mãos. Nenhum marinheiro vende.
+  - **Painel:** em baixo, em creme sobre azul (`.sea`), só o contador durante a descarga e, no fim, a conta. Mais nada escrito.
   - De noite, a beira tem duas luzes altas em pés. Durante a venda a vaga abranda, para não chegar à meia-lua.
 - **Contas (feitas, `js/ledger.js`):** depois de cada venda, por esta ordem:
   1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado e 10% para o mestre. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
@@ -508,9 +510,9 @@
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
 - `js/fish.js`: espécies, preços, tamanhos dos cardumes, o que vem em cada lanço e as caixas que estão no dourado
 - `js/market.js`: a venda: quanta gente vem, o preço e quem leva quantas caixas
-- `js/sale.js`: a cena da venda: fases, tempo, palavras e contador
+- `js/sale.js`: a cena da venda: fases, tempo e contador
 - `js/yard.js`: a beira durante a venda: câmara de cada fase e luzes da noite
-- `js/clients.js`: quem compra: meia-lua, banheiras, lonas, carros e gerente
+- `js/clients.js`: quem compra: meia-lua, banheiras (e as duas senhoras que as erguem), lonas, carros e gerente
 - `js/hands.js`: os homens da casa na venda: marinheiros a saltar, contagem, salabardo e os rapazes das caixas
 - `js/crates.js`: caixas, banheiras e lonas
 - `js/rumour.js`: donde veio o peixe vendido e o que se conta no dia seguinte

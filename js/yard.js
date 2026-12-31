@@ -6,15 +6,15 @@ import { createHands } from './hands.js';
 import { glowMaterial } from './lamps.js';
 
 // Luzes para vender de noite, em pés altos: m para terra e m para norte da popa, e m para norte a que se inclina a luz.
-const LAMPS = [[3.4, 1.7, -1.8], [13.4, -9.4, 2.2]];
+const LAMPS = [[5.6, 6.4, -2.2], [16.6, -9.6, 2.2]];
 const LAMP = { height: 3.1, range: 22, glow: 2.6, power: 0.85, from: 0.25 }; // from: escuridão a que se acendem
 const TURN = 1.7; // 1/s: pressa da câmara a mudar de sítio
 /** Donde se vê cada fase, a partir da popa do dourado: [m para terra, altura, m para norte]. */
 const VIEWS = {
-  beach: { eye: [7.4, 4.2, -12.4], aim: [0.2, 0.5, -0.8] },
-  ask: { eye: [2, 3, -13], aim: [6.8, 0.4, -4.2] },
-  near: { eye: [3.9, 2.3, -9.3], aim: [8.3, 0.45, -4.6] },
-  unload: { eye: [2.6, 4.8, -13.6], aim: [4.9, 0, -2.6] },
+  beach: { eye: [9.6, 4.4, -13.6], aim: [2, 0.4, -0.6] },
+  ask: { eye: [4.6, 3.2, -13.4], aim: [9.6, 0.4, -4.2] },
+  near: { eye: [7, 2.4, -9.6], aim: [11.4, 0.6, -4.6] },
+  unload: { eye: [5.6, 5.4, -14.2], aim: [7.4, 0, -2] },
 };
 const BUOY = { eye: [-9.5, 4.6, 5.5], aim: [-1.2, 0.7, -0.6] }; // vista da arte: m para estibordo, altura e m para a proa
 
@@ -114,20 +114,16 @@ export function createYard(scene, { stern }, groundAt, boat) {
       shot = view;
       hands.ashore(t, sample, sample === null ? null : centre);
     },
-    /** Reparte o trabalho; devolve { first, last }: s do primeiro e do último despejo. */
-    plan: () => hands.plan(deals, clients.drops(deals)),
-    /** A descarga, com t segundos e estas caixas já despejadas, de tantas. */
-    unload(t, done, total) {
+    /** Reparte o trabalho; devolve { first, last, gone }: s do primeiro e do último despejo, e s a que a última banheira já vai à cabeça. */
+    plan() {
+      const { first, last, dumps } = hands.plan(deals, clients.drops(deals));
+      return { first, last, gone: clients.schedule(deals, dumps) };
+    },
+    /** A descarga, com t segundos; left: parte do peixe ainda a bordo. */
+    unload(t, left) {
       shot = 'unload';
-      hands.unload(t, 1 - done / total);
-      const each = [false, true].map((car) => deals.filter((deal) => deal.car === car));
-      // Senhoras e carros enchem ao mesmo tempo, cada lado na sua conta.
-      let left = Math.round((done / total) * each[0].reduce((sum, { boxes }) => sum + boxes, 0));
-      clients.fill(each[0].map(({ boxes }) => {
-        const got = Math.min(boxes, left);
-        left -= got;
-        return got;
-      }));
+      hands.unload(t, left);
+      clients.work(t);
     },
     /** mood e speaking: ver clients.js. */
     update(dt, mood, speaking) {

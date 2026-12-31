@@ -699,20 +699,16 @@ button {
   font-weight: 900;
 }
 
-/* Venda na praia: a cena ocupa o ecrã todo e, em baixo, uma linha; no fim, a conta e CONTINUAR. Um toque em qualquer sítio acelera. */
+/* Venda na praia: a cena ocupa o ecrã todo e, em baixo, na descarga, o contador; no fim, a conta e CONTINUAR. Um toque em qualquer sítio acelera. */
 #sale { position: absolute; z-index: 1; inset: 0; display: grid; place-items: end center; padding: 0 calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
 #sale[hidden] { display: none; }
+#sale-panel[hidden] { display: none !important; }
 #sale .sea { display: flex; flex-direction: row; margin: 0; align-items: center; justify-content: center; gap: 4px 22px; width: auto; max-width: 100%; min-height: 48px; padding: 8px 22px; background: rgba(8, 25, 54, .8); }
-#sale-line { flex: 0 1 auto; font-size: 19px; font-weight: 600; line-height: 1.25; text-align: center; }
 #sale-sum { display: flex; flex: none; align-items: baseline; gap: 7px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 #sale-count { min-width: 2.1ch; color: #fffaf0; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
 #sale-money { margin-left: 14px; color: #fffaf0; font-size: 24px; font-variant-numeric: tabular-nums; }
 #sale-go { flex: none; width: auto; margin: 0; padding: 0 26px; font-size: 18px; white-space: nowrap; }
 body.ashore :is(#deck, #btn-free) { display: none; }
-@media (max-width: 680px) {
-  #sale .sea:has(#sale-go:not([hidden])) { flex-wrap: wrap; padding: 6px 18px 8px; }
-  #sale .sea:has(#sale-go:not([hidden])) #sale-line { flex-basis: 100%; }
-}
 }
 
 /* Contas da faina */
