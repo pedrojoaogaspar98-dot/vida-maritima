@@ -7,6 +7,7 @@ const MOON = { sky: [0.85, 1.15], beam: [0.6, 1.3], air: [0.75, 1.3] }; // vezes
 const DUSK = { horizon: '#f0a070', zenith: '#6d6192', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
 const LANTERN = '#ffdf9e';
+const NOON = { sky: 0.14, sun: 0.2, light: '#fff6e2', zenith: '#2f86d0' }; // o que o sol a pique junta à luz de meia manhã; de manhã cedo e à tarde, tira o mesmo
 
 /** Céu, luz e neblina. setNight(k): 0 de dia, 1 de noite; pelo meio, o pôr e o nascer do sol. */
 export function createEnvironment(scene) {
@@ -32,6 +33,7 @@ export function createEnvironment(scene) {
   const glowing = new Map(); // o que brilha um pouco de dia, de noite brilha menos: material → brilho de dia
 
   let dark = 0; // quanto é noite
+  let height = 0.5; // do sol, de 0, na beira do mar, a 1, a pique
   function paint(k) {
     dark = k;
     const hex = BABYLON.Color3.FromHexString;
@@ -48,6 +50,14 @@ export function createEnvironment(scene) {
     skyLight.groundColor = color('ground');
     sun.intensity = level('sun');
     sun.diffuse = color('sunLight');
+    // De dia, a luz sobe com o sol: morna e baixa de manhã e à tarde, branca e forte ao meio-dia.
+    const high = (height - 0.5) * 2 * (1 - k);
+    skyLight.intensity *= 1 + NOON.sky * high;
+    sun.intensity *= 1 + NOON.sun * high;
+    if (high > 0) {
+      sun.diffuse = BABYLON.Color3.Lerp(sun.diffuse, hex(NOON.light), high);
+      environment.zenithColor.copyFrom(BABYLON.Color3.Lerp(environment.zenithColor, hex(NOON.zenith), high));
+    }
     // Com Lua Cheia vê-se bem; na Lua Nova só há as estrelas.
     const lit = (from, to) => 1 + (from + (to - from) * light - 1) * k;
     skyLight.intensity *= lit(...MOON.sky);
@@ -77,6 +87,11 @@ export function createEnvironment(scene) {
       if (!glowing.has(material)) glowing.set(material, glow.clone());
       glow.copyFrom(glowing.get(material).scale(1 + (DIM - 1) * k));
     }
+  };
+  /** Altura do sol, de 0 a 1. */
+  environment.setSun = (value) => {
+    height = value;
+    paint(dark);
   };
   /** As lanternas de quem trabalha na rede: quantas vezes a mais alumiam os barcos (ver lantern.js). */
   environment.setLantern = (more) => {

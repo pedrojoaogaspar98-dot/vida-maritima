@@ -50,7 +50,7 @@ import { createTow } from './tow.js';
 import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
-import { createClock, sayHour } from './clock.js';
+import { createClock, sayHour, sunAt } from './clock.js';
 import { createCoast } from './coast.js';
 import { KNOTS, sayMinutes, tripMinutes } from './scale.js';
 import { createVoyage } from './voyage.js';
@@ -609,6 +609,7 @@ async function start() {
   let ashore = null; // yard ou loba, quando se está em terra
   let moored = true;
   let dusk = 0;       // escuridão que se vê, de 0 a 1
+  let sunHeight = -1; // do sol, de 0 a 1
   let wet = false;    // a rede já foi hoje à água
   let bringing = false; // o dourado vai a caminho da beira, com o peixe
   let reach = 0; // m a que o dourado foi, nesta viagem
@@ -658,6 +659,13 @@ async function start() {
     // A noite vê-se no mar, na venda e no embarque de quem volta ao mar no mesmo dia. A preparação e a lobá são com luz do dia.
     const nightly = ashore ? ashore === yard || (ashore === embark && week.resting) : !week?.open || week.resting;
     const darkness = !SAILING && (stage === 'sea' || PREPARED) && nightly ? Math.round(clock.darkness * 50) / 50 : 0;
+    // A luz acompanha a hora: ao meio-dia é clara. Em terra, a de meia manhã.
+    const sunny = nightly && stage === 'sea' ? Math.round(sunAt(clock.hour) * 40) / 40 : 0.5;
+    if (sunny !== sunHeight) {
+      sunHeight = sunny;
+      environment.setSun(sunny);
+      ocean.setSun(sunny);
+    }
     if (darkness !== dusk) {
       if (Math.abs(darkness - dusk) > 0.3) fade();
       dusk = darkness;
@@ -668,7 +676,7 @@ async function start() {
       seine?.setNight(dusk);
       yard?.setNight(dusk);
     }
-    lanterns?.update(dt, !ashore && (launch.closing || (haul.active && !haul.laden)), dusk, moon.today.light);
+    lanterns?.update(dt, !ashore && (launch.working || (haul.active && !haul.laden)), dusk, moon.today.light);
     shade.update(dt, ashore !== null);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();

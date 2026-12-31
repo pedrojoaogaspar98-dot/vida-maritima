@@ -41,6 +41,9 @@ export const sayHour = (hour) => {
 };
 export const isDark = (hour) => darknessAt(hour) > DARK;
 
+/** Altura do sol a esta hora, de 0, ao nascer e ao pôr, a 1, ao meio-dia. */
+export const sunAt = (hour) => Math.max(0, Math.sin((Math.PI * ((hour % 24) - 6)) / 12));
+
 /** night(): hoje pesca-se de noite? oldWinch(): o guincho está velho e demora mais a alar? */
 export function createClock(night, saved, oldWinch = () => false) {
   const kind = () => (night() ? 'night' : 'day');

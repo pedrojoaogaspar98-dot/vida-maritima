@@ -143,7 +143,7 @@ export function createMinimap({ buoy, shore }) {
     ctx.stroke();
     ctx.textAlign = 'left';
     write('0', x - 2, y - 8, 8);
-    write('2 milhas', x + Math.max(length - 4, 5), y - 8, 8);
+    write(size < 84 ? '2' : '2 milhas', x + Math.max(length - 4, 5), y - 8, 8); // no mapa pequeno não cabe a palavra
     ctx.textAlign = 'center';
   }
 

@@ -86,8 +86,8 @@ uniform vec4 lamps[3];     // luz das duas cubas e das lanternas da arte na águ
 uniform vec4 school;       // cardume: x, z, raio e força da sombra
 uniform vec2 mood;         // tempo e quanto se espalhou
 uniform vec4 trail[${MARKS + 1}]; // espuma da arte, da mais velha até à popa: x, z, largura e força
-uniform vec4 flow;         // fios de água: para onde correm (x, z), m que já andaram e força
-uniform vec4 flowFrom;     // de onde se contam (x, z), o comprimento deles e quanto se está na vista
+uniform float aloft;       // quanto se está na vista de cima
+uniform vec3 tint;         // a luz da hora na água: mais clara e azul ao meio-dia
 uniform sampler2D ripples;
 ${EDGE}`;
 
@@ -189,9 +189,9 @@ void main() {
   vec4 fit = boatFit;
   if (distance(vPos.xz, moored.xy) / mooredFit.x < distance(vPos.xz, boat.xy) / boatFit.x) { place = moored; fit = mooredFit; }
 #ifdef ABOVE
-  float enter = clamp(2.0 * flowFrom.w - 1.0, 0.0, 1.0) / max(flowFrom.w, 0.01); // o que é só de cima aparece da metade para a frente
+  float enter = clamp(2.0 * aloft - 1.0, 0.0, 1.0) / max(aloft, 0.01); // o que é só de cima aparece da metade para a frente
 #else
-  float leave = clamp(1.0 - 2.0 * flowFrom.w, 0.0, 1.0); // e o que é só da proa já se apagou
+  float leave = clamp(1.0 - 2.0 * aloft, 0.0, 1.0); // e o que é só da proa já se apagou
 #endif
 
   vec3 toEye = eye - vPos;
@@ -214,16 +214,17 @@ void main() {
   vec3 water = mix(vec3(0.07, 0.27, 0.38), vec3(0.20, 0.52, 0.60), clamp(0.45 + vPos.y * 0.5 + a.z * 0.5, 0.0, 1.0));
   // Longe da terra o mar é fundo e azul-escuro; de cima, sem o céu a espelhar, ainda mais.
   float deep = smoothstep(150.0, 2500.0, coast);
-  float swell = clamp(0.4 + vPos.y * 0.55 + (a.z * 0.55 + b.z * 0.35) * (1.0 - 0.5 * flowFrom.w), 0.0, 1.0);
+  float swell = clamp(0.4 + vPos.y * 0.55 + (a.z * 0.55 + b.z * 0.35) * (1.0 - 0.5 * aloft), 0.0, 1.0);
   water = mix(water, mix(vec3(0.012, 0.125, 0.205), vec3(0.055, 0.31, 0.40), swell), deep * 0.9);
-  water = mix(water, mix(vec3(0.004, 0.085, 0.175), vec3(0.03, 0.235, 0.36), swell), flowFrom.w * (0.35 + 0.6 * deep));
+  water = mix(water, mix(vec3(0.004, 0.085, 0.175), vec3(0.03, 0.235, 0.36), swell), aloft * (0.35 + 0.6 * deep));
+  water *= mix(vec3(1.0), tint, 0.2 + 0.8 * deep);
   // Água barrenta da foz e linha de corrente, nos mesmos sítios de waters.js.
   vec2 fromMouth = (vPos.xz - mouth.xy) / mouth.zw;
   float mud = 1.0 - smoothstep(${glsl(PLUME.edge)}, 1.0, length(fromMouth) + (texture2D(ripples, vPos.xz * 0.006).z - 0.5) * 0.35);
-  water = mix(water, mix(vec3(0.42, 0.38, 0.24), vec3(0.15, 0.27, 0.22), deep) * (0.8 + 0.4 * a.z + vPos.y * 0.15), mud * 0.8);
+  water = mix(water, mix(vec3(0.42, 0.38, 0.24), vec3(0.15, 0.27, 0.22) * (0.4 + 0.6 * tint.y), deep) * (0.8 + 0.4 * a.z + vPos.y * 0.15), mud * 0.8);
   float fromLine = vPos.x - line - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
   float stream = 1.0 - smoothstep(${glsl(LINE.half[0])}, ${glsl(LINE.half[1])}, abs(fromLine));
-  water = mix(water, vec3(0.09, 0.24, 0.32), stream * 0.45);
+  water = mix(water, vec3(0.09, 0.24, 0.32) * (0.3 + 0.7 * tint.z), stream * 0.45);
   // Junto à areia a água é baixa e clara, com a espuma a ir e a vir.
   float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
   float edge = (${glsl(SHORE.x)} + sin(vPos.z * 0.045) * 1.6 + sin(vPos.z * 0.11 + 1.0) * 0.7) + coast - vPos.x; // m até à areia
@@ -242,7 +243,7 @@ void main() {
 #endif
   vec3 color;
   float day = mix(1.0, 0.3, night);
-  color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight) + 0.22 * flowFrom.w, night), sky, fresnel);
+  color = mix(water * mix(1.0, mix(0.18, 0.32, moonlight) + 0.22 * aloft, night), sky, fresnel);
 #ifndef ABOVE
   // O clarão do sol, só com multiplicações: a potência 220 baralhava placas gráficas de telemóvel. As cores vêm já feitas (ver setNight).
   float s2 = clamp(dot(R, sunDir), 0.0, 1.0);
@@ -266,13 +267,13 @@ void main() {
   float crest = smoothstep(0.42, 0.66, vPos.y) * smoothstep(0.05, 0.2, a.z + b.z) * exp(-dist * 0.012);
   float swash = 2.2 + 1.6 * sin(shoalTime * 0.55 + vPos.z * 0.05) + a.z * 5.0;
   float surf = 1.0 - smoothstep(swash, swash + 1.4, edge) + 0.7 - 0.7 * smoothstep(0.2, 1.1, abs(edge - swash - 5.0 - b.z * 5.0));
-  color = mix(color, vec3(0.93, 0.97, 0.97) * day, clamp(max(crest * 0.7 * (1.0 - 0.9 * flowFrom.w), beach * surf * (0.55 + (a.z + b.z) * 1.2)), 0.0, 0.85));
+  color = mix(color, vec3(0.93, 0.97, 0.97) * day, clamp(max(crest * 0.7 * (1.0 - 0.9 * aloft), beach * surf * (0.55 + (a.z + b.z) * 1.2)), 0.0, 0.85));
 
   // A espuma que a corrente junta, em fios ao comprido.
   if (stream > 0.0) {
     vec3 s = texture2D(ripples, vec2(vPos.x * 0.07, vPos.z * 0.011)).xyz;
     float thread = (1.0 - smoothstep(1.0, 9.0, abs(fromLine + (s.x - 0.5) * 24.0))) + 0.7 * (1.0 - smoothstep(0.5, 4.5, abs(abs(fromLine) - 27.0 + (s.y - 0.5) * 18.0)));
-    color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * mix(0.7, 0.12, flowFrom.w)); // vista de cima, tapava o cardume
+    color = mix(color, vec3(0.86, 0.91, 0.90) * day, clamp(thread * smoothstep(0.3, 0.62, s.z * 0.5 + b.z * 0.8 + a.z * 0.5 + 0.25), 0.0, 1.0) * mix(0.7, 0.12, aloft)); // vista de cima, tapava o cardume
   }
 
   // Cardume: mancha escura com brilhos de peixe e água a ferver à superfície.
@@ -313,22 +314,11 @@ void main() {
     color = mix(color, vec3(0.08, 0.30, 0.39) * mix(1.0, 0.4, night), path * 0.5); // o ar metido na água clareia-a
     color = mix(color, vec3(0.90, 0.95, 0.97) * mix(1.0, 0.5, night), max(0.85 * lace(vPos.xz, 0.68 * path), 0.3 * path * path));
   }
-  // A água a correr: fios curtos e claros, que andam com a corrente.
-  if (flow.w > 0.0) {
-    vec2 p = vPos.xz - flowFrom.xy;
-    float across = dot(p, vec2(flow.y, -flow.x)) / 6.0;
-    float row = floor(across);
-    float cell = (dot(p, flow.xy) - flow.z) / 24.0 + fract(sin(row * 12.9898) * 437.585) * 7.0;
-    float some = step(fract(sin(row * 78.233 + floor(cell) * 37.719) * 437.585), 0.5);
-    float u = fract(cell) / flowFrom.z;
-    float thread = some * smoothstep(0.0, 0.5, u) * (1.0 - smoothstep(0.5, 1.0, u)) * (1.0 - smoothstep(0.02, 0.07, abs(fract(across) - 0.5)));
-    color = mix(color, vec3(0.86, 0.95, 0.97) * mix(1.0, 0.45, night), thread * flow.w * enter);
-  }
   // Vista de cima, a arte assenta na água: só uma linha fina de espuma junto ao casco, com a forma dele.
   vec2 h = vec2((vPos.x - boat.x) * boat.w - (vPos.z - boat.y) * boat.z, (vPos.x - boat.x) * boat.z + (vPos.z - boat.y) * boat.w) / boatFit.x;
   if (dot(h, h) < 60.0) {
     float skirt = (1.0 - smoothstep(0.02, 0.2 + 0.14 * clamp(boatSpeed / 4.0, 0.0, 1.0) + 0.25 * b.z, hullEdge(h))) * (0.42 + 1.3 * a.z + 0.9 * b.z);
-    color = mix(color, vec3(0.88, 0.94, 0.96) * mix(1.0, 0.85, night), clamp(skirt, 0.0, 0.75) * flowFrom.w * enter);
+    color = mix(color, vec3(0.88, 0.94, 0.96) * mix(1.0, 0.85, night), clamp(skirt, 0.0, 0.75) * aloft * enter);
   }
 #endif
 
@@ -397,10 +387,10 @@ void main() {
   vec3 a = texture2D(ripples, vPos.xz * 0.045 + ripple.xy).xyz;
   vec3 b = texture2D(ripples, vPos.zx * 0.131 + ripple.zw).xyz;
   float swell = clamp(0.4 + vPos.y * 0.5 + (a.z - 0.5) * 0.55 + (b.z - 0.5) * 0.35, 0.0, 1.0);
-  float deep = max(smoothstep(150.0, 2500.0, coast), flowFrom.w * 0.6);
+  float deep = max(smoothstep(150.0, 2500.0, coast), aloft * 0.6);
   vec3 shallow = mix(vec3(0.08, 0.30, 0.41), vec3(0.18, 0.48, 0.57), swell);
   vec3 open = mix(vec3(0.01, 0.11, 0.20), vec3(0.05, 0.28, 0.39), swell);
-  vec3 color = mix(shallow, open, deep);
+  vec3 color = mix(shallow, open * tint, deep);
   // Junto à areia a água é clara.
   float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
   float edge = ${glsl(SHORE.x)} + coast - vPos.x;
@@ -520,6 +510,9 @@ export function restOnWaves(ocean, { x, z }, heading, halfLength, halfBeam) {
   };
 }
 
+// Vezes que a água clareia com o sol a pique: vermelho, verde e azul.
+const SEA_AT_NOON = [5, 2.7, 2.25];
+
 export function createOcean(scene, environment) {
   const ladenAt = [1e6, 1e6, 0, 1, 1e6, 1e6, 0, 1];
   const ladenFit = [1, 0, 0, 0, 1, 0, 0, 0];
@@ -532,7 +525,7 @@ export function createOcean(scene, environment) {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
       'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit', 'laden', 'ladenFit',
-      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'sunlight', 'sparkle', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
+      'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'sunlight', 'sparkle', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'aloft', 'tint'],
     samplers: ['ripples'],
   }));
   for (const kind of kinds) kind.backFaceCulling = false;
@@ -578,8 +571,8 @@ export function createOcean(scene, environment) {
   material.setColor3('sunlight', sunlight);
   material.setColor3('sparkle', sparkle);
 
-  const [schoolData, flowData, flowFrom] = Array.from({ length: 3 }, () => new BABYLON.Vector4(0, 0, 1, 0));
-  schoolData.set(0, 0, 1, 0);
+  const schoolData = new BABYLON.Vector4(0, 0, 1, 0);
+  const tint = new BABYLON.Vector3(1, 1, 1);
   const mood = new BABYLON.Vector2(0, 0);
   const dusk = { night: 0, glow: 0 };
   const trailData = new Array((MARKS + 1) * 4).fill(0);
@@ -631,8 +624,8 @@ export function createOcean(scene, environment) {
       material.setVector4('school', schoolData);
       material.setVector2('mood', mood);
       material.setArray4('trail', trailData);
-      material.setVector4('flow', flowData);
-      material.setVector4('flowFrom', flowFrom);
+      material.setFloat('aloft', above);
+      material.setVector3('tint', tint);
       material.setArray4('waves', waveData);
       material.setVector4('ripple', ripple);
     },
@@ -643,6 +636,8 @@ export function createOcean(scene, environment) {
     /** Corrente em m/s: a ondulação fina corre com ela. */
     get current() { return current; },
     setCurrent({ x, z }) { current = { x, z }; },
+    /** Altura do sol, de 0 a 1: ao meio-dia a água é azul e clara. */
+    setSun(height) { tint.set(...SEA_AT_NOON.map((v) => 1 + (v - 1) * height)); },
     /** moonlight: 0 na Lua Nova, 1 na Cheia. */
     setNight(k, moonlight = 0.5) {
       dusk.night = k;
@@ -681,8 +676,8 @@ export function createOcean(scene, environment) {
       shoalSize = radius / 9;
     },
 
-    /** A vista de cerco (ver ringview.js): a sombra do cardume, a espuma da arte e os fios de água. */
-    showRing({ share, school, wake, flow }) {
+    /** A vista de cerco (ver ringview.js): a sombra do cardume e a espuma da arte. */
+    showRing({ share, school, wake }) {
       above = share;
       schoolData.set(school.x, school.z, school.radius, school.strength);
       mood.set(school.time, school.scatter);
@@ -690,9 +685,6 @@ export function createOcean(scene, environment) {
         const { x, z, radius, strength } = wake[i - MARKS - 1 + wake.length] ?? { x: wake[0]?.x ?? 0, z: wake[0]?.z ?? 0, radius: 1, strength: 0 };
         trailData.splice(i * 4, 4, x, z, radius, strength);
       }
-      const speed = Math.max(0.001, flow.speed);
-      flowData.set(flow.x / speed, flow.z / speed, flow.run, flow.strength * Math.min(1, flow.speed / 0.06));
-      flowFrom.set(flow.origin.x, flow.origin.z, Math.min(0.8, 0.2 + flow.speed), share);
     },
 
     /** Tira a água de dentro de um barco aberto que está parado na beira. */

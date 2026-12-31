@@ -16,11 +16,12 @@ import { createCloseView } from './closeview.js';
 import { createPlan } from './plan.js';
 import { ALTURA_REDE, REDE_PRESA, TORTO, ringOf, shareIn, yieldOf } from './yield.js';
 import { createRingman } from './ringman.js';
+import { createRingSplash } from './ringsplash.js';
 import { CAMARA, createRingView } from './ringview.js';
 import { CLEAN as CLEAN_START, verdictOf } from './verdict.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
-import { LENGTH } from './seine.js';
+import { LENGTH, RINGS } from './seine.js';
 import { createSerrador } from './serrador.js';
 import { seabedAt } from './shoal.js';
 import { createStuck } from './stuck.js';
@@ -73,6 +74,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const tilt = createTilt();
   const ring = createRingView({ scene, boat, ocean, search, seine, safa });
   const tension = createTension();
+  const splash = createRingSplash(scene, ocean);
+  seine.onSplash = splash.at;
   const close = createCloseView({ scene, boat, seine });
   const plan = createPlan();
   const mishaps = createMishaps();
@@ -363,15 +366,19 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     return { throttle, steer: 0, curve: given.steer * (given.steer < 0 ? HELM.port : HELM.starboard), helm: given.steer > 0 || runout.swerving ? given.steer : 0, limit: LIMIT };
   }
 
+  /** Das argolas só se diz a última: as outras contam-se no painel. dropped: as que já tinham saído. */
+  const lastRing = (dropped) => { if (dropped < RINGS && seine.ringsOut === RINGS) tell('Última argola', '', 'ok'); };
+
   function setNet(dt) {
     lap += dt;
     const speed = Math.max(0, boat.speed);
     const progress = seine.paid / LENGTH;
-    const before = seine.paid;
+    const [before, dropped] = [seine.paid, seine.ringsOut];
     const jerky = mishaps.active?.id === 'monte';
     const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : 1;
     seine.pay(speed * dt * flow);
     ringman.update(seine.ringsOut, runout.swerving ? clamp((speed * 1.944 - 5.5) / 3, 0, 1) : 0, jerky);
+    lastRing(dropped);
     const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before });
     if (trouble) mishaps.strike(trouble);
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
@@ -526,7 +533,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function purseNet(dt) {
     // O resto da rede e a ponta de caça saem com as extremidades já juntas.
     if (seine.paid < LENGTH) {
+      const dropped = seine.ringsOut;
       seine.pay(dt * 8);
+      lastRing(dropped);
       ringman.update(seine.ringsOut, 0);
       boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     }
@@ -705,13 +714,12 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'lost') return order.say('Lanço perdido', '✕', 'bad');
     if (serrador.loose) return order.say('A ponta da rede está à deriva', '!', 'bad');
     if (serrador.taut) return serrador.giving ? order.say('O serrador está a ceder', '!', 'bad') : order.say('Serrador esticado', '!', 'bad');
-    const speed = Math.max(0, boat.speed);
     if (starboard > 0.8) return order.say('A rede só sai por bombordo', '!', 'bad');
     if (tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
     if (tilt.steep) return order.say('A arte está a adernar muito', '!', 'bad');
     if (seine.tow) return order.say('O cerco está aberto', '!', 'bad');
     if (!runout.held) return order.say('O pano saltou do cunho', '!', 'bad');
-    return ringman.counted && speed > 0.5 ? order.say(`Argola ${ringman.counted}!`, '◉', 'ok') : order.quiet();
+    return order.quiet();
   }
 
   return {
@@ -730,7 +738,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },
     /** A fechar a rede, com a volta já fechada. */
-    get closing() { return stage === 'purse' || stage === 'done'; },
+    /** A trabalhar com a rede: de noite, as lanternas da arte estão acesas. */
+    get working() { return ['set', 'call', 'purse', 'done'].includes(stage); },
     /** Lanço perdido, com a rede a voltar para bordo. */
     get failed() { return stage === 'lost'; },
     /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */
@@ -743,7 +752,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Donde a câmara vê o lanço; null: câmara normal. */
     view(portrait) {
       const { position } = boat;
-      if (ring.on && !(stage === 'set' && swapped)) return ring.view();
+      if (ring.on) return ring.view(swapped);
       if (['off', 'safa', 'recall', 'handed'].includes(stage)) return null;
       const at = (angle, back, up, ahead, drop) => ({
         eye: [position.x - Math.sin(angle) * back, up, position.z - Math.cos(angle) * back],
@@ -762,11 +771,11 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         stage: { off: 'livre', recall: 'livre', safa: 'safa', call: 'cerco', set: 'cerco', purse: 'fechado', done: 'fechado' }[stage] ?? 'outra',
         sailing: sailing(),
         ready: stage === 'off' && !search.paused && search.canLaunch(RADIUS),
-        water: stage === 'off' ? currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide) : water,
         center: stage === 'set' ? middle() : { x: boat.position.x - Math.cos(boat.heading) * RADIUS, z: boat.position.z + Math.sin(boat.heading) * RADIUS },
         clear: search.clear,
         wide: seine.closed && stage !== 'lost' ? close.wide : 0,
       });
+      splash.update(dt);
       if (stage === 'off' || stage === 'safa' || stage === 'recall') viewButton.hidden = !ring.on;
       lean(dt);
       if (stage === 'handed') {

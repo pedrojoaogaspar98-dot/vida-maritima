@@ -1,11 +1,11 @@
-// A fervura: centenas de peixes a brilhar à superfície, vistos de cima. Cada ponto aparece, brilha, mexe-se e desaparece noutro sítio.
+// A fervura: centenas de peixes a brilhar à superfície, vistos de cima. Cada um aparece, brilha, mexe-se e desaparece noutro sítio; alguns saltam.
 // É a placa gráfica que os mexe todos: aqui só se diz onde está o cardume, quanto peixe tem e quanto se espalhou.
 
 // ===== VALORES PARA AFINAR =====
 /** Pontos com pouco peixe e com o maior cardume. */
 export const PONTOS = [70, 1000];
 /** Tamanho de um peixe, em m, do mais pequeno ao maior; os que saltam crescem mais um pouco. */
-const TAMANHO = [0.28, 0.62];
+const TAMANHO = [0.26, 0.52];
 /** Tamanho da zona, em vezes o raio do cardume: com pouco peixe e com muito. */
 const ZONA = [0.5, 1];
 // ===============================
@@ -25,7 +25,7 @@ export function boilOf({ boxes, radius }) {
 /** A beira do cardume, viva: muda de forma, aperta e alarga; assustado, abre-se. Igual para os pontos e para a sombra na água (ver ocean.js). */
 export const EDGE = `
 float edgeOf(float a, float t, float scatter) {
-  return (1.0 + 0.11 * sin(t * 0.55)) * (1.0 + 0.9 * scatter)
+  return (1.0 + 0.11 * sin(t * 0.55)) * (1.0 + 0.6 * scatter)
     * (1.0 + 0.20 * sin(2.0 * a + t * 0.31) + 0.13 * sin(3.0 * a - t * 0.43 + 1.0) + 0.06 * sin(5.0 * a + t * 0.7));
 }`;
 
@@ -41,6 +41,7 @@ uniform vec2 swim;     // para onde o cardume nada e com que pressa, até 1
 uniform float grow;    // vezes que a arte está maior
 varying vec2 vAt;
 varying float vShine;
+varying float vSeen;
 ${EDGE}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -55,32 +56,48 @@ void main() {
   float course = 6.28318 * hash(vec2(turn, seed * 13.1));
   // Andam quase todos para onde o cardume vai: é assim que se lê o rumo dele.
   vec2 way = normalize(mix(vec2(cos(course), sin(course)), outward, 0.85 * mood.y) + 1.7 * swim);
-  vec2 at = school.xy + outward * pow(r.y, 0.58) * school.z * edgeOf(angle, mood.x, mood.y)
-    + way * (f - 0.5) * (mix(1.1, 2.8, jumper) + 7.0 * mood.y + 2.4 * length(swim));
-  vShine = sin(3.14159 * f) * (0.6 + 0.4 * sin(mood.x * 19.0 + seed * 400.0)) * school.w;
-  float size = mix(${TAMANHO[0].toFixed(2)}, ${TAMANHO[1].toFixed(2)}, r.x) * (1.0 + 0.6 * jumper * sin(3.14159 * f));
+  // Juntos: mais cerrados ao meio.
+  vec2 at = school.xy + outward * pow(r.y, 1.2) * school.z * edgeOf(angle, mood.x, mood.y)
+    + way * (f - 0.5) * (mix(1.1, 3.2, jumper) + 4.0 * mood.y + 2.4 * length(swim));
+  vShine = sin(3.14159 * f) * (0.6 + 0.4 * sin(mood.x * 19.0 + seed * 400.0));
+  vSeen = school.w * smoothstep(0.0, 0.2, f) * smoothstep(1.0, 0.8, f);
+  float size = mix(${TAMANHO[0].toFixed(2)}, ${TAMANHO[1].toFixed(2)}, r.x) * (1.0 + 0.35 * jumper);
   // Nunca por cima da arte.
   vec2 d = (at - boat.xy) / grow;
   float side = abs(d.x * boat.w - d.y * boat.z);
   float ahead = d.x * boat.z + d.y * boat.w;
   if (uv.x > mood.z || (side < 2.3 && abs(ahead) < 5.6)) size = 0.0;
   vAt = position.xz;
-  vec2 p = at + size * (way * position.x * 1.9 + vec2(-way.y, way.x) * position.z);
-  gl_Position = viewProjection * vec4(p.x, mood.w + 0.35 + jumper * 1.2 * sin(3.14159 * f), p.y, 1.0);
+  vec3 middle = vec3(at.x, mood.w + 0.3 + jumper * 1.9 * sin(3.14159 * f), at.y);
+  // De longe desenham-se maiores, para se verem; de perto, quase do tamanho deles.
+  size *= clamp((viewProjection * vec4(middle, 1.0)).w / 70.0, 0.35, 1.4);
+  // O que salta sai de cabeça para cima, dá a volta e entra de cabeça, visto de lado; os outros vão deitados na água.
+  float pitch = jumper * 1.15 * cos(3.14159 * f);
+  vec3 along = vec3(way.x * cos(pitch), sin(pitch), way.y * cos(pitch));
+  vec3 across = normalize(mix(vec3(-way.y, 0.0, way.x), vec3(-way.x * sin(pitch), cos(pitch), -way.y * sin(pitch)), 0.35 + 0.35 * jumper));
+  gl_Position = viewProjection * vec4(middle + size * (along * position.x * 1.9 + across * position.z * 0.95), 1.0);
 }`;
 
 const FRAGMENT = `
 precision highp float;
 varying vec2 vAt;
 varying float vShine;
+varying float vSeen;
 uniform float night;
 uniform float glow;
 void main() {
-  float a = smoothstep(1.0, 0.25, length(vAt)) * vShine;
-  if (a < 0.02) discard;
-  vec3 color = mix(vec3(0.70, 0.84, 0.90), vec3(1.0), smoothstep(0.35, 0.8, vShine));
-  color = mix(color, mix(vec3(0.42, 0.54, 0.60), vec3(0.30, 0.95, 0.85), glow), night);
-  gl_FragColor = vec4(color, min(1.0, a * 1.25));
+  // Um peixe visto de lado: corpo afilado e rabo em leque.
+  float body = 0.46 * sqrt(max(0.0, 1.0 - (vAt.x - 0.18) * (vAt.x - 0.18) / 0.67));
+  float tail = (0.1 + 1.5 * (-0.55 - vAt.x)) * step(vAt.x, -0.5);
+  float broad = max(body, tail);
+  float away = abs(vAt.y);
+  float a = smoothstep(broad + 0.12, broad - 0.06, away) * smoothstep(1.0, 0.92, abs(vAt.x)) * vSeen;
+  if (a < 0.03) discard;
+  // Lombo azul, barriga de prata, e o clarão do sol quando ele se vira.
+  vec3 color = mix(vec3(0.46, 0.62, 0.72), vec3(0.92, 0.97, 1.0), smoothstep(0.32, -0.12, vAt.y));
+  color = mix(color, vec3(1.0), smoothstep(0.55, 0.9, vShine));
+  color *= mix(vec3(1.0), mix(vec3(0.55, 0.66, 0.72), vec3(0.30, 0.95, 0.85), glow), night);
+  gl_FragColor = vec4(color, min(1.0, a * 1.1));
 }`;
 
 export function createShimmer(scene, ocean) {

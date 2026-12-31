@@ -11,6 +11,9 @@ import { createSpray } from './spray.js';
 export const CAMARA = { alto: 108, atras: 62, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
 /** A navegar e a procurar, com peixe por perto ou não, para a vista não o denunciar: alto e atras, m da câmara à arte (60 graus de inclinação); lado: rad que ela fica para estibordo da popa, para se ver o costado. */
 export const NAVEGAR = { alto: 48, atras: 30, lado: 0.62 };
+/** A arrear: de perto, por trás da arte e atrás da curva, para se ver a rede a sair e, em frente, o resto da volta. longe: m da câmara à arte; inclina: rad abaixo do horizonte; lado: rad que ela olha para bombordo da proa;
+ * bombordo e popa: m que o meio do ecrã se chega para a rede; roda: por segundo, a vista a seguir a proa; abre: rad de alto. O 👁 mostra o cerco todo, de cima. */
+export const ARREAR = { longe: 29, inclina: 0.5, lado: 0.62, bombordo: 7.5, popa: 2.5, roda: 1.4, pressa: 2.6, abre: 0.9 };
 /** Da proa, sem mastro nem cabos à frente: alto, m acima da linha de água, os olhos do mestre de pé; frente: m do meio da arte para diante; desce: m que o olhar baixa, a 20 m; abre: rad que a vista abarca (menos aproxima o que está longe); ar: quanto fica da neblina; segue: por segundo, a câmara a ir com a arte, e abana: quanto do balanço se sente. */
 export const PROA = { alto: 2.95, frente: 1.5, desce: 2.5, abre: 0.62, ar: 0.5, segue: 14, abana: 0.55 };
 /** Metros da arte ao cardume: a que se começa a ver a fervura, e a que se deixa de ver. */
@@ -25,8 +28,6 @@ export const SOMBRA = 0.3;
 export const SUSTO = { dura: 2.6, foge: 9 };
 /** O rasto, a abrir em leque atrás da arte. dura: s até se apagar; largo: m do meio à beira, ao nascer e a mais no fim; forca: quanto se vê; cheia: m/s a que fica todo branco. */
 export const ESPUMA = { dura: 10, largo: [1.6, 12], forca: 1, cheia: 2.5 };
-/** Os fios de água. forca: quanto se veem; vezes: quantas vezes mais depressa do que a corrente andam, para se notarem lá de cima. */
-export const FIOS = { forca: 0.1, vezes: 4 };
 /** Vezes que a boia da safa e as boias da rede crescem, para se verem lá de cima. */
 export const BOIAS = { safa: 2.4, rede: 2.2 };
 // ===============================
@@ -56,16 +57,13 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
   let shown = 0;       // quanto se vê do cardume
   let scatter = 0;     // quanto o peixe se espalhou
   let yaw = 0;         // para onde é o cimo do ecrã
+  let astern = 0;      // o mesmo, a arrear: segue sempre a proa
   let middle = null;   // para onde se olha: o cardume ou, sem ele, onde a rede daria a volta
   let last = { x: 0, z: 0 }; // onde estava o cardume na imagem anterior
   let flight = null;   // o peixe a fugir: { x, z, way, age }
   let scares = search.scares;
   let wake = [];       // por onde a popa passou: { x, z, age, force }
   let time = 0;
-  let flow = { x: 0, z: 0, speed: 0 };
-  let origin = { x: 0, z: 0 };
-  let threads = 0;     // quanto se veem os fios de água
-  let run = 0;         // m que os fios já andaram
 
   /** O caminho da popa fica em espuma; quanto mais depressa, mais comprido. */
   function foam(dt) {
@@ -107,8 +105,8 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
     /** 👁: de cima para a proa, ou ao contrário. */
     swap() { fore = !fore; settled = 0; },
 
-    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; 'fechado', com a volta fechada; sailing: largou da boia; ready: pode largar-se a safa; water: a corrente deste sítio; center: onde a rede dá a volta; clear: quanto a água deixa ver.; wide: a fechar e a alar, quanto da rede ainda está largada (ver closeview.js) */
-    update(dt, { stage, sailing, ready, water, center, clear, wide }) {
+    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; 'fechado', com a volta fechada; sailing: largou da boia; ready: pode largar-se a safa; center: onde a rede dá a volta; clear: quanto a água deixa ver.; wide: a fechar e a alar, quanto da rede ainda está largada (ver closeview.js) */
+    update(dt, { stage, sailing, ready, center, clear, wide }) {
       time += dt;
       bolt(dt);
       settled += dt;
@@ -120,15 +118,8 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
         middle = null;
         wake = [];
       }
-      // Os fios contam-se de um sítio: longe dele, ou com outra corrente, apagam-se e começam de novo.
-      const stale = Math.hypot(water.x - flow.x, water.z - flow.z) > 0.04 || Math.hypot(boat.position.x - origin.x, boat.position.z - origin.z) > 400;
-      threads = clamp(threads + (next && (ready || next !== 'mar') && !stale ? dt : -dt) / FADE, 0, 1);
-      if (threads === 0 && stale) {
-        flow = { ...water };
-        origin = { x: boat.position.x, z: boat.position.z };
-        run = 0;
-      }
       phase = next;
+      astern = stage === 'cerco' ? astern + wrap(boat.heading - astern) * (1 - Math.exp(-ARREAR.roda * dt)) : yaw;
       share = clamp(share + (phase && !fore ? dt : -dt) / FADE, 0, 1);
       const seen = phase !== '' && !flight && (stage === 'livre' ? near : search.within(PERTO.sai));
       shoal.roam = seen || phase === 'cerco' || phase === 'safa' || stage === 'fechado';
@@ -140,7 +131,6 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       }
       if (!flight) last = { x: shoal.x, z: shoal.z };
       scatter = chase(scatter, flight ? 1 : 0.6 * shoal.alarm, flight ? 2.5 : 0.8, dt);
-      run += FIOS.vezes * flow.speed * dt;
       safa.grow = 1 + (BOIAS.safa - 1) * share;
       seine.grow = 1 + (BOIAS.rede - 1) * Math.max(share, wide);
       boat.grow = chase(boat.grow, phase && !fore ? (phase === 'cerco' ? ARTE.cercar : ARTE.navegar) : 1 + (ARTE.cercar - 1) * wide, 2.5, dt);
@@ -168,14 +158,25 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
         share,
         school: { ...school, strength: share * school.strength * SOMBRA },
         wake: share > 0 ? foam(dt) : [],
-        flow: { ...flow, origin, run, strength: FIOS.forca * share * threads },
       });
     },
 
-    /** Donde a câmara vê; null: não é com ela. */
-    view() {
+    /** Donde a câmara vê; null: não é com ela. whole: a arrear, o cerco todo de cima, em vez da arte de perto. */
+    view(whole) {
       if (!phase || !middle) return null;
       const { x: bx, z: bz } = boat.position;
+      if (phase === 'cerco' && !whole) {
+        const [s, c] = [Math.sin(astern), Math.cos(astern)];
+        const [x, z] = [bx - c * ARREAR.bombordo - s * ARREAR.popa, bz + s * ARREAR.bombordo - c * ARREAR.popa];
+        const from = astern - ARREAR.lado;
+        const back = ARREAR.longe * Math.cos(ARREAR.inclina);
+        return {
+          eye: [x - Math.sin(from) * back, ARREAR.longe * Math.sin(ARREAR.inclina), z - Math.cos(from) * back],
+          aim: [x, 0, z],
+          pace: ARREAR.pressa,
+          fov: ARREAR.abre,
+        };
+      }
       if (fore) {
         // Vai com a arte: chega lá devagar e depois não se atrasa. O balanço sente-se só em parte, para não enjoar.
         const [s, c] = [Math.sin(boat.heading), Math.cos(boat.heading)];

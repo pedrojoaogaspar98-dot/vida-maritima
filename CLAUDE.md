@@ -172,19 +172,23 @@
     - **Mar:** azul-escuro e calmo, ondulação discreta, sem brilho de espelho nem cintilação. Só da proa há salpicos (`js/spray.js`) e um brilho leve.
     - **Rasto:** espuma a abrir em leque atrás da popa, cada vez mais larga e rota, até se apagar. Nunca duas linhas direitas.
     - **A arte assenta na água:** linha fina de espuma junto ao casco e sombra suave com a forma dele. Nunca contorno branco nem retângulos.
-  - **Vista de aproximação e de cerco (feita, pedido do utilizador; `js/ringview.js`, constantes no topo):** de cima, com a arte perto do meio, a rodar devagar com a proa; com a rede a sair, entre a arte e o cardume, para caber o cerco. A fervura vê-se com peixe já dado por ele a menos de 115 m. A cercar, 👁 mostra a arte.
+  - **Vista de aproximação e de cerco (feita, pedido do utilizador; `js/ringview.js`, constantes no topo):** de cima, com a arte perto do meio, a rodar devagar com a proa; com a rede a sair, ver Vista do arrear. A fervura vê-se com peixe já dado por ele a menos de 115 m.
     - **O jogo nunca diz a resposta (regra do utilizador):** antes de fechar o cerco não há aviso, cor nem percentagem de boa ou má posição. Só se lê o mar.
-    - **Fervura (`js/shimmer.js`):** 70 a 1.000 pontos prateados que aparecem, brilham, saltam e desaparecem; mais peixe, mais densa e maior. Por baixo, só uma sombra azul-esverdeada muito leve. **Nunca mancha escura, nunca por cima da arte.** Muda de forma, aperta e alarga; mais fundo vê-se menos; na escura brilha a verde.
+    - **Fervura (`js/shimmer.js`):** 70 a 1.000 peixes prateados, com forma de peixe e juntos ao meio, que aparecem, brilham, saltam e desaparecem; mais peixe, mais densa e maior. Por baixo, só uma sombra azul-esverdeada muito leve. **Nunca mancha escura, nunca por cima da arte.** Muda de forma, aperta e alarga; mais fundo vê-se menos; na escura brilha a verde.
     - **Susto:** os brilhos espalham-se, a zona abre e o peixe foge para longe da arte. Sem palavras.
     - **Arte:** 2,2 vezes maior a navegar e 1,6 a cercar (só aparência), com sombra e um rasto de espuma mais comprido quanto mais depressa anda. Nunca fica atrás da sonda.
     - **O cardume nada de verdade:** 0,2 a 0,4 m/s, mais se assustado, e os brilhos correm para onde ele vai. Na luz das cubas fica quieto, até a rede o cercar.
     - **Procura a folga (feito, pedido do utilizador; `js/gap.js`, constantes no topo; `node --test tests/gap.test.mjs`):** com 60 m de rede na água começa a dar por ela; daí em diante desvia-se da rede e da arte e nada para a parte da volta por fechar, até 0,32 m/s mais depressa. Uma volta rápida segura-o; uma lenta, com ele assustado, deixa-o passar. Fechada a volta, continua às voltas lá dentro.
-    - **Sem círculos (pedido do utilizador):** nem na safa nem a arrear há círculo ou guia. Os fios de água andam com a corrente.
+    - **Sem círculos (pedido do utilizador):** nem na safa nem a arrear há círculo ou guia. Também não há riscos claros na água, que pareciam chuva.
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
+  - **Vista do arrear (feita, pedido do utilizador; `ARREAR` em `js/ringview.js`):** de perto, por trás da arte e virada para bombordo, a seguir a proa a volta toda: a arte grande, a rede a sair e o cardume em frente. O 👁 mostra o cerco todo, de cima.
+    - **Rede:** as boias grandes em fila e a malha aberta à tona, a brilhar de molhada. Nunca só um fio amarelo.
+    - **Argolas:** cada uma faz uma espirrada e ouve-se (`js/ringsplash.js`). Contam-se só no painel; por palavras, só "Última argola".
+    - **De noite,** as lanternas acendem-se logo ao arrear.
   - **Vista do fecho e da alagem (feita, pedido do utilizador; `js/closeview.js`, constantes no topo):** da boia na mão até à rede em saco, a rede e a arte enchem o ecrã, cerca de dois terços da largura, sempre ao meio. A câmara vem de trás, por estibordo, inclinada, e chega-se à medida que a rede encolhe, sem saltos. Com o 👁, a arte de perto.
     - **Painéis pequenos:** a rede, as argolas, os cabos a entrar e a sonda em cima, à esquerda; PUXAR ou ALAR no canto de baixo; ao meio, só a frase e, a alar, uma faixa fina. Sem desenho do plano: a forma da rede vê-se no mar.
     - **Malha:** ao longe desenha-se um fio em cada dois, quatro ou oito, para se ler sempre. Nunca um pano salpicado.
-    - **De noite, lanternas (`js/lantern.js`):** duas na arte, enquanto se fecha e se ala, alumiam o convés, a rede e a água ao pé.
+    - **De noite, lanternas (`js/lantern.js`):** duas na arte, enquanto se arreia, se fecha e se ala, alumiam o convés, a rede e a água ao pé.
   - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado, procurou a folga ou não estava aqui.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
@@ -387,7 +391,7 @@
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
   - **Lotes, um de cada vez:** 1, luz, sombras e cores (feito); 2, pessoas (feito); por fazer, só com pedido: 3, praia, falésia e cenário de cada base; 4, peixe, rede e salpicos.
-  - **Luz (feita, `js/sky.js`):** sol quente e forte, céu azul que clareia para o horizonte, nuvens com lado de luz e lado de sombra; pôr do sol laranja e lilás.
+  - **Luz (feita, `js/sky.js`):** sol quente e forte, céu azul que clareia para o horizonte, nuvens com lado de luz e lado de sombra; pôr do sol laranja e lilás. **Acompanha a hora** (`sunAt` em `js/clock.js`): ao meio-dia é forte e o mar azul e claro; de manhã cedo e à tarde, baixa. Nunca céu escuro nem chuva por defeito: não há mau tempo no jogo.
   - **Pessoas (feitas, `js/figure.js`):** cara com olhos, nariz, boca e orelhas, mãos com dedos, roupa com dobras, jardineiras com alças, impermeável com capuz e calça metida na galocha. Tom de pele, corpo e barba mudam um pouco de homem para homem, sempre iguais para a mesma roupa. Quem vai em grupo tem menos pontos, para não pesar.
   - **Sombras (feitas):** a da arte nela própria (`js/arte.js`); a da arte e a do dourado na água, com o reflexo do casco (`js/ocean.js`); as da praia (`js/shade.js`), paradas enquanto se está no mar, para não pesarem.
 - Fase atual da carreira: Mestre de Rapa, com as maquetes da Praia e das Peixeiras. O Mercado é da fase Capitão, para mais tarde.
@@ -526,10 +530,11 @@
 - `js/pickup.js`: pegar a boia no fim da volta: risco de escapar, atraso e peixe que foge
 - `js/waters.js`: as zonas boas de pesca: onde são e o que mudam no peixe, nos sinais e na água
 - `js/ground.js`: de que é feito o fundo do mar e o risco de a rede lá engatar
+- `js/ringsplash.js`: a espirrada de cada argola a cair na água
 - `js/gate.js`: a abertura do cerco, por onde a cuba sai antes de a volta fechar
 - `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
 - `js/spray.js`: salpicos da proa e o borrifo de gotas, também usado na água a ferver
-- `js/ringview.js`: as vistas de cima e da proa, a navegar, a chegar ao peixe e a cercar: câmara, susto, espuma e fios de água (constantes no topo; desenha-se em `ocean.js`)
+- `js/ringview.js`: as vistas de cima e da proa, a navegar, a chegar ao peixe e a cercar: câmara, susto e espuma (constantes no topo; desenha-se em `ocean.js`)
 - `js/shimmer.js`: a fervura do cardume: os pontos prateados, para onde correm e a beira viva dele
 - `js/gap.js`: para onde nada o peixe cercado: a folga, a rede e a arte
 - `js/verdict.js`: o que a tripulação diz do cerco, depois de fechado
@@ -541,7 +546,7 @@
 - `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
 - `js/plan.js`: rede e argolas largadas e, no fecho, os cabos a entrar
 - `js/closeview.js`: a câmara do fecho e da alagem, que enche o ecrã com a rede e a arte
-- `js/lantern.js`: as lanternas da arte, de noite, a fechar e a alar
+- `js/lantern.js`: as lanternas da arte, de noite, a arrear, a fechar e a alar
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão

@@ -11,7 +11,7 @@ const SLACKEN = 50;              // pontos de cada lado que vão atrás das pont
 const ROWS = 8;                  // da tralha das boias à do chumbo
 const SINK = 26;                 // s até o chumbo chegar ao fundo da rede
 const SPREAD = 2.5;              // s em que fica aberta à superfície, com as boias, antes de o chumbo a levar
-const SPREAD_WIDTH = 3;          // m de pano aberto à superfície
+const SPREAD_WIDTH = 7;          // m de pano aberto à superfície
 const BELLY = 1.7;               // m de barriga: a rede leva folga, nunca é uma parede
 const CORK_GAP = 1.25;           // m entre boias
 const RING_FALL = 0.9;           // s da pistola à água
@@ -82,6 +82,8 @@ void main() {
   if (seam) color = vec3(0.62, 0.55, 0.38);
   if (lead) color = vec3(0.55, 0.58, 0.60);
   if (wet > 0.5) color = mix(vec3(0.19, 0.35, 0.42), color, 0.85 * exp(min(vY, 0.0) * 0.15));
+  // À tona, o fio molhado brilha: é assim que se vê a malha acabada de sair.
+  color = mix(color, vec3(0.70, 0.78, 0.78), 0.42 * smoothstep(-1.6, -0.3, vY));
   vec2 off = vAt - lantern.xy;
   gl_FragColor = vec4(color * (dim + lantern.z * vec3(1.5, 1.25, 0.85) * exp(-dot(off, off) / 260.0)), 1.0);
 }`;
@@ -380,7 +382,7 @@ export function createSeine(scene, ocean) {
       const { age } = nodes[i];
       const sunk = sinkAt(age);
       // Primeiro saem as boias e o pano abre-se à superfície, para dentro do cerco; depois é que o chumbo o leva.
-      const flat = SPREAD_WIDTH * clamp01(age / SPREAD) * (1 - sunk) ** 3;
+      const flat = SPREAD_WIDTH * clamp01(age / SPREAD) * (1 - sunk) ** 1.6;
       const f = pullAt(i / (COUNT - 1));
       const { x, z } = drawn[i];
       const surface = ocean.heightAt(x, z) - 0.12;
@@ -433,6 +435,7 @@ export function createSeine(scene, ocean) {
         if (show) straps.set(r, Array.from({ length: 6 }, () => v3(at.x, -6, at.z)));
         continue;
       }
+      const splash = falls[r] < RING_FALL && falls[r] + dt >= RING_FALL;
       falls[r] += dt;
       const fall = clamp01(falls[r] / RING_FALL);
       const top = local(tip.x, tip.y, tip.z);
@@ -441,6 +444,7 @@ export function createSeine(scene, ocean) {
       const sunk = sinkAt(falls[r]);
       const low = { x: mix(node.x, at.x, f), y: mix(-ALTURA_REDE * sunk, -1, f), z: mix(node.z, at.z, f) };
       let place = v3(mix(top.x, at.x, fall), mix(top.y, 0, fall) + 0.5 * Math.sin(Math.PI * fall), mix(top.z, at.z, fall));
+      if (splash) seine.onSplash?.(place.x, place.z);
       if (fall === 1) place = v3(low.x, low.y, low.z);
       const lift = smooth(clamp01((f - 0.8) / 0.2));
       if (lift > 0) {
@@ -454,7 +458,7 @@ export function createSeine(scene, ocean) {
         place = BABYLON.Vector3.Lerp(place, home, inside);
         place.y += 0.4 * Math.sin(Math.PI * inside);
       }
-      rings.put(r, place.x, place.y, place.z, 1, boat.heading + (Math.PI / 2) * inside, Math.PI / 2);
+      rings.put(r, place.x, place.y, place.z, mix(seine.grow, 1, f), boat.heading + (Math.PI / 2) * inside, Math.PI / 2);
       if (!show) continue;
       const foot = v3(mix(low.x, at.x, 0.4) + 0.25 * Math.sin(r * 2.1), -0.4, low.z + 0.25 * Math.cos(r * 1.7));
       // Os cabos delas passam por cima da borda e, com a rede alada, ficam no monte.
