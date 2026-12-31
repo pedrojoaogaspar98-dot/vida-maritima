@@ -25,7 +25,7 @@ html, body {
   font-family: system-ui, Roboto, sans-serif;
 }
 
-[hidden] { display: none !important; }
+[hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
 
 #game { display: block; width: 100%; height: 100%; outline: none; }
 
@@ -193,7 +193,7 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 
 /* Deitado há pouca altura: o mini-mapa passa para o lado do botão de ecrã inteiro. */
 @media (orientation: landscape) {
-  :root { --map: min(104px, 29vh); --button: min(92px, 25vh); --sonar: min(110px, 30vh); }
+  :root { --map: min(92px, 26vh); --button: min(92px, 25vh); --sonar: 54px; }
   #hud { right: calc(62px + var(--map) + var(--safe-r)); } /* nunca por baixo do mini-mapa */
   #minimap {
     top: calc(10px + var(--safe-t));
@@ -389,7 +389,7 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
   pointer-events: none;
 }
 #sonar-screen, #plan-screen { display: block; width: 100%; height: 100%; }
-#sonar p, #plan p, #deck p {
+#plan p, #deck p {
   position: absolute;
   top: 5px;
   left: 6px;
@@ -398,7 +398,8 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
   margin: 0;
   font-size: 12px;
 }
-#sonar p span, #plan p span, #deck p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
+#sonar p { position: absolute; top: 3px; left: 4px; margin: 0; padding: 0 5px; border-radius: 6px; background: rgba(4, 19, 49, .75); font-size: 12px; font-weight: 700; }
+#plan p span, #deck p span { padding: 2px 8px; border: 1px solid #3f7dbd; border-radius: 8px; background: rgba(6, 28, 66, .85); }
 #order {
   position: absolute;
   bottom: calc(var(--pads) + clamp(104px, 17vh, 150px) - 6px);
@@ -417,19 +418,20 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 #order.ok { border-color: #9be08a; background: #1f7a2c; }
 #order.bad { border-color: #ffb09a; background: #a8301c; }
 @media (orientation: landscape) {
-  .searching { --arrow: min(60px, 18vh); }
+  .searching { --arrow: min(60px, 18vh); --low: calc(26px + var(--arrow) + var(--safe-b)); } /* low: logo por cima das setas */
   .searching .pad-left { height: auto; gap: 16px; }
   .searching .pad-left button { border-width: 2px; background: rgba(13, 88, 181, .75); font-size: 24px; }
-  .searching .pad-right { left: auto; width: 134px; gap: 7px; }
+  .searching .pad-right { left: auto; width: 134px; gap: 6px; }
+  .searching .pad { bottom: calc(8px + var(--safe-b)); }
   .searching .pad-right p { margin-bottom: -3px; }
   .searching .pad-right button { height: 42px; border-width: 2px; font-size: 15px; }
   .searching .pad-right .brake { height: 38px; }
   .searching .pad small { font-size: 13px; }
-  .searching #btn-refuel { bottom: calc(118px + var(--safe-b)); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
+  .searching #btn-refuel { bottom: var(--low); left: calc(10px + var(--safe-l)); height: 44px; padding: 0 14px; font-size: 15px; }
   #sonar, #plan, #deck { bottom: calc(14px + var(--safe-b)); left: calc(2 * min(76px, 22vh) + 28px + var(--safe-l)); right: calc(170px + var(--safe-r)); height: 88px; }
-  body:is(:not(.launching), .ringing) #sonar { left: calc(2 * var(--arrow) + 48px + var(--safe-l)); right: calc(164px + var(--safe-r)); max-width: 450px; height: 88px; margin: 0 auto; border-width: 2px; }
-  body:is(:not(.launching), .ringing) #order { bottom: calc(96px + var(--safe-b)); left: calc(50% + var(--arrow) - 58px); }
-  body.ringing #sonar { height: 74px; }
+  /* A sonda é uma faixa fina no fundo do ecrã, entre os dois polegares: o mar fica com o resto. */
+  body:is(:not(.launching), .ringing) #sonar { bottom: calc(6px + var(--safe-b)); left: calc(2 * var(--arrow) + 36px + var(--safe-l)); right: calc(156px + var(--safe-r)); height: var(--sonar); border-width: 1px; border-radius: 10px; }
+  body:is(:not(.launching), .ringing) #order { bottom: calc(14px + var(--sonar) + var(--safe-b)); left: calc(50% + var(--arrow) - 60px); }
   #order { bottom: calc(98px + var(--safe-b)); left: calc(50% + min(76px, 22vh) - 71px); }
 }
 
@@ -440,12 +442,8 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 .launching #btn-refuel { display: none; }
 /* Ao arrear, o plano fica em baixo e a sonda passa para cima, à esquerda, por baixo dos números. */
 .launching:not(.ringing) #sonar { top: calc(64px + var(--safe-t)); bottom: auto; right: auto; left: calc(10px + var(--safe-l)); width: min(250px, 36vw); height: var(--sonar, 110px); }
-.launching:not(.ringing) #sonar p { left: 6px; gap: 3px; font-size: min(10px, 1.6vw); white-space: nowrap; }
-.launching:not(.ringing) #sonar p span { padding: 1px 4px; }
 /* Na vista de cerco a sonda fica em baixo, ao meio, mais baixa; do plano só ficam a rede e as argolas, por baixo dos números. */
 .ringing #plan { top: calc(66px + var(--safe-t)); bottom: auto; left: calc(10px + var(--safe-l)); right: auto; width: auto; height: auto; border: 0; background: none; }
-/* Visto de cima, REGRESSAR sai da frente da arte. */
-@media (orientation: landscape) { body.ringside:not(:has(#btn-sew:not([hidden]))) #btn-home { top: calc(176px + var(--safe-t)); right: auto; bottom: auto; left: calc(10px + var(--safe-l)); } }
 .ringing #plan canvas { display: none; }
 .ringing #plan p { position: static; }
 #purse .bar { height: 10px; margin: 8px 14px 0; border-radius: 5px; }
@@ -591,23 +589,26 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 }
 @media (orientation: landscape) {
   #phone { top: calc(68px + var(--safe-t)); }
-  #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-free { top: calc(120px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; height: 50px; }
-  /* Na safa, as duas escolhas ficam uma por baixo da outra, para se ver a boia ao meio. */
-  #btn-recall, #btn-sew, #btn-tow { top: calc(162px + var(--safe-t)); }
+  #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-free { top: auto; bottom: var(--low); left: calc(10px + var(--safe-l)); transform: none; height: 46px; }
+  /* No canto do polegar esquerdo, por cima das setas; a segunda escolha por cima da primeira. */
+  #btn-recall, #btn-sew, #btn-tow { bottom: calc(46px + var(--low)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   /* Ao arrear, por baixo da sonda. */
-  body.launching:not(.ringing):has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(68px + var(--sonar) + var(--safe-t)); }
+  body.launching:not(.ringing):has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(72px + var(--sonar) + var(--safe-t)); bottom: auto; }
   /* A ponta da rede à deriva: as duas escolhas ao lado uma da outra, para não taparem as setas. */
-  body.launching:not(.ringing):has(#sonar:not([hidden])) #btn-recall { top: calc(68px + var(--sonar) + var(--safe-t)); left: calc(204px + var(--safe-l)); }
+  body.launching:not(.ringing):has(#sonar:not([hidden])) #btn-recall { top: calc(72px + var(--sonar) + var(--safe-t)); bottom: auto; left: calc(204px + var(--safe-l)); }
   body.launching:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { min-width: 0; width: 186px; padding: 0; }
   @media (max-height: 340px) {
-    :root { --sonar: 26vh; }
     body.launching:has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear, #btn-recall) { height: 36px; }
     #btn-clear { min-width: 150px; padding: 0 12px; font-size: 16px; line-height: 1.1; }
   }
+  body:has(#btn-launch:not([hidden])) #btn-refuel { bottom: calc(100px + var(--low)) !important; } /* nunca ao mesmo tempo no mesmo canto */
+  /* REGRESSAR, por cima da SAFA e, se a houver, de COSER A REDE. */
+  #btn-home { right: auto; bottom: calc(54px + var(--low)); left: calc(10px + var(--safe-l)); }
+  body:has(:is(#btn-sew, #btn-recall, #btn-tow):not([hidden])) #btn-home { bottom: calc(92px + var(--low)); }
   /* Longe da SAFA, que de noite pode aparecer ao mesmo tempo. */
-  #btn-cubas, #btn-free { top: auto; bottom: calc(142px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
+  #btn-cubas, #btn-free { bottom: calc(130px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(116px + var(--safe-t)); }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
   #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
@@ -726,7 +727,7 @@ body:has(#stage-name:not([hidden])) #notice { top: calc(56px + var(--safe-t)); }
 /* Venda na praia: a cena ocupa o ecrã todo e, em baixo, na descarga, o contador; no fim, a conta e CONTINUAR. Um toque em qualquer sítio acelera. */
 #sale { position: absolute; z-index: 1; inset: 0; display: grid; place-items: end center; padding: 0 calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
 #sale[hidden] { display: none; }
-#sale-panel[hidden] { display: none !important; }
+#sale-panel[hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
 #sale .sea { display: flex; flex-direction: row; margin: 0; align-items: center; justify-content: center; gap: 4px 22px; width: auto; max-width: 100%; min-height: 48px; padding: 8px 22px; background: rgba(8, 25, 54, .8); }
 #sale-sum { display: flex; flex: none; align-items: baseline; gap: 7px; font-size: 18px; font-weight: 600; white-space: nowrap; }
 #sale-count { min-width: 2.1ch; color: #fffaf0; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
@@ -883,7 +884,7 @@ body.inland :is(#btn-home, #btn-launch, #btn-recall, #btn-sew, #btn-anchor, #btn
 }
 .sea[open] { display: flex; flex-direction: column; }
 .sea > * { flex: none; }
-.sea [hidden] { display: none !important; }
+.sea [hidden] { display: none !important; } /* nunca ao mesmo tempo no mesmo canto */
 .sea::backdrop { background: rgba(4, 18, 38, .4); }
 .sea p { margin: 0; }
 .sea h2 { margin: 0; outline: none; font-size: 23px; font-weight: 500; letter-spacing: .5px; line-height: 1.25; text-align: center; }
@@ -1130,9 +1131,10 @@ body:has(#shop[open]) #day::backdrop { opacity: 0; }
 }
 /* Ecrã muito baixo: os três botões encolhem para não taparem as setas. */
 @media (max-height: 345px) {
-  #btn-cubas, #btn-free, #btn-home { bottom: calc(136px + var(--safe-b)); height: 34px; }
+  #btn-cubas, #btn-free { bottom: calc(126px + var(--safe-b)); height: 34px; }
+  #btn-home, #btn-clear { height: 34px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 34px; }
-  #btn-recall, #btn-sew, #btn-tow { top: calc(157px + var(--safe-t)); }
+  #btn-recall, #btn-sew, #btn-tow { bottom: calc(39px + var(--low)); }
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 34px; }
   body:has(#btn-mend:not([hidden])) :is(#btn-end-day, #btn-mend) { height: 34px; padding: 0 12px; font-size: 13px; }
   body:has(#btn-mend:not([hidden])) #btn-end-day { top: calc(66px + var(--safe-t)); }

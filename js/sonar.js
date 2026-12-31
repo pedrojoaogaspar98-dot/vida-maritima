@@ -1,6 +1,6 @@
-// Sonda: fundura, temperatura da água, fundo do mar e o peixe que passou por baixo da arte. À direita é o agora; o resto é o que já ficou para trás.
-// Rola com o andamento da arte: parada, não rola. Não diz nada por palavras.
-// A nuvem mostra o que o lanço pode dar: a cor e a densidade vêm da quantidade de peixe (ver yield.js). Ao lado do cardume é mais rala, mas da mesma cor.
+// Sonda: uma faixa fina em baixo, com o fundo do mar em laranja e, por cima dele, o peixe que passou por baixo da arte, em manchas. À direita é o agora.
+// Rola com o andamento da arte: parada, não rola. Só tem um número, a fundura; o resto vê-se.
+// Mancha grande e densa é muito peixe; rala e pequena é pouco (ver yield.js). A altura dela é a fundura a que o peixe anda.
 import { here } from './bases.js';
 import { MIXED, ROCK, groundAt } from './ground.js';
 import { seabedAt } from './shoal.js';
@@ -12,19 +12,20 @@ const IDLE = 0.004;     // m por imagem: menos do que isto é balanço, e a arte
 const JUMP = 20;        // m: mudou de sítio sem navegar
 const REFRESH = 0.066;  // s entre desenhos
 const NOW = 9;          // px da faixa do agora, à direita
-const MARGIN = 1.16;    // o fundo do ecrã fica esta parte abaixo do fundo do mar
+const MARGIN = 1.18;    // o fundo do ecrã fica esta parte abaixo do fundo do mar
 const LEAST = 34;       // m, no mínimo, de cima a baixo
 const LAP_REACH = 50;   // m a que apanha peixe durante a volta: ao centro do cerco dá sinal fraco; por baixo da rede, forte; longe, nada
 const SURE = 1.6;       // s por cima do cardume até se ter a certeza; ao lado, mais
 const FADE = 8;         // s sem eco até deixar de marcar
 const LOOSE = 0.6;      // parte dos pontos que se perde com o cardume assustado
-const [GREEN, LIME, YELLOW, ORANGE] = ['#2fe04a', '#9be83a', '#ffe23a', '#ff8a2e'];
-// A nuvem de cada escalão: pontos por metro de caminho, metros entre arcos e que parte é de cada cor; core: o miolo, só amarelo e laranja.
+const [GREEN, LIME, YELLOW, ORANGE, RED] = ['#2fe04a', '#b4ec3a', '#ffe23a', '#ff9a2e', '#ff4326'];
+// A mancha de cada escalão: mass, que parte da altura do cardume é cheia; thick, quanto tapa; holes, que parte tem falhas; layers, as cores de fora para dentro;
+// least, px do meio à beira, no mínimo, para a quantidade se ver numa faixa tão fina; dots, pontos por metro de caminho, em toda a altura onde há peixe. No peixe espalhado há só manchinhas soltas, uma a cada tantos metros (specks).
 const CLOUDS = {
-  solto: { dots: 0, arcs: 9, colors: [GREEN] },
-  ralo: { dots: 9, arcs: 26, colors: [GREEN, GREEN, '#22b83c'] },
-  medio: { dots: 24, arcs: 22, colors: [GREEN, GREEN, LIME, YELLOW] },
-  denso: { dots: 46, arcs: 18, colors: [GREEN, LIME, YELLOW], core: [YELLOW, YELLOW, ORANGE] },
+  solto: { mass: 0, least: 0, thick: 0, holes: 1, dots: 0, specks: 9, layers: [GREEN] },
+  ralo: { mass: 0.45, least: 3, thick: 0.5, holes: 0.4, dots: 3, specks: 26, layers: [GREEN] },
+  medio: { mass: 0.7, least: 6, thick: 0.75, holes: 0.12, dots: 6, specks: 22, layers: [GREEN, LIME, YELLOW] },
+  denso: { mass: 1, least: 9.5, thick: 0.95, holes: 0, dots: 9, specks: 18, layers: [GREEN, YELLOW, ORANGE, RED] },
 };
 // Como se vê cada fundo, do lodo à pedra: aspereza em m, traço e cor. A pedra devolve um segundo eco, mais abaixo.
 const FLOORS = [
@@ -47,16 +48,17 @@ const echoAt = (distance, reach) => Math.max(0, Math.min(1, 1 - (distance - 8) /
 export function createSonar(upgrades) {
   const canvas = $('sonar-screen');
   const ctx = canvas.getContext('2d');
-  const [depthText, waterText] = [$('sonar-depth'), $('sonar-water')];
+  const depthText = $('sonar-depth');
   const floor = [];    // { way, depth, kind }
-  let dots = [];       // { way, depth, color, big }: a nuvem e o ruído
-  let arcs = [];       // { way, depth, size, strong }
+  let dots = [];       // { way, depth, color, big }: peixe solto da mancha e ruído
+  let columns = [];    // { way, middle, half, thick, layers }: a mancha, às fatias
+  let specks = [];     // { way, depth, size, strong }: manchinhas soltas
   let way = 0;         // m andados
   let read = 0;        // até onde já se leu
   let last = null;
   let scale = LEAST;   // m de cima a baixo do ecrã
   let since = REFRESH;
-  let nextArc = 4;     // m até ao próximo arco do cardume
+  let nextSpeck = 4;   // m até à próxima manchinha do cardume
   let nextStray = 12;  // e até ao próximo peixe solto
   let certain = 0;     // 0 a 1: quanto os ecos já mostram que é cardume
   let marks = false;
@@ -64,19 +66,22 @@ export function createSonar(upgrades) {
   /** O fundo neste metro do caminho, com a aspereza dele. */
   const bottom = (depth, kind, at) => depth + FLOORS[kind].rough * (0.5 * Math.sin(at * 0.9) + 0.3 * Math.sin(at * 2.3 + 1) + 0.2 * Math.sin(at * 5.1));
 
-  /** Os pontos deste troço de m metros. */
-  function cloud(fish, strength, depth, at, m, out) {
+  /** A fatia da mancha neste troço de m metros, e os pontos à volta dela. */
+  function cloud(fish, strength, depth, at, m, spots, slices) {
     const look = CLOUDS[tierOf(fish)];
     const [top, belly] = [Math.max(1.2, fish.top), Math.min(depth - 0.5, Math.max(fish.top + 2, fish.belly))];
     const half = (belly - top) / 2;
-    const middle = top + half + 0.25 * half * Math.sin(at * 0.16); // a nuvem ondula
-    const thick = strength ** 0.7 * (1 - LOOSE * (fish.alarm ?? 0)) * (0.75 + 0.25 * Math.sin(at * 0.37 + 2));
-    let count = look.dots * thick * m;
+    const middle = top + half + 0.2 * half * Math.sin(at * 0.16); // ondula
+    const packed = strength ** 0.6 * (1 - LOOSE * (fish.alarm ?? 0));
+    const hole = 0.5 + 0.5 * Math.sin(at * 0.9 + 2 * Math.sin(at * 0.37)) < look.holes;
+    if (look.mass > 0 && !hole) {
+      const ragged = 0.86 + 0.14 * Math.sin(at * 1.7) + 0.16 * (Math.random() - 0.5);
+      slices.push({ way: at, middle, half: half * look.mass, body: strength ** 1.1 * ragged, least: look.least, sea: depth, thick: look.thick * packed, layers: look.layers });
+    }
+    let count = look.dots * packed * m;
     count = Math.floor(count) + (Math.random() < count % 1 ? 1 : 0);
     for (let i = 0; i < count; i++) {
-      const off = bell();
-      const core = look.core && Math.abs(off) < 0.42;
-      out.push({ way: at - Math.random() * m, depth: Math.max(0.8, Math.min(depth - 0.4, middle + off * half)), color: pick(core ? look.core : look.colors), big: Math.random() < 0.25 });
+      spots.push({ way: at - Math.random() * m, depth: Math.max(0.8, Math.min(depth - 0.4, middle + bell() * half)), color: pick(look.layers), big: Math.random() < 0.25 });
     }
     return { look, top, belly };
   }
@@ -88,17 +93,17 @@ export function createSonar(upgrades) {
     floor.push({ way: read, depth, kind });
     const strength = echoAt(fish.distance, fish.circled ? LAP_REACH : upgrades.reach);
     if (strength > 0) {
-      const { look, top, belly } = cloud(fish, strength, depth, read, STEP, dots);
-      nextArc -= STEP * (0.4 + 0.6 * strength);
-      if (nextArc <= 0) {
-        nextArc = look.arcs * (0.6 + 0.8 * Math.random());
-        arcs.push({ way: read, depth: top + Math.random() * (belly - top), size: 0.6 + 0.9 * Math.random(), strong: look.dots > CLOUDS.ralo.dots && strength > 0.6 && Math.random() < 0.6 });
+      const { look, top, belly } = cloud(fish, strength, depth, read, STEP, dots, columns);
+      nextSpeck -= STEP * (0.4 + 0.6 * strength);
+      if (nextSpeck <= 0) {
+        nextSpeck = look.specks * (0.6 + 0.8 * Math.random());
+        specks.push({ way: read, depth: top + Math.random() * (belly - top), size: 0.6 + 0.9 * Math.random(), strong: look.mass > CLOUDS.ralo.mass && strength > 0.6 && Math.random() < 0.6 });
       }
     }
     nextStray -= STEP * (passing ? 3 : 1);
     if (nextStray <= 0) { // peixe solto, que não é cardume
       nextStray = 25 + 40 * Math.random();
-      if (depth > 5) arcs.push({ way: read, depth: 2 + Math.random() * (depth - 4), size: 0.4 + 0.3 * Math.random(), strong: false });
+      if (depth > 5) specks.push({ way: read, depth: 2 + Math.random() * (depth - 4), size: 0.4 + 0.3 * Math.random(), strong: false });
     }
     if (Math.random() < 0.6) dots.push({ way: read, depth: Math.random() * depth, color: 'rgba(120, 180, 230, .35)', big: false }); // ruído
   }
@@ -107,7 +112,8 @@ export function createSonar(upgrades) {
     const old = way - SPAN - 6;
     while (floor.length > 2 && floor[1].way < old) floor.shift();
     if (dots.length && dots[0].way < old - 10) dots = dots.filter((dot) => dot.way > old);
-    if (arcs.length && arcs[0].way < old - 10) arcs = arcs.filter((arc) => arc.way > old);
+    if (columns.length && columns[0].way < old - 10) columns = columns.filter((column) => column.way > old);
+    if (specks.length && specks[0].way < old - 10) specks = specks.filter((speck) => speck.way > old);
   }
 
   function draw(fish, strength, depth) {
@@ -134,11 +140,15 @@ export function createSonar(upgrades) {
     ctx.fillStyle = 'rgba(90, 160, 230, .16)';
     for (let m = 10; m < scale - 2; m += 10) ctx.fillRect(0, toY(m), width, 1);
 
+    const wide = (STEP / SPAN) * right + 0.6;
+    for (const column of columns) slice(toX(column.way) - wide, wide, toY, column);
     for (const dot of dots) paint(toX(dot.way), toY(dot.depth), dot);
+    for (const speck of specks) blot(toX(speck.way), toY(speck.depth), speck);
     // A faixa do agora: mexe sempre, mesmo com a arte parada.
     if (strength > 0) {
-      const live = [];
-      cloud(fish, strength, depth, way, 3, live);
+      const [live, now] = [[], []];
+      cloud(fish, strength, depth, way, 1, live, now);
+      for (const column of now) slice(right, NOW, toY, column);
       for (const dot of live) paint(right + Math.random() * NOW, toY(dot.depth), dot);
     }
 
@@ -150,31 +160,35 @@ export function createSonar(upgrades) {
     ctx.lineTo(toX(floor[0].way), height);
     ctx.closePath();
     const sand = ctx.createLinearGradient(0, toY(depth * 0.9), 0, height);
-    sand.addColorStop(0, '#b35c14');
-    sand.addColorStop(0.35, '#6d340c');
-    sand.addColorStop(1, '#241004');
+    sand.addColorStop(0, '#e8862a');
+    sand.addColorStop(0.5, '#b9590f');
+    sand.addColorStop(1, '#6d2f08');
     ctx.fillStyle = sand;
     ctx.fill();
     drawFloor(toX, toY, width, depth);
 
-    ctx.lineCap = 'round';
-    for (const { way: at, depth: m, size, strong } of arcs) {
-      const r = 13 * size;
-      const [x, y] = [toX(at), Math.max(r, toY(m))];
-      ctx.beginPath();
-      ctx.moveTo(x - r, y + r * 0.6);
-      ctx.quadraticCurveTo(x, y - r * 0.9, x + r, y + r * 0.6);
-      ctx.lineWidth = 1.4 + 1.8 * size;
-      if (strong) {
-        const heat = ctx.createLinearGradient(x - r, 0, x + r, 0);
-        heat.addColorStop(0, YELLOW);
-        heat.addColorStop(0.5, '#ffb52e');
-        heat.addColorStop(1, '#ff4326');
-        ctx.strokeStyle = heat;
-      } else ctx.strokeStyle = GREEN;
-      ctx.stroke();
-    }
-    drawScale(width, height, toY);
+  }
+
+  /** Uma fatia da mancha: as cores umas dentro das outras, a mais quente no meio. */
+  function slice(x, wide, toY, { middle, half, body, least, sea, thick, layers }) {
+    const [surface, ground] = [toY(0) + 1, toY(sea) - 1];
+    const tall = Math.max(toY(half) - toY(0), least) * body;
+    layers.forEach((color, i) => {
+      const part = tall * (1 - i / layers.length);
+      const [up, down] = [Math.max(surface, toY(middle) - part), Math.min(ground, toY(middle) + part)];
+      ctx.globalAlpha = thick * (i ? 0.85 : 0.6);
+      ctx.fillStyle = color;
+      if (down > up) ctx.fillRect(x, up, wide, down - up);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  /** Uma manchinha solta. */
+  function blot(x, y, { size, strong }) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, 5.5 * size, 2.4 * size, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = strong ? ORANGE : GREEN;
+    ctx.fill();
   }
 
   function paint(x, y, { color, big }) {
@@ -202,23 +216,6 @@ export function createSonar(upgrades) {
       ctx.globalAlpha = b.kind === ROCK ? 0.6 : 0.25;
       line(SECOND);
       ctx.globalAlpha = 1;
-    }
-  }
-
-  /** 10, 20, 30... à direita, discreta. */
-  function drawScale(width, height, toY) {
-    ctx.font = '600 8px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(2, 12, 36, .8)';
-    ctx.fillStyle = 'rgba(175, 210, 245, .9)';
-    const last = Math.floor((scale - 2) / 10) * 10;
-    for (let m = 10; m <= last; m += 10) {
-      const text = m === last ? `${m} m` : `${m}`;
-      ctx.strokeText(text, width - NOW - 4, toY(m));
-      ctx.fillText(text, width - NOW - 4, toY(m));
-      ctx.fillRect(width - NOW - 2, toY(m) - 0.5, 4, 1);
     }
   }
 
@@ -256,7 +253,6 @@ export function createSonar(upgrades) {
       // O número é o do fundo desenhado à direita.
       const { depth } = floor.at(-1);
       setText(depthText, `${Math.round(depth)} m`);
-      setText(waterText, `${Math.round(26 - depth * 0.12)} °C`);
       draw(fish, strength, depth);
     },
   };

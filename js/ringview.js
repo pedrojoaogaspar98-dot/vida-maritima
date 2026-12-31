@@ -5,8 +5,8 @@ import { boilOf, createShimmer } from './shimmer.js';
 // ===== VALORES PARA AFINAR =====
 /** A câmara. alto: m acima da água; atras: m para trás do meio (inclina a vista); sobe: m que o meio sobe no ecrã, por causa da sonda;
  * folga: m da arte ao meio, no máximo, para nunca ficar atrás da sonda, e largo: m até ao cardume a partir dos quais a câmara sobe, para caberem os dois;
- * arte: 0 centra no cardume, 1 na arte; roda: por segundo, a vista a seguir a proa; pressa: por segundo, a chegar lá; volta: a mesma, ao pegar a boia. */
-export const CAMARA = { alto: 108, atras: 40, sobe: 10, arte: 0.42, folga: 25, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
+ * arte e cerco: 0 centra no cardume, 1 na arte, a chegar ao peixe e com a rede a sair; roda: por segundo, a vista a seguir a proa; pressa: por segundo, a chegar lá; volta: a mesma, ao pegar a boia. */
+export const CAMARA = { alto: 108, atras: 40, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
 /** Metros da arte ao cardume: a que a vista se aproxima, antes da safa, e a que se afasta outra vez; circulo: a que aparece o tamanho da rede. */
 export const PERTO = { entra: 85, sai: 110, circulo: 64 };
 /** Vezes que a arte cresce: a chegar ao peixe e com a rede a sair. */
@@ -160,7 +160,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
       const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
       const apart = Math.hypot(middle.x - boat.position.x, middle.z - boat.position.z);
       const far = clamp(apart / CAMARA.largo, 1, 1.6);
-      const toBoat = Math.max(CAMARA.arte, 1 - (CAMARA.folga * far) / Math.max(1, apart));
+      const toBoat = Math.max(phase === 'cerco' ? CAMARA.cerco : CAMARA.arte, 1 - (CAMARA.folga * far) / Math.max(1, apart));
       const mix = (a, b) => a + (b - a) * toBoat;
       const [x, z] = [mix(middle.x, boat.position.x), mix(middle.z, boat.position.z)];
       return {

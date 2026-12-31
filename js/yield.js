@@ -8,7 +8,7 @@ export const ALTURA_REDE = 26;
 export const LANCO_MAXIMO = 160;
 /** De quanto a quanto rende cada escalão, em parte do lanço máximo. O limite de cima é também a quantidade de peixe a que se passa ao seguinte. */
 export const ESCALOES = {
-  solto: [0, 0.1],     // só arcos soltos: peixe espalhado, quase nada
+  solto: [0, 0.1],     // só manchinhas soltas: peixe espalhado, quase nada
   ralo: [0.1, 0.35],   // nuvem rala, só verde: lanço fraco
   medio: [0.35, 0.7],  // nuvem média, verde com amarelo: lanço bom
   denso: [0.7, 1],     // nuvem densa com núcleo amarelo: lanço cheio
