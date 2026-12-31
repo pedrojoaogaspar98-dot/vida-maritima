@@ -64,6 +64,8 @@ uniform vec4 boatFit;     // escala, nível, inclinação e adorno
 uniform float boatSpeed;
 uniform vec4 moored;      // dourado, na beira: x, z, sin(rumo), cos(rumo)
 uniform vec4 mooredFit;
+uniform vec4 laden[2];    // as cubas com peixe, que afundam: o mesmo
+uniform vec4 ladenFit[2];
 uniform vec4 shoal;       // cardume: x, z, água a ferver (0 a 1) e mancha escura (0 a 1)
 uniform float shoalTime;
 uniform float shoalSize;   // raio do cardume, em vezes 9 m
@@ -290,7 +292,7 @@ void main() {
   float ahead = d.x * boat.z + d.y * boat.w;
   float speed = clamp(abs(boatSpeed) / 9.0, 0.0, 1.0);
   // Sem água dentro dos barcos, que são abertos.
-  if (insideHull(boat, boatFit) || insideHull(moored, mooredFit)) discard;
+  if (insideHull(boat, boatFit) || insideHull(moored, mooredFit) || insideHull(laden[0], ladenFit[0]) || insideHull(laden[1], ladenFit[1])) discard;
   float behind = -ahead - 3.0;
   float width = 1.1 + max(behind, 0.0) * 0.16;
   float wake = smoothstep(width, width * 0.35, side) * smoothstep(-1.0, 1.5, behind)
@@ -417,17 +419,21 @@ export function restOnWaves(ocean, { x, z }, heading, halfLength, halfBeam) {
 }
 
 export function createOcean(scene, environment) {
+  const ladenAt = [1e6, 1e6, 0, 1, 1e6, 1e6, 0, 1];
+  const ladenFit = [1, 0, 0, 0, 1, 0, 0, 0];
   const mesh = createGridMesh(scene);
   const material = new BABYLON.ShaderMaterial('ocean', scene, {
     vertexSource: VERTEX, fragmentSource: FRAGMENT,
   }, {
     attributes: ['position'],
     uniforms: ['mouth', 'line', 'world', 'viewProjection', 'center', 'waves', 'ripple', 'eye', 'sunDir',
-      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit',
+      'horizonColor', 'zenithColor', 'fogDensity', 'boat', 'boatFit', 'boatSpeed', 'moored', 'mooredFit', 'laden', 'ladenFit',
       'shoal', 'shoalTime', 'shoalSize', 'night', 'lamps', 'moonlight', 'glow', 'silver', 'fire', 'coast', 'school', 'mood', 'trail', 'flow', 'flowFrom'],
     samplers: ['ripples'],
   });
   material.backFaceCulling = false;
+  material.setArray4('laden', ladenAt);
+  material.setArray4('ladenFit', ladenFit);
   material.setTexture('ripples', createRippleTexture(scene));
   material.setVector3('sunDir', environment.sunDirection);
   material.setColor3('horizonColor', environment.horizonColor);
@@ -567,6 +573,16 @@ export function createOcean(scene, environment) {
     moor({ x, z, heading, scale, level, pitch, roll }) {
       material.setVector4('moored', new BABYLON.Vector4(x, z, Math.sin(heading), Math.cos(heading)));
       material.setVector4('mooredFit', new BABYLON.Vector4(scale, level, pitch, roll));
+    },
+
+    /** Tira a água de dentro de uma cuba com peixe. index: 0 ou 1; root: a cuba, ou null se vai vazia. */
+    load(index, root, scale) {
+      const at = root ? [root.position.x, root.position.z, Math.sin(root.rotation.y), Math.cos(root.rotation.y)] : [1e6, 1e6, 0, 1];
+      const fit = root ? [scale, root.position.y / scale, root.rotation.x, root.rotation.z] : [scale, 0, 0, 0];
+      ladenAt.splice(index * 4, 4, ...at);
+      ladenFit.splice(index * 4, 4, ...fit);
+      material.setArray4('laden', ladenAt);
+      material.setArray4('ladenFit', ladenFit);
     },
 
     /** Centra a malha no barco, ou em focus, e atualiza espuma e reflexos. */

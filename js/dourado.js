@@ -10,7 +10,7 @@ import {
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
 import { restOnWaves } from './ocean.js';
-import { weighDourado } from './weight.js';
+import { settleTo, weighCuba, weighDourado } from './weight.js';
 import { FULL_BOXES } from './fish.js';
 import { createPile } from './pile.js';
 import { createRope, sagOf } from './ropes.js';
@@ -57,7 +57,7 @@ const ROOM = 8;          // m, no mínimo, entre os dois barcos
 const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
 const SMALL = 0.46;       // tamanho de uma cuba (CUBA_SCALE), quando é ela que recebe o peixe
-const SMALL_SINK = 0.1;  // m que a cuba afunda, cheia
+const ON_SAND = 0.6;     // parte do afundamento com a popa quase na areia, que o segura
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
@@ -396,7 +396,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let manned = false;   // fundeado, mas já com os homens dele
   let concealed = false; // na beira ou fundeado, com a arte tão longe que não se vê
   let time = 0;
-  let settled = 0;
+  const settled = { at: 0, v: 0 }; // m que o peso o afunda, agora
   const cargo = { boxes: 0, net: 0 };
   const hull = { pace: 1, thirst: 1 }; // o que o casco estragado lhe tira (ver hulls.js)
   let weight = weighDourado(cargo);
@@ -659,9 +659,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** boxes: caixas de peixe a bordo. */
     setLoad(boxes) {
       cargo.boxes = boxes;
-      weight = small ? { ...weighDourado({ boxes: 0, net: 0 }), sink: SMALL_SINK * small.share } : weighDourado(cargo);
+      weight = small ? { ...weighDourado({ boxes: 0, net: 0 }), sink: weighCuba(0, 0, small.share).sink } : weighDourado(cargo);
       if (small) small.load(boxes);
-      pile.setLoad(small ? 0 : boxes);
+      pile.setLoad(small ? 0 : (boxes / this.capacity) * FULL_BOXES);
     },
     /** share: parte da rede que leva, a caminho do conserto. */
     setNet(share) {
@@ -671,6 +671,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     hull,
     /** Quanto gasta com o que leva e com o casco que tem, comparado com vazio e bom. */
     get burn() { return weight.burn * hull.thirst; },
+    /** m de peixe por cima do fundo, onde se tira com o salabardo na venda. */
+    heap: () => (small ? small.heap : pile.topAt(-0.1, -0.35) - HOLD_Y),
     /** Volta do salabardo, k de 0 a 1; from: meio da cova, no mundo. */
     scoop(k, from) {
       scooping = { k, from };
@@ -688,10 +690,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       else if (mode === 'escort') escort(dt);
       else if (mode === 'alongside') rideAlong();
       else if (mode !== 'beaching') approach(dt);
-      settled += (weight.sink - settled) * (1 - Math.exp(-dt));
+      settleTo(settled, weight.sink * (mode === 'moored' && !small ? ON_SAND : 1), dt);
       const rest = restOnWaves(support, position, heading, (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
-      position.y = follow(position.y, rest.level + FLOAT_Y * size - settled, 8);
+      position.y = follow(position.y, rest.level + FLOAT_Y * size - settled.at, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
       root.rotation.set(pitch, heading, roll);

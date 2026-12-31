@@ -62,20 +62,30 @@ export function glowMaterial(scene) {
   return shine;
 }
 
-/** spots: os sítios na borda, seguidos da popa para a proa, um de cada lado. plug: onde o cabo sai do gerador. */
-export function createLamps(scene, parent, spots, plug) {
+/** spots: os sítios na borda, seguidos da popa para a proa, um de cada lado. plugs: { nome: onde o cabo sai do gerador }, um por cada sítio onde ele pode ir. */
+export function createLamps(scene, parent, spots, plugs) {
   const mats = boatMaterials(scene);
   const bulb = mats.white.clone('lamp-bulb');
   const shop = createWorkshop(scene);
   const lamps = spots.map((spot) => buildLight(shop, mats, spot, bulb));
-  // O cabo corre por dentro da borda, de luz em luz, e desce para o gerador.
-  for (const side of [-1, 1]) {
-    const along = spots.filter((spot) => spot.side === side).map(({ x, y, z }) => v3(x - side * 0.03, y + 0.02, z));
-    shop.tube(mats.rubber, along, 0.011, 5);
-    shop.tube(mats.rubber, BABYLON.Curve3.CreateCatmullRomSpline(
-      [along[1], v3(along[1].x - side * 0.09, plug.y, along[1].z + 0.06), v3(side * 0.24, plug.y - 0.1, plug.z - 0.12), v3(side * plug.x, plug.y, plug.z)], 5).getPoints(), 0.011, 5);
-  }
+  // O cabo corre por dentro da borda, de luz em luz, e desce da mais próxima para o gerador.
+  const lines = [-1, 1].map((side) => spots.filter((spot) => spot.side === side).map(({ x, y, z }) => v3(x - side * 0.03, y + 0.02, z)));
+  for (const along of lines) shop.tube(mats.rubber, along, 0.011, 5);
   shop.finish(parent);
+  const leads = Object.entries(plugs).map(([name, plug]) => {
+    const node = new BABYLON.TransformNode(`lamp-leads-${name}`, scene);
+    node.parent = parent;
+    const wires = createWorkshop(scene);
+    lines.forEach((along, i) => {
+      const side = i ? 1 : -1;
+      const near = along.reduce((best, p) => (Math.abs(p.z - plug.z) < Math.abs(best.z - plug.z) ? p : best));
+      const end = v3(plug.x + side * 0.18, plug.y, plug.z);
+      wires.tube(mats.rubber, BABYLON.Curve3.CreateCatmullRomSpline(
+        [near, v3(near.x - side * 0.06, near.y - 0.12, (near.z + plug.z) / 2), v3((near.x - side * 0.06 + end.x) / 2, Math.min(near.y, plug.y) - 0.1, plug.z), end], 5).getPoints(), 0.011, 5);
+    });
+    wires.finish(node);
+    return [name, node];
+  });
 
   const model = BABYLON.MeshBuilder.CreatePlane('lamp-glow', { size: GLOW }, scene);
   model.material = glowMaterial(scene);
@@ -90,6 +100,8 @@ export function createLamps(scene, parent, spots, plug) {
 
   let lit = null;
   return {
+    /** Onde está o gerador: liga-se por esse lado. */
+    plug(name) { for (const [own, node] of leads) node.setEnabled(own === name); },
     get lit() { return lit; },
     /** eye: a câmara, para a luz se ver de longe. */
     update(on, eye) {

@@ -28,8 +28,8 @@ export function createAccounts(ledger, player, canRest, onClose) {
     get open() { return dialog.open; },
     /** Voltar às mesmas contas, já feitas. */
     again: () => dialog.showModal(),
-    /** paid: o que se vendeu. waiting: o que ainda está no saco, à espera do dourado, dito a olho; com ele o dia não acaba. */
-    settle(paid, waiting = '') {
+    /** paid: o que se vendeu. waiting: o que ficou por vender, em where, dito a olho; com ele o dia não acaba. */
+    settle(paid, waiting = '', where = 'No saco, à espera do dourado') {
       const sum = ledger.settle(paid);
       player.money += sum.income;
       const cost = (words, amount) => (amount > 0 ? [line(words, `−${kwanzas(amount)}`)] : []);
@@ -48,7 +48,7 @@ export function createAccounts(ledger, player, canRest, onClose) {
         line(`Marinheiros, ${CREW_SHARE}%`, kwanzas(sum.crew)),
         line(`Cada um dos ${sum.men}`, kwanzas(sum.each)),
         line('Dono do barco', kwanzas(sum.owner)),
-        ...(waiting ? [line('No saco, à espera do dourado', waiting)] : []),
+        ...(waiting ? [line(where, waiting)] : []),
         line('Para ti, mestre', `+${kwanzas(sum.income)}`, 'owner'),
         line('Tens ao todo', kwanzas(player.money)),
       );

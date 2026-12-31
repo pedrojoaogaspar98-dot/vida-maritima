@@ -1,4 +1,5 @@
 // Barco: condução, consumo, flutuação e colisões. O modelo 3D está em arte.js.
+import { settleTo } from './weight.js';
 import { FLOAT_Y, createArte } from './arte.js';
 import { createBilge } from './bilge.js';
 import { restOnWaves } from './ocean.js';
@@ -34,7 +35,8 @@ export function createBoat(scene, { position, heading }, sun, motor) {
   let roll = 0;
   let power = 0;
   let pointing = 0;
-  let sunk = 0;    // m que o peso a afunda
+  const sunk = { at: 0, v: 0 };   // m que o peso a afunda
+  const nosed = { at: 0, v: 0 };  // rad que o peixe na proa a mergulha
   let listing = 0; // rad para bombordo, pelo peso de cada lado
   let turning = 0; // rad/s, a seguir uma curva
 
@@ -52,7 +54,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     order: null, // para onde o mestre manda virar, de -1 a 1; null: segue o leme (só aparência)
     grow: 1, // vezes que cresce na vista de cima (só aparência)
     heel: 0, // rad que o peso a bombordo a faz adernar
-    weight: { sink: 0, list: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
+    weight: { sink: 0, list: 0, trim: 0, pace: 1, turn: 1, burn: 1 }, // o que leva a bordo: ver weight.js
     water: 0, // litros de água embarcada: ver tilt.js
     chief: null, // o gesto do mestre, de pé (ver master.js); null: sentado no banco
     hands: null, // o que os camaradas estão a fazer, se não for o que se vê logo (ver deckhands.js)
@@ -173,14 +175,15 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     const planing = Math.max(0, boat.speed) / MAX_SPEED;
     // Pesada, custa-lhe mais a levantar a proa.
     const bowRise = (0.05 * planing + 0.05 * Math.max(0, power - planing)) * boat.weight.burn;
-    sunk = smooth(sunk, boat.weight.sink, 0.8, dt);
+    settleTo(sunk, boat.weight.sink, dt);
+    settleTo(nosed, boat.weight.trim, dt);
     listing = smooth(listing, boat.weight.list, 0.8, dt);
-    const targetPitch = rest.pitch - bowRise;
+    const targetPitch = rest.pitch - bowRise + nosed.at;
     const targetRoll = rest.roll - rudder * planing * 0.16 + boat.heel + listing;
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);
-    boat.position.y = smooth(boat.position.y, rest.level + (FLOAT_Y - sunk + 0.12 * planing) * boat.grow, 8, dt);
+    boat.position.y = smooth(boat.position.y, rest.level + (FLOAT_Y - sunk.at + 0.12 * planing) * boat.grow, 8, dt);
     root.scaling.setAll(boat.grow);
     root.rotation.set(pitch, boat.heading, roll);
   }

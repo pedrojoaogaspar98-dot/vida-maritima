@@ -223,6 +223,9 @@ function atBow(t) {
   return { x: 0.22, y, z: 3.62, turn: -0.12, lean: 0.35, ...handOver(v3(0.08, y + 0.62, 4.2), v3(0.2, y + 0.95, 3.95), t) };
 }
 
+/** A passar o peixe para a proa: { x, z, turn, hands }, ver bowfish.js. */
+const scooping = ({ x, z, turn, hands: [left, right] }, up) => ({ x, y: HOLD_Y + up, z, turn, lean: 0.15, left, right });
+
 function winchman(task, t, going) {
   // À frente dos cabos, com a mão na vareta de cima do guincho; a outra no motor.
   const working = going && task === 'purse';
@@ -289,7 +292,11 @@ export function createDeckhands(scene, parent) {
     if (post === 'net' && (task === 'set' || task === 'haul') && nth && hiking > 0) return hike(nth, netman(nth, task, time, top, left), hiking, task);
     if (post === 'net') return nth ? netman(nth, task, time, top, left) : { y: FLOOR_Y, ...pair[1] };
     if (post === 'rings') return nth ? secondRings(task, time) : { y: FLOOR_Y, ...pair[0] };
-    if (post === 'winch') return nth ? secondWinchman(task, time, going) : winchman(task, time, going);
+    if (post === 'winch') {
+      if (hands.scoop && !nth) return scooping(hands.scoop, hands.footing);
+      const spot = nth ? secondWinchman(task, time, going) : winchman(task, time, going);
+      return { ...spot, y: spot.y + hands.footing }; // o peixe da proa está-lhes debaixo dos pés
+    }
     return seated(-0.55, 0.905, -4.05, 0.45); // segundo do motor, a descansar ao lado
   }
 
@@ -315,8 +322,10 @@ export function createDeckhands(scene, parent) {
     fused.sync(i * each, (i + 1) * each);
   }
 
-  return {
+  const hands = {
     meshes: [fused.mesh],
+    footing: 0,  // m de peixe na proa, debaixo dos guincheiros
+    scoop: null, // o guincheiro tem o salabardo
     get task() { return task; },
     /** Metros de cada homem ao meio do barco, para bombordo, somados. */
     get port() { return crew.reduce((sum, { aboard, now }) => sum - (aboard && now ? now.x : 0), 0); },
@@ -356,4 +365,5 @@ export function createDeckhands(scene, parent) {
       });
     },
   };
+  return hands;
 }

@@ -44,6 +44,10 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
   let hush = 0;
 
   function begin() {
+    if (mooring.tied && hold.bowFish > 0) { // o que veio na proa da arte vai agora para a beira; se não couber, fica para a volta seguinte
+      hold.passBow();
+      dourado.setLoad(hold.fish);
+    }
     total = hold.fish;
     const boxes = { ...hold.boxes };
     // A chamada para o gerente e para o dono: são eles que trazem a gente, e é dela que nasce o rumor.
@@ -69,7 +73,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     if (tied) dourado.pickUp(() => ({ position: boat.position, heading: boat.heading, side: 1.75 }));
     const other = tied && !dourado.small ? tow.berthed : null;
     const carts = deal.crowd >= FULL ? 2 : deal.crowd > THIN ? 1 : 0;
-    yard().begin({ carrier: { root: dourado.root, small: Boolean(dourado.small) }, from: tied ? boat.root : null, other, sale: deal, carts });
+    yard().begin({ carrier: { root: dourado.root, small: Boolean(dourado.small), heap: dourado.heap }, from: tied ? boat.root : null, other, sale: deal, carts });
     next();
   }
 
@@ -183,7 +187,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
       if (phases) return run(dt);
       const tied = mooring.tied;
       // Com a arte ainda no mar, o dourado só vende se já não cabe mais.
-      const ready = hold.fish > 0 && dourado.moored && (tied || (!dourado.small && hold.room === 0)) && canSell() && !document.querySelector('dialog[open]');
+      const ready = (hold.fish > 0 || (tied && hold.bowFish > 0)) && dourado.moored && (tied || (!dourado.small && hold.room === 0)) && canSell() && !document.querySelector('dialog[open]');
       calm = ready ? calm + dt : 0;
       if (calm < SETTLE) return undefined;
       calm = 0;

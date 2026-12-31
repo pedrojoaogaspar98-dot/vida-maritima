@@ -4,6 +4,7 @@ import { safeNumber } from './save.js';
 
 export const BOX_KG = 25;      // kg de uma caixa
 export const FULL_BOXES = 135; // caixas que cabem no dourado, com a maior das cubas
+export const BOW_BOXES = 30;   // caixas que cabem no espaço aberto da proa da arte, quando o dourado ou as cubas estão cheios
 const SCATTERED = [5, 15];     // caixas do peixe espalhado, que só a sonda apanha
 
 /** Tamanhos de cardume, tabela do utilizador. kg: antes das perdas; big: alto e cerrado, pesa a alar. */
@@ -99,8 +100,32 @@ export function sayLoad(boxes, capacity, rooms = null) {
 /** O que está no dourado, em caixas de cada espécie. */
 export function createCargo() {
   const boxes = {};
+  const bow = {};
+  const fill = (into, saved, room) => {
+    let left = room;
+    for (const { id } of SPECIES) {
+      const n = Math.floor(safeNumber(saved?.[id], 0, left, 0));
+      if (n) into[id] = n;
+      left -= n;
+    }
+  };
   return {
     boxes,
+    /** O que vai na proa da arte, porque já não cabia. */
+    bow,
+    get bowFish() { return countBoxes(bow); },
+    get bowRoom() { return Math.max(0, BOW_BOXES - countBoxes(bow)); },
+    /** Tudo o que está por vender. */
+    get unsold() { return countBoxes(boxes) + countBoxes(bow); },
+    addBow(id) { bow[id] = (bow[id] ?? 0) + 1; },
+    /** Na boia, o peixe da proa passa para quem o leva à beira, até caber. */
+    passBow() {
+      for (const id of Object.keys(bow)) {
+        const n = Math.min(bow[id], this.room);
+        bow[id] -= n;
+        boxes[id] = (boxes[id] ?? 0) + n;
+      }
+    },
     /** As que a cuba da rapa leva (ver job.js); nunca mais do que cabe no dourado. */
     capacity: FULL_BOXES,
     /** Numa rapa sem dourado, as que leva cada cuba; null: há dourado. */
@@ -111,11 +136,9 @@ export function createCargo() {
     get room() { return Math.max(0, this.capacity - countBoxes(boxes)); },
     add(id) { boxes[id] = (boxes[id] ?? 0) + 1; },
     remove(id, n) { boxes[id] = Math.max(0, (boxes[id] ?? 0) - n); },
-    restore(saved) {
-      for (const { id } of SPECIES) {
-        const n = Math.floor(safeNumber(saved?.[id], 0, this.room, 0));
-        if (n) boxes[id] = n;
-      }
+    restore(saved, savedBow) {
+      fill(boxes, saved, this.room);
+      fill(bow, savedBow, BOW_BOXES);
     },
   };
 }

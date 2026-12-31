@@ -105,17 +105,23 @@ export function createCuba(scene, index) {
   buildFork(shop, mats);
   shop.finish(root);
 
-  // Só de noite.
-  const rig = new BABYLON.TransformNode('cuba-rig', scene);
-  rig.parent = root;
-  const power = createWorkshop(scene);
-  const place = new BABYLON.TransformNode('cuba-generator', scene);
-  place.position.set(0, floor, -0.06);
-  const generator = createWorkshop(scene);
-  buildGenerator(generator, mats);
-  power.place(generator, place);
-  place.dispose();
-  power.finish(rig);
+  // Só de noite. O gerador vai em cima do banco do meio; com peixe a bordo, passa para o piso da popa.
+  const SPOTS = { dry: [0, (BENCH.y + 0.03) * CUBA_SCALE, BENCH.z * CUBA_SCALE], wet: [-0.27, deck, -1.5] };
+  const plugAt = ([x, y, z]) => v3(x, y + 0.35, z);
+  const rigs = Object.fromEntries(Object.entries(SPOTS).map(([name, at]) => {
+    const node = new BABYLON.TransformNode(`cuba-rig-${name}`, scene);
+    node.parent = root;
+    const power = createWorkshop(scene);
+    const place = new BABYLON.TransformNode('cuba-generator', scene);
+    place.position.set(...at);
+    if (name === 'dry') place.rotation.y = PI / 2; // ao comprido do banco
+    const generator = createWorkshop(scene);
+    buildGenerator(generator, mats);
+    power.place(generator, place);
+    place.dispose();
+    power.finish(node);
+    return [name, node];
+  }));
 
   // O material da outra, guardado nesta enquanto a arte está na boia: o gerador atravessado e a caixa das luzes no piso da popa.
   const spare = new BABYLON.TransformNode('cuba-spare', scene);
@@ -139,13 +145,16 @@ export function createCuba(scene, index) {
   })));
   const around = new BABYLON.TransformNode('cuba-leds', scene);
   around.parent = root;
-  const lamps = createLamps(scene, around, spots, v3(0.2, floor + 0.35, -0.02));
+  const lamps = createLamps(scene, around, spots, { dry: plugAt(SPOTS.dry), wet: plugAt(SPOTS.wet) });
 
   const seats = { bench: (BENCH.y + 0.03) * CUBA_SCALE, benchZ: BENCH.z * CUBA_SCALE, rail }; // m: onde se sentam
+  const SIDE_Z = -0.04; // na borda, entre duas luzes
+  const edge = (closestSection(SIDE_Z / CUBA_SCALE).beam - 0.02) * CUBA_SCALE;
 
   // A luz do fundo: deitada no piso da proa, em viagem; dentro de água, a estibordo, presa por um cabo à borda.
   const bulb = mats.white.clone('deep-bulb');
   const DEEP_Z = -0.35;
+  const leads = {}; // o cabo dela, conforme o sítio do gerador
   const deep = Object.fromEntries([['stowed', [0.21, deck + 0.14, 1.34], PI / 2], ['sunk', [0.86, -1.5, DEEP_Z], 0]].map(([name, at, lying]) => {
     const node = new BABYLON.TransformNode(`cuba-deep-${name}`, scene);
     node.parent = root;
@@ -160,7 +169,14 @@ export function createCuba(scene, index) {
       const over = closestSection(DEEP_Z / CUBA_SCALE).beam * CUBA_SCALE;
       const path = (inner, out) => BABYLON.Curve3.CreateCatmullRomSpline([...inner, v3(over - 0.05, rail + 0.02, DEEP_Z + out), v3(over + 0.06, rail - 0.03, DEEP_Z + out), v3(at[0], 0, DEEP_Z + out), v3(at[0], at[1] + 0.42, DEEP_Z)], 6).getPoints();
       whole.tube(mats.rope, path([v3(0.3, seats.bench, DEEP_Z - 0.2)], 0), 0.014, 6);
-      whole.tube(mats.rubber, path([v3(0.2, floor + 0.35, -0.1)], 0.07), 0.012, 5);
+      for (const [where, at] of Object.entries(SPOTS)) {
+        const lead = createWorkshop(scene);
+        const own = new BABYLON.TransformNode(`cuba-deep-lead-${where}`, scene);
+        own.parent = node;
+        lead.tube(mats.rubber, path([plugAt(at)], 0.07), 0.012, 5);
+        lead.finish(own);
+        leads[where] = own;
+      }
     }
     whole.finish(node);
     node.setEnabled(false);
@@ -184,13 +200,21 @@ export function createCuba(scene, index) {
   /** O chateiro de pé no piso da popa, com o remo. */
   function standUp() {
     rower.sit(false);
-    rower.stand(0.13, deck, -1.28);
+    rower.stand(lit && filled ? 0.24 : 0.13, deck, -1.28);
     rower.face(PI + 0.25);
   }
 
   let drawn = '';
   let mode = '';
   let lit = false; // leva as suas luzes
+  let filled = 0;  // parte cheia de peixe
+  /** Põe o gerador e os cabos no sítio certo. */
+  function arrange() {
+    const spot = filled > 0 ? 'wet' : 'dry';
+    for (const [name, node] of Object.entries(rigs)) node.setEnabled(lit && name === spot);
+    for (const [name, node] of Object.entries(leads)) node.setEnabled(name === spot);
+    lamps.plug(spot);
+  }
   let sunk = '';
   let alone = false; // só o chateiro, sem ninguém a ajudar
   return {
@@ -202,10 +226,17 @@ export function createCuba(scene, index) {
     /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. leds: leva as luzes da borda. */
     rig(sets, leds = true) {
       const on = sets > 0;
-      rig.setEnabled(on);
       around.setEnabled(on && leds);
       spare.setEnabled(sets > 1);
       lit = on;
+      arrange();
+    },
+    /** Parte cheia de peixe, de 0 a 1. */
+    fill(share) {
+      if (share === filled) return;
+      filled = share;
+      arrange();
+      if (mode) this.pose(mode.split(' ')[0]);
     },
     seats,
     /** A luz do fundo: '' não vai nesta cuba, 'stowed' arrumada, 'sunk' dentro de água; on: acesa. */
@@ -217,27 +248,34 @@ export function createCuba(scene, index) {
       bulb.emissiveColor.set(on ? 0.75 : 0, on ? 1 : 0, on ? 0.85 : 0);
     },
     /**
-     * Onde vai cada um dos dois, com o peso ao meio. 'tow': a reboque, os dois no banco, lado a lado. 'post': fixa, um no banco
+     * Onde vai cada um dos dois, com o peso ao meio. 'tow': a reboque, os dois no banco, lado a lado, ou um em cada borda se o gerador lá vai. 'post': fixa, um sentado
      * e o outro nas luzes. 'row': o chateiro à ginga e o outro no banco. 'ferry': o outro na ponta da proa, a dar lugar.
      */
     pose(next) {
       const working = next === 'post' && lit;
-      const key = `${next}${working}${alone}`;
+      const heap = lit || filled ? Math.max(0, 0.43 * filled - 0.16) : 0; // m a que pisam, enterrados no peixe
+      const key = `${next} ${working}${alone}${lit}${heap.toFixed(2)}`;
       if (key === mode) return;
       mode = key;
       drawn = '';
+      const crowded = lit && !filled; // o gerador ocupa o banco
       const tend = (man) => {
         man.sit(false);
-        man.stand(0.1, floor, 0.8);
-        man.face(0.1);
-        man.reach(v3(0.02, floor + 0.95, 1.18), v3(0.36, floor + 0.95, 1.16), 0.12);
+        man.stand(filled ? -0.12 : 0.1, floor + heap, filled ? -0.62 : -0.05);
+        man.face(filled ? PI : 0);
+        if (filled) man.reach(v3(-0.12, deck + 0.72, -1.12), v3(-0.38, deck + 0.7, -1.12), 0.3);
+        else man.reach(v3(-0.1, seats.bench + 0.7, 0.36), v3(0.22, seats.bench + 0.7, 0.36), 0.12);
       };
       lighter.holder.scaling.setAll(alone ? 0 : 1);
       if (working && alone) tend(rower);
-      else if (next === 'tow' || next === 'post') rower.rest(alone ? 0 : -0.23, seats.bench, seats.benchZ, alone ? 0 : 0.5);
+      else if (next === 'tow' || next === 'post') {
+        if (crowded) rower.rest(-edge, seats.rail, SIDE_Z, PI / 2);
+        else rower.rest(alone ? 0 : -0.23, seats.bench, seats.benchZ, alone ? 0 : 0.5);
+      }
       else standUp();
       if (working) tend(lighter);
       else if (next === 'ferry') lighter.rest(0, seats.rail, 1.53, PI);
+      else if (crowded) lighter.rest(edge, seats.rail, SIDE_Z, -PI / 2);
       else if (next === 'row') lighter.rest(0, seats.bench, seats.benchZ, 0);
       else lighter.rest(0.23, seats.bench, seats.benchZ, -0.5);
       men.sync(0, everyone);

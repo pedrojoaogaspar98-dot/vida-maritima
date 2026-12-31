@@ -181,12 +181,12 @@ export function createHands(scene, root, at) {
   /** Dentro do barco. rate: voltas do salabardo por segundo, 0 parado. left: parte do peixe que ainda lá está. */
   function fish(rate, left, lip) {
     const spots = boat.small ? ABOARD_CUBA : ABOARD;
-    const heaped = 0.55 * left;
+    const heaped = boat.heap?.() ?? 0.55 * left;
     const [scooper, raker] = inside;
     const foot = ([x, z], up) => onBoat(x, HOLD_Y + up, z);
     const land = boat.root.rotation.y + PI; // a popa está virada para a areia
     // O do salabardo tira do monte e despeja na caixa.
-    const own = foot(spots.scooper, 0.35 * heaped);
+    const own = foot(spots.scooper, Math.max(0.35 * heaped, heaped - 0.35));
     const beat = rate ? (clock * rate) % 1 : 0;
     const k = beat < 0.6 ? smooth(beat / 0.6) : smooth((1 - beat) / 0.4);
     const pile = onBoat(spots.heap[0], HOLD_Y + heaped + 0.25, spots.heap[1]);
@@ -206,7 +206,7 @@ export function createHands(scene, root, at) {
     scooper.reach(...hands, 0.12);
     // O outro junta o peixe com os pés e as mãos.
     const shift = rate ? 0.16 * Math.sin(clock * 2.2) : 0;
-    const base = foot([spots.raker[0] + shift, spots.raker[1]], 0.5 * heaped);
+    const base = foot([spots.raker[0] + shift, spots.raker[1]], Math.max(0.5 * heaped, heaped - 0.35));
     const turn = land + 0.35 * Math.sin(clock * 1.1);
     raker.face(turn);
     raker.stand(...base);

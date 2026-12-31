@@ -7,7 +7,7 @@ import { DUMP } from './pile.js';
 
 export const DUMP_AT = 0.74;   // parte da volta em que o peixe cai no monte
 const POLE = 2.9;              // m do cabo do salabardo
-const HOOP = 0.32;             // m, raio do arco
+export const HOOP = 0.32;             // m, raio do arco
 // Em viagem vão sentados, dois no banco do meio e um no da proa, com o salabardo deitado em cima dos bancos.
 const SEATS = [[-0.4, 1.15, -0.5], [0.22, 1.15, -0.5], [-0.15, 1.2, 1.1]];
 const LAID = [-0.84, 1.26, 1.65];

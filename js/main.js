@@ -31,6 +31,7 @@ import { createRecords } from './records.js';
 import { createSearch } from './search.js';
 import { createSeine } from './seine.js';
 import { createBases, here } from './bases.js';
+import { createBowFish } from './bowfish.js';
 import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
 import { createMoon } from './moon.js';
@@ -310,7 +311,7 @@ async function start() {
     boat.fuel = safeNumber(saved.fuel, 0, boat.fuelCapacity, boat.fuelCapacity);
     boat.reserve = Math.floor(safeNumber(saved.reserve, 0, boat.cans, boat.cans));
     if (saved.job?.rapa) hold.capacity = safeNumber(saved.job.rapa.cuba, 1, hold.capacity, hold.capacity);
-    hold.restore(saved.boxes);
+    hold.restore(saved.boxes, saved.bow);
     dourado.setLoad(hold.fish);
     faults.restore(saved.faults);
   }
@@ -380,8 +381,9 @@ async function start() {
   const launch = SAILING ? null : createLaunch({
     scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sailing: () => voyage.leg !== '', sayLoad: (boxes) => hold.say(boxes), onHaul: (lance) => haul.begin(lance), onLost: () => record(0),
   });
+  const bow = SAILING ? null : Object.assign(createBowFish(scene, boat), { k: 0, from: null }); // o peixe que não coube no dourado
   const haul = SAILING ? null : createHaul({
-    scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina,
+    scene, boat, ocean, search, seine, order, dourado, hold, bow, faults, roster, stamina,
     onEnd: () => launch.reset(),
     onLance(boxes) {
       job.lance(boxes, harmed());
@@ -458,7 +460,7 @@ async function start() {
   };
   // A rede rasgada só se conserta quando o jogador decide, com a arte na boia.
   const mendButton = document.getElementById('btn-mend');
-  const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.resting && hold.fish === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
+  const canMendNet = () => faults.has('net') && !week.open && free() && mooring.tied && dourado.resting && hold.unsold === 0 && !sale.open && !accounts.open && !repair.open && !netway.open;
   // Vai no dourado e no carro até à lobá e, consertada, volta pelo mesmo caminho.
   const sewing = createSewing({
     boat, faults, parts,
@@ -535,7 +537,7 @@ async function start() {
       }
       return embark.fetch(open);
     },
-    canEnd: () => inPort() && hold.fish === 0, // o peixe vende-se no dia em que é pescado
+    canEnd: () => inPort() && hold.unsold === 0, // o peixe vende-se no dia em que é pescado
     onMoor() {
       layUp();
       stage = 'morning';
@@ -576,13 +578,13 @@ async function start() {
       return yard;
     },
     canSell: () => (free() || haul.laden) && (stage === 'sea' || PREPARED) && !preparation && !week.open && !accounts.open && !repair.open && !netway.open,
-    onSold: (paid) => accounts.settle(paid, haul.laden && haul.bag > 0 ? hold.say(haul.bag) : ''),
+    onSold: (paid) => (haul.laden && haul.bag > 0 ? accounts.settle(paid, hold.say(haul.bag)) : mooring.tied && hold.bowFish > 0 ? accounts.settle(paid, hold.say(hold.bowFish), 'Na proa da arte, por vender') : accounts.settle(paid)),
   });
 
   if (week && stage === 'morning' && calendar.opening) motor.begin(LOBA); // a semana ainda não abriu
   if (PREPARED) search?.start();
   else if (week) {
-    if (!sailed && hold.fish === 0) dourado.anchor(anchorage.spot); // ainda não se saiu hoje
+    if (!sailed && hold.unsold === 0) dourado.anchor(anchorage.spot); // ainda não se saiu hoje
     if (stage === 'morning') boat.people(false);
     else if (!sailed) {
       dourado.board();
@@ -597,7 +599,7 @@ async function start() {
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
   const autosave = KEEPS ? createAutosave(() => (isMenuOpen() || sale.open ? null : {
-    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: { ...clock.state, hour: clock.state.hour + (voyage?.back ?? 0) }, // ao voltar ao jogo a arte está na boia: o regresso conta
+    money: player.money, fuel: Math.round(boat.fuel * 10) / 10, reserve: boat.reserve, engine: engineParts.state, winch: winchParts.state, hulls: hulls.state, shipyard: shipyard.state, tanks: tanks.state, boxes: hold.boxes, bow: hold.bow, faults: faults.state, upgrades: upgrades.state, parts: parts.state, ledger: ledger.state, clock: { ...clock.state, hour: clock.state.hour + (voyage?.back ?? 0) }, // ao voltar ao jogo a arte está na boia: o regresso conta
     base: bases.state, job: job.state, records: records.state, rumour: rumour.state,
     crew: roster.state, stamina: stamina.state, calendar: calendar.state, anchorage: anchorage.state, lightsOut: store.lightsOut, kit: kit.state, stage, sailed,
   })) : null;
@@ -675,7 +677,7 @@ async function start() {
       const { counts } = roster;
       const scoopers = dourado.small && !dourado.beside ? 0 : ABOARD_DOURADO - counts.boatman;
       boat.deckhands.lend(scoopers + (sale?.buoy ? sale.gone : 0));
-      if (!SAILING) boat.weight = weighArte({ men: roster.total - counts.chata - scoopers - (dourado.small ? 0 : counts.boatman), fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
+      if (!SAILING) boat.weight = weighArte({ men: roster.total - counts.chata - scoopers - (dourado.small ? 0 : counts.boatman), bow: hold.bowFish, towed: tow?.towed ?? 0, fuel: boat.fuel + boat.reserve * CAN, net: 1 - boat.gear.paid, wet, port: boat.deckhands.port, water: boat.water });
       if (free()) whole = { net: faults.net, winch: faults.has('winch') };
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
@@ -685,6 +687,7 @@ async function start() {
       if (stage === 'sea' && bases.to) depart();
       else if (bases.travelling && mooring.tied) arrive();
     }
+    bow?.update(dt, hold.bowFish, bow.k, bow.from);
     dourado.update(dt);
     if (selling && dourado.small) tow.sell(dt);
     if (!netway.open) countTrip(); // a rede vai a consertar por conta do dono

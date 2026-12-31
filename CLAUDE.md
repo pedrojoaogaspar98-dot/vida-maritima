@@ -40,7 +40,7 @@
   - **Propostas (`js/job.js`):** lanços bons, sobretudo seguidos, trazem melhores; um lanço mau arrefece-as. Também se pode procurar, uma vez por dia. No máximo 3 à espera, 10 dias cada uma.
   - **Pedir ao dono (`js/asking.js`):** aceita conforme a fama, o respeito, o preço e a falta que a coisa faz. Sem dinheiro recusa. Insistir na mesma coisa em 3 dias baixa o respeito.
   - **Aos 100.000.000 Kz:** acabam as propostas de rapa e aparecem as de barco, que ficam guardadas. **O que se segue ainda não existe: não inventar.**
-  - **Sem dourado:** as cubas encostam uma de cada vez a receber o peixe, seguem com a arte e vendem na beira. O que não cabe solta-se. **Sem cubas:** de noite pesca-se só à sonda.
+  - **Sem dourado:** as cubas encostam uma de cada vez a receber o peixe, seguem com a arte e vendem na beira. O que não cabe vai para a proa da arte e, cheia ela, solta-se. **Sem cubas:** de noite pesca-se só à sonda.
   - **Jogos guardados antigos:** continuam com o dono Tio Zeca, dourado de 135 caixas e duas cubas.
 - **Telas da fase (feitas, regras do utilizador):** título em cima, conteúdo no meio, voltar sempre no mesmo sítio; um só botão principal; letra grande. Se não couber corta-se texto, nunca se encolhe a letra. Nada cortado; lista que rola tem uma sombra em baixo (`js/scrolls.js`).
   - **Procurar rapa (`js/proposals.js`):** só no jogo novo, uma proposta de cada vez, com ANTERIOR e SEGUINTE. O cartão tem só o dono, a base, "Estado da embarcação: Ruim" e "Trabalhar nesta rapa".
@@ -239,13 +239,16 @@
 - **Lanço grande (feito):** os cardumes grandes e pejados, 60 a 160 caixas: 1 em cada 5 num dia normal. O pejado pode encher o dourado e ainda sobrar.
   - **Na sonda:** uma mancha grande e cerrada, de miolo laranja. Ninguém diz por palavras que é grande.
   - **Peso:** com 72 caixas ou mais, alar sem parar rasga o saco. Avisa-se antes; parar alivia.
-  - **Saco cheio (pejada):** com o dourado cheio, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
+  - **Peixe na proa da arte (feito, pedido do utilizador; `js/bowfish.js`):** cheio o dourado ou a cuba, não entra lá mais peixe: o resto vai com outro salabardo para o espaço aberto da proa, até 30 caixas. Na boia passa para o dourado ou para a cuba e vende-se; o que não couber segue numa segunda venda, no mesmo dia. Enquanto houver peixe na proa não se acaba o dia. Guarda-se com o jogo.
+  - **Saco cheio (pejada):** com o dourado e a proa cheios, ele vai à beira e o resto fica vivo no saco, fechado e encostado a bombordo. A arte arrasta-o devagar, adernada e a gastar mais; acima de 3 nós rasga. Não é pesca de arrasto: o peixe já está apanhado.
   - **Fim:** vendido o peixe todo do dourado e com a arte parada, ele volta sozinho buscar o resto, no mesmo dia. Até lá não se larga a rede nem se acaba o dia. SOLTAR O PEIXE (dois toques) desiste do resto.
 - **Peso e calado (feito a navegar, `js/weight.js`):** cada barco afunda com o que leva. Não há números nem frases: vê-se na borda e sente-se a conduzir.
   - **Arte:** conta a tripulação (75 kg cada), o combustível e a rede (1.000 kg seca, 1.400 depois de ir à água). O normal é sair da boia com 11 homens, bidões cheios e rede seca. Por tonelada a mais afunda 10 cm, anda menos 10%, responde menos 14% e gasta mais 20%; mais leve, é ao contrário.
   - **De lado:** com os 11 homens de folga está a direito; aderna para onde se juntarem mais homens no convés.
-  - **Dourado:** conta as caixas e a rede que leva ao conserto. Cheio (3.375 kg), afunda 37 cm, anda menos 34% e a volta gasta mais 68%.
-  - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta.
+  - **Dourado:** conta as caixas e a rede que leva ao conserto. Afunda 20 cm por tonelada: cheio, à volta de 60 cm, com o fundo vermelho debaixo de água; anda menos 34% e a volta gasta mais 68%.
+  - **Cubas:** o gerador e as luzes afundam-nas 4 cm, e a ginga é 12% mais lenta. Cheias de peixe, ficam com a borda quase rente à água, sem a deixar entrar, a ginga perde 40% e pesam a quem as reboca.
+  - **Arte com peixe na proa:** mete o bico, mais com mais caixas, e fica mais lenta e pesada de leme.
+  - **Sente-se a mudar:** cada barco desce e sobe com um balanço curto, caixa a caixa, também quando o peixe sai.
   - **Adernar a arrear (feito, `js/tilt.js`):** a rede que sai por bombordo puxa a arte para esse lado.
     - **Aumenta:** depressa (60 kg por cada nó acima de 4, só até aos 7; daí em diante só às guinadas), com ◀, com mar picado e com o monte atravessado (1,5 vezes). **Alivia:** devagar e com ▶.
     - **Tripulação:** chega-se sozinha para estibordo, com um instante de atraso; mais gente na rede e nas argolas compensa mais.
@@ -346,14 +349,15 @@
   - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas da viagem.
   - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. No mar do jogo ainda não há pedras à vista onde bater.
 - **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 1 ou 2 homens cada uma, conforme os chateiros: um à ginga e, havendo dois, outro nas luzes. Entram nos 40%.
-  - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco. Leva o gerador.
+  - **Modelo:** um dourado mais pequenino (0,46 da arte, cerca de metade do dourado), com o mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco.
+  - **Gerador (dito pelo utilizador):** sem peixe, em cima do banco do meio, e os homens sentam-se nas bordas; quando entra peixe, passa para cima do piso da popa.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
   - **Luz do fundo (feita, valores do utilizador):** lâmpada grande de LED, **uma só**, ligada ao gerador e sem bateria. Vai deitada no piso da proa da cuba que está sempre no mar; largada a cuba, desce para dentro de água, presa por um cabo à borda, e a água fica verde à volta.
     - **Efeito:** quanto a noite tem de escura × o tempo que já esteve acesa (todo ao fim de 30 minutos do jogo). Chama até 120 m, soma até 0,3 à união e faz o peixe subir até 5 m. O peixe espalhado que está ao alcance dela junta-se ao cardume, sem passar das 160 caixas.
     - **Com luar:** não o compensa. Fora da escura traz só 10% do peixe e, com mais de meia lua, mantém-no assustado (alarme até 0,25).
     - **Só com ela:** a outra cuba vai às escuras e sem gerador, e o peixe demora o tempo todo a juntar-se. Com as duas luzes, o jogo escolhe a que chama de mais longe.
   - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
-  - **Os dois homens:** a reboque vão sentados no banco, lado a lado. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
+  - **Os dois homens:** a reboque vão sentados no banco, lado a lado, ou nas bordas, se lá estiver o gerador. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
   - **A reboque, nunca em fila:** uma de cada lado, à esquerda e à direita, um pouco atrás da popa, cada uma com o seu cabo, em folga.
   - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
   - **Longe uma da outra:** largam-se uma de cada vez, em LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
@@ -435,7 +439,7 @@
 - **Meio (fotografia real do utilizador):** dois bancos atravessados, de borda a borda, cada um com um pé ao centro e uma travessa por baixo, a meia altura. No fundo, réguas grossas ao comprido: uma ao meio e uma de cada lado.
 - **Tábua comprida:** larga e solta, pousada nos dois bancos e no piso da proa, em diagonal: da borda direita, um pouco atrás do banco do meio, até ao meio do piso da proa. Encosta-se à borda direita enquanto se passa o peixe, enquanto houver peixe a bordo e quando leva a rede.
 - **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor e as mesmas duas tábuas largas: uma por cima da divisão e outra à frente do corte do motor. Em cima do saco de areia de bombordo, um molho de cabo amarelo.
-- Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com as caixas em altura e para os lados, a popa e a proa. 17 caixas cobrem o fundo ao meio, 45 chegam perto do banco, 135 enchem o interior, sempre abaixo da borda.
+- Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com as caixas em altura e para os lados, a popa e a proa. Cheio, ocupa o interior todo, de uma ponta à outra e quase plano, sempre abaixo da borda. O mesmo nas cubas, conforme o que cada uma leva.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
 - Leva umas 4 pessoas. É o principal meio de levar o peixe até à venda.
 - **Encalhe para a venda:** entra de marcha-atrás. Fica com a **popa quase na areia e a proa a flutuar, virada para o mar**, tão perto que dá para tirar o peixe sem as pessoas se molharem demais. Mexe-se com as ondas. O motor fica levantado, com a cana dobrada para cima, para a hélice não bater no fundo.
@@ -579,7 +583,8 @@
 - `js/mending.js`: o quintal em dia de conserto: rede aberta com o rombo, guincho no cavalete e homens
 - `js/catch.js`: peixe na cova e molde do peixe
 - `js/salabardo.js`: os três homens de pé no dourado, o salabardo e a pá
-- `js/pile.js`: monte de peixe no interior do dourado, que cresce com as caixas
+- `js/pile.js`: monte de peixe dentro de um barco (dourado, cuba ou proa da arte), que cresce com as caixas
+- `js/bowfish.js`: o peixe que vai para a proa da arte, com o dourado ou a cuba cheios
 - `js/hold.js`: botões que se mantêm premidos
 - `js/order.js`: frase curta no ecrã: factos e avisos de empacho, nunca ordens
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
