@@ -81,7 +81,7 @@ uniform float moonlight;   // 0 na Lua Nova, 1 na Cheia
 uniform float silver;      // quanto a mancha do cardume é prateada, de 0 a 1
 uniform float glow;        // fogo na água, de 0 a 1: brilha onde se mexe
 uniform vec4 fire;         // cardume a brilhar: x, z, raio e força
-uniform vec4 lamps[2];     // luz das cubas na água: x, z, força e a da luz do fundo
+uniform vec4 lamps[3];     // luz das duas cubas e das lanternas da arte na água: x, z, força e a da luz do fundo
 // A vista de cerco (ver ringview.js).
 uniform vec4 school;       // cardume: x, z, raio e força da sombra
 uniform vec2 mood;         // tempo e quanto se espalhou
@@ -368,13 +368,13 @@ void main() {
     }
   }
 
-  // A luz das cubas entra na água à volta delas e faz brilhar a ondulação.
+  // A luz das cubas e das lanternas entra na água à volta delas e faz brilhar a ondulação.
   {
-    for (int i = 0; i < 2; i++) {
+    vec3 shine = vec3(0.10, 0.29, 0.26) + vec3(0.30, 0.27, 0.16) * smoothstep(-0.15, 0.55, a.z + b.z);
+    for (int i = 0; i < 3; i++) {
       float away = distance(vPos.xz, lamps[i].xy);
       float pool = lamps[i].z * exp(-away * away / 190.0);
-      color += pool * (color * 1.4 + vec3(0.10, 0.29, 0.26) + vec3(0.30, 0.27, 0.16) * smoothstep(-0.15, 0.55, a.z + b.z)
-        + vec3(0.9, 0.8, 0.5) * pow(max(N.y - abs(N.x) * 0.9, 0.0), 26.0) * 0.12);
+      color += pool * (color * 1.4 + shine);
       // A do fundo vem de baixo: um clarão verde, mais largo e sem brilho por cima.
       color += lamps[i].w * exp(-away * away / 420.0) * (color * 0.6 + vec3(0.02, 0.26, 0.19));
     }
@@ -428,7 +428,7 @@ void main() {
   // O fogo na água e a luz das cubas.
   float burning = 1.0 - smoothstep(0.45, 1.25, distance(vPos.xz, fire.xy) / max(fire.z, 1.0));
   color += vec3(0.08, 0.60, 0.55) * glow * night * (burning * fire.w * (0.3 + 1.6 * smoothstep(0.5, 0.75, b.z)) + path * 0.5);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 3; i++) {
     float away = distance(vPos.xz, lamps[i].xy) / 14.0;
     color += night * vec3(0.20, 0.38, 0.30) * lamps[i].z / (1.0 + away * away * away * away);
     color += night * vec3(0.02, 0.30, 0.22) * lamps[i].w / (1.0 + away * away * away);
@@ -570,7 +570,7 @@ export function createOcean(scene, environment) {
   material.setFloat('coast', 0);
   const fireData = new BABYLON.Vector4(0, 0, 1, 0);
   material.setVector4('fire', fireData);
-  const lampData = new Array(8).fill(0);
+  const lampData = new Array(12).fill(0);
   material.setArray4('lamps', lampData);
   mesh.material = kinds[0];
   const check = createSeaCheck(scene, mesh, kinds[4]);
@@ -659,7 +659,7 @@ export function createOcean(scene, environment) {
       material.setFloat('glow', glow);
       material.setVector4('fire', fireData.set(x, z, radius, strength * (1 - 0.7 * above)));
     },
-    /** Luz das cubas na água. i: 0 ou 1; strength: 0 apagada, 1 acesa; deep: a luz do fundo. */
+    /** Luz na água. i: 0 ou 1, as cubas, e 2, as lanternas da arte; strength: 0 apagada, 1 acesa; deep: a luz do fundo. */
     setLamp(i, x, z, strength, deep = 0) {
       lampData.splice(i * 4, 4, x, z, strength, deep);
       material.setArray4('lamps', lampData);

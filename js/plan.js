@@ -1,100 +1,30 @@
-// Plano do lanço visto de cima: rede, cardume, boia e arte. A corrente não se diz: vê-se na boia, na arte e nas cubas.
+// Os números do lanço, em cima à esquerda: a rede e as argolas que o arguleiro conta e, no fecho, quanto já entrou de cada cabo.
+// A forma da rede não se desenha aqui: vê-se no mar.
 import { RINGS } from './seine.js';
 
-const REFRESH = 0.08;   // s
-const VIEW = 131;       // m que cabem na altura
+const REFRESH = 0.08; // s
 
 const $ = (id) => document.getElementById(id);
 const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
 export function createPlan() {
-  const canvas = $('plan-screen');
-  const ctx = canvas.getContext('2d');
-  const [netText, ringText] = ['plan-net', 'plan-rings'].map($);
+  const [netText, ringText, bars] = ['plan-net', 'plan-rings', 'plan-pulls'].map($);
   let elapsed = 0;
 
-  // Rede e argolas são as que o arguleiro conta.
-  /** state: { seine, ringman, safa, shoal, boat, start: { x, z, heading, radius } }. Enquanto a rede sai só se vê o que se largou: o resto está na vista de cerco */
   return {
-    update(dt, { pulls, seine, ringman, safa, shoal, boat, start, adrift = null }) {
+    /** pulls: de 0 a 1, o cabo da safa ou os dois da artinida; null enquanto a rede sai. */
+    update(dt, { ringman, pulls = null }) {
       elapsed += dt;
       if (elapsed < REFRESH) return;
       elapsed = 0;
       setText(netText, `${Math.round(ringman.metres)} m`);
       setText(ringText, `${ringman.counted}/${RINGS}`);
-
-      const [width, height] = [canvas.clientWidth, canvas.clientHeight];
-      if (!width) return;
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
-      if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
-      if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.fillStyle = '#0a2c4e';
-      ctx.fillRect(0, 0, width, height);
-
-      // Rumo da largada para cima; o cerco fica à esquerda da arte, a bombordo.
-      const scale = height / VIEW;
-      const [sin, cos] = [Math.sin(start.heading), Math.cos(start.heading)];
-      const middle = { x: start.x - cos * start.radius, z: start.z + sin * start.radius };
-      const [centerX, centerY] = [width - height * 0.55, height / 2];
-      const to = ({ x, z }) => {
-        const [dx, dz] = [x - middle.x, z - middle.z];
-        return [centerX + (dx * cos - dz * sin) * scale, centerY - (dx * sin + dz * cos) * scale];
-      };
-      const dot = (at, radius, color) => {
-        ctx.beginPath();
-        ctx.arc(...to(at), radius, 0, 2 * Math.PI);
-        ctx.fillStyle = color;
-        ctx.fill();
-      };
-
-      if (shoal.surface > 0.3) dot(shoal, shoal.radius * scale, 'rgba(120, 230, 150, .55)');
-      const line = seine.nodes.filter((n) => n.age >= 0);
-      if (line.length > 1) {
-        ctx.beginPath();
-        line.forEach((n, i) => (i ? ctx.lineTo(...to(n)) : ctx.moveTo(...to(n))));
-        ctx.lineTo(...to(boat.position));
-        ctx.strokeStyle = '#ffd23a';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      }
-      if (safa.out) {
-        // O rabicho, da cabeça da rede (ou da arte) à boia.
-        ctx.beginPath();
-        ctx.moveTo(...to(seine.out && !seine.closed ? seine.head : boat.position));
-        ctx.lineTo(...to(safa.buoy));
-        ctx.strokeStyle = 'rgba(255, 255, 255, .7)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        dot(safa.buoy, 4.5, '#ff6a1f');
-      }
-
-      if (adrift) dot(adrift, 4.5, '#ff4d3a'); // a ponta da rede que se soltou
-
-      ctx.save();
-      ctx.translate(...to(boat.position));
-      ctx.rotate(boat.heading - start.heading);
-      ctx.beginPath();
-      ctx.moveTo(0, -8);
-      ctx.lineTo(5, 6);
-      ctx.lineTo(-5, 6);
-      ctx.closePath();
-      ctx.fillStyle = '#fff';
-      ctx.fill();
-      ctx.restore();
-
-      if (seine.closed) drawPulls(pulls, height);
+      bars.hidden = !pulls;
+      if (!pulls) return;
+      [...bars.children].forEach((bar, i) => {
+        bar.hidden = i >= pulls.length;
+        if (!bar.hidden) bar.firstElementChild.style.width = `${(pulls[i] * 100).toFixed(1)}%`;
+      });
     },
   };
-
-  /** Quanto já entrou do cabo da safa, ou da artinida por cada ponta. */
-  function drawPulls(pulls, height) {
-    pulls.forEach((pull, i) => {
-      const y = height - 27 + i * 14;
-      ctx.fillStyle = 'rgba(255, 255, 255, .22)';
-      ctx.fillRect(12, y, 118, 8);
-      ctx.fillStyle = '#4fc25a';
-      ctx.fillRect(12, y, 118 * pull, 8);
-    });
-  }
 }

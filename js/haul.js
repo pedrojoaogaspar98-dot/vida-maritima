@@ -1,6 +1,7 @@
 // Fase da alagem: a rede volta para bordo até o peixe ficar no saco, o dourado encosta e recebe-o,
 // e o convés fica arrumado para o próximo lanço. Acaba com a arte pronta a voltar à procura.
 // Num lanço grande o dourado enche e ainda sobra peixe: a arte leva o saco cheio, devagar, até ele se vender e voltar para o resto.
+import { createCloseView } from './closeview.js';
 import { createCatch } from './catch.js';
 import { boatMaterials } from './arte.js';
 import { DUMP_AT } from './salabardo.js';
@@ -51,6 +52,7 @@ const setText = (element, text) => { if (element.textContent !== text) element.t
 export function createHaul({ scene, boat, ocean, search, seine, order, dourado, hold, bow, faults, roster, stamina, onLance, onFull, onDrag, onEnd }) {
   const { shoal } = search;
   const { gear } = boat;
+  const close = createCloseView({ scene, boat, seine });
   /** Quem recebe o peixe: o dourado ou, numa rapa sem ele, uma cuba. */
   const words = () => (dourado.small ? { the: 'a cuba', in: hold.rooms?.length > 1 && hold.fish > hold.rooms[0] ? 'nas cubas' : 'na cuba', name: 'Cuba', full: 'Cuba cheia', beside: 'Cuba encostada' } : { the: 'o dourado', in: 'no dourado', name: 'Dourado', full: 'Dourado cheio', beside: 'Dourado encostado' });
   const fish = createCatch(scene, ocean);
@@ -381,6 +383,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
   }
 
   function drawPanel() {
+    list.hidden = stage === 'haul' || stage === 'couple'; // só interessa quando há o que arrumar
     labels().forEach((label, i) => {
       const button = [first, second][i];
       if (button.hidden !== !label) button.hidden = !label;
@@ -458,11 +461,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
       };
       const onDeck = stage === 'last' || stage === 'done';
       if (onDeck !== deck) return portrait ? look([-0.3, 12.2, -6.4], [0, -2.2, -2.1]) : look([-1.2, 9.6, -5.2], [0, -0.6, -0.9]);
-      if (stage === 'haul') {
-        const near = smooth(clamp01(share / BAG));
-        return portrait ? look([mix(9, 1.5, near), mix(21, 12.5, near), mix(-17, -11, near)], [mix(-9, -2.6, near), mix(-6, -2.5, near), mix(2, -1.6, near)])
-          : look([mix(11, 2, near), mix(17, 9, near), mix(-15, -10, near)], [mix(-9, -2.6, near), -1, mix(2, -0.8, near)]);
-      }
+      if (stage === 'haul') return close.look();
       return portrait ? look([-1.6, 13.5, -12.5], [-2.9, -3.2, -1.6]) : look([-0.6, 9.2, -10.5], [-2.9, -0.6, -0.9]);
     },
 

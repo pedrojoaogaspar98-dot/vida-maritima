@@ -371,7 +371,7 @@ button {
   background: #041331;
   pointer-events: none;
 }
-#sonar-screen, #plan-screen { display: block; width: 100%; height: 100%; }
+#sonar-screen { display: block; width: 100%; height: 100%; }
 #plan p, #deck p {
   position: absolute;
   top: 5px;
@@ -423,12 +423,14 @@ button {
 #plan p, #deck p { left: 8px; font-size: 11px; }
 #plan p span, #deck p span { padding: 2px 6px; }
 .launching #btn-refuel { display: none; }
-/* Ao arrear, o plano fica em baixo e a sonda passa para cima, à esquerda, por baixo dos números. */
+/* A fechar a rede, a sonda passa para cima, à esquerda, por baixo dos números. */
 .launching:not(.ringing) #sonar { top: calc(64px + var(--safe-t)); bottom: auto; right: auto; left: calc(10px + var(--safe-l)); width: min(250px, 36vw); height: var(--sonar, 110px); }
-/* Na vista de cerco a sonda fica em baixo, ao meio, mais baixa; do plano só ficam a rede e as argolas, por baixo dos números. */
-.ringing #plan { top: calc(66px + var(--safe-t)); bottom: auto; left: calc(10px + var(--safe-l)); right: auto; width: auto; height: auto; border: 0; background: none; }
-.ringing #plan canvas { display: none; }
-.ringing #plan p { position: static; }
+/* Na vista de cerco a sonda fica em baixo, ao meio, mais baixa. A rede, as argolas e os cabos a entrar vão por baixo dos números. */
+.launching #plan { top: calc(66px + var(--safe-t)); bottom: auto; left: calc(10px + var(--safe-l)); right: auto; width: auto; height: auto; border: 0; border-radius: 0; background: none; }
+#plan p { position: static; }
+#plan-pulls { display: flex; gap: 5px; margin-top: 4px; }
+#plan-pulls[hidden], #plan-pulls [hidden] { display: none; }
+#plan-pulls .bar { flex: 1; height: 5px; margin: 0; background: rgba(6, 28, 66, .85); }
 #purse .bar { height: 10px; margin: 8px 14px 0; border-radius: 5px; }
 #btn-launch, #btn-recall, #btn-clear, #btn-sew, #btn-anchor, #btn-tow, #btn-cubas, #btn-free {
   position: absolute;
@@ -508,7 +510,6 @@ button {
   font-size: 22px;
 }
 .pursing .pad { display: none; }
-@media (orientation: landscape) and (max-width: 640px) { body.pursing:not(.ringing) #order { bottom: calc(112px + var(--safe-b)); } } /* por cima dos botões */
 #purse, #work {
   position: absolute;
   bottom: calc(14px + var(--safe-b));
@@ -560,7 +561,7 @@ button {
   :is(#btn-sew, #btn-anchor, #btn-tow, body:has(#btn-sew:not([hidden])) #btn-launch) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   body:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { height: 40px; min-width: 170px; padding: 0 12px; font-size: 16px; }
   /* Ao arrear, por baixo da sonda. */
-  body.launching:not(.ringing):has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(72px + var(--sonar) + var(--safe-t)); bottom: auto; }
+  body.launching:not(.ringing):has(#sonar:not([hidden])) :is(#btn-launch, #btn-clear) { top: calc(88px + var(--sonar) + var(--safe-t)); bottom: auto; }
   /* A ponta da rede à deriva: as duas escolhas ao lado uma da outra, para não taparem as setas. */
   body.launching:not(.ringing):has(#sonar:not([hidden])) #btn-recall { top: calc(72px + var(--sonar) + var(--safe-t)); bottom: auto; left: calc(204px + var(--safe-l)); }
   body.launching:has(#btn-recall:not([hidden])) :is(#btn-launch, #btn-recall) { min-width: 0; width: 186px; padding: 0; }
@@ -573,7 +574,25 @@ button {
   #btn-cubas, #btn-free { bottom: calc(130px + var(--safe-b)); left: auto; right: calc(10px + var(--safe-r)); min-width: 150px; height: 42px; padding: 0 10px; font-size: 14px; }
   #btn-view { top: calc(104px + var(--safe-t)); height: 42px; }
   #purse, #work { left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); justify-content: space-between; pointer-events: none; }
-  #purse button, #work button { flex: none; width: 150px; height: 96px; pointer-events: auto; }
+  #purse button, #work button { flex: none; width: 132px; height: 58px; padding: 0; border-width: 2px; border-radius: 14px; font-size: 17px; line-height: 1.15; pointer-events: auto; }
+  #purse small, #work small { font-size: 13px; }
+  #purse .bar { height: 6px; margin: 4px 12px 0; }
+  /* A fechar e a alar, a rede e a arte enchem o ecrã: os painéis encolhem para os cantos e ao meio, em baixo, fica só a frase e, a alar, uma faixa. */
+  .pursing { --map: 72px; --sonar: 30px; }
+  .pursing:not(.ringing) #plan { top: calc(46px + var(--safe-t)); }
+  .pursing:not(.ringing) #sonar { top: calc(80px + var(--safe-t)); width: 172px; border-width: 1px; border-radius: 10px; }
+  .pursing:not(.ringing) #order { bottom: calc(8px + var(--safe-b)); left: 50%; padding: 4px 14px; border-width: 1px; font-size: 14px; }
+  .pursing #deck { bottom: calc(8px + var(--safe-b)); left: calc(150px + var(--safe-l)); right: calc(150px + var(--safe-r)); height: auto; padding: 4px 8px 6px; border-width: 1px; border-radius: 10px; background: rgba(4, 19, 49, .8); }
+  .pursing #deck > * { position: static; }
+  .pursing #deck p { justify-content: space-between; }
+  .pursing #deck p span { padding: 1px 4px; border: 0; background: none; font-size: 12px; }
+  .pursing .deck-bars { margin-top: 3px; }
+  .pursing .deck-bars .bar { height: 5px; }
+  .pursing #deck-list { margin-top: 5px; }
+  .pursing #deck-list[hidden] { display: none; }
+  .pursing #deck-list span { padding: 2px; }
+  .pursing:has(#deck:not([hidden])) #order { bottom: calc(50px + var(--safe-b)); }
+  .pursing:has(#deck-list:not([hidden])):has(#deck:not([hidden])) #order { bottom: calc(74px + var(--safe-b)); }
 }
 
 /* Menu de abertura: o porto enche o ecrã todo, cortando nas bordas; por cima, o título à esquerda e os botões à direita. */

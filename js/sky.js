@@ -6,6 +6,7 @@ const NIGHT = { horizon: '#2a3b50', zenith: '#101d33', sky: 0.62, skyLight: '#8f
 const MOON = { sky: [0.85, 1.15], beam: [0.6, 1.3], air: [0.75, 1.3] }; // vezes a luz da noite, da Lua Nova à Cheia
 const DUSK = { horizon: '#f0a070', zenith: '#6d6192', sunLight: '#ff9d5c', most: 0.75 }; // ao pôr e ao nascer do sol, a meio caminho
 const DIM = 0.3; // do brilho de dia
+const LANTERN = '#ffdf9e';
 
 /** Céu, luz e neblina. setNight(k): 0 de dia, 1 de noite; pelo meio, o pôr e o nascer do sol. */
 export function createEnvironment(scene) {
@@ -26,10 +27,13 @@ export function createEnvironment(scene) {
 
   environment.sun = sun;
   let [light, phase] = [0.5, 0.25]; // a lua de hoje
+  let lantern = 0; // luz das lanternas da arte a trabalhar, por cima da da noite
   const dome = createSky(scene, environment);
   const glowing = new Map(); // o que brilha um pouco de dia, de noite brilha menos: material → brilho de dia
 
+  let dark = 0; // quanto é noite
   function paint(k) {
+    dark = k;
     const hex = BABYLON.Color3.FromHexString;
     const warm = 4 * k * (1 - k) * DUSK.most;
     const color = (key) => {
@@ -48,6 +52,13 @@ export function createEnvironment(scene) {
     const lit = (from, to) => 1 + (from + (to - from) * light - 1) * k;
     skyLight.intensity *= lit(...MOON.sky);
     sun.intensity *= lit(...MOON.beam);
+    if (lantern > 0) {
+      skyLight.intensity *= 1 + lantern;
+      sun.intensity *= 1 + lantern * 0.6;
+      const warmth = Math.min(0.55, lantern * 0.5);
+      skyLight.diffuse = BABYLON.Color3.Lerp(skyLight.diffuse, hex(LANTERN), warmth);
+      sun.diffuse = BABYLON.Color3.Lerp(sun.diffuse, hex(LANTERN), warmth);
+    }
     environment.horizonColor.scaleToRef(lit(...MOON.air), environment.horizonColor);
     environment.zenithColor.scaleToRef(lit(...MOON.air), environment.zenithColor);
     scene.clearColor = environment.horizonColor.toColor4(1);
@@ -66,6 +77,11 @@ export function createEnvironment(scene) {
       if (!glowing.has(material)) glowing.set(material, glow.clone());
       glow.copyFrom(glowing.get(material).scale(1 + (DIM - 1) * k));
     }
+  };
+  /** As lanternas de quem trabalha na rede: quantas vezes a mais alumiam os barcos (ver lantern.js). */
+  environment.setLantern = (more) => {
+    lantern = more;
+    paint(dark);
   };
   paint(0);
   return environment;

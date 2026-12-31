@@ -107,8 +107,8 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
     /** 👁: de cima para a proa, ou ao contrário. */
     swap() { fore = !fore; settled = 0; },
 
-    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; 'fechado', com a volta fechada; sailing: largou da boia; ready: pode largar-se a safa; water: a corrente deste sítio; center: onde a rede dá a volta; clear: quanto a água deixa ver. */
-    update(dt, { stage, sailing, ready, water, center, clear }) {
+    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; 'fechado', com a volta fechada; sailing: largou da boia; ready: pode largar-se a safa; water: a corrente deste sítio; center: onde a rede dá a volta; clear: quanto a água deixa ver.; wide: a fechar e a alar, quanto da rede ainda está largada (ver closeview.js) */
+    update(dt, { stage, sailing, ready, water, center, clear, wide }) {
       time += dt;
       bolt(dt);
       settled += dt;
@@ -142,13 +142,13 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       scatter = chase(scatter, flight ? 1 : 0.6 * shoal.alarm, flight ? 2.5 : 0.8, dt);
       run += FIOS.vezes * flow.speed * dt;
       safa.grow = 1 + (BOIAS.safa - 1) * share;
-      seine.grow = 1 + (BOIAS.rede - 1) * share;
-      boat.grow = chase(boat.grow, phase && !fore ? (phase === 'cerco' ? ARTE.cercar : ARTE.navegar) : 1, 2.5, dt);
-      if (Math.abs(boat.grow - 1) < 0.004 && !phase) boat.grow = 1;
+      seine.grow = 1 + (BOIAS.rede - 1) * Math.max(share, wide);
+      boat.grow = chase(boat.grow, phase && !fore ? (phase === 'cerco' ? ARTE.cercar : ARTE.navegar) : 1 + (ARTE.cercar - 1) * wide, 2.5, dt);
+      if (Math.abs(boat.grow - 1) < 0.004 && !phase && !wide) boat.grow = 1;
 
-      const { dots, radius: wide } = boilOf({ boxes: shoal.boxes * search.drawn, radius: shoal.radius });
+      const { dots, radius: spread } = boilOf({ boxes: shoal.boxes * search.drawn, radius: shoal.radius });
       const school = {
-        ...last, ...(flight && { x: flight.x, z: flight.z }), radius: wide, dots, scatter, time, stride: shoal.stride,
+        ...last, ...(flight && { x: flight.x, z: flight.z }), radius: spread, dots, scatter, time, stride: shoal.stride,
         strength: (phase ? 1 : share) * shown * sightOf(shoal) * Math.max(0.55, clear) * (flight ? 1 - (flight.age / SUSTO.dura) ** 2 : shoal.surface),
       };
       spray.update(phase !== '' && fore, ocean.dusk.night); // de cima, a espuma é a do rasto e a do casco

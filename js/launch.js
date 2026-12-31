@@ -12,6 +12,7 @@ import { createHoldButtons } from './hold.js';
 import { createLeaps } from './leaps.js';
 import { createMishaps } from './mishaps.js';
 import { REACH, createPickup } from './pickup.js';
+import { createCloseView } from './closeview.js';
 import { createPlan } from './plan.js';
 import { ALTURA_REDE, REDE_PRESA, TORTO, ringOf, shareIn, yieldOf } from './yield.js';
 import { createRingman } from './ringman.js';
@@ -72,6 +73,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   const tilt = createTilt();
   const ring = createRingView({ scene, boat, ocean, search, seine, safa });
   const tension = createTension();
+  const close = createCloseView({ scene, boat, seine });
   const plan = createPlan();
   const mishaps = createMishaps();
   const stuck = createStuck();
@@ -727,6 +729,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     get flow() { return driftOf(currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide), windOf(clock.sea)); },
     /** Rede a sair, com o cerco ainda aberto. */
     get open() { return stage === 'call' || stage === 'set'; },
+    /** A fechar a rede, com a volta já fechada. */
+    get closing() { return stage === 'purse' || stage === 'done'; },
     /** Lanço perdido, com a rede a voltar para bordo. */
     get failed() { return stage === 'lost'; },
     /** Só a boia está na água: a rede está a bordo e procura-se na mesma. */
@@ -745,13 +749,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         eye: [position.x - Math.sin(angle) * back, up, position.z - Math.cos(angle) * back],
         aim: [position.x + Math.sin(angle) * ahead, drop, position.z + Math.cos(angle) * ahead],
       });
-      if (swapped && stage !== 'set') {
-        const c = middle();
-        const [sin, cos] = [Math.sin(start.heading), Math.cos(start.heading)];
-        const [high, shift] = portrait ? [184, 27] : [172, 20];
-        return { eye: [c.x - sin * (shift + 22), high, c.z - cos * (shift + 22)], aim: [c.x - sin * shift, 0, c.z - cos * shift] };
-      }
-      // As argolas a chegar ao bordo veem-se de dentro do cerco.
+      if (!swapped && (stage === 'purse' || stage === 'done')) return close.look();
+      // Com o 👁, a arte de perto. As argolas a chegar ao bordo veem-se de dentro do cerco.
       if ((stage === 'purse' && seine.pulls[0] + seine.pulls[1] > 1.6) || (stage === 'done' && time < 3)) return portrait ? at(heading + 1.25, 8, 6.5, 1, -1.6) : at(heading + 1.25, 8, 5.5, 1, -0.4);
       if (stage === 'purse') return { ...(portrait ? at(heading - 0.95, 12, 15, 3.5, -3) : at(heading - 0.95, 13, 15, 4, -1)), pace: CAMARA.volta };
       if (stage === 'done') return portrait ? at(heading - 1.35, 15, 19, 11, -5) : at(heading - 1.35, 14, 15, 13, -2);
@@ -766,6 +765,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
         water: stage === 'off' ? currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide) : water,
         center: stage === 'set' ? middle() : { x: boat.position.x - Math.cos(boat.heading) * RADIUS, z: boat.position.z + Math.sin(boat.heading) * RADIUS },
         clear: search.clear,
+        wide: seine.closed && stage !== 'lost' ? close.wide : 0,
       });
       if (stage === 'off' || stage === 'safa' || stage === 'recall') viewButton.hidden = !ring.on;
       lean(dt);
@@ -843,14 +843,14 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       }
       purse.hidden = stage !== 'purse' || stuck.active;
       if (stage === 'purse') {
-        const words = heads.ready ? 'os dois cabos da artinida' : 'cabo da safa';
+        const words = heads.ready ? 'a artinida' : 'cabo da safa';
         if (pullWords.textContent !== words) pullWords.textContent = words;
         pullBar.style.transform = `scaleX(${tension.level.toFixed(3)})`;
         pullBar.classList.toggle('low', tension.hard);
         if (Math.abs(boat.speed) < 0.3) boat.motorOff = true; // com a boia na mão e a arte parada, já não faz falta
       }
       speak();
-      plan.update(dt, { pulls: heads.ready ? seine.pulls : [heads.pulled], seine, ringman, safa, shoal, boat, start, adrift: serrador.loose ? serrador.tip : null });
+      plan.update(dt, { ringman, pulls: seine.closed ? (heads.ready ? seine.pulls : [heads.pulled]) : null });
     },
   };
 }

@@ -20,6 +20,7 @@ import { createImpactFeedback } from './impact.js';
 import { hush } from './audio.js';
 import { createSounds } from './sounds.js';
 import { createRefuel } from './refuel.js';
+import { createLanterns } from './lantern.js';
 import { createLaunch } from './launch.js';
 import { createOrder } from './order.js';
 import { createJob } from './job.js';
@@ -393,6 +394,7 @@ async function start() {
     onFull: records.fill,
     onDrag: records.drag,
   });
+  const lanterns = SAILING ? null : createLanterns({ scene, boat, environment, ocean, seine });
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
   await breathe();
@@ -666,6 +668,7 @@ async function start() {
       seine?.setNight(dusk);
       yard?.setNight(dusk);
     }
+    lanterns?.update(dt, !ashore && (launch.closing || (haul.active && !haul.laden)), dusk, moon.today.light);
     shade.update(dt, ashore !== null);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();

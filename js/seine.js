@@ -7,6 +7,7 @@ export const LENGTH = SEINE.length; // m
 export const RINGS = SEINE.rings;
 const STEP = 2;                  // m de rede entre dois pontos
 const COUNT = LENGTH / STEP + 1;
+const SLACKEN = 50;              // pontos de cada lado que vão atrás das pontas da rede, no fecho
 const ROWS = 8;                  // da tralha das boias à do chumbo
 const SINK = 26;                 // s até o chumbo chegar ao fundo da rede
 const SPREAD = 2.5;              // s em que fica aberta à superfície, com as boias, antes de o chumbo a levar
@@ -40,10 +41,12 @@ uniform mat4 world;
 uniform mat4 viewProjection;
 varying vec2 vUV;
 varying float vY;
+varying vec2 vAt;
 void main() {
   vec4 p = world * vec4(position, 1.0);
   vUV = uv;
   vY = p.y;
+  vAt = p.xz;
   gl_Position = viewProjection * p;
 }`;
 
@@ -53,6 +56,8 @@ const FRAGMENT = `
 precision highp float;
 varying vec2 vUV;
 varying float vY;
+varying vec2 vAt;
+uniform vec3 lantern;   // as lanternas da arte: x, z e força
 uniform float wet;      // 1: vista através da água
 uniform float paid;     // m de rede já largada
 uniform float hauled;   // m de rede já alada
@@ -63,12 +68,12 @@ void main() {
   float bag = step(264.0, vUV.x);
   float size = mix(vUV.x < 84.0 ? 0.95 : 0.75, 0.42, bag);
   vec2 p = vec2(vUV.x, vUV.y * ${ALTURA_REDE.toFixed(1)}) / size;
-  vec2 d = abs(fract(vec2(p.x + p.y, p.x - p.y)) - 0.5);
   float blur = fwidth(p.x) + fwidth(p.y);
-  float thread = mix(0.055, 0.09, bag) + blur * 0.5;
+  // Longe, a malha verdadeira não se distingue: fica um fio em cada dois, ou em cada quatro ou oito, para se ler na mesma.
+  float every = blur < 0.24 ? 1.0 : blur < 0.48 ? 2.0 : blur < 0.96 ? 4.0 : 8.0;
+  vec2 d = abs(fract(vec2(p.x + p.y, p.x - p.y) / every + 0.5) - 0.5);
+  float thread = (mix(0.055, 0.09, bag) + blur * 0.5) / every;
   bool line = min(d.x, d.y) < thread;
-  // Longe a malha não se distingue: fica um pano salpicado.
-  if (blur > 0.45) line = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0;
   bool seam = abs(fract(vUV.x / 25.0 + 0.5) - 0.5) * 25.0 < 0.1 + blur * 0.3;  // emendas reforçadas
   bool lead = vUV.y > 0.975;
   if (!line && !seam && !lead) discard;
@@ -77,18 +82,20 @@ void main() {
   if (seam) color = vec3(0.62, 0.55, 0.38);
   if (lead) color = vec3(0.55, 0.58, 0.60);
   if (wet > 0.5) color = mix(vec3(0.19, 0.35, 0.42), color, 0.85 * exp(min(vY, 0.0) * 0.15));
-  gl_FragColor = vec4(color * dim, 1.0);
+  vec2 off = vAt - lantern.xy;
+  gl_FragColor = vec4(color * (dim + lantern.z * vec3(1.5, 1.25, 0.85) * exp(-dot(off, off) / 260.0)), 1.0);
 }`;
 
 function createSheet(scene, name, across, rows, wet) {
   const material = new BABYLON.ShaderMaterial(name, scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
-    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid', 'hauled', 'dim'],
+    attributes: ['position', 'uv'], uniforms: ['world', 'viewProjection', 'wet', 'paid', 'hauled', 'dim', 'lantern'],
   });
   material.backFaceCulling = false;
   material.setFloat('wet', wet ? 1 : 0);
   material.setFloat('paid', 0);
   material.setFloat('hauled', 0);
   material.setFloat('dim', 1);
+  material.setVector3('lantern', v3(0, 0, 0));
   if (wet) {
     // A água desenha-se primeiro e é opaca: a cortina só aparece onde fica por baixo dela.
     material.depthFunction = BABYLON.Constants.GREATER;
@@ -170,8 +177,15 @@ export function createSeine(scene, ocean) {
   };
 
   const seine = {
-    /** De noite a rede vê-se menos. */
-    setNight(k) { for (const { material } of [curtain, stream]) material.setFloat('dim', 1 - 0.65 * k); },
+    /** De noite a rede vê-se menos. lantern: as lanternas da arte, { x, z, power }. */
+    setNight(k, { x, z, power } = { x: 0, z: 0, power: 0 }) {
+      for (const { material } of [curtain, stream]) {
+        material.setFloat('dim', 1 - 0.65 * k);
+        material.setVector3('lantern', v3(x, z, power));
+      }
+    },
+    /** Por onde a rede passa à superfície, só a que está na água: um ponto em cada quatro. */
+    get outline() { return drawn.filter((_, i) => i % 4 === 0 && nodes[i].age >= 0 && i * STEP >= seine.haul * LENGTH); },
     nodes,
     grow: 1,           // vezes que as boias crescem, vistas de cima
     paid: 0,           // m largados
@@ -306,6 +320,16 @@ export function createSeine(scene, ocean) {
             node.z += (at.z - node.z) * k;
           }
         }
+        // O resto vai atrás, sem a rede esticar: as boias ficam seguidas até à arte.
+        for (const side of [(i) => i, (i) => COUNT - 1 - i]) {
+          for (let i = 1; i < SLACKEN; i++) {
+            const [node, before] = [nodes[side(i)], nodes[side(i - 1)]];
+            const apart = Math.hypot(node.x - before.x, node.z - before.z);
+            if (node.age < 0 || apart <= 1.1 * STEP) continue;
+            node.x = before.x + ((node.x - before.x) * 1.1 * STEP) / apart;
+            node.z = before.z + ((node.z - before.z) * 1.1 * STEP) / apart;
+          }
+        }
       }
       const pull = (seine.pulls[0] + seine.pulls[1]) / 2;
       nodes.forEach((node, i) => {
@@ -329,13 +353,14 @@ export function createSeine(scene, ocean) {
     loop.a = mix(round, Math.min(round, 1.35), cova);
     loop.b = mix(round, Math.min(round, 2.5), cova);
     loop.outer = 1.6 + 2 * loop.a + 0.25;
-    const center = local(-1.6 - loop.a, 0, EXIT_Z);
+    const { grow } = boat; // vista de longe a arte está maior, mas o saco não
+    const center = local(-1.6 - loop.a / grow, 0, EXIT_Z);
     loop.x = center.x;
     loop.z = center.z;
     const w = smooth(clamp01(haul / 0.2));
     drawn.forEach((d, i) => {
       const angle = 2 * Math.PI * clamp01((i * STEP - LENGTH * haul) / Math.max(0.1, left));
-      const p = local(-1.6 - loop.a + loop.a * Math.cos(angle), 0, EXIT_Z + loop.b * Math.sin(angle));
+      const p = local(-1.6 + (loop.a * (Math.cos(angle) - 1)) / grow, 0, EXIT_Z + (loop.b * Math.sin(angle)) / grow);
       d.x = mix(d.x, p.x, w);
       d.z = mix(d.z, p.z, w);
     });

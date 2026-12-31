@@ -181,6 +181,10 @@
     - **Procura a folga (feito, pedido do utilizador; `js/gap.js`, constantes no topo; `node --test tests/gap.test.mjs`):** com 60 m de rede na água começa a dar por ela; daí em diante desvia-se da rede e da arte e nada para a parte da volta por fechar, até 0,32 m/s mais depressa. Uma volta rápida segura-o; uma lenta, com ele assustado, deixa-o passar. Fechada a volta, continua às voltas lá dentro.
     - **Sem círculos (pedido do utilizador):** nem na safa nem a arrear há círculo ou guia. Os fios de água andam com a corrente.
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
+  - **Vista do fecho e da alagem (feita, pedido do utilizador; `js/closeview.js`, constantes no topo):** da boia na mão até à rede em saco, a rede e a arte enchem o ecrã, cerca de dois terços da largura, sempre ao meio. A câmara vem de trás, por estibordo, inclinada, e chega-se à medida que a rede encolhe, sem saltos. Com o 👁, a arte de perto.
+    - **Painéis pequenos:** a rede, as argolas, os cabos a entrar e a sonda em cima, à esquerda; PUXAR ou ALAR no canto de baixo; ao meio, só a frase e, a alar, uma faixa fina. Sem desenho do plano: a forma da rede vê-se no mar.
+    - **Malha:** ao longe desenha-se um fio em cada dois, quatro ou oito, para se ler sempre. Nunca um pano salpicado.
+    - **De noite, lanternas (`js/lantern.js`):** duas na arte, enquanto se fecha e se ala, alumiam o convés, a rede e a água ao pé.
   - **A tripulação comenta, só depois do cerco (feito, `js/verdict.js`):** uma frase no resumo: cerco limpo, safou cedo, safou tarde, passou por cima do peixe, escapou por um lado, procurou a folga ou não estava aqui.
   - **Velocidade (dito pelo utilizador):** quanto mais depressa se fecha, melhor. Andar depressa ou devagar, por si só, nunca dá problema: nem empacho, nem hélice, nem água, nem susto, nem cerco torto. Só as guinadas dão. O que sai pela abertura conta com o tempo da volta: tudo aos 110 s ou mais, 0,4 disso na volta mais rápida.
   - **Azares raros (dito pelo utilizador):** cerca de 3 em cada 4 lanços bem feitos não têm problema nenhum. Nunca vem mais do que um azar por lanço (empacho, boia que escapa, rede presa sem ser em pedra), e nenhum se a corrente já estiver forte. O risco não sobe com a experiência.
@@ -535,7 +539,9 @@
 - `js/seine.js`: rede na água: cortina, boias, argolas e cabos (criada logo a seguir ao mar)
 - `js/winch.js`: o motor do guincho: arranque com a bateria, puxar, ralenti e desligado
 - `js/mishaps.js`: empachos: quando acontecem, como se resolvem e o que custam
-- `js/plan.js`: rede e argolas largadas e, no fecho, o plano do lanço visto de cima
+- `js/plan.js`: rede e argolas largadas e, no fecho, os cabos a entrar
+- `js/closeview.js`: a câmara do fecho e da alagem, que enche o ecrã com a rede e a arte
+- `js/lantern.js`: as lanternas da arte, de noite, a fechar e a alar
 - `js/leaps.js`: peixe a saltar, dentro do cerco e, de dia, por cima do cardume à solta
 - `js/haul.js`: fase da alagem: recolha, espia, transbordo e arrumação do convés
 - `js/stamina.js`: força e moral dos homens que alam a rede à mão
