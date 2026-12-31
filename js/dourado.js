@@ -57,6 +57,7 @@ const ROOM = 8;          // m, no mínimo, entre os dois barcos
 const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
 const SMALL = 0.46;       // tamanho de uma cuba (CUBA_SCALE), quando é ela que recebe o peixe
+const BEACHED = -0.9;    // m da linha da popa do dourado ao meio da cuba: ela encalha de proa, já em cima da areia
 const ON_SAND = 0.6;     // parte do afundamento com a popa quase na areia, que o segura
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
@@ -401,6 +402,9 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const hull = { pace: 1, thirst: 1 }; // o que o casco estragado lhe tira (ver hulls.js)
   let weight = weighDourado(cargo);
 
+  /** O dourado encalha de popa; uma cuba, de proa: vira-se ao contrário. */
+  const bearing = () => heading + (small && (mode === 'moored' || mode === 'beaching') ? Math.PI : 0);
+
   function sail(next) {
     mode = next;
     if (small) return;
@@ -565,6 +569,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** Parado no mar, com o motor ao ralenti. */
     get still() { return mode === 'escort' && pace < 0.3; },
     get heading() { return heading; },
+    /** O nó do poste da beira, onde se amarra o cabo. */
+    knot,
     /** Vai com a arte. close: já ao pé dela, à saída da boia; senão, sai da beira e vai ter com ela. */
     follow(arte, close) {
       host = arte;
@@ -583,7 +589,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       small = cubas;
       size = small ? SMALL : SCALE;
       root.scaling.setAll(size);
-      aft = -BITT.z * size;
+      aft = small ? BEACHED : -BITT.z * size;
       berthAt();
       root.setEnabled(!concealed && !small);
       if (small) {
@@ -647,7 +653,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       sailing.steer(0);
       rideAlong();
     },
-    /** A encalhar, de popa para a areia. k: de 0, ainda ao largo, a 1, já seguro pelo cabo. */
+    /** A encalhar, de popa para a areia (uma cuba, de proa). k: de 0, ainda ao largo, a 1, já seguro pelo cabo. */
     beach(k) {
       if (k >= 1) return void this.land();
       if (mode !== 'beaching') sail('beaching');
@@ -691,14 +697,14 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       else if (mode === 'alongside') rideAlong();
       else if (mode !== 'beaching') approach(dt);
       settleTo(settled, weight.sink * (mode === 'moored' && !small ? ON_SAND : 1), dt);
-      const rest = restOnWaves(support, position, heading, (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
+      const rest = restOnWaves(support, position, bearing(), (HALF_LENGTH * size) / SCALE, (HALF_BEAM * size) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
       position.y = follow(position.y, rest.level + FLOAT_Y * size - settled.at, 8);
       pitch = follow(pitch, rest.pitch, 5);
       roll = follow(roll, rest.roll, 4);
-      root.rotation.set(pitch, heading, roll);
+      root.rotation.set(pitch, bearing(), roll);
       const inside = mode === 'coming' || mode === 'beside' || mode === 'moored' || mode === 'alongside' || mode === 'beaching'; // é aqui que está a cuba, e não a reboque
-      ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading, scale: size, level: position.y / size, pitch, roll });
+      ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading: bearing(), scale: size, level: position.y / size, pitch, roll });
       if (small) return;
       pile.update(dt);
       shiftPlank(this.called || !this.unloaders || cargo.boxes > 0, dt);

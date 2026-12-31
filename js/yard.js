@@ -7,15 +7,16 @@ import { glowMaterial } from './lamps.js';
 
 // Luzes para vender de noite, em pés altos: m para terra e m para norte da popa, e m para norte a que se inclina a luz.
 const LAMPS = [[5.6, 6.4, -2.2], [16.6, -9.6, 2.2]];
-const LAMP = { height: 3.1, range: 22, glow: 2.6, power: 0.85, from: 0.25 }; // from: escuridão a que se acendem
+const LAMP = { height: 3.1, range: 22, glow: 2.6, power: 0.85, from: 0.55 }; // from: escuridão a que se acendem, já de noite
 const TURN = 1.7; // 1/s: pressa da câmara a mudar de sítio
-/** Donde se vê cada fase, a partir da popa do dourado: [m para terra, altura, m para norte]. */
+/** Donde se vê cada fase, a partir da popa do dourado: [m para terra, altura, m para norte]. De longe, com pouca abertura e quase à altura dos olhos: de cima e de perto, a gente em pé parecia inclinada. */
 const VIEWS = {
-  beach: { eye: [9.6, 4.4, -13.6], aim: [2, 0.4, -0.6] },
-  ask: { eye: [4.6, 3.2, -13.4], aim: [9.6, 0.4, -4.2] },
-  near: { eye: [7, 2.4, -9.6], aim: [11.4, 0.6, -4.6] },
-  unload: { eye: [5.6, 5.4, -14.2], aim: [7.4, 0, -2] },
+  beach: { eye: [11, 3.6, -18], aim: [3.2, 0.8, -0.6], fov: 0.58 },
+  ask: { eye: [2.8, 2.6, -18], aim: [9.6, 0.95, -4.2], fov: 0.5 },
+  near: { eye: [5.4, 2.1, -13.4], aim: [11, 0.95, -4.6], fov: 0.52 },
+  unload: { eye: [4.6, 4, -20], aim: [6.5, 0.6, -2], fov: 0.51 },
 };
+const FOV = 0.75; // na boia
 const BUOY = { eye: [-9.5, 4.6, 5.5], aim: [-1.2, 0.7, -0.6] }; // vista da arte: m para estibordo, altura e m para a proa
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
@@ -78,6 +79,7 @@ export function createYard(scene, { stern }, groundAt, boat) {
   let deals = [];
   let eye = null;    // onde está a câmara; null: ainda não se pôs
   let aim = null;
+  let fov = FOV;
   let shot = 'beach';
   root.setEnabled(false);
 
@@ -137,15 +139,16 @@ export function createYard(scene, { stern }, groundAt, boat) {
           const p = BABYLON.Vector3.TransformCoordinates(v3(x, 0, z), frame);
           return [p.x, y, p.z];
         };
-        [eye, aim] = [see(BUOY.eye), see(BUOY.aim)];
+        [eye, aim, fov] = [see(BUOY.eye), see(BUOY.aim), FOV];
         return;
       }
       const k = eye ? 1 - Math.exp(-TURN * dt) : 1;
       const [to, look] = [spotOf(goal.eye), spotOf(goal.aim)];
       if (eye && Math.hypot(eye[0] - to[0], eye[2] - to[2]) > 60) eye = null; // vem da boia: corta-se
+      fov = eye ? fov + (goal.fov - fov) * k : goal.fov;
       eye = eye ? eye.map((n, i) => n + (to[i] - n) * k) : to;
       aim = eye === to ? look : aim.map((n, i) => n + (look[i] - n) * k);
     },
-    view: () => ({ eye: eye ?? spotOf(VIEWS.beach.eye), aim: aim ?? spotOf(VIEWS.beach.aim) }),
+    view: () => ({ eye: eye ?? spotOf(VIEWS.beach.eye), aim: aim ?? spotOf(VIEWS.beach.aim), fov }),
   };
 }

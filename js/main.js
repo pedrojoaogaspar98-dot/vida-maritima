@@ -1,5 +1,6 @@
 // Arranque: motor, céu e luz, câmara e ciclo do jogo.
 import { createShade } from './shade.js';
+import { createSwash } from './swash.js';
 import { createEnvironment } from './sky.js';
 import { createOcean } from './ocean.js';
 import { createBoat } from './boat.js';
@@ -150,7 +151,7 @@ function createChaseCamera(scene, engine, boat, canvas) {
     },
     /** Fica parada a ver outro sítio: { eye, aim }. */
     stand(view) {
-      camera.fov = engine.getAspectRatio(camera) < 1 ? 1.05 : 0.75;
+      camera.fov = engine.getAspectRatio(camera) < 1 ? 1.05 : view.fov ?? 0.75;
       camera.position.set(...view.eye);
       camera.setTarget(target.set(...view.aim));
     },
@@ -437,6 +438,7 @@ async function start() {
 
   const loba = createLoba(scene, beach.groundAt, motor);
   const shade = createShade(scene, environment.sun);
+  const swash = createSwash(scene, beach.shore, ocean.ripples);
   const coast = createCoast(scene, ocean);
   const store = createStore(scene, loba, motor);
   store.restore(saved?.lightsOut);
@@ -677,7 +679,8 @@ async function start() {
       yard?.setNight(dusk);
     }
     lanterns?.update(dt, !ashore && (launch.working || (haul.active && !haul.laden)), dusk, moon.today.light);
-    shade.update(dt, ashore !== null);
+    shade.update(dt, ashore !== null, sunHeight, yard && ashore === yard && !sale.buoy ? dourado.root.position : null);
+    swash.update(dt, dusk, sunHeight);
     const waiting = selling || netway.open || Boolean(week?.open);
     const given = preparation || waiting ? STILL : controls.read();
     const input = haul?.laden ? haul.drive(given) : voyage?.under && !waiting ? voyage.drive(given) : launch ? launch.drive(given) : given;

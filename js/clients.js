@@ -73,7 +73,7 @@ function wrapCloth(scene, holder, { cloth, print }) {
 /** at(dx, dz): ponto da areia, [x, y, z], a partir da popa do dourado. */
 export function createClients(scene, root, at) {
   const person = (outfit, wear, cloth = null) => {
-    const body = createWorker(scene, root, outfit, { wear: { bib: false, hood: false, shortSleeves: true, ...wear, simple: true } });
+    const body = createWorker(scene, root, outfit, { upright: true, wear: { bib: false, hood: false, shortSleeves: true, ...wear, simple: true } });
     const meshes = cloth ? [...body.meshes, wrapCloth(scene, body.holder, cloth)] : body.meshes;
     return { body, meshes };
   };

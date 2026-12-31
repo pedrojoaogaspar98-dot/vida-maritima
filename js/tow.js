@@ -321,12 +321,12 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
       cuba.fill(shareOf(cuba)); // o gerador passa para o piso da popa
     }
   }
-  /** Onde o dourado estaria: encostada à arte ou com a popa na beira. aside: m para o lado. */
+  /** Onde o dourado estaria: encostada à arte ou, de proa, na beira. aside: m para o lado. */
   function ride(cuba, dt, aside = 0) {
     const { position, rotation } = dourado.root;
     cuba.root.position.set(position.x + aside * Math.cos(dourado.heading), position.y, position.z - aside * Math.sin(dourado.heading));
     cuba.root.rotation.copyFrom(rotation);
-    Object.assign(cuba, { x: cuba.root.position.x, z: cuba.root.position.z, heading: dourado.heading });
+    Object.assign(cuba, { x: cuba.root.position.x, z: cuba.root.position.z, heading: rotation.y });
     if (cuba.state !== 'carry') return;
     const working = dourado.beside;
     if (!cuba.men && working) furnish(cuba);
@@ -340,10 +340,28 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
       cuba.scull(cuba.stroke);
     }
   }
+  /** O cabo da proa até ao poste da beira, que a segura contra as ondas. */
+  function lash(cuba) {
+    const bow = BABYLON.Vector3.TransformCoordinates(cuba.bow, cuba.root.computeWorldMatrix(true));
+    const surface = (x, z) => Math.max(ocean.heightAt(x, z), ashore.groundAt(x, z));
+    cuba.rope.draw(hang(bow, dourado.knot, BABYLON.Vector3.Distance(bow, dourado.knot) * 1.012, surface));
+    cuba.rope.show(true);
+  }
+  /** Começa a venda: toda a que tem peixe vai para a beira, mesmo a que só agora o recebeu da proa da arte. */
+  function toBeach() {
+    for (const cuba of cubas) if (cuba.fish > 0 && cuba.state !== 'sell') {
+      enter(cuba, 'sell');
+      cuba.root.setEnabled(true);
+    }
+  }
   /** Na beira, à venda: uma ao lado da outra. */
   function atSale(dt) {
-    for (const cuba of cubas) ocean.load(cuba.index, cuba.fish > 0 ? cuba.root : null, CUBA_SCALE);
-    cubas.filter(({ state }) => state === 'sell').reverse().forEach((cuba, i) => ride(cuba, dt, i * BESIDE));
+    cubas.filter(({ state }) => state === 'sell').reverse().forEach((cuba, i) => {
+      ride(cuba, dt, i * BESIDE);
+      if (dourado.moored) lash(cuba);
+      else cuba.rope.show(false);
+    });
+    for (const cuba of cubas) ocean.load(cuba.index, cuba.fish > 0 || cuba.state === 'sell' ? cuba.root : null, CUBA_SCALE);
     for (const { pile } of cubas) pile?.update(dt);
   }
   const carriers = {
@@ -407,7 +425,10 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     /** Quantas vão hoje ao mar. */
     get count() { return kit.cubas; },
     /** Durante a venda o resto espera, mas o peixe sai das cubas. */
-    sell: atSale,
+    sell(dt) {
+      toBeach();
+      atSale(dt);
+    },
     /** Quantas levam luz hoje. */
     get lamps() { return going().filter(({ sets }) => sets).length; },
     /** As que estão fixas no mar: { x, z }. */

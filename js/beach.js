@@ -119,7 +119,7 @@ const wanderAt = (z) => Math.sin(z * 0.045) * 1.6 + Math.sin(z * 0.11 + 1) * 0.7
 
 /** Altura da areia num ponto da praia. */
 function groundAt(x, z) {
-  const rows = PROFILE.map(([px, y], row) => [px + (row < 6 ? wanderAt(z) : 0), y + Math.sin(z * 0.21 + row) * 0.05]);
+  const rows = sandAt(z);
   const next = Math.max(1, rows.findIndex(([px]) => px >= x));
   const [[ax, ay], [bx, by]] = [rows[next - 1], rows[next]];
   return ay + ((by - ay) * (x - ax)) / (bx - ax);
@@ -132,13 +132,16 @@ function shoreAt(z, height) {
   return x;
 }
 
+/** A areia em z, do fundo para terra: [[x, altura], ...]. */
+const sandAt = (z) => PROFILE.map(([x, y], row) => [x + (row < 6 ? wanderAt(z) : 0), y + Math.sin(z * 0.21 + row) * 0.05]);
+const NODES = Array.from({ length: Math.floor((MAX_Z - MIN_Z) / 9) + 1 }, (_, i) => MIN_Z + i * 9);
+
 function buildSand(scene, material) {
-  const rows = PROFILE.map(([x, y], row) => {
-    const path = [];
-    for (let z = MIN_Z; z <= MAX_Z; z += 9) {
-      path.push(new BABYLON.Vector3(x + (row < 6 ? wanderAt(z) : 0), y + Math.sin(z * 0.21 + row) * 0.05, z));
-    }
-    return path;
+  const rows = PROFILE.map((_, row) => {
+    return NODES.map((z) => {
+      const [x, y] = sandAt(z)[row];
+      return new BABYLON.Vector3(x, y, z);
+    });
   });
   const uvs = rows.flatMap((path, row) => path.map((p) => new BABYLON.Vector2(p.z / 30, row / (rows.length - 1))));
   const mesh = BABYLON.MeshBuilder.CreateRibbon('sand', {
@@ -201,6 +204,8 @@ export function createBeach(scene) {
     refuelArea: { ...area, minZ: LANDING_Z - 50, maxZ: LANDING_Z + 50 },
     mapArea: area,
     groundAt,
+    /** A areia, para a espuma da beira assentar nela (ver swash.js). */
+    shore: { profile: sandAt, nodes: NODES },
     /** Onde as duas cubas ficam em terra, puxadas para a areia, enquanto a arte está na boia. */
     cubaSpots: [-26, -31].map((dz, i) => ({ x: shoreAt(DOURADO_Z + dz, 0.55) + 0.8 * i, z: DOURADO_Z + dz, heading: -Math.PI / 2 + 0.15 - 0.35 * i })),
     /** Onde o dourado para, para a venda: a popa quase na areia e o poste do cabo na beira. */

@@ -542,7 +542,8 @@ export function createOcean(scene, environment) {
   material.setVector4('mooredFit', new BABYLON.Vector4(1, 0, 0, 0));
   material.setArray4('laden', ladenAt);
   material.setArray4('ladenFit', ladenFit);
-  material.setTexture('ripples', createRippleTexture(scene));
+  const ripples = createRippleTexture(scene);
+  material.setTexture('ripples', ripples);
   material.setVector3('sunDir', environment.sunDirection);
   material.setColor3('horizonColor', environment.horizonColor);
   material.setColor3('zenithColor', environment.zenithColor);
@@ -599,6 +600,8 @@ export function createOcean(scene, environment) {
     },
 
     settle,
+    /** A ondulação fina, também para a espuma da beira. */
+    ripples,
     /** Mar sem clarão nem cintilação, como na vista de cima. */
     set plain(on) { dull = on; },
     /** Durante a venda a vaga abranda, para não chegar a quem está na areia. */

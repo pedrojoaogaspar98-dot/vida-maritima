@@ -1,5 +1,5 @@
 // A venda na praia: uma cena que corre sozinha, da boia de amarração à última caixa. O gerente é que vende; o mestre só vê.
-// Não há dizeres: só o contador da descarga e, no fim, a conta. Aqui manda-se no tempo; as contas do preço estão em market.js e o que se vê em yard.js.
+// Não há dizeres: só no fim aparece a conta, com as caixas e o dinheiro. Aqui manda-se no tempo; as contas do preço estão em market.js e o que se vê em yard.js.
 import { play } from './effects.js';
 import { SPECIES } from './fish.js';
 import { formatNumber } from './hud.js';
@@ -91,8 +91,6 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     if (phase.name === 'unload') {
       work = yard().plan();
       phase.seconds = Math.max(work.last, work.gone) + REST;
-      panel.hidden = false;
-      money.hidden = true;
       tally(0);
     }
     if (phase.name === 'end') {
@@ -100,7 +98,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
       for (const { id } of SPECIES) if (hold.boxes[id] > 0) hold.remove(id, hold.boxes[id]);
       dourado.setLoad(0);
       money.textContent = kwanzas(deal.total);
-      money.hidden = go.hidden = false;
+      panel.hidden = money.hidden = go.hidden = false;
       play('money', 0.8);
       go.focus({ preventScroll: true });
     }

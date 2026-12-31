@@ -1,6 +1,6 @@
 // Os homens da casa, durante a venda: os marinheiros que saltam da arte e depois para a areia, o que tira a contagem, os dois que juntam o peixe
 // dentro do barco e os quatro rapazes que levam as duas caixas.
-import { HOLD_Y, closestSection, portRail } from './arte.js';
+import { HOLD_Y, MID_RAIL, closestSection, portRail } from './arte.js';
 import { CRATE, createCrates, plain } from './crates.js';
 import { createWorker } from './crew.js';
 import { play } from './effects.js';
@@ -17,7 +17,8 @@ const LOAD = 0.65;         // s a encher uma caixa
 const TIP = 0.5;           // s a despejá-la
 const TRIPS = 3;           // voltas de cada caixa, se as compras não pedirem mais; o contador anda ao ritmo delas
 const APART = 0.56;        // m do meio da caixa a cada rapaz
-const HOLD = 0.82;         // m do chão a que vai a caixa
+const HOLD = 0.46;         // m do chão a que vai a caixa: pesa, e os dois vão curvados
+const BENT = 0.5;          // rad que se curvam com ela cheia
 const POLE = 2.9;          // m do cabo do salabardo (ver salabardo.js)
 const SHALLOW = -0.62;     // m: daqui para baixo já não têm pé que chegue
 
@@ -35,7 +36,7 @@ const BOYS = [
 ];
 /** Dentro do barco, em medidas dele: o do salabardo, o que junta com os pés e as mãos, o monte e a caixa a encher. */
 const ABOARD = { scooper: [-0.35, -1.9], raker: [0.35, 0.5], heap: [-0.1, -0.35], rim: -4.15 };
-const ABOARD_CUBA = { scooper: [-0.1, -1.7], raker: [0.1, 1.5], heap: [0, 0.2], rim: -4.0 };
+const ABOARD_CUBA = { scooper: [0.1, 1.7], raker: [-0.1, -1.2], heap: [0, 0.1], rim: 3.5 }; // de proa para a areia
 
 const v3 = (x, y, z) => new BABYLON.Vector3(x, y, z);
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
@@ -45,9 +46,9 @@ const blend = (a, b, k) => a.map((n, i) => mix(n, b[i], k));
 
 /** at(dx, dz): ponto da areia, [x, y, z], a partir da popa do dourado. */
 export function createHands(scene, root, at) {
-  const sailors = SEATS.map((_, i) => createWorker(scene, root, WEAR[i][0], { walks: true, wear: { simple: true, hat: WEAR[i][1] } }));
+  const sailors = SEATS.map((_, i) => createWorker(scene, root, WEAR[i][0], { walks: true, upright: true, wear: { simple: true, hat: WEAR[i][1] } }));
   const inside = ['bibOrange', 'bibBlue'].map((outfit, i) => createWorker(scene, root, outfit, { wear: { simple: true, hat: ['#d9a322', '#e9e3d2'][i] } }));
-  const boys = BOYS.map((wear) => createWorker(scene, root, 'blue', { walks: true, wear: { ...wear, bib: false, hood: false, shortSleeves: true, simple: true } }));
+  const boys = BOYS.map((wear) => createWorker(scene, root, 'blue', { walks: true, upright: true, wear: { ...wear, bib: false, hood: false, shortSleeves: true, simple: true } }));
   const everyone = [...sailors, ...inside, ...boys];
   const fused = fuseParts(scene, 'yard-hands', everyone.flatMap((man) => man.meshes), root);
   const spans = [];
@@ -151,7 +152,7 @@ export function createHands(scene, root, at) {
         const goal = at(...spot);
         const facing = counts ? -PI / 2 : Math.atan2(10 - spot[0], -5 - spot[1]); // virados para a venda; o da contagem, para o barco
         const k = (t - 0.15 - riders.indexOf(i) * 0.3) / HOP;
-        const wet = at(boat.small ? 0.7 : 0.2 - (i % 3) * 0.5, seat[1] * (boat.small ? 0.9 : 1.9));
+        const wet = at(boat.small ? 1.7 - (i % 3) * 0.3 : 0.2 - (i % 3) * 0.5, seat[1] * (boat.small ? 1.1 : 1.9));
         const shore = [wet[0], Math.max(SHALLOW, wet[1]), wet[2]];
         const far = Math.hypot(goal[0] - shore[0], goal[2] - shore[2]);
         const walked = (k - 1) * HOP * PACE;
@@ -184,7 +185,7 @@ export function createHands(scene, root, at) {
     const heaped = boat.heap?.() ?? 0.55 * left;
     const [scooper, raker] = inside;
     const foot = ([x, z], up) => onBoat(x, HOLD_Y + up, z);
-    const land = boat.root.rotation.y + PI; // a popa está virada para a areia
+    const land = boat.root.rotation.y + (boat.small ? 0 : PI); // o dourado tem a popa virada para a areia; a cuba, a proa
     // O do salabardo tira do monte e despeja na caixa.
     const own = foot(spots.scooper, Math.max(0.35 * heaped, heaped - 0.35));
     const beat = rate ? (clock * rate) % 1 : 0;
@@ -223,15 +224,15 @@ export function createHands(scene, root, at) {
     }
   }
 
-  /** Onde se enche: ao canto da popa; side: -1 a sul, para a meia-lua, 1 a norte, para os carros. */
+  /** Onde se enche: ao canto da popa do dourado ou na proa da cuba; side: -1 a sul, para a meia-lua, 1 a norte, para os carros. */
   const lipAt = (side) => {
     const spots = boat.small ? ABOARD_CUBA : ABOARD;
-    const rail = closestSection(spots.rim).rail;
+    const rail = boat.small ? MID_RAIL : closestSection(spots.rim).rail; // a cuba tem a borda toda à mesma altura
     return onBoat(side * (boat.small ? 0.35 : 0.78), rail - (boat.small ? 0.1 : 0.12), spots.rim);
   };
 
-  /** Uma caixa e os seus dois rapazes. way: para onde vão; stretch: 0 parados. tip: a despejar. */
-  function carry(pair, [x, y, z], way, metres, tip = 0) {
+  /** Uma caixa e os seus dois rapazes. way: para onde vão; metres: andados, ou null, parados. load: de 0, vazia, a 1, cheia; tip: a despejar. */
+  function carry(pair, [x, y, z], way, metres, load, tip = 0) {
     [0, 1].forEach((n) => {
       const man = boys[pair * 2 + n];
       const side = n ? 1 : -1;
@@ -242,8 +243,8 @@ export function createHands(scene, root, at) {
       man.face(way);
       man.stand(...spot);
       const handle = v3(x + side * (CRATE.width / 2) * Math.cos(way), y + 0.2 + 0.1 * tip, z - side * (CRATE.width / 2) * Math.sin(way));
-      const other = by(spot, way, side * 0.3, 0.95, metres === null ? 0.1 : 0.15 + 0.15 * Math.sin((metres / 0.56) * PI));
-      man.reach(...(side < 0 ? [other, handle] : [handle, other]), 0.1 + 0.25 * tip);
+      const other = by(spot, way, side * (0.3 + 0.14 * load), 0.86 + 0.1 * load, metres === null ? 0.1 : 0.15 + 0.15 * Math.sin((metres / 0.56) * PI));
+      man.reach(...(side < 0 ? [other, handle] : [handle, other]), 0.12 + (BENT - 0.12) * Math.max(load, tip));
       sync(man);
     });
   }
@@ -273,27 +274,27 @@ export function createHands(scene, root, at) {
     if (t < LOAD) { // a encher, pousada na borda
       const rise = smooth(clamp01((LOAD - t) / 0.2)) * smooth(clamp01(t / 0.15));
       const crate = [mix(start[0], lip[0] + 0.12, rise), mix(height(start), lip[1], rise), start[2]];
-      carry(pair, [crate[0] + 0.1, crate[1], crate[2]], -PI / 2, null);
+      carry(pair, [crate[0] + 0.1, crate[1], crate[2]], -PI / 2, null, 0.3);
       return { crate, turn: 0, full: t > LOAD * 0.6, loading: true, dumped: false };
     }
     const s = t - LOAD;
     if (s < go) {
       const p = blend(start, goal, s / go);
       p[1] = height(p) + 0.03 * Math.abs(Math.sin(s * 9));
-      carry(pair, p, way, (s / go) * far);
+      carry(pair, p, way, (s / go) * far, 1);
       return { crate: p, turn: way, full: true, loading: false, dumped: false };
     }
     if (s < go + TIP) {
       const k = (s - go) / TIP;
       const over = Math.sin(PI * k);
       const p = [goal[0] + 0.25 * over * Math.sin(way), height(goal) - 0.2 * over, goal[2] + 0.25 * over * Math.cos(way)];
-      carry(pair, p, way, null, over);
+      carry(pair, p, way, null, 1 - k, over);
       return { crate: p, turn: way, tilt: 1.5 * over, full: k < 0.4, loading: false, dumped: k >= 0.4 };
     }
     const back = clamp01((s - go - TIP) / go);
     const p = blend(goal, start, back);
     p[1] = height(p);
-    carry(pair, p, way + PI, back * far);
+    carry(pair, p, way + PI, back * far, 0);
     return { crate: p, turn: way, full: false, loading: false, dumped: true };
   }
 

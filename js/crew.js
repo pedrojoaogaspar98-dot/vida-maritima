@@ -185,15 +185,15 @@ export function createPerson(scene, parent, outfit, { seat, turn = 0, feet, hang
 
 /**
  * Pessoa de pé, a trabalhar. outfit: nome da roupa; turn: para onde está virada; size: tamanho face ao barco.
- * walks: também anda, com walk(). wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
+ * upright: em terra firme, de pernas direitas. walks: também anda, com walk(). wear: peças de roupa trocadas; simple: figura com menos pontos. stand(x, y, z) põe-lhe os pés; face(rumo) vira-a; reach(esquerda, direita, inclinação) leva as mãos a dois pontos do barco,
  * a dobrar e a rodar o corpo só o preciso. rest(x, y, z, rumo) senta-o a esta altura, com as mãos nos joelhos.
  */
-export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {}, walks = false }) {
-  const HIP = 0.9; // das solas às ancas, com os joelhos um pouco dobrados
+export function createWorker(scene, parent, outfit, { turn = 0, size = 1, wear = {}, walks = false, upright = false }) {
+  const HIP = upright ? 0.945 : 0.9; // das solas às ancas: num barco, com os joelhos um pouco dobrados
   const clothes = { ...OUTFITS[outfit], ...wear };
   const person = createPerson(scene, parent, clothes, {
     seat: v3(0, 0, 0), turn, size, standing: true,
-    feet: [[-0.17, 0.1], [0.17, -0.06]].map(([x, z]) => v3(
+    feet: (upright ? [[-0.13, 0.05], [0.13, -0.02]] : [[-0.17, 0.1], [0.17, -0.06]]).map(([x, z]) => v3(
       (x * Math.cos(turn) + z * Math.sin(turn)) * size, (0.085 - HIP) * size, (z * Math.cos(turn) - x * Math.sin(turn)) * size)),
   });
   const { holder } = person;
