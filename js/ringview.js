@@ -1,16 +1,22 @@
-// Vista de aproximação e de cerco: ao chegar ao peixe e enquanto a rede sai, vê-se de cima a fervura do cardume, o caminho de espuma da arte, a água a correr
+// Vista de cima, desde que a arte deixa a boia até se pegar a da safa: a navegar, a procurar, ao chegar ao peixe e enquanto a rede sai. Vê-se a fervura do cardume, o caminho de espuma da arte, a água a correr
 // e o tamanho da rede, num círculo tracejado. O jogo nunca diz se a posição é boa: isso lê-se no mar, e a tripulação só comenta no fim (ver verdict.js).
+// Com o 👁, o jogador passa para a proa, onde vai o mestre, e vê o horizonte, as aves e a água a ferver ao longe. O jogo nunca muda de vista por causa do peixe.
 import { boilOf, createShimmer } from './shimmer.js';
+import { createSpray } from './spray.js';
 
 // ===== VALORES PARA AFINAR =====
 /** A câmara. alto: m acima da água; atras: m para trás do meio (inclina a vista); sobe: m que o meio sobe no ecrã, por causa da sonda;
  * folga: m da arte ao meio, no máximo, para nunca ficar atrás da sonda, e largo: m até ao cardume a partir dos quais a câmara sobe, para caberem os dois;
  * arte e cerco: 0 centra no cardume, 1 na arte, a chegar ao peixe e com a rede a sair; roda: por segundo, a vista a seguir a proa; pressa: por segundo, a chegar lá; volta: a mesma, ao pegar a boia. */
 export const CAMARA = { alto: 108, atras: 40, sobe: 10, arte: 0.75, cerco: 0.42, folga: 16, largo: 55, roda: 0.6, pressa: 1.1, volta: 1.2 };
-/** Metros da arte ao cardume: a que a vista se aproxima, antes da safa, e a que se afasta outra vez; circulo: a que aparece o tamanho da rede. */
-export const PERTO = { entra: 85, sai: 110, circulo: 64 };
-/** Vezes que a arte cresce: a chegar ao peixe e com a rede a sair. */
-export const ARTE = { chegar: 2, cercar: 1.6 };
+/** A navegar e a procurar, com peixe por perto ou não, para a vista não o denunciar: alto e atras, m da câmara à arte; frente: m para diante da arte a que se olha. */
+export const NAVEGAR = { alto: 62, atras: 38, frente: 0 };
+/** Da proa: alto, m acima da linha de água, os olhos do mestre sentado; frente: m do meio da arte para diante; desce: m que o olhar baixa, a 20 m; segue: por segundo, a câmara a ir com a arte, e abana: quanto do balanço se sente. */
+export const PROA = { alto: 2.55, frente: 2.55, desce: 4.6, segue: 14, abana: 0.55 };
+/** Metros da arte ao cardume: a que se começa a ver a fervura, e a que se deixa de ver; nome: a que aparece o nome da etapa; circulo: a que aparece o tamanho da rede. */
+export const PERTO = { entra: 115, sai: 135, nome: 85, circulo: 64 };
+/** Vezes que a arte cresce: a navegar e com a rede a sair. */
+export const ARTE = { navegar: 2.2, cercar: 1.6 };
 /** Metros a que anda o cimo do cardume: até ao primeiro a fervura vê-se toda; do segundo para baixo, só o resto. */
 export const FUNDURA = { nitida: 7, some: 17, resto: 0.2 };
 /** A sombra por baixo da fervura: nunca tapa nada. */
@@ -18,7 +24,7 @@ export const SOMBRA = 0.3;
 /** O susto. dura: s até desaparecer; foge: m/s para longe da arte. */
 export const SUSTO = { dura: 2.6, foge: 9 };
 /** A espuma atrás da arte. dura: s; largo: m, ao nascer e a mais no fim; forca: quanto se vê; cheia: m/s a que fica toda branca. */
-export const ESPUMA = { dura: 9, largo: [1.5, 3.5], forca: 0.85, cheia: 2.5 };
+export const ESPUMA = { dura: 11, largo: [2.2, 4.4], forca: 1, cheia: 2.5 };
 /** Quanto se vê o círculo: sempre branco e fraco. */
 export const GUIA = 0.4;
 /** Os fios de água. forca: quanto se veem; vezes: quantas vezes mais depressa do que a corrente andam, para se notarem lá de cima. */
@@ -41,8 +47,12 @@ export const sightOf = ({ depth }) => 1 - (1 - FUNDURA.resto) * clamp((depth - F
 export function createRingView({ scene, boat, ocean, search, seine, safa, radius }) {
   const { shoal } = search;
   const shimmer = createShimmer(scene, ocean);
+  const spray = createSpray(scene, boat, ocean);
+  const master = scene.getMeshByName('master');
   const title = document.getElementById('stage-name');
-  let phase = '';      // '', perto (ainda sem nada na água), safa ou cerco
+  let phase = '';      // '', mar (ainda sem nada na água), safa ou cerco
+  let fore = false;    // da proa
+  let settled = 0;     // s desde que se mudou de vista
   let share = 0;       // quanto da vista já se vê, de 0 a 1
   let shown = 0;       // quanto se vê do cardume
   let ringed = 0;      // e do círculo
@@ -56,6 +66,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
   let time = 0;
   let flow = { x: 0, z: 0, speed: 0 };
   let origin = { x: 0, z: 0 };
+  let threads = 0;     // quanto se veem os fios de água
   let run = 0;         // m que os fios já andaram
 
   function name(words) {
@@ -98,29 +109,37 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
 
   return {
     get on() { return phase !== ''; },
+    /** Se se vê da proa. */
+    get fore() { return fore; },
+    /** 👁: de cima para a proa, ou ao contrário. */
+    swap() { fore = !fore; settled = 0; },
 
-    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; ready: pode largar-se a safa; water: a corrente deste sítio; center: onde a rede dá a volta; clear: quanto a água deixa ver. */
-    update(dt, { stage, ready, water, center, clear }) {
+    /** stage: 'livre', 'safa', 'cerco' ou 'outra'; sailing: largou da boia; ready: pode largar-se a safa; water: a corrente deste sítio; center: onde a rede dá a volta; clear: quanto a água deixa ver. */
+    update(dt, { stage, sailing, ready, water, center, clear }) {
       time += dt;
       bolt(dt);
-      const near = !flight && search.sighted(phase ? PERTO.sai : PERTO.entra);
-      const next = stage === 'safa' || stage === 'cerco' ? stage : stage === 'livre' && ready && (near || flight) ? 'perto' : '';
+      settled += dt;
+      const near = !flight && ready && search.sighted(shown > 0 ? PERTO.sai : PERTO.entra);
+      const next = stage === 'safa' || stage === 'cerco' ? stage : stage === 'livre' && sailing ? 'mar' : '';
+      if (!next || stage === 'cerco') fore = false; // a cercar é preciso ver de cima
       if (next && !phase) {
         yaw = boat.heading;
         middle = null;
         wake = [];
       }
-      if (next && (!phase || (next === 'safa' && phase === 'perto'))) {
+      // Os fios contam-se de um sítio: longe dele, ou com outra corrente, apagam-se e começam de novo.
+      const stale = Math.hypot(water.x - flow.x, water.z - flow.z) > 0.04 || Math.hypot(boat.position.x - origin.x, boat.position.z - origin.z) > 400;
+      threads = clamp(threads + (next && (ready || next !== 'mar') && !stale ? dt : -dt) / FADE, 0, 1);
+      if (threads === 0 && stale) {
         flow = { ...water };
         origin = { x: boat.position.x, z: boat.position.z };
         run = 0;
       }
-      if (Boolean(next) !== Boolean(phase)) document.body.classList.toggle('ringside', next !== '');
       phase = next;
-      share = clamp(share + (phase ? dt : -dt) / FADE, 0, 1);
-      const seen = phase !== '' && !flight && (stage === 'cerco' ? search.within(PERTO.sai) : near);
-      name(phase === 'cerco' ? 'A CERCAR' : seen || flight ? 'A CHEGAR AO PEIXE' : '');
-      shoal.roam = phase !== '';
+      share = clamp(share + (phase && !fore ? dt : -dt) / FADE, 0, 1);
+      const seen = phase !== '' && !flight && (stage === 'livre' ? near : search.within(PERTO.sai));
+      name(phase === 'cerco' ? 'A CERCAR' : (seen && search.within(PERTO.nome)) || flight ? 'A CHEGAR AO PEIXE' : '');
+      shoal.roam = seen || phase === 'cerco' || phase === 'safa';
       if (!flight) shown = clamp(shown + (seen ? dt : -dt) / FADE, 0, 1);
       if (phase) {
         const at = flight ?? (seen ? shoal : center);
@@ -136,28 +155,53 @@ export function createRingView({ scene, boat, ocean, search, seine, safa, radius
       run += FIOS.vezes * flow.speed * dt;
       safa.grow = 1 + (BOIAS.safa - 1) * share;
       seine.grow = 1 + (BOIAS.rede - 1) * share;
-      boat.grow = chase(boat.grow, phase ? (phase === 'cerco' ? ARTE.cercar : ARTE.chegar) : 1, 2.5, dt);
+      boat.grow = chase(boat.grow, phase && !fore ? (phase === 'cerco' ? ARTE.cercar : ARTE.navegar) : 1, 2.5, dt);
       if (Math.abs(boat.grow - 1) < 0.004 && !phase) boat.grow = 1;
 
       const { dots, radius: wide } = boilOf({ boxes: shoal.boxes * search.drawn, radius: shoal.radius });
       const school = {
         ...last, ...(flight && { x: flight.x, z: flight.z }), radius: wide, dots, scatter, time,
-        strength: share * shown * sightOf(shoal) * Math.max(0.55, clear) * (flight ? 1 - (flight.age / SUSTO.dura) ** 2 : shoal.surface),
+        strength: (phase ? 1 : share) * shown * sightOf(shoal) * Math.max(0.55, clear) * (flight ? 1 - (flight.age / SUSTO.dura) ** 2 : shoal.surface),
       };
+      spray.update(phase !== '', ocean.dusk.night);
+      const inside = fore && settled > 1.2; // vê-se pelos olhos do mestre: nem ele nem o homem da proa tapam o mar
+      if (master) master.isVisible = !inside;
+      boat.deckhands.look(inside);
       shimmer.show(school, boat, ocean.dusk);
       ocean.showRing({
         share,
-        school: { ...school, strength: school.strength * SOMBRA },
+        school: { ...school, strength: share * school.strength * SOMBRA },
         wake: share > 0 ? foam(dt) : [],
-        guide: { ...center, radius, strength: GUIA * ringed },
-        flow: { ...flow, origin, run, strength: FIOS.forca * share },
+        guide: { ...center, radius, strength: GUIA * ringed * share },
+        flow: { ...flow, origin, run, strength: FIOS.forca * share * threads },
       });
     },
 
     /** Donde a câmara vê; null: não é com ela. */
     view() {
       if (!phase || !middle) return null;
+      const { x: bx, z: bz } = boat.position;
+      if (fore) {
+        // Vai com a arte: chega lá devagar e depois não se atrasa. O balanço sente-se só em parte, para não enjoar.
+        const [s, c] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+        const { x: pitch, z: roll } = boat.root.rotation;
+        const up = boat.position.y + PROA.alto * boat.grow;
+        const [ahead, side] = [PROA.frente * boat.grow, roll * PROA.abana * 4];
+        return {
+          eye: [bx + s * ahead - c * side, up - pitch * ahead, bz + c * ahead + s * side],
+          aim: [bx + s * (ahead + 20), up - PROA.desce - pitch * 20 * PROA.abana, bz + c * (ahead + 20)],
+          pace: CAMARA.pressa + (PROA.segue - CAMARA.pressa) * clamp((settled - 1) / 2, 0, 1) ** 2,
+          look: true,
+        };
+      }
       const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+      if (phase === 'mar') {
+        return {
+          eye: [bx - sin * NAVEGAR.atras, NAVEGAR.alto, bz - cos * NAVEGAR.atras],
+          aim: [bx + sin * NAVEGAR.frente, 0, bz + cos * NAVEGAR.frente],
+          pace: CAMARA.pressa * 1.6,
+        };
+      }
       const apart = Math.hypot(middle.x - boat.position.x, middle.z - boat.position.z);
       const far = clamp(apart / CAMARA.largo, 1, 1.6);
       const toBoat = Math.max(phase === 'cerco' ? CAMARA.cerco : CAMARA.arte, 1 - (CAMARA.folga * far) / Math.max(1, apart));

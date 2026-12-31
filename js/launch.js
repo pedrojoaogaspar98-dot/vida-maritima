@@ -65,7 +65,7 @@ function saveCount(count) {
 /** O que se lê enquanto a arte não se governa. */
 export const MOTOR_OFF = 'Motor desligado até arrumar a rede';
 
-export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sayLoad, onHaul, onLost }) {
+export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sailing, sayLoad, onHaul, onLost }) {
   seine.attach(boat);
   const safa = createSafa(scene, boat, ocean);
   const serrador = createSerrador(scene, boat, ocean, seine);
@@ -138,7 +138,10 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (mishaps.canClear(pulls.read().some(Boolean))) mishaps.clear();
     else tell('Com o guincho a puxar não se resolve', '!', 'bad', 1.5);
   });
-  viewButton.addEventListener('click', () => { swapped = !swapped; });
+  viewButton.addEventListener('click', () => {
+    if (stage === 'off' || stage === 'safa' || stage === 'recall') ring.swap();
+    else swapped = !swapped;
+  });
 
   function tell(words, sign, tone = '', left = 2.5) { notice = { words, sign, tone, left }; }
   function note(text, good = false) { log.push({ text, good }); }
@@ -745,11 +748,13 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     update(dt) {
       ring.update(dt, {
         stage: { off: 'livre', recall: 'livre', safa: 'safa', call: 'cerco', set: 'cerco' }[stage] ?? 'outra',
+        sailing: sailing(),
         ready: stage === 'off' && !search.paused && search.canLaunch(RADIUS),
         water: stage === 'off' ? currentAt(clock.sea, boat.position.x, boat.position.z, count, moon.today.tide) : water,
         center: stage === 'set' ? middle() : { x: boat.position.x - Math.cos(boat.heading) * RADIUS, z: boat.position.z + Math.sin(boat.heading) * RADIUS },
         clear: search.clear,
       });
+      if (stage === 'off' || stage === 'safa' || stage === 'recall') viewButton.hidden = !ring.on;
       lean(dt);
       if (stage === 'handed') {
         hold(dt); // na alagem, só alivia

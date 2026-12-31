@@ -77,6 +77,7 @@ import { isMenuOpen, whenMenuCloses } from './menu.js';
 const ABOARD_DOURADO = 4;   // homens que o dourado leva: lancheiro, dois no salabardo e um na pá
 const START_MONEY = 15000; // Kz
 const OLD_WINCH = 0.1;       // parte do tempo a mais que as peças gastas dão ao guincho: daí para cima está velho e demora mais a alar
+const JUMP = 150;            // m de uma vez: a câmara já não vai atrás, aparece lá
 const OUT_OF_SIGHT = 600;    // m da costa: daí para fora não se vê o que lá ficou
 const DOURADO_THIRST = 0.12; // L/m (acelerado, como o da arte)
 const OLD_HOLD = 200; // kg de peixe, só na pesca antiga
@@ -158,7 +159,7 @@ function createChaseCamera(scene, engine, boat, canvas) {
       const distance = (portrait ? 15 : 13) + (raised ? (portrait ? 3 : 8) : 0);
       turned += (aside - turned) * (1 - Math.exp(-1.3 * dt));
       follow += (boat.heading - follow) * (1 - Math.exp(-2.2 * dt));
-      const yaw = follow + turned + look.update(dt, boat.speed);
+      const yaw = follow + turned + (view ? 0 : look.update(dt, boat.speed));
       baseY += (boat.position.y - baseY) * (1 - Math.exp(-1.5 * dt));
 
       const x = boat.position.x - Math.sin(yaw) * distance;
@@ -168,11 +169,21 @@ function createChaseCamera(scene, engine, boat, canvas) {
       if (view) {
         last.eye.set(...view.eye);
         last.aim.set(...view.aim);
+        const turn = look.update(dt, boat.speed);
+        if (view.look && turn) { // da proa, o dedo vira a cabeça
+          const [dx, dz] = [last.aim.x - last.eye.x, last.aim.z - last.eye.z];
+          last.aim.x = last.eye.x + dx * Math.cos(turn) + dz * Math.sin(turn);
+          last.aim.z = last.eye.z + dz * Math.cos(turn) - dx * Math.sin(turn);
+        }
         // Muda devagar de uma vista para a outra.
         if (shown < 1) { // de onde a câmara está, mesmo a meio de voltar para trás da arte
           const k = ease(shown);
           BABYLON.Vector3.LerpToRef(camera.position, eye, k, eye);
           BABYLON.Vector3.LerpToRef(target, aim, k, aim);
+        }
+        if (BABYLON.Vector3.Distance(eye, last.eye) > JUMP) { // a arte mudou de sítio de repente
+          eye.copyFrom(last.eye);
+          aim.copyFrom(last.aim);
         }
         const pace = view.pace ?? 2;
         left = 3 / pace;
@@ -345,7 +356,7 @@ async function start() {
     if (boxes > 0) rumour.caught(minimap.at, clock.hour);
   };
   const launch = SAILING ? null : createLaunch({
-    scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sayLoad: (boxes) => hold.say(boxes), onHaul: (lance) => haul.begin(lance), onLost: () => record(0),
+    scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sailing: () => voyage.leg !== '', sayLoad: (boxes) => hold.say(boxes), onHaul: (lance) => haul.begin(lance), onLost: () => record(0),
   });
   const haul = SAILING ? null : createHaul({
     scene, boat, ocean, search, seine, order, dourado, hold, faults, roster, stamina,

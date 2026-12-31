@@ -161,12 +161,15 @@
   - **Sentido:** sempre para **bombordo**, contra os ponteiros do relógio visto de cima, com o cardume dentro. Nunca para boreste.
   - **Jogado à mão (feito, pedido do utilizador):** o jogador procura, larga a safa, governa a volta, pega a boia, puxa e ala. O jogo faz sozinho só as transições, a rede a descer, a deriva, a tensão e as contas. Lido o resumo do lanço, segue-se sozinho para a alagem.
   - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo. Também faz marcha atrás; passar por cima da própria rede leva-a à hélice, para a frente ou para trás.
-  - **Vista de aproximação e de cerco (feita, pedido do utilizador; `js/ringview.js`, constantes no topo):** de cima, com a arte perto do meio, a rodar devagar com a proa; com a rede a sair, entre a arte e o cardume, para caber o cerco. Entra com a SAFA à mão e peixe já dado por ele a menos de 85 m, e sempre da safa até se pegar a boia. 👁 mostra a arte.
+  - **Vista de cima e vista da proa (feitas, da imagem do utilizador; `js/ringview.js`):** largada a boia, navega-se e procura-se visto de cima, sempre com o mesmo enquadramento, **haja peixe perto ou não: a vista nunca o denuncia**.
+    - **Da proa:** só com o 👁, e só quando o jogador quer. Vê-se pelos olhos do mestre, sentado: a ponta da arte, o horizonte, as aves e o peixe a ferver. O dedo no mar vira a cabeça. Ao arrear volta a ser de cima.
+    - **Mar:** azul-escuro ao largo, espuma rendilhada na esteira e dos dois lados da proa, salpicos (`js/spray.js`) e cintilações do sol.
+  - **Vista de aproximação e de cerco (feita, pedido do utilizador; `js/ringview.js`, constantes no topo):** de cima, com a arte perto do meio, a rodar devagar com a proa; com a rede a sair, entre a arte e o cardume, para caber o cerco. A fervura vê-se com peixe já dado por ele a menos de 115 m. A cercar, 👁 mostra a arte.
     - **O jogo nunca diz a resposta (regra do utilizador):** antes de fechar o cerco não há aviso, cor nem percentagem de boa ou má posição. Só se lê o mar.
     - **Nome da etapa:** em cima, letras creme em painel azul: A CHEGAR AO PEIXE e, com a rede a sair, A CERCAR. Só letras.
     - **Fervura (`js/shimmer.js`):** 70 a 1.000 pontos prateados que aparecem, brilham, saltam e desaparecem; mais peixe, mais densa e maior. Por baixo, só uma sombra azul-esverdeada muito leve. **Nunca mancha escura, nunca por cima da arte.** Muda de forma, aperta e alarga; mais fundo vê-se menos; na escura brilha a verde.
     - **Susto:** os brilhos espalham-se, a zona abre e o peixe foge para longe da arte. Sem palavras.
-    - **Arte:** 2 vezes maior a chegar e 1,6 a cercar (só aparência), com contorno claro, sombra e um caminho de espuma mais comprido quanto mais depressa anda. Nunca fica atrás da sonda.
+    - **Arte:** 2,2 vezes maior a navegar e 1,6 a cercar (só aparência), com contorno claro, sombra e um caminho de espuma mais comprido quanto mais depressa anda. Nunca fica atrás da sonda.
     - **O cardume nada de verdade:** 0,14 a 0,3 m/s, mais se assustado, com um rumo que muda devagar. Vira antes da rede. Na luz das cubas fica quieto.
     - **Círculo tracejado:** é só o tamanho da rede (50 m), onde ela vai cair. Aparece a menos de 64 m do peixe, **sempre branco e fraco, nunca muda de cor**. Os fios de água andam com a corrente.
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
@@ -508,7 +511,8 @@
 - `js/ground.js`: de que é feito o fundo do mar e o risco de a rede lá engatar
 - `js/gate.js`: a abertura do cerco, por onde a cuba sai antes de a volta fechar
 - `js/heads.js`: as cubas da rede: cabo da safa no guincho, chegada a bordo e se vêm torcidas
-- `js/ringview.js`: a vista de aproximação e de cerco: câmara, susto, espuma, círculo da rede e fios de água (constantes no topo; desenha-se em `ocean.js`)
+- `js/spray.js`: salpicos da proa e o borrifo de gotas, também usado na água a ferver
+- `js/ringview.js`: as vistas de cima e da proa, a navegar, a chegar ao peixe e a cercar: câmara, susto, espuma, círculo da rede e fios de água (constantes no topo; desenha-se em `ocean.js`)
 - `js/shimmer.js`: a fervura do cardume: os pontos prateados e a beira viva dele
 - `js/verdict.js`: o que a tripulação diz do cerco, depois de fechado
 - `js/tension.js`: a tensão dos cabos no guincho

@@ -257,15 +257,23 @@ export function createDeckhands(scene, parent) {
   let left = 1; // parte da rede a bordo
   let lent = 0; // quantos dos da rede estão no dourado
 
+  let looking = false;
   function muster() {
     const gone = LENT.slice(0, lent);
     crew.forEach((man, i) => {
       man.aboard = man.signed && !(man.post === 'net' && gone.includes(man.nth));
       man.still = false;
-      man.body.holder.scaling.setAll(man.aboard ? 1 : 0);
+      man.body.holder.scaling.setAll(man.aboard && !(looking && man.post === 'net' && man.nth === BOW_MAN) ? 1 : 0);
       man.body.holder.position.set(0, 0.5, 0);
       fused.sync(i * each, (i + 1) * each);
     });
+  }
+
+  /** A ver-se da proa, o homem que lá vai sentado tapava o mar: não se desenha, mas continua a contar. */
+  function look(on) {
+    if (on === looking) return;
+    looking = on;
+    muster();
   }
 
   function goalOf({ post, nth }, pair) {
@@ -329,6 +337,7 @@ export function createDeckhands(scene, parent) {
       task = name;
       going = moving;
     },
+    look,
     /** Compensam o adernamento com o corpo, de 0 a 1. */
     hike(k) { hiking = k; },
     /** O homem da popa está a pegar a boia. */

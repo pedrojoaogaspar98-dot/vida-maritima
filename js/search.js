@@ -550,7 +550,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
         fishing.update(dt, !(left ?? shoal).quiet && (elsewhere || shoal.surface > 0.3) ? Math.max(0.1, shoal.shallow * (1 - shoal.alarm)) : 0, eye, ocean);
         for (const decoy of decoys) decoy.update(dt, 0, eye, ocean);
       }
-      boil.update(dt, shoal, eye, boat.position, zoneAt(shoal.x, shoal.z).clear);
+      boil.update(dt, shoal, eye, boat.position, zoneAt(shoal.x, shoal.z).clear, !paused);
       // De dia, com o peixe em cima e sossegado, salta um ou outro.
       const playing = !clock.dark && !paused && !shoal.scattered && !shoal.hushed && shoal.layer !== 'fundo' && shoal.alarm < 0.5 && shoal.surface > 0.5 && shoal.shallow > 0.3;
       leaps.update(dt, playing ? shoal.boxes : 0, shoal, eye);
