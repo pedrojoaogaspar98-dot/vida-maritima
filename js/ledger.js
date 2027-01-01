@@ -31,7 +31,7 @@ export const LIGHT_PAY = [
 ];
 const PRICED = [25000, 46000];           // Kz por caixa para que valem aqueles valores; fora disto sobem ou descem com o preço
 const EXTRA = { from: 52, more: 2000, less: 1000 }; // o que o guincheiro e o popeiro levam a mais do que um homem da luz
-export const TAIL_MEN = 2;               // rabuteiros, entre os marinheiros na rede: cada um leva o mesmo que um homem da luz
+export const TAIL_MEN = 6;               // rabuteiros: gente de terra, fora da tripulação e dos 40%. São os que descarregam o peixe (ver hands.js); cada um leva o mesmo que um homem da luz
 // 3. DIVISÃO DO RESTANTE.
 export const CREW_SHARE = 40;            // % para os marinheiros; o resto é do dono
 export const MANAGERS = 15;              // % da parte do dono, para os gerentes
@@ -140,7 +140,7 @@ export function createLedger(roster, saved) {
         boatmen: pay(part(net, BOATMEN)),
         light: pay(fixed.light),
         winchmen: pay(fixed.winchman * (crewOf.winch + crewOf.stern)),
-        tail: pay(fixed.each * Math.min(TAIL_MEN, crewOf.net)),
+        tail: pay(fixed.each * TAIL_MEN),
       };
 
       // 3. Divisão do que resta, paga a dívida, se a houver.

@@ -1,7 +1,7 @@
 // Testes das contas da faina. Correm com: node tests/ledger.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLedger, fixedPay } from '../js/ledger.js';
+import { TAIL_MEN, createLedger, fixedPay } from '../js/ledger.js';
 import { crewFor } from '../js/roster.js';
 
 const crew = (total) => ({ total, counts: crewFor(total) });
@@ -36,6 +36,12 @@ test('homens da luz: a tabela do utilizador', () => {
   for (const boxes of [20, 30, 60, 120]) assert.ok(pay(boxes, 2, false).each < pay(boxes, 2).each); // fora da luz, menos
   for (const boxes of [20, 30, 60, 120]) assert.ok([1000, 2000].includes(pay(boxes, 2).winchman - pay(boxes, 2).each));
   assert.ok(pay(20, 2, true, 10000).each < 3000); // peixe barato: menos
+});
+test('os rabuteiros são gente de terra: recebem o mesmo, seja qual for a tripulação, e não entram na divisão', () => {
+  const of = (men) => createLedger(crew(men), null).settle(1800000, 60, true);
+  assert.equal(of(15).rights.tail, of(25).rights.tail);
+  assert.equal(of(15).rights.tail, TAIL_MEN * 6000);
+  assert.equal(of(15).men, 15);
 });
 test('só se paga o que se gastou, e uma vez', () => {
   const ledger = createLedger(crew(15), null);

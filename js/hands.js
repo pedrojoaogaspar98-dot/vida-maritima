@@ -1,5 +1,5 @@
 // Os homens da casa, durante a venda: os marinheiros que saltam da arte e depois para a areia, o que tira a contagem, os dois que juntam o peixe
-// dentro do barco e os quatro rapazes que levam as duas caixas.
+// dentro do barco e os quatro rapazes que levam as duas caixas. Estes seis são os rabuteiros: gente de terra, que não vai ao mar.
 import { HOLD_Y, MID_RAIL, closestSection, portRail } from './arte.js';
 import { CRATE, createCrates, plain } from './crates.js';
 import { createWorker } from './crew.js';
