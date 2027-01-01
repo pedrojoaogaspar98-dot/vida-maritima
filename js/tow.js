@@ -87,9 +87,9 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   const ofArte = (side, ahead) => seenFrom(arte, side, ahead);
   const cleat = () => (boat === arte ? HITCH.arte : HITCH.dourado);
   /** O mesmo, no tamanho com que a arte se vê: de cima parece maior, e as cubas não podem ficar debaixo dela. */
-  const corner = () => cleat().map((n) => n * (boat === arte ? arte.grow : 1));
-  /** Vezes que as cubas crescem na vista de cima: tanto como a arte, para se verem do tamanho certo ao lado dela. Com dourado na rapa, que não cresce, ficam à medida dele. Só aparência. */
-  const grown = () => (dourado.small ? arte.grow : 1);
+  const corner = () => cleat().map((n) => n * boat.grow);
+  /** Vezes que as cubas crescem na vista de cima: tanto como a arte e o dourado, para se verem do tamanho certo ao lado deles. Só aparência. */
+  const grown = () => arte.grow;
   /** O sítio dela a reboque: atrás do canto da popa, para o lado de fora. */
   const berthOf = (cuba) => {
     const [side, , ahead] = corner();
@@ -580,6 +580,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         ocean.setLamp(cuba.index, cuba.x, cuba.z, lit && cuba.leds ? 1 : 0, lit && cuba.deep ? 1 : 0);
       }
       arte.tail = boat === arte && train.length ? (GAP + 2 * cubas[0].half) * grown() : 0;
+      arte.convoy = dourado.small || !dourado.escorting ? 0 : boat === dourado && train.length ? 1 : 0.5;
       const [side, up, ahead] = cleat();
       for (const cuba of train) {
         const bow = BABYLON.Vector3.TransformCoordinates(cuba.bow, cuba.root.computeWorldMatrix(true));

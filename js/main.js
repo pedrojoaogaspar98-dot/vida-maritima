@@ -660,7 +660,7 @@ async function start() {
   const wetted = () => [
     { x: boat.position.x, z: boat.position.z, heading: boat.heading, beam: 2.4 * boat.grow, length: 8.4 * boat.grow },
     launch.buoy,
-    ...(tow?.posts ?? []).map(({ x, z, heading }) => ({ x, z, heading, beam: 2.2, length: 4.9 })),
+    ...(tow?.posts ?? []).map(({ x, z, heading }) => ({ x, z, heading, beam: 2.2 * boat.grow, length: 4.9 * boat.grow })),
   ];
   const fade = () => {
     canvas.classList.remove('cut');

@@ -214,7 +214,7 @@ export function createHaul({ scene, boat, ocean, search, seine, order, dourado, 
     } else if (trouble === 'cheia') swamped = true;
   }
 
-  const hail = () => ({ position: boat.position, heading: boat.heading, side: seine.loop.outer });
+  const hail = () => ({ position: boat.position, heading: boat.heading, side: seine.loop.outer, grow: boat.grow });
 
   /** Ponto da arte ou do dourado no mundo. */
   const on = (root, x, y, z) => BABYLON.Vector3.TransformCoordinates(v3(x, y, z), root.computeWorldMatrix(true));

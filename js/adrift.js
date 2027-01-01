@@ -143,7 +143,7 @@ export function createAdrift({ scene, boat, mooring, dourado, clock, voyage, hud
         if (asked > TOWED) home(hours, `Outra arte rebocou a tua até à boia: ${sayHours(hours)}`);
         return;
       }
-      if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE }));
+      if (called && dourado.ready) dourado.call(() => ({ position: boat.position, heading: boat.heading, side: SIDE * boat.grow, grow: boat.grow }));
       if (called && dourado.beside) {
         const hours = away();
         home(hours, `O dourado rebocou a arte até à boia: ${sayHours(hours)}`);
