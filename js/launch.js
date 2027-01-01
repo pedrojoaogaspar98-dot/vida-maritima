@@ -21,7 +21,7 @@ import { CAMARA, createRingView } from './ringview.js';
 import { CLEAN as CLEAN_START, verdictOf } from './verdict.js';
 import { createRunout } from './runout.js';
 import { createSafa } from './safa.js';
-import { LENGTH, RINGS } from './seine.js';
+import { LENGTH } from './seine.js';
 import { createSerrador } from './serrador.js';
 import { seabedAt } from './shoal.js';
 import { createStuck } from './stuck.js';
@@ -374,19 +374,15 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     return { throttle, steer: 0, curve: given.steer * (given.steer < 0 ? HELM.port : HELM.starboard), helm: given.steer > 0 || runout.swerving ? given.steer : 0, limit: LIMIT };
   }
 
-  /** Das argolas só se diz a última: as outras contam-se no painel. dropped: as que já tinham saído. */
-  const lastRing = (dropped) => { if (dropped < RINGS && seine.ringsOut === RINGS) tell('Última argola', '', 'ok'); };
-
   function setNet(dt) {
     lap += dt;
     const speed = Math.max(0, boat.speed);
     const progress = seine.paid / LENGTH;
-    const [before, dropped] = [seine.paid, seine.ringsOut];
+    const before = seine.paid;
     const jerky = mishaps.active?.id === 'monte';
     const flow = jerky ? JOLTS[Math.floor(time * 2.5) % JOLTS.length] : 1;
     seine.pay(speed * dt * flow);
     ringman.update(seine.ringsOut, runout.swerving ? clamp((speed * 1.944 - 5.5) / 3, 0, 1) : 0, jerky);
-    lastRing(dropped);
     const trouble = runout.update(dt, { speed, steer: input.steer, metres: seine.paid - before });
     if (trouble) mishaps.strike(trouble);
     boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
@@ -551,9 +547,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function purseNet(dt) {
     // O resto da rede e a ponta de caça saem com as extremidades já juntas.
     if (seine.paid < LENGTH) {
-      const dropped = seine.ringsOut;
       seine.pay(dt * 8);
-      lastRing(dropped);
       ringman.update(seine.ringsOut, 0);
       boat.gear.pay(seine.paid / LENGTH, seine.ringsOut);
     }

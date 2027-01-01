@@ -214,7 +214,7 @@
     - **Nunca:** distância ao peixe, seta para ele ou contorno exato.
   - **Vista do arrear (feita, pedido do utilizador; `ARREAR` em `js/ringview.js`):** de perto, por trás da arte e virada para bombordo, a seguir a proa a volta toda: a arte grande, a rede a sair e o cardume em frente. O 👁 mostra o cerco todo, de cima.
     - **Rede:** as boias grandes em fila e a malha aberta à tona, a brilhar de molhada. Nunca só um fio amarelo.
-    - **Argolas:** cada uma faz uma espirrada e ouve-se (`js/ringsplash.js`). Contam-se só no painel; por palavras, só "Última argola".
+    - **Argolas:** cada uma faz uma espirrada e ouve-se (`js/ringsplash.js`). Contam-se só no painel, sem palavras.
   - **Vista do fecho e da alagem (feita, pedido do utilizador; `js/closeview.js`, constantes no topo):** da boia na mão até à rede em saco, a rede e a arte enchem o ecrã, cerca de dois terços da largura, sempre ao meio. A câmara vem de trás, por estibordo, inclinada, e chega-se à medida que a rede encolhe, sem saltos. Com o 👁, a arte de perto.
     - **Painéis pequenos:** a rede, as argolas, os cabos a entrar e a sonda em cima, à esquerda; PUXAR ou ALAR no canto de baixo; ao meio, só a frase e, a alar, uma faixa fina. Sem desenho do plano: a forma da rede vê-se no mar.
     - **Malha:** ao longe desenha-se um fio em cada dois, quatro ou oito, para se ler sempre. Nunca um pano salpicado.
