@@ -16,7 +16,6 @@ const $ = (id) => document.getElementById(id);
  * kit: quantas cubas vão ao mar e com que luz.
  * away: horas que a arte ainda leva daqui à boia (hours) e passá-las (pass), se o dia acaba com ela no mar.
  * anchorage: onde o dourado passa a noite.
- * leak: a água que os cascos meteram de noite.
  * tell(texto, bom): aviso no topo do ecrã, para o que é urgente e já não cabe no cartão do jogo.
  * shipyard: os barcos em obra, que chegam de manhã.
  * player: a Carreira, com a informação do jogador; records: os registos dele.
@@ -25,7 +24,7 @@ const $ = (id) => document.getElementById(id);
  * bases: a praia da base e a mudança para outra.
  * onSail(prepare): começa a faina; prepare: primeiro dia da semana, com a arte por preparar.
  */
-export function createWeek({ tell, job, proposals, player, records, rumour, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, leak, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
+export function createWeek({ tell, job, proposals, player, records, rumour, shipyard, calendar, bases, moon, ledger, clock, roster, stamina, hours, kit, hiring, anchorage, away, carry, embark, canEnd, onMoor, onRest, onStay, onWaited, onSail }) {
   const [card, end] = ['day', 'btn-end-day'].map($);
   let open = false;
   let waited = 0;      // dias parados à espera do dono
@@ -60,9 +59,8 @@ export function createWeek({ tell, job, proposals, player, records, rumour, ship
   function sail() {
     const leave = () => {
       open = false;
-      const water = leak.news; // antes de se abrir a semana: diz quem a tirou
       onSail(calendar.opening);
-      const words = [...urgent, anchorage.wait && `${anchorage.wait}.`, water].filter(Boolean).join(' ');
+      const words = urgent.join(' ');
       if (words) tell(words, !anchorage.news);
     };
     carry(true, () => embark(leave));

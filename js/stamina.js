@@ -41,7 +41,6 @@ export function createStamina(men, saved) {
     get force() { return force; },
     get morale() { return morale; },
     get tired() { return force < TIRED; },
-    get weary() { return force < WEARY; },
     /** Ficaram exaustos neste lanço. */
     get spent() { return spent; },
     get state() { return { force: Math.round(force), morale: Math.round(morale * 100) / 100, over: Math.round(over * 100) / 100 }; },

@@ -52,7 +52,6 @@ export function createFaults() {
     /** Grau do rasgo: 0 inteira, 1 leve, 2 moderado, 3 grande, 4 e 5 o grande que abriu mais. */
     get net() { return broken.get('net') ?? 0; },
     get patched() { return patched; },
-    get grave() { return faults.net >= GRAVE; },
     /** O que não deixa largar a rede, se houver, por palavras; vazio se se pode. */
     get stopper() { return broken.has('winch') ? 'Guincho avariado' : ''; },
     /** Parte do peixe que a rede segura, como está agora. */

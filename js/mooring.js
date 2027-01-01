@@ -1,14 +1,16 @@
 // Boia de amarração da arte: fica sempre no mesmo lugar, presa ao fundo. A arte larga-a ao
 // acelerar e volta a amarrar-se quando para ao pé dela. O cabo fica na boia.
 import { boatMaterials, createWorkshop } from './arte.js';
+import { lashBow } from './lashing.js';
 import { createRope, hang } from './ropes.js';
 
 const SPOT = { x: -70, z: -220 };  // ao largo da praia, longe da beira
 const WIND = -Math.PI / 2;         // rumo da arte amarrada: a proa contra a vaga
 const YAW = 0.3;                   // rad: fica um pouco atravessada, com a boia à vista ao lado da proa
-const BOW = { y: 1.95, z: 4.48 };  // onde o cabo prende, na proa da arte
+const BOW = 4.48;                  // m do centro à proa da arte
 const ROPE = 5.6;                  // m
-const REST = BOW.z + 5;            // m, do centro da arte à boia
+const ROPE_RADIUS = 0.032;
+const REST = BOW + 5;            // m, do centro da arte à boia
 const TIE_RANGE = 15;              // m, do centro da arte à boia
 const TIE_SPEED = 1;               // m/s: quase parado
 const TIE_DELAY = 1.2;             // s sem acelerar
@@ -39,10 +41,11 @@ function buildBuoy(scene, mats) {
   return node;
 }
 
-export function createMooring(scene, boat, hud) {
+export function createMooring(scene, boat) {
   const mats = boatMaterials(scene);
   const node = buildBuoy(scene, mats);
-  const rope = createRope(scene, mats.rope, 0.032);
+  const rope = createRope(scene, mats.rope, ROPE_RADIUS);
+  const turns = lashBow(scene, boat.root, mats, ROPE_RADIUS);
   let tied = true;
   let held = 1;        // 1: cabo na proa; 0: a boiar
   let waiting = 0;     // s parado ao pé da boia
@@ -72,13 +75,11 @@ export function createMooring(scene, boat, hud) {
   function letGo() {
     tied = false;
     waiting = 0;
-    hud.showMessage('Largaste a boia de amarração', true);
   }
 
   function tie() {
     tied = true;
     drift.range = drift.angle = 0;
-    hud.showMessage('Arte amarrada à boia', true);
   }
 
   /** Presa pela proa: a vaga leva-a para trás da boia e ela fica a rondar devagar. */
@@ -111,7 +112,7 @@ export function createMooring(scene, boat, hud) {
     loose[0].copyFrom(eye);
     loose[1].y = (eye.y + loose[2].y) / 2;
     if (held === 0) return rope.draw(loose);
-    const bow = BABYLON.Vector3.TransformCoordinates(v3(0, BOW.y, BOW.z), boat.root.computeWorldMatrix(true));
+    const bow = BABYLON.Vector3.TransformCoordinates(turns.at, boat.root.computeWorldMatrix(true));
     const fast = hang(eye, bow, ROPE, ocean.heightAt);
     const k = held * held * (3 - 2 * held);
     return rope.draw(fast.map((point, i) => BABYLON.Vector3.Lerp(loose[i], point, k)));
@@ -147,7 +148,7 @@ export function createMooring(scene, boat, hud) {
       const gone = coast > HORIZON;
       node.setEnabled(!gone);
       rope.show(!gone);
-      if (gone) return;
+      if (gone) return turns.node.setEnabled(false);
       const distance = Math.hypot(SPOT.x - boat.position.x, SPOT.z - boat.position.z);
       if (tied && (throttle !== 0 || distance > TIE_RANGE * 2)) letGo();
       if (!tied) {
@@ -167,6 +168,7 @@ export function createMooring(scene, boat, hud) {
       node.position.set(x + coast, ocean.heightAt(x, z), z);
       node.rotation.x = (ocean.heightAt(x, z - 1) - ocean.heightAt(x, z + 1)) * 0.7;
       node.rotation.z = (ocean.heightAt(x + 1, z) - ocean.heightAt(x - 1, z)) * 0.7;
+      turns.node.setEnabled(held > 0.9);
       drawRope(ocean, BABYLON.Vector3.TransformCoordinates(v3(0, EYE + 0.14, 0), node.computeWorldMatrix(true)));
     },
   };

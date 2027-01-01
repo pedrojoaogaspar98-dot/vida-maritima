@@ -4,8 +4,8 @@ const SECONDS = [0, 15, 35, 60, 60, 60]; // por grau de rasgo, com o mínimo de 
 const STILL = 0.8;           // m/s: a andar mais depressa não se cose
 const $ = (id) => document.getElementById(id);
 
-/** canSew(): ao largo e sem nada em curso? pace(): rapidez dos homens da rede, 1 com o mínimo. onDone(partiu): rede remendada; se a agulha se partiu. parts: agulhas e bobinas. */
-export function createSewing({ boat, faults, parts, canSew, pace, onDone }) {
+/** canSew(): ao largo e sem nada em curso? pace(): rapidez dos homens da rede, 1 com o mínimo. parts: agulhas e bobinas. */
+export function createSewing({ boat, faults, parts, canSew, pace }) {
   const [button, bar] = ['btn-sew', 'sew-bar'].map($);
   let work = 0;
   let busy = false;
@@ -26,9 +26,8 @@ export function createSewing({ boat, faults, parts, canSew, pace, onDone }) {
       if (work < 1) return;
       work = 0;
       busy = false;
-      const snapped = parts.sewn(faults.net);
+      parts.sewn(faults.net);
       faults.patch();
-      onDone(snapped);
     },
   };
 }

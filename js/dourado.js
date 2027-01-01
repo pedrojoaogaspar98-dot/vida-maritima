@@ -13,6 +13,7 @@ import { restOnWaves } from './ocean.js';
 import { settleTo, weighCuba, weighDourado } from './weight.js';
 import { FULL_BOXES } from './fish.js';
 import { createPile } from './pile.js';
+import { STERN_HITCH, lashBow, lineAboard } from './lashing.js';
 import { createRope, sagOf } from './ropes.js';
 import { createUnloaders } from './salabardo.js';
 
@@ -46,7 +47,6 @@ const ARRIVAL = 13;      // s
 const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
 const TURN = 0.32;       // rad/s
-const BOW = { y: 1.95, z: 4.3 }; // por onde sai o cabo da âncora
 const SCOPE = 13;         // m à frente da proa a que o cabo se perde de vista
 const GONE = 170;        // m da arte: já se perdeu de vista
 const BEHIND = [7, -14]; // m, da arte: por onde a segue, à popa e um pouco a estibordo
@@ -340,7 +340,15 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildAnchor(bower, mats);
   bower.finish(stowed);
   const chain = createRope(scene, mats.rope, 0.034);
-  chain.show(false);
+  const tie = lashBow(scene, root, mats, 0.034 / SCALE);
+  const showChain = (on) => {
+    chain.show(on);
+    tie.node.setEnabled(on);
+  };
+  // O cabo do reboque: da alça de bombordo, por fora do cabeço e por cima da borda da popa.
+  const towLine = lineAboard(scene, root, mats, [strapAt(-1).add(v3(0, 0.08, 0)), v3(-BITT.x - 0.115, BITT.foot + 0.06, BITT.z), v3(...STERN_HITCH.dourado)], 0.032 / SCALE);
+  towLine.setEnabled(false);
+  showChain(false);
 
   // Na beira tem o motor levantado e o lancheiro virado para terra; em viagem, o motor na água e a mão na cana.
   const [landed, sailing] = [true, false].map((raised) => {
@@ -419,7 +427,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     landed.show(!away || idle, !idle);
     sailing.show(away && !idle);
     stowed.setEnabled(!idle);
-    chain.show(idle);
+    showChain(idle);
     cable.show(!away || next === 'beaching');
   }
 
@@ -521,7 +529,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     position.x = berth.x - Math.sin(heading) * 6;
     position.z = berth.z - Math.cos(heading) * 6;
     if (small) return;
-    const bow = BABYLON.Vector3.TransformCoordinates(v3(0, BOW.y, BOW.z), root.computeWorldMatrix(true));
+    const bow = BABYLON.Vector3.TransformCoordinates(tie.at, root.computeWorldMatrix(true));
     const deep = v3(bow.x + Math.sin(heading) * SCOPE, -6, bow.z + Math.cos(heading) * SCOPE);
     chain.draw(Array.from({ length: 13 }, (_, i) => {
       const point = BABYLON.Vector3.Lerp(bow, deep, i / 12);
@@ -600,6 +608,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     set lance(state) { lance = state; },
     /** Sem dourado nesta rapa: { pick, done, full, load, share, scoop }, as cubas que recebem o peixe (ver tow.js); null: há dourado. */
     get small() { return small; },
+    /** Leva cubas a reboque: vê-se o cabo delas a bordo. */
+    hitched(on) { towLine.setEnabled(on); },
     /** Vezes que se vê maior, na vista de cima. */
     get grow() { return swell; },
     set small(cubas) {
@@ -612,7 +622,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       root.setEnabled(!concealed && !small);
       if (small) {
         cable.show(false);
-        chain.show(false);
+        showChain(false);
       } else sail(mode);
       if (mode === 'moored') position.copyFrom(home);
       this.setLoad(cargo.boxes);
@@ -658,7 +668,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       if (small) return;
       root.setEnabled(!on);
       cable.show(!on && mode === 'moored');
-      chain.show(!on && mode === 'anchored');
+      showChain(!on && mode === 'anchored');
     },
     /** Vai para a beira, com o peixe. */
     get leaving() { return mode === 'leaving'; },

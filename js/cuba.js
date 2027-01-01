@@ -4,6 +4,7 @@
 import { MID_RAIL, HOLD_Y, buildHull, closestSection, createWorkshop, crossPlank, railAt, widthAt } from './arte.js';
 import { createWorker } from './crew.js';
 import { buildBattens, hullMaterials } from './dourado.js';
+import { STERN_HITCH, lashBow, lineAboard } from './lashing.js';
 import { buildDeepLamp, buildLampCrate, createLamps } from './lamps.js';
 import { fuseParts } from './puppets.js';
 import { CUBA } from './weight.js';
@@ -13,6 +14,7 @@ const LAMPS_Z = [-2.7, -0.95, 0.8, 2.4]; // no casco da arte: uma luz de cada la
 const KEEL = -0.62;             // daqui para cima, o casco baixa até à borda ficar direita
 const NOTCH = [0.06, 0.67, -2.54]; // m: onde o remo assenta, no corte da forquilha
 const FORK = { half: 0.1, slot: 0.045, low: 0.34, bend: 0.62, top: 0.75, thick: 0.05 }; // m: a tábua com corte em U (fotografia real)
+export const ROPE = 0.032;      // m de raio, o cabo do reboque
 const OAR = { inside: 1.2, outside: 2.2 };
 const STOWED = 1.1;             // m que o remo entra para dentro, a reboque
 const DIP = 0.6;                // rad: quanto o remo desce para a água
@@ -88,10 +90,8 @@ function buildShell(scene, mats, root) {
   buildDeck(shop, mats, DECKS.stern, DECKS.stern[1]);
   buildDeck(shop, mats, DECKS.bow, DECKS.bow[0]);
   crossPlank(shop, mats.trim, mats, BENCH.z, BENCH.y, 0.34, 0.06);
-  // Remate da ponta da proa, onde prende o cabo do reboque.
-  const peak = closestSection(3.55);
+  // Remate da ponta da proa.
   shop.surface(mats.trim, [3.35, 3.6, 3.9, 4.18].map((z) => [-1, 1].map((side) => v3(side * closestSection(z).beam, closestSection(z).rail + 0.05, z))));
-  shop.ring(mats.metal, 0.2, 0.045, [0, peak.rail + 0.13, 3.55], [PI / 2, 0, 0], 14);
   level(shop.finish(shell));
 }
 
@@ -100,9 +100,13 @@ export function createCuba(scene, index) {
   const mats = hullMaterials(scene);
   const root = new BABYLON.TransformNode(`cuba-${index}`, scene);
   buildShell(scene, mats, root);
+  const tie = lashBow(scene, root, mats, ROPE); // o cabo do reboque, amarrado no bico
 
   const floor = HOLD_Y * HIGH;
   const deck = DECKS.y * HIGH;
+  const stern = v3(...STERN_HITCH.cuba);
+  const towLine = lineAboard(scene, root, mats, [stern, v3(-0.3, 0.69, -2.5), v3(-0.3, 0.67, -2.4), v3(-0.3, deck + 0.06, -2.33), v3(-0.34, deck + 0.035, -2.2)], ROPE, 0.17);
+  towLine.setEnabled(false);
   const shop = createWorkshop(scene);
   buildFork(shop, mats);
   shop.finish(root);
@@ -223,10 +227,12 @@ export function createCuba(scene, index) {
     root,
     lamps,
     half: 2.45, // m, da ponta ao meio
-    /** Olhal do cabo de reboque, à proa. */
-    bow: v3(0, 0.68, 2.0),
-    /** Onde prende o cabo da que vem atrás: na borda da popa, ao lado da forquilha. */
-    stern: v3(-0.3, 0.7, -2.46),
+    /** Donde parte o cabo de reboque, amarrado em voltas no bico da proa. */
+    bow: tie.at,
+    /** Por onde sai o cabo da que vem atrás: por cima da borda da popa, ao lado da forquilha. */
+    stern,
+    /** Leva outra atrás: vê-se o cabo dela a bordo. */
+    hitched(on) { towLine.setEnabled(on); },
     /** sets: 0 sem gerador nem luzes; 1 com os seus; 2 com os da outra cuba também. leds: leva as luzes da borda. */
     rig(sets, leds = true) {
       const on = sets > 0;

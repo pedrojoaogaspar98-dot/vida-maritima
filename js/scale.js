@@ -34,11 +34,11 @@ export const offingAfter = (offing, west, sailed) => Math.min(sailed, Math.max(M
 
 export const phaseMinutes = (phase, oldWinch = false) => (phase === 'alar' && oldWinch ? OLD_WINCH : PHASES[phase]);
 
-// O que pode acontecer pelo caminho: a que parte da viagem, e em que parte dos dias. A mancha não tem palavras: só se vê na sonda.
+// O que pode acontecer pelo caminho: a que parte da viagem, e em que parte dos dias. Não se diz nada: o vento e a outra arte veem-se no mar, a mancha só na sonda.
 const EVENTS = [
-  { id: 'vento', at: 0.28, share: 0.5, words: 'O vento levantou' },
-  { id: 'mancha', at: 0.45, share: 0.6, words: '' },
-  { id: 'arte', at: 0.68, share: 0.6, words: 'Outra arte ao longe' },
+  { id: 'vento', at: 0.28, share: 0.5 },
+  { id: 'mancha', at: 0.45, share: 0.6 },
+  { id: 'arte', at: 0.68, share: 0.6 },
 ];
-/** O que acontece hoje na viagem: [{ id, minute, words }]. seed: de 0 a 1, um por dia. */
-export const eventsOf = (seed, minutes) => EVENTS.filter(({ share }, i) => (seed * 97 * (i + 1) + i * 0.37) % 1 < share).map(({ id, at, words }) => ({ id, words, minute: Math.round(at * minutes) }));
+/** O que acontece hoje na viagem: [{ id, minute }]. seed: de 0 a 1, um por dia. */
+export const eventsOf = (seed, minutes) => EVENTS.filter(({ share }, i) => (seed * 97 * (i + 1) + i * 0.37) % 1 < share).map(({ id, at }) => ({ id, minute: Math.round(at * minutes) }));

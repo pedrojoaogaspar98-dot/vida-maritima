@@ -21,6 +21,7 @@ const FALL = 9.81;       // m/s²
 const LIFT = 9;          // por segundo: a água a levá-lo para cima
 const WET = 3.2;         // por segundo: o que a água lhe trava o andar
 const AIR = 0.6;         // e o ar
+const CLEAR = 0.07;      // m entre o meio do cabo e a madeira de um casco
 const LEAP = 3;          // m numa só imagem: mudou de sítio, não andou
 
 /** Um cabo feito de troços ligados, com peso: faz barriga, cai na água e fica a boiar quando está mole, e estica quando puxa. */
@@ -28,6 +29,7 @@ export function createSlackRope() {
   const now = Array.from({ length: PIECES + 1 }, () => new BABYLON.Vector3());
   const old = now.map(() => new BABYLON.Vector3());
   const path = now.map(() => new BABYLON.Vector3());
+  const spot = new BABYLON.Vector3();
   let laid = false;
   let time = 0;
 
@@ -39,11 +41,24 @@ export function createSlackRope() {
     laid = true;
   }
 
+  /** O cabo não entra na madeira: o que estiver dentro de um casco sai pelo lado mais perto. */
+  function keepOut({ matrix, inverse, beamAt, stern, bow, rail }) {
+    for (let i = 1; i < PIECES; i += 1) {
+      const at = BABYLON.Vector3.TransformCoordinatesToRef(now[i], inverse, spot);
+      if (at.y > rail || at.z < stern || at.z > bow) continue;
+      const [side, back, fore] = [beamAt(at.z) + CLEAR - Math.abs(at.x), at.z - stern, bow - at.z];
+      if (side <= 0) continue;
+      if (side <= back && side <= fore) at.x += Math.sign(at.x || 1) * side;
+      else at.z = back < fore ? stern : bow;
+      BABYLON.Vector3.TransformCoordinatesToRef(at, matrix, now[i]);
+    }
+  }
+
   return {
     /** Recomeça do zero na próxima vez. */
     drop() { laid = false; },
-    /** O cabo entre from e to. length: m de cabo; surfaceAt(x, z): a água; hum: m que ele vibra, quando vai esticado. Devolve os pontos dele. */
-    update(dt, from, to, length, surfaceAt, hum = 0) {
+    /** O cabo entre from e to. length: m de cabo; surfaceAt(x, z): a água; hum: m que ele vibra, quando vai esticado; hulls: os cascos de que se desvia, { matrix, inverse, beamAt(z), stern, bow, rail }, nas medidas de cada um. Devolve os pontos dele. */
+    update(dt, from, to, length, surfaceAt, hum = 0, hulls = []) {
       if (!laid || BABYLON.Vector3.DistanceSquared(now[0], from) + BABYLON.Vector3.DistanceSquared(now[PIECES], to) > LEAP * LEAP) lay(from, to, length, surfaceAt);
       time += dt;
       const steps = Math.max(1, Math.ceil(dt * 60));
@@ -79,6 +94,7 @@ export function createSlackRope() {
             q.y -= dy * k * other;
             q.z -= dz * k * other;
           }
+          if (n % 3 === 2) hulls.forEach(keepOut);
         }
       }
       old[0].copyFrom(now[0]);

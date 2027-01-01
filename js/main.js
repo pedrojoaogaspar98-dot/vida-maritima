@@ -57,7 +57,6 @@ import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createClock, sayHour, sunAt } from './clock.js';
 import { createCoast } from './coast.js';
-import { KNOTS, sayMinutes, tripMinutes } from './scale.js';
 import { createVoyage } from './voyage.js';
 import { createHours } from './hours.js';
 import { createLedger } from './ledger.js';
@@ -271,7 +270,7 @@ async function start() {
   const chase = createChaseCamera(scene, engine, boat, canvas);
   const controls = createControls();
   const hud = createHud();
-  const mooring = createMooring(scene, boat, hud);
+  const mooring = createMooring(scene, boat);
   const minimap = createMinimap({ buoy: mooring.mapMarker, shore: beach.mapArea.minX });
   const impact = createImpactFeedback();
   const sounds = createSounds();
@@ -308,7 +307,7 @@ async function start() {
     tow?.crew(roster.counts.chata);
   };
   boat.onReserve = (left) => hud.showMessage(`Bidões vazios: entrou a reserva de ${CAN} L${left ? `. Fica ${left}` : ''}`, true);
-  const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat, hud);
+  const refuel = createRefuel([beach.refuelArea, port.refuelArea], boat);
   const hold = SAILING ? { fish: 0, capacity: OLD_HOLD } : createCargo();
   const fishing = zones ? createFishing(zones, boat, hold, hud) : null;
   const order = createOrder();
@@ -357,7 +356,7 @@ async function start() {
   };
   const kit = createKit(upgrades, saved?.kit, () => job.rapa?.cubas.length ?? 0, tanks, fitTanks);
   const voyage = SAILING ? null : createVoyage({
-    scene, boat, mooring, clock, ocean, hud,
+    scene, boat, mooring, clock, ocean,
     at: () => minimap.at,
     free: () => free() && !dourado.called && !sewing.busy && !search.ahead,
     onLeave() {
@@ -428,7 +427,6 @@ async function start() {
     dourado.journey = false;
     clock.crossing();
     fade();
-    hud.showMessage(`Chegaste a ${here.name}`, true);
   };
   const prepare = () => {
     stage = 'prep';
@@ -477,7 +475,6 @@ async function start() {
     boat, faults, parts,
     canSew: () => search.atSea && free() && !repair.open && !week.open && !sale.open && !accounts.open,
     pace: () => roster.hands,
-    onDone: (snapped) => hud.showMessage(`Rede remendada: o rasgo continua lá${snapped ? '. Partiu-se uma agulha' : ''}`, true),
   });
   const adrift = SAILING ? null : createAdrift({
     scene, boat, mooring, dourado, clock, voyage, hud, free,
@@ -532,7 +529,6 @@ async function start() {
     stamina,
     hours: createHours(clock, anchorage, leak),
     anchorage,
-    leak,
     away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,
     hiring: createHiring(roster, crewUp),
@@ -612,7 +608,6 @@ async function start() {
     whenMenuCloses(() => {
       if (stage === 'prep') prepare();
       else if (stage === 'morning') week.morning();
-      if (saved) hud.showMessage(`Progresso recuperado: ${today().toLowerCase()}, semana ${calendar.week}`, true);
     });
   }
   // A meio da venda o peixe já saiu e o dinheiro ainda não entrou: espera-se pelas contas.
@@ -627,7 +622,6 @@ async function start() {
   let dusk = 0;       // escuridão que se vê, de 0 a 1
   let sunHeight = -1; // do sol, de 0 a 1
   let wet = false;    // a rede já foi hoje à água
-  let bringing = false; // o dourado vai a caminho da beira, com o peixe
   let reach = 0; // m a que o dourado foi, nesta viagem
   const countTrip = () => {
     if (dourado.small) return; // à ginga não se gasta
@@ -763,7 +757,6 @@ async function start() {
       dourado.lance = lance;
       tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, waterAt: launch.waterAt, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
-      if (mooring.tied && !moored && job.unseen) hud.showMessage(`Nova proposta de ${job.boats ? 'barco' : 'rapa'}`, true);
       moored = mooring.tied;
     }
     sailed ||= !mooring.tied;
@@ -776,8 +769,6 @@ async function start() {
       dourado.conceal(none || (far && dourado.resting));
       tow.conceal(far);
       boat.root.setEnabled(!none && (!ashore || voyage.coast < OUT_OF_SIGHT)); // da praia também não se vê a arte
-      if (dourado.leaving && !bringing) hud.showMessage(`O dourado leva o peixe: ${clock.area.miles} milhas, ${sayMinutes(tripMinutes(clock.area.miles, KNOTS.dourado * dourado.speed))}`, true);
-      bringing = dourado.leaving;
     }
     if (voyage && !waiting && !preparation && !mooring.tied) {
       stamina.overtime(clock.extra);

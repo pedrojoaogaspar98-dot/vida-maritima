@@ -24,7 +24,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const clamp = (n, from, to) => Math.max(from, Math.min(to, n));
 
 /** at(): onde está a arte no mapa, em milhas da boia. free(): nada em curso no mar, nem à vista à frente da proa. onLeave(): larga-se o pesqueiro, com as cubas outra vez a reboque. onArrive(): chegou-se ao pé da boia. onBurn(litros). */
-export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free, onLeave, onArrive, onBurn }) {
+export function createVoyage({ scene, boat, mooring, clock, ocean, at, free, onLeave, onArrive, onBurn }) {
   const passing = createPassing(scene, ocean);
   let mode = '';      // '' na boia ou ao pé dela, out (a ir), sea (no pesqueiro), home (a voltar)
   let minutes = 0;    // já feitos desta viagem: os que ela leva a 6,5 nós até aqui
@@ -176,11 +176,10 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, hud, at, free
     ocean.setSea(0);
   }
 
-  function happen({ id, words }) {
+  function happen({ id }) {
     if (id === 'mancha') marked = MARK;
     else if (id === 'vento') ocean.setSea(GUST);
     else passing.start(boat);
-    if (words) hud.showMessage(words, true);
   }
 
   return voyage;

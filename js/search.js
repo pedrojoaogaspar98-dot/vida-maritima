@@ -107,7 +107,6 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   /** Como se encontra o peixe nesta saída. Sem cubas não há luz: a vez dela é da sonda. */
   const way = (dark = clock.dark) => wayOf({ night: dark, lean: clock.lean, glare: moon.today.glare, lights: night() && Boolean(cubas?.count) });
   const [panel, dropButton] = [$('sonar'), $('btn-cubas')];
-  const { say } = order;
   let running = false;
   let paused = false;  // durante o lanço
   let scared = 0;      // s desde o susto, sem se procurar outro
@@ -433,19 +432,10 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     ocean.setFire(fire, { x, z, radius: fish === shoal ? shoal.radius : fish.spread }, fire * thick * seen * (0.3 + 0.7 * zoneAt(x, z).clear) * (fish === shoal ? shoal.surface : 1));
   }
 
-  /** O que se passa na arte e nas luzes. Do peixe não se diz nada: se está sossegado, assustado ou perto, lê-se no mar. */
+  /** A navegar só se diz que não se pode largar a rede. Do peixe e das luzes não se diz nada: lê-se no mar. */
   function speak() {
     boat.order = 0;
-    if (mooring.tied) return say('Arte amarrada à boia', '⚓');
-    if (faults.stopper) return say(faults.stopper, '🔧');
-    if (cubas?.returning) return say(cubas.returning.blocked ? 'A arte está no lugar da cuba' : 'Cuba voltando para o seu lugar', '💡');
-    if (!light && !idle) return faults.grave ? say(faults.patched ? 'Rede remendada, com rasgo grande' : 'Rasgo grande na rede', '🕸️') : order.quiet();
-    if (full()) {
-      const much = shoal.boxes * lit() < SOME ? 'algum' : 'muito';
-      return say(blinking > 0 ? `A luz pisca: ${much} peixe!` : `${much[0].toUpperCase()}${much.slice(1)} peixe na luz`, '💡', 'ok');
-    }
-    if (!clock.dark) return say('Já amanheceu: a luz não chama peixe', '☀️');
-    return say('Luzes acesas', '💡');
+    return faults.stopper && !mooring.tied ? order.say(faults.stopper, '🔧') : order.quiet();
   }
 
   /** Assustou-se: foge, e as aves vão atrás. */

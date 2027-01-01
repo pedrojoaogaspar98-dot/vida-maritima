@@ -20,7 +20,6 @@ const LIFT = 1.6;        // quanto puxa mais enquanto o levantam
 const DEEPER = 3;        // a alar, a borda está em baixo com o peso todo: a água entra mais depressa
 const BUSY = 0.4;        // o que sobra da compensação enquanto puxam a rede
 const SLOP = 0.06;       // rad que a água a bordo acrescenta, com a arte cheia dela
-const TELL = 0.095;      // rad: já se nota
 const DIP = 0.12;        // rad: daqui para cima, embarca água
 const LOW = 0.17;        // rad que isso baixa por cada metro mais fundo que a arte vá
 const FLOOD = 1.0;       // parte de água por segundo, por cada rad a mais
@@ -46,7 +45,6 @@ export function createTilt() {
     /** Parte do corpo que os homens deitam para estibordo, de 0 a 1. */
     get lean() { return lean; },
     get most() { return most; },
-    get steep() { return tilt.heel > TELL; },
     flooding: false,
     begin() {
       most = water;

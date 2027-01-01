@@ -13,14 +13,12 @@ test('só um casco muito estragado mete água, mais com mais estrago', () => {
 test('num dia de trabalho tiram-na os marinheiros, e atrasa', () => {
   const leak = leakOf({ arte: 100, dourado: 40 }, false);
   assert.equal(leak.delay, 0.75);
-  assert.match(leak.news, /marinheiros.*da arte e do dourado.*45 minutos/);
 });
 test('na folga tiram-na os rabuteiros, sem atraso', () => {
   const leak = leakOf({ arte: 70 }, true);
   assert.equal(leak.delay, 0);
-  assert.match(leak.news, /folga, os rabuteiros.*da arte/);
 });
-test('com os cascos bons, ou sem dourado, nada se diz', () => {
-  assert.equal(leakOf({ arte: 20 }, false).news, '');
+test('com os cascos bons, ou sem dourado, não há atraso', () => {
+  assert.equal(leakOf({ arte: 20 }, false).delay, 0);
   assert.equal(leakOf({ dourado: 90 }, false, ['arte']).delay, 0);
 });

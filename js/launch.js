@@ -68,6 +68,7 @@ function saveCount(count) {
 
 /** O que se lê enquanto a arte não se governa. */
 export const MOTOR_OFF = 'Motor desligado até arrumar a rede';
+export const TORE = 'Rasgou! Está a fugir peixe';
 
 export function createLaunch({ scene, boat, ocean, search, seine, order, faults, roster, clock, moon, sailing, sayLoad, onHaul, onLost }) {
   seine.attach(boat);
@@ -117,7 +118,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   let holds = 1;        // parte do peixe que a rede segura; já rasgada, menos
   let leaked = 0;
   let towed = 0;
-  let starboard = 0;    // s a pedir curva para estibordo
   let handsOff = true;  // ao pé da ponta à deriva, o contramestre pára a arte, até o jogador tocar num comando
   let free = false;     // o serrador soltou-se: com a rede toda fora, a arte governa-se à vontade até ao fim da volta
   let adrift = 0;       // parte do peixe que saiu com a ponta à deriva
@@ -176,21 +176,19 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     ocean.setCurrent(current);
     safa.drop(CABLE);
     throwing = THROWING;
-    tell('Boia na água', '✓', 'ok');
   }
 
   /** Recolhe a boia: a rede nem se molhou e o peixe não deu por nada. */
   function giveUp() {
     stage = 'recall';
     safa.pull();
-    tell('A recolher a boia', '✓', 'ok', 60);
   }
 
   function begin() {
     if (!search.canLaunch(RADIUS)) return;
     stage = 'call';
     crew = roster.effects;
-    time = lap = hurry = leaked = towed = starboard = caught = promised = 0;
+    time = lap = hurry = leaked = towed = caught = promised = 0;
     kept = 1;
     holds = faults.netHolds;
     winchBroken = swapped = aimed = free = told = false;
@@ -259,7 +257,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!serrador.ready) return;
     serrador.recover();
     note(`O serrador soltou-se e foste buscar a ponta da rede: entretanto saiu ${Math.round(adrift * 100)}% do peixe.`);
-    tell('Ponta da rede a bordo!', '✓', 'ok');
   }
 
   /** Dois toques: deixa-se o lanço e a tripulação recolhe a rede. */
@@ -275,7 +272,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     const easing = seine.haul > 0 ? 0.2 * clamp(1 - seine.haul / 0.35, 0, 1) : seine.closed ? 1 - 0.4 * seine.heads - 0.4 * pulled : 1;
     if (!serrador.update(dt, { open: stage === 'set', easing, current, pull: water.speed / STRONGEST })) return;
     free = true;
-    tell('O serrador soltou-se!', '!', 'bad', 3);
   }
 
   /** Aderna a arte com o que puxa por ela (ver tilt.js). */
@@ -410,7 +406,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     }
 
     mishaps.check('set', progress, hurry);
-    starboard = seine.paid < LENGTH && input.steer > 0 ? starboard + dt : 0;
 
     if (boat.fuel <= 0) return fail('Acabou o combustível a meio da volta: o motor parou e o cerco ficou aberto.');
     const toShoal = Math.hypot(shoal.x - boat.position.x, shoal.z - boat.position.z);
@@ -517,7 +512,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (pickup.slow) note('Demoraste a pegar a boia: o peixe foi saindo pela abertura.');
     heads.begin({ misses: pickup.misses, gap: seine.gap, time: crew.purseTime });
     if (towed > 4) note('A rede acabou antes de chegares à boia: o peixe saiu pela abertura.');
-    tell('Perímetro fechado!', '✓', 'ok');
   }
 
   /** O que a fundura da nuvem custou. Com a rede a chegar ao fundo do mar, não escapa nada por baixo nem por cima. */
@@ -536,10 +530,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       const { risk, depth } = snagRisk(seine.nodes.filter(({ age }, i) => age >= 0 && i % 4 === 0), { torn: faults.snags, hurry, spared: mishaps.spent });
       snag = Math.random() < risk ? { depth } : null;
       if (snag) mishaps.spend();
-      if (heads.twisted) {
-        note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
-        tell('Cubas a bordo, torcidas!', '!', 'bad');
-      } else tell('Cubas a bordo!', '✓', 'ok');
+      if (heads.twisted) note('A boia escapou e o cabo perdeu tensão: as cubas chegaram torcidas e a artinida puxou desigual.');
     }
     seine.heads = heads.pulled;
     if (time > OPEN_TIME + heads.seconds * RHYTHM) {
@@ -552,7 +543,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
   function slip() {
     if (heads.ready) seine.pulls = seine.pulls.map((done) => (done >= NEARLY ? done : Math.max(0, done - SLIP)));
     else heads.slip(SLIP);
-    tell('O cabo escorregou no guincho!', '!', 'bad', 2);
   }
 
   /** O fundo está fechado que chegue para se começar a alar. */
@@ -610,12 +600,9 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (tears) faults.add('net', tears);
     if (!result.freed) {
       if (result.tears) note('Forçaste no guincho com a rapa presa e ela não saiu: abriu mais a malha.');
-      tell('Não saiu: continua presa', '!', 'bad', 2);
       return;
     }
     note(`Rapa presa no fundo: ${result.how} e soltou-se, com ${TEARS[tears].toLowerCase()}. O lanço rendeu metade.`);
-    if (tears === 3) tell('Soltou-se, com rasgo grande!', '!', 'bad', 3);
-    else tell(`Soltou-se: ${TEARS[tears].toLowerCase()}`, '✓', 'ok');
   }
 
   /** Os homens metem as argolas a bordo, num molho, e amarram ao guincho a artinida que passa por dentro delas. */
@@ -666,7 +653,6 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (!result) return;
     if (result.fixed) {
       note(result.fixed, true);
-      tell('Resolvido', '✓', 'ok');
       return;
     }
     const { lost, loss = 0, broken, tears = 1, text } = result.failed;
@@ -682,7 +668,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
       winchBroken = true;
       boat.winch.stop();
     }
-    tell(winch ? 'Guincho avariado: puxa-se à mão' : broken ? 'Rebentou! Está a fugir peixe' : 'Está a fugir peixe', '!', 'bad', 3);
+    tell(winch ? 'Guincho avariado' : broken ? TORE : 'Está a fugir peixe', '!', 'bad', 3);
   }
 
   function showSummary() {
@@ -712,41 +698,27 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     if (stage === 'safa' && (!search.atSea || boat.fuel <= 0)) giveUp(); // de volta à boia de amarração ou à beira, ou sem motor
     if (!safa.out) {
       stage = 'off';
-      notice = null;
       current = water = still;
       ocean.setCurrent(current);
-    } else if (notice) order.say(notice.words, notice.sign, notice.tone);
-    else if (safa.taut) order.say('Cabo esticado', '!');
+    }
   }
 
   /** Sem comandos no ecrã, diz-se porquê e até quando. */
-  const stopped = () => (boat.motorOff ? order.say(MOTOR_OFF, '⚓') : order.say('A parar a arte', '⚓'));
+  const stopped = () => (boat.motorOff ? order.say(MOTOR_OFF, '⚓') : order.quiet());
 
-  /** O que a tripulação diz agora. */
+  /** O que a tripulação diz agora: só o que custa peixe, rede ou barco (regra do utilizador). O resto vê-se no mar e no painel. */
   function speak() {
     const { active } = mishaps;
     if (active && (stage === 'set' || stage === 'purse')) {
-      return active.clearing > 0 ? order.say('A resolver...', '✓', 'ok') : order.say(`${active.name}!`, '!', 'bad');
+      return active.clearing > 0 ? order.quiet() : order.say(`${active.name}!`, '!', 'bad');
     }
-    if (stuck.trying) return order.say(stuck.words, '⚓', '');
     if (notice) return order.say(notice.words, notice.sign, notice.tone);
     if (stuck.active) return order.say(stuck.words, '!', 'bad');
-    if (stage === 'call') return order.say('Arreia!', '⚓', 'ok');
-    if (stage === 'purse') {
-      const [a, b] = seine.pulls;
-      if (!heads.ready) return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : stopped();
-      if (Math.abs(a - b) > 0.2 && Math.min(a, b) < 1) return order.say('O fundo está a fechar torto', '!', 'bad');
-      return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : stopped();
-    }
-    if (stage === 'done') return order.say(seine.stowed < 1 ? 'Cerco fechado' : 'Argolas a bordo', '✓', 'ok');
-    if (stage === 'lost') return order.say('Lanço perdido', '✕', 'bad');
+    if (stage === 'purse') return leaked > 0 ? order.say('Fundo aberto: está a fugir peixe', '!', 'bad') : stopped();
+    if (stage !== 'set') return stopped();
     if (serrador.loose) return order.say('A ponta da rede está à deriva', '!', 'bad');
-    if (serrador.taut) return serrador.giving ? order.say('O serrador está a ceder', '!', 'bad') : order.say('Serrador esticado', '!', 'bad');
-    if (starboard > 0.8) return order.say('A rede só sai por bombordo', '!', 'bad');
+    if (serrador.taut && serrador.giving) return order.say('O serrador está a ceder', '!', 'bad');
     if (tilt.flooding) return order.say('Está a entrar água por bombordo', '!', 'bad');
-    if (tilt.steep) return order.say('A arte está a adernar muito', '!', 'bad');
-    if (seine.tow) return order.say('O cerco está aberto', '!', 'bad');
-    if (!runout.held) return order.say('O pano saltou do cunho', '!', 'bad');
     return order.quiet();
   }
 

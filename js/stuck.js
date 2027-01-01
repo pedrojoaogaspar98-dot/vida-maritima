@@ -5,10 +5,10 @@ import { ALTURA_REDE } from './yield.js';
 const MANY = 8;           // argolas presas, ou metros de rede a mais para a fundura, a partir das quais a presa é grave
 /** free: chance de soltar; seconds: quanto demora; tears: risco de sair com rasgo grande. */
 const WAYS = {
-  ease: { free: 0.65, seconds: 10, tears: 0.12, doing: 'A aliviar e a voltar atrás', done: 'aliviaste e voltaste atrás' },
-  turn: { free: 0.6, seconds: 8, tears: 0.2, doing: 'A puxar de outro lado', done: 'puxaste de outro lado' },
-  hand: { free: 0.75, seconds: 20, tears: 0.05, doing: 'A alar à mão, devagar', done: 'alaram à mão, devagar' },
-  force: { free: 0.85, seconds: 3, tears: 0.55, doing: 'O guincho a forçar', done: 'forçaste no guincho' },
+  ease: { free: 0.65, seconds: 10, tears: 0.12, done: 'aliviaste e voltaste atrás' },
+  turn: { free: 0.6, seconds: 8, tears: 0.2, done: 'puxaste de outro lado' },
+  hand: { free: 0.75, seconds: 20, tears: 0.05, done: 'alaram à mão, devagar' },
+  force: { free: 0.85, seconds: 3, tears: 0.55, done: 'forçaste no guincho' },
 };
 const HARDER = { free: 0.7, seconds: 1.5 }; // vezes, com presa grave
 const SMALL = 0.6;        // saindo bem, chance de ainda ficar um rasgo leve
@@ -43,7 +43,6 @@ export function createStuck() {
     /** Quanto a rede puxa a arte para bombordo, em rad: grave, nem mexe; leve, range e balança. */
     get heel() { return held.grave ? 0.07 : 0.045 + 0.012 * Math.sin(6 * creak); },
     get words() {
-      if (way) return `${WAYS[way].doing}...`;
       return held.grave ? `Rapa presa, imóvel: ${held.rings} argolas` : `Rapa presa: ${held.rings} ${held.rings === 1 ? 'argola' : 'argolas'}`;
     },
 
