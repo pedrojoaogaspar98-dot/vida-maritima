@@ -157,6 +157,8 @@ button {
   gap: var(--gap);
 }
 .searching .pad { z-index: 3; } /* no mar, nada lhes passa por cima nem lhes tira o toque */
+/* Só no mar: com um menu, a venda ou qualquer janela aberta, desaparecem na hora e não recebem toques. */
+body:has(:is(#menu, #career, #loading, #sale):not([hidden])) .pad, body:has(dialog[open]) .pad { display: none; }
 .pad-left { left: calc(14px + var(--safe-l)); }
 .pad-right { right: calc(14px + var(--safe-r)); flex-direction: column; }
 .pad button {

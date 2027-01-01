@@ -15,7 +15,11 @@ export function createControls() {
   const since = { forward: 0, reverse: 0, left: 0, right: 0 }; // quando se carregou pela última vez
   const buttons = [...document.querySelectorAll('[data-action]')];
   const light = (action) => buttons.forEach((button) => button.dataset.action === action && button.classList.toggle('pressed', held[action].size > 0));
+  const pad = document.querySelector('.pad');
+  /** Os comandos só existem com a arte no mar: nos menus e nas janelas estão escondidos (ver .pad em style.css), e aí nem as teclas contam. */
+  const away = () => pad.offsetParent === null;
   const press = (action, source) => {
+    if (away()) return;
     if (!held[action].has(source)) since[action] = performance.now();
     held[action].add(source);
     light(action);

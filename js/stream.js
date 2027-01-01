@@ -10,7 +10,7 @@ const SIZE = 256;
 const mix = (a, b, k) => a + (b - a) * k;
 
 /** Espuma aos bocados, que se repete sem emenda ao comprido. */
-function paint(scene) {
+export function paintFoam(scene) {
   const texture = new BABYLON.DynamicTexture('stream', SIZE, scene, true);
   const ctx = texture.getContext();
   ctx.clearRect(0, 0, SIZE, SIZE);
@@ -58,7 +58,7 @@ export function createStream(scene, ocean) {
 
   function build() {
     material = new BABYLON.StandardMaterial('stream', scene);
-    material.diffuseTexture = paint(scene);
+    material.diffuseTexture = paintFoam(scene);
     Object.assign(material, { useAlphaFromDiffuseTexture: true, disableLighting: true, backFaceCulling: false, specularColor: BABYLON.Color3.Black() });
     strips = Array.from({ length: STRIPS }, (_, i) => buildStrip(scene, material, i));
   }

@@ -3,6 +3,7 @@ import { settleTo } from './weight.js';
 import { FLOAT_Y, createArte } from './arte.js';
 import { createBilge } from './bilge.js';
 import { litresPerSecond } from './fuel.js';
+import { createHelm } from './helm.js';
 import { restOnWaves } from './ocean.js';
 import { CAN } from './tanks.js';
 import { createWinch } from './winch.js';
@@ -12,10 +13,8 @@ const MAX_SPEED = 11.3;        // m/s, cerca de 22 nós
 const MAX_REVERSE = 2.6;       // m/s, cerca de 5 nós
 const DRAG = 0.17;             // 1/s
 const BRAKE_DRAG = 0.55;       // 1/s, extra ao travar
-const TURN_RATE = 0.6;         // rad/s
 const PICKUP = 8;              // 1/s: a força do motor segue logo o botão
-const PIVOT = 0.3;             // com a arte parada, o contramestre dá um toque de hélice para o lado das setas: parte da viragem normal
-const PIVOT_CURVE = 3;         // m/s: o mesmo, com a rede a sair
+const PIVOT_CURVE = 3;         // m/s: com a rede a sair e a arte quase parada, o contramestre dá um toque de hélice para o lado das setas
 const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte (com os de 80, mais: ver tanks.js)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
 const HALF_BEAM = 1.3;
@@ -37,7 +36,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
   const sunk = { at: 0, v: 0 };   // m que o peso a afunda
   const nosed = { at: 0, v: 0 };  // rad que o peixe na proa a mergulha
   let listing = 0; // rad para bombordo, pelo peso de cada lado
-  let turning = 0; // rad/s, a seguir uma curva
+  const helm = createHelm(MAX_SPEED);
 
   const boat = {
     root,
@@ -125,21 +124,22 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     rudder = smooth(rudder, curve === null ? steer : Math.max(-1, curve * 9), 4 * toPort, dt);
 
     const braking = throttle * boat.speed < 0;
-    const drag = DRAG + (braking ? BRAKE_DRAG : 0);
+    // Virar fechado e depressa trava-a; com a rede a sair não, que a volta é larga.
+    const drag = DRAG + (braking ? BRAKE_DRAG : 0) + (curve === null ? helm.drag(boat.speed) : 0);
     boat.speed = smooth(boat.speed, (power * MAX_SPEED * boat.force * weight.pace * DRAG) / drag, drag * (throttle === 0 ? 1 : boat.response), dt);
     if (throttle === 0 && Math.abs(boat.speed) < 0.03) boat.speed = 0;
 
-    // O leme precisa de água a passar; o hélice ajuda a baixa velocidade.
-    const astern = boat.speed < -0.3 ? -1 : 1;
-    const wash = Math.max(-1, Math.min(1, boat.speed / 4 + power * 0.35));
-    const flow = steer && engine ? astern * Math.max(PIVOT, wash * astern) : wash;
-    const pull = curve && engine ? astern * Math.max(Math.abs(boat.speed), PIVOT_CURVE * (1 - Math.abs(boat.speed) / 1.5)) : boat.speed;
-    const highSpeed = 1 - 0.35 * Math.min(1, Math.abs(boat.speed) / MAX_SPEED);
-    turning = smooth(turning, curve === null ? 0 : curve * pull, 2.5 * toPort, dt);
-    boat.heading += (curve === null ? rudder * flow * highSpeed * TURN_RATE * weight.turn * (rudder < 0 ? toPort : 1) : turning) * dt;
+    // O leme só manda com água a passar (ver helm.js). Com a rede a sair, segue-se a curva pedida.
+    if (curve === null) boat.heading += helm.steer(dt, { rudder, speed: boat.speed, power, engine: Boolean(engine), turn: weight.turn * (rudder < 0 ? toPort : 1) });
+    else {
+      const astern = boat.speed < -0.3 ? -1 : 1;
+      const pull = curve && engine ? astern * Math.max(Math.abs(boat.speed), PIVOT_CURVE * (1 - Math.abs(boat.speed) / 1.5)) : boat.speed;
+      boat.heading += helm.follow(dt, curve * pull, 2.5 * toPort);
+    }
 
-    boat.position.x += Math.sin(boat.heading) * boat.speed * dt;
-    boat.position.z += Math.cos(boat.heading) * boat.speed * dt;
+    const course = boat.heading - helm.slip; // na curva, a popa escorrega para fora
+    boat.position.x += Math.sin(course) * boat.speed * dt;
+    boat.position.z += Math.cos(course) * boat.speed * dt;
 
     const burn = engine * (litresPerSecond(targetPower, boat.speed / MAX_SPEED) + boat.holding);
     boat.burnt = Math.min(boat.fuel, burn * burden * weight.burn * boat.thirst * dt);
@@ -182,7 +182,7 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     settleTo(nosed, boat.weight.trim, dt);
     listing = smooth(listing, boat.weight.list, 0.8, dt);
     const targetPitch = rest.pitch - bowRise + nosed.at;
-    const targetRoll = rest.roll - rudder * planing * 0.16 + boat.heel + listing;
+    const targetRoll = rest.roll + helm.lean(boat.speed) + boat.heel + listing;
 
     pitch = smooth(pitch, targetPitch, 5, dt);
     roll = smooth(roll, targetRoll, 4, dt);

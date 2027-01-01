@@ -70,9 +70,16 @@
   - **Cantos dos polegares:** à esquerda, as setas e, por cima delas, SAFA (ou ARREAR REDE e RECOLHER BOIA); à direita, ACELERAR e TRAVAR/ré, com os nós por cima, e LARGAR CUBA.
   - **Sonda:** faixa fina (38 px) no fundo da tela, entre os dois polegares.
   - **Comandos nunca mortos (dito pelo utilizador):** ACELERAR, TRAVAR/ré e as setas respondem em todas as fases e estão por cima de tudo. O botão carregado mostra-se premido e os nós mudam logo; um toque curto conta 0,25 s e, com dois carregados, manda o último.
-    - **Com a arte parada**, as setas também a viram, com um toque de hélice do contramestre.
+    - **Com a arte quase parada**, as setas quase não a viram: é preciso andamento (ver Andar na água).
+    - **Só no mar (pedido do utilizador):** com um menu, a venda ou qualquer janela aberta, setas, ACELERAR, TRAVAR/ré e nós desaparecem na hora e não recebem toques nem teclas (regra no `.pad` de `css/style.css`). Uma janela nova já fica abrangida se for um `dialog`.
     - **Um automático é só ajuda:** qualquer toque cancela-o na hora.
     - **Sem comandos, diz-se porquê e até quando.** Só acontece da boia na mão à rede arrumada: "Motor desligado até arrumar a rede".
+  - **Andar na água (feito, pedido do utilizador; constantes no topo de `js/helm.js` e `js/towing.js`; `node --test tests/towing.test.mjs`):** só muda o comportamento na água, nunca os comandos nem a velocidade máxima.
+    - **A arte a virar:** com inércia: começa devagar, ganha giro e demora a parar. O leme manda conforme o andamento; de ré vira ao contrário e mal. Na curva a popa escorrega para fora, a arte aderna para o lado de fora e, fechada e depressa, perde andamento. Com a rede a sair nada disto conta: valem as curvas do cerco.
+    - **A cuba:** tem peso e inércia seus e só o cabo a puxa; nunca copia a posição nem o rumo da arte. Arranca com um solavanco, a travar chega-se à popa, na curva corta por dentro, e a direito guina um pouco. Não entra por dentro de quem a puxa. Cheia, custa mais a mexer.
+    - **O balanço dela:** fora de ritmo com a arte. A andar assenta e levanta a proa; parada balança mais.
+    - **O cabo (`createSlackRope` em `js/ropes.js`):** feito de troços, com barriga: mole, cai na água e boia; esticado, vibra. Nunca uma linha direita.
+    - **A água à volta (`js/cubawater.js`):** sombra, espuma no casco, onda de proa e rasto, mais fracos do que os da arte. São malhas à parte: a receita do mar não leva mais contas.
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
   - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, pequena e discreta e barra "0 — 2 milhas". **Sem GPS: nunca se desenha o caminho feito nem uma rota.** Sem palavras de sítio, sem texto de rumo e sem peixe. Nunca foto de satélite.
     - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: não há botão de regressar (retirado a pedido do utilizador), nem milhas nem tempo.
@@ -640,11 +647,13 @@
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, a do fundo e a caixa delas na lobá
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
+- `js/towing.js`: o peso e a inércia da cuba a reboque, puxada só pelo cabo, e o balanço dela (constantes no topo)
+- `js/cubawater.js`: a sombra, a espuma, a onda de proa e o rasto das cubas
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/motor.js`: o motor da arte: onde está (lobá, cuba, nos braços ou montado) e a cor de se lhe tocar
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
-- `js/ropes.js`: cabos que se mexem (folga, peso e malha)
+- `js/ropes.js`: cabos que se mexem (folga, peso e malha) e o cabo mole do reboque, feito de troços
 - `js/crew.js`: pessoas: as sentadas nos seus postos (contramestre e lancheiro) e o molde de quem trabalha de pé
 - `js/figure.js`: o corpo e a roupa das pessoas: cabeça, tronco, braços, mãos, pernas e botas
 - `js/master.js`: o mestre: sentado a dar o rumo e, no lanço, de pé, com um gesto para cada passo
@@ -655,6 +664,7 @@
 - `js/tilt.js`: adernamento a arrear e a alar, compensação dos homens e água embarcada
 - `js/bilge.js`: a água que se vê dentro da arte
 - `js/boat.js`: condução, combustível, flutuação, colisões
+- `js/helm.js`: como a arte vira: inércia, popa a escorregar, leme conforme o andamento (constantes no topo)
 - `js/port.js`: cais e, nas praias que a têm, a cidade com contentores e grua
 - `js/controls.js`: botões táteis e teclado
 - `js/hud.js`: hora, combustível, velocidade, avisos, ecrã inteiro
