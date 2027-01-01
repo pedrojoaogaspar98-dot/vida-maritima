@@ -359,7 +359,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   function lash(cuba) {
     const bow = BABYLON.Vector3.TransformCoordinates(cuba.bow, cuba.root.computeWorldMatrix(true));
     const surface = (x, z) => Math.max(ocean.heightAt(x, z), ashore.groundAt(x, z));
-    cuba.rope.draw(hang(bow, dourado.knot, BABYLON.Vector3.Distance(bow, dourado.knot) * 1.012, surface));
+    cuba.rope.draw(hang(bow, dourado.held, BABYLON.Vector3.Distance(bow, dourado.held) * 1.012, surface));
     cuba.rope.show(true);
   }
   /** Começa a venda: toda a que tem peixe vai para a beira, mesmo a que só agora o recebeu da proa da arte. */
@@ -373,7 +373,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   function atSale(dt) {
     cubas.filter(({ state }) => state === 'sell').reverse().forEach((cuba, i) => {
       ride(cuba, dt, i * BESIDE);
-      if (dourado.moored) lash(cuba);
+      if (dourado.moored || dourado.beaching) lash(cuba);
       else cuba.rope.show(false);
     });
     for (const cuba of cubas) ocean.load(cuba.index, cuba.fish > 0 || cuba.state === 'sell' ? cuba.root : null);

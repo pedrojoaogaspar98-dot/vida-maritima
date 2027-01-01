@@ -86,7 +86,7 @@ export function createYard(scene, { stern }, groundAt, boat) {
   const spotOf = ([x, y, z]) => [stern.x + x, y, stern.z + z];
 
   return {
-    /** carrier: { root, small }, o barco com o peixe; from: a arte, se está na boia, ou null; other: a cuba presa a ela; sale: ver market.js; carts: carros à espera. */
+    /** carrier: { root, small, heap, knot, hold }, o barco com o peixe, o nó do poste e onde seguram o cabo; from: a arte, se está na boia, ou null; other: a cuba presa a ela; sale: ver market.js; carts: carros à espera. */
     begin({ carrier, from, other, sale, carts }) {
       root.setEnabled(true);
       lamps.set(dark > LAMP.from);
@@ -101,6 +101,7 @@ export function createYard(scene, { stern }, groundAt, boat) {
     },
     hide() {
       root.setEnabled(false);
+      hands.hide();
       lamps.set(false);
       arte = null;
     },

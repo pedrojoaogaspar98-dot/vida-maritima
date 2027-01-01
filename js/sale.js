@@ -73,7 +73,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     if (tied) dourado.pickUp(() => ({ position: boat.position, heading: boat.heading, side: 1.75 }));
     const other = tied && !dourado.small ? tow.berthed : null;
     const carts = deal.crowd >= FULL ? 2 : deal.crowd > THIN ? 1 : 0;
-    yard().begin({ carrier: { root: dourado.root, small: Boolean(dourado.small), heap: dourado.heap }, from: tied ? boat.root : null, other, sale: deal, carts });
+    yard().begin({ carrier: { root: dourado.root, small: Boolean(dourado.small), heap: dourado.heap, knot: dourado.knot, hold: dourado.hold }, from: tied ? boat.root : null, other, sale: deal, carts });
     next();
   }
 
@@ -85,9 +85,8 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     if (phase.name === 'buoy') phase.seconds = yard().crossing + 0.7;
     if (phase.name === 'slide') {
       if (mooring.tied) dourado.beach(0);
-      dourado.unloaders = true;
+      dourado.unloaders = false; // quem descarrega são os de terra
     }
-    if (phase.name === 'spread') dourado.unloaders = false; // já lá estão os da descarga
     if (phase.name === 'unload') {
       work = yard().plan();
       phase.seconds = Math.max(work.last, work.gone) + REST;
@@ -146,7 +145,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
       if (name !== 'slide') landed += dt;
       if (name === 'slide') {
         if (mooring.tied) dourado.beach(clamp01(time / SLIDE));
-        place.ashore(-1, null, 'beach');
+        place.ashore(Math.min(0, time / SLIDE - 1), null, 'beach');
       } else if (name === 'spread') place.ashore(landed, null, 'beach');
       else if (name === 'ask') {
         Object.assign(mood, { heat: 0.3, sour: 0.2 });

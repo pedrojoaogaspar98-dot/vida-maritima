@@ -1,17 +1,21 @@
 // Os homens da casa, durante a venda: os marinheiros que saltam da arte e depois para a areia, o que tira a contagem, os dois que juntam o peixe
-// dentro do barco e os quatro rapazes que levam as duas caixas. Estes seis são os rabuteiros: gente de terra, que não vai ao mar.
-import { HOLD_Y, MID_RAIL, closestSection, portRail } from './arte.js';
+// dentro do barco e os quatro rapazes que levam as duas caixas. Estes seis são os rabuteiros (shoremen.js): antes da descarga aguentam o cabo, entre o poste
+// e a água, enquanto o barco encalha.
+import { HOLD_Y, MID_RAIL, boatMaterials, closestSection, portRail } from './arte.js';
 import { CRATE, createCrates, plain } from './crates.js';
 import { createWorker } from './crew.js';
 import { play } from './effects.js';
 import { fuseParts } from './puppets.js';
+import { createRope } from './ropes.js';
 import { createScoop } from './salabardo.js';
+import { LOADERS, PORTERS } from './shoremen.js';
 
 const { PI } = Math;
 const HOP = 0.85;          // s de um salto
 const EACH = 0.5;          // s entre dois a saltar da arte
 const FIRST = 0.5;         // s até ao primeiro
 const PACE = 2.4;          // m/s a andar na areia
+const HASTE = 3;           // m/s dos que vão para dentro do barco
 const CARRY = 5;           // m/s com a caixa: vão quase a correr
 const LOAD = 0.65;         // s a encher uma caixa
 const TIP = 0.5;           // s a despejá-la
@@ -20,6 +24,12 @@ const APART = 0.56;        // m do meio da caixa a cada rapaz
 const HOLD = 0.46;         // m do chão a que vai a caixa: pesa, e os dois vão curvados
 const BENT = 0.5;          // rad que se curvam com ela cheia
 const POLE = 2.9;          // m do cabo do salabardo (ver salabardo.js)
+// O cabo no encalhar. s contam-se desde que o barco pousou.
+const LINE = { first: 0.9, apart: 0.68, aside: 0.27, high: 0.92 }; // m: do poste ao primeiro homem, entre homens, para o lado e altura a que o levam
+const TIED = 1.1;          // s que um leva a amarrá-lo no poste, com os outros a aguentar
+const SECURED = 9;         // s a que já ninguém anda com o cabo
+const DROP = 0.35;         // s que o cabo leva a ficar esticado, largado por eles
+const AWAY = [0.1, 0.4];   // s a que os dois da descarga largam o cabo para ir para o barco
 const SHALLOW = -0.62;     // m: daqui para baixo já não têm pé que chegue
 
 // Onde se senta cada um, nas medidas do barco: [z, lado]. stays: fica a bordo, a acompanhar.
@@ -30,10 +40,6 @@ const SEATS = [
 ];
 const IN_CUBA = [1, 3, 6, 7]; // numa cuba só cabem estes; os outros já vieram à frente
 const WEAR = [['orange', '#22242a'], ['blue', '#d9a322'], ['bibOrange', '#e9e3d2'], ['bibBlue', '#b3261e'], ['orange', '#2f8f4a'], ['bibBlue', '#22242a'], ['blue', '#e9e3d2'], ['bibOrange', '#1d2b45']];
-const BOYS = [
-  { jacket: '#e8e3d6', trousers: '#2b3b5c', hat: '#171210', skin: '#4d3222' }, { jacket: '#c9422f', trousers: '#4a4f55', hat: '#171210', skin: '#5a3a28' },
-  { jacket: '#3f8f6a', trousers: '#2a2d33', hat: '#d9a322', skin: '#432a1d' }, { jacket: '#e2b63c', trousers: '#2b3b5c', hat: '#171210', skin: '#573726' },
-];
 /** Dentro do barco, em medidas dele: o do salabardo, o que junta com os pés e as mãos, o monte e a caixa a encher. */
 const ABOARD = { scooper: [-0.35, -1.9], raker: [0.35, 0.5], heap: [-0.1, -0.35], rim: -4.15 };
 const ABOARD_CUBA = { scooper: [0.1, 1.7], raker: [-0.1, -1.2], heap: [0, 0.1], rim: 3.5 }; // de proa para a areia
@@ -47,8 +53,9 @@ const blend = (a, b, k) => a.map((n, i) => mix(n, b[i], k));
 /** at(dx, dz): ponto da areia, [x, y, z], a partir da popa do dourado. */
 export function createHands(scene, root, at) {
   const sailors = SEATS.map((_, i) => createWorker(scene, root, WEAR[i][0], { walks: true, upright: true, wear: { simple: true, hat: WEAR[i][1] } }));
-  const inside = ['bibOrange', 'bibBlue'].map((outfit, i) => createWorker(scene, root, outfit, { wear: { simple: true, hat: ['#d9a322', '#e9e3d2'][i] } }));
-  const boys = BOYS.map((wear) => createWorker(scene, root, 'blue', { walks: true, upright: true, wear: { ...wear, bib: false, hood: false, shortSleeves: true, simple: true } }));
+  const inside = LOADERS.map(({ outfit, wear }) => createWorker(scene, root, outfit, { walks: true, wear }));
+  const boys = PORTERS.map(({ outfit, wear }) => createWorker(scene, root, outfit, { walks: true, upright: true, wear }));
+  const line = [...boys, ...inside]; // ao cabo, a partir do poste
   const everyone = [...sailors, ...inside, ...boys];
   const fused = fuseParts(scene, 'yard-hands', everyone.flatMap((man) => man.meshes), root);
   const spans = [];
@@ -58,12 +65,13 @@ export function createHands(scene, root, at) {
   const full = createCrates(scene, 4);
   const empty = createCrates(scene, 4, false);
   const scoop = createScoop(scene, root, plain(scene, 'pole', '#a67c4a'));
+  const tail = createRope(scene, boatMaterials(scene).rope, 0.05); // do poste até ao primeiro deles; daí ao barco é o cabo do barco
   const notes = BABYLON.MeshBuilder.CreateBox('tally', { width: 0.2, height: 0.02, depth: 0.28 }, scene);
   notes.material = plain(scene, 'tally', '#f4efe0');
   for (const mesh of [full.mesh, empty.mesh, notes]) mesh.parent = root;
   notes.isPickable = false;
 
-  let boat = null;    // { root, small }: o barco que traz o peixe
+  let boat = null;    // { root, small, heap, knot, hold }: o barco que traz o peixe
   let arte = null;    // a arte, se está na boia; senão null
   let berthed = null; // a cuba que está presa à arte
   let riders = [];    // índices dos que saltam para o barco
@@ -179,15 +187,105 @@ export function createHands(scene, root, at) {
     });
   }
 
-  /** Dentro do barco. rate: voltas do salabardo por segundo, 0 parado. left: parte do peixe que ainda lá está. */
-  function fish(rate, left, lip) {
+  /**
+   * O encalhar. t: s desde que o barco pousou, de -1 a 0 enquanto vem. Aguentam o cabo todos em fila, entre o poste e a água; um amarra-o, os dois da descarga saltam para o barco
+   * e os outros vão para as caixas. Desenha os que ainda não chegaram ao seu lugar e devolve há quantos s estão a bordo o do salabardo e o outro.
+   */
+  function secure(t) {
+    const { knot } = boat;
+    const way = Math.atan2(at.stern.x - knot.x, at.stern.z - knot.z); // do poste para o barco
+    const [sin, cos] = [Math.sin(way), Math.cos(way)];
+    const floor = (x, z) => at(x - at.stern.x, z - at.stern.z)[1];
+    const place = (far, aside) => {
+      const [x, z] = [knot.x + sin * far + cos * aside, knot.z + cos * far - sin * aside];
+      return [x, floor(x, z), z];
+    };
+    const held = LINE.first + LINE.apart * (line.length - 1) + 0.55; // m do poste às mãos do primeiro, do lado do mar
+    const loose = smooth(clamp01((t - TIED) / DROP)); // largam-no aos poucos e ele fica esticado entre o barco e o poste
+    const heave = t < 0 ? 0.07 * Math.sin(clock * 5) : 0; // puxam todos ao mesmo tempo
+    const end = onBoat(0, closestSection(0).rail, boat.small ? 2 : -3.9);
+    /** O cabo, a tantos m do poste. */
+    const along = (far) => {
+      const spot = place(far, 0);
+      const carried = mix(knot.y, spot[1] + LINE.high, smooth(clamp01(far / LINE.first)));
+      return v3(spot[0], mix(carried, mix(knot.y, end[1], far / Math.hypot(end[0] - knot.x, end[2] - knot.z)), loose), spot[2]);
+    };
+    const taken = t < TIED + DROP;
+    boat.hold(taken ? along(held) : null);
+    if (taken) tail.draw(Array.from({ length: 25 }, (_, i) => along((i / 24) * held)));
+    tail.show(taken);
+
+    const aboard = [-1, -1];
+    line.forEach((man, n) => {
+      const loader = inside.indexOf(man);
+      const since = t - (loader < 0 ? TIED : AWAY[loader]);
+      const far = LINE.first + LINE.apart * n;
+      const post = place(far - heave, n % 2 ? LINE.aside : -LINE.aside);
+      if (since < 0) {
+        man.sit(false);
+        man.walk(null);
+        man.face(way);
+        if (n === 0 && t > 0) { // dá as voltas no poste
+          const near = blend(post, place(0.5, -LINE.aside), smooth(clamp01(t / 0.3)));
+          const round = 0.13 * Math.sin(clock * 11);
+          man.stand(...near);
+          man.reach(v3(knot.x + cos * 0.12, knot.y + round, knot.z - sin * 0.12), v3(knot.x - cos * 0.12, knot.y - round, knot.z + sin * 0.12), 0.35);
+        } else {
+          man.stand(...post);
+          man.reach(along(far + 0.5 - heave), along(far + 0.2 - heave), 0.06 - heave);
+        }
+      } else if (loader >= 0) aboard[loader] = climb(man, loader, post, since);
+      else {
+        const goal = waiting(boys.indexOf(man));
+        const metres = Math.hypot(goal[0] - post[0], goal[2] - post[2]);
+        if (since * PACE >= metres) return; // já lá está: ver idle
+        const [x, , z] = blend(post, goal, (since * PACE) / metres);
+        stand(man, [x, floor(x, z), z], Math.atan2(goal[0] - post[0], goal[2] - post[2]), since * PACE);
+      }
+      sync(man);
+    });
+    return aboard;
+  }
+
+  /** Onde trabalha cada um dos dois, a bordo. up: m acima do fundo. */
+  const workplace = (i) => {
     const spots = boat.small ? ABOARD_CUBA : ABOARD;
-    const heaped = boat.heap?.() ?? 0.55 * left;
+    const heaped = boat.heap();
+    return i ? [spots.raker, Math.max(0.5 * heaped, heaped - 0.35)] : [spots.scooper, Math.max(0.35 * heaped, heaped - 0.35)];
+  };
+  /** Da areia para dentro do barco, pela ponta que está encalhada. Devolve os s a que já lá está; menos de 0, ainda vai. */
+  function climb(man, i, from, t) {
+    const side = i ? 1 : -1;
+    const [end, step] = boat.small ? [[1.5, 0.55 * side], [0.4 * side, 0.72, 3.1]] : [[0.75, 0.75 * side], [0.75 * side, 0.95, -3.55]];
+    const foot = at(...end);
+    foot[1] = Math.max(SHALLOW, foot[1]);
+    const sand = Math.hypot(foot[0] - from[0], foot[2] - from[2]) / HASTE;
+    const deck = onBoat(...step);
+    const [[x, z], up] = workplace(i);
+    const goal = onBoat(x, HOLD_Y + up, z);
+    const inner = Math.hypot(goal[0] - deck[0], goal[2] - deck[2]);
+    if (t < sand) {
+      const [px, , pz] = blend(from, foot, t / sand);
+      stand(man, [px, Math.max(SHALLOW, at(px - at.stern.x, pz - at.stern.z)[1]), pz], Math.atan2(foot[0] - from[0], foot[2] - from[2]), t * HASTE);
+    } else if (t < sand + HOP) leap(man, foot, deck, (t - sand) / HOP, Math.atan2(deck[0] - foot[0], deck[2] - foot[2]));
+    else if (t < sand + HOP + inner / PACE) {
+      const walked = (t - sand - HOP) * PACE;
+      const k = walked / inner;
+      const [px, , pz] = blend(deck, goal, k);
+      stand(man, [px, mix(deck[1], goal[1], smooth(k)), pz], Math.atan2(goal[0] - deck[0], goal[2] - deck[2]), walked);
+    }
+    return t - sand - HOP - inner / PACE;
+  }
+
+  /** Dentro do barco. rate: voltas do salabardo por segundo, 0 parado. left: parte do peixe que ainda lá está. aboard: ver secure. */
+  function fish(rate, left, lip, aboard = [1, 1]) {
+    const spots = boat.small ? ABOARD_CUBA : ABOARD;
+    const heaped = boat.heap();
     const [scooper, raker] = inside;
     const foot = ([x, z], up) => onBoat(x, HOLD_Y + up, z);
     const land = boat.root.rotation.y + (boat.small ? 0 : PI); // o dourado tem a popa virada para a areia; a cuba, a proa
     // O do salabardo tira do monte e despeja na caixa.
-    const own = foot(spots.scooper, Math.max(0.35 * heaped, heaped - 0.35));
+    const own = foot(spots.scooper, workplace(0)[1]);
     const beat = rate ? (clock * rate) % 1 : 0;
     const k = beat < 0.6 ? smooth(beat / 0.6) : smooth((1 - beat) / 0.4);
     const pile = onBoat(spots.heap[0], HOLD_Y + heaped + 0.25, spots.heap[1]);
@@ -196,27 +294,33 @@ export function createHands(scene, root, at) {
     scoop.node.position.copyFrom(hoop);
     scoop.node.rotation.set(0, 0, rate && beat > 0.52 && beat < 0.72 ? 1.4 * Math.sin(PI * ((beat - 0.52) / 0.2)) : 0);
     scoop.fish.show(rate && beat > 0.06 && beat < 0.6 && left > 0.01 ? 14 : 0);
-    const grip = v3(own[0], own[1] + 1.15, own[2]);
+    const taken = smooth(clamp01(aboard[0] / 0.4)); // até lá, o salabardo está deitado no peixe
+    const grip = v3(own[0], mix(pile[1], own[1] + 1.15, taken), own[2]);
     const along = grip.subtract(hoop).normalize();
     scoop.pole.aim(hoop.add(along.scale(0.32)), along);
     const facing = Math.atan2(hoop.x - own[0], hoop.z - own[2]);
-    scooper.face(rate ? facing : land);
-    scooper.stand(...own);
     const near = Math.min(POLE - 0.2, BABYLON.Vector3.Distance(grip, hoop));
-    const hands = [-0.12, 0.3].map((slide) => hoop.add(along.scale(Math.max(0.4, near - slide))));
-    scooper.reach(...hands, 0.12);
+    if (aboard[0] >= 0) {
+      scooper.walk(null);
+      scooper.face(rate ? facing : land);
+      scooper.stand(...own);
+      scooper.reach(...[-0.12, 0.3].map((slide) => hoop.add(along.scale(Math.max(0.4, near - slide)))), 0.12);
+      sync(scooper);
+    }
     // O outro junta o peixe com os pés e as mãos.
     const shift = rate ? 0.16 * Math.sin(clock * 2.2) : 0;
-    const base = foot([spots.raker[0] + shift, spots.raker[1]], Math.max(0.5 * heaped, heaped - 0.35));
+    const base = foot([spots.raker[0] + shift, spots.raker[1]], workplace(1)[1]);
     const turn = land + 0.35 * Math.sin(clock * 1.1);
-    raker.face(turn);
-    raker.stand(...base);
-    if (rate) {
+    if (aboard[1] >= 0) {
+      raker.walk(null);
+      raker.face(turn);
+      raker.stand(...base);
+    }
+    if (aboard[1] >= 0 && rate) {
       const push = Math.sin(clock * 5);
       raker.reach(by(base, turn, -0.2, 0.42 + 0.06 * push, 0.5 + 0.12 * push), by(base, turn, 0.2, 0.42 - 0.06 * push, 0.5 - 0.12 * push), 0.75);
-    } else raker.reach(...loose(base, turn), 0.05);
-    sync(scooper);
-    sync(raker);
+    } else if (aboard[1] >= 0) raker.reach(...loose(base, turn), 0.05);
+    if (aboard[1] >= 0) sync(raker);
     if (rate && beat < 0.55) sound = 0;
     else if (rate && !sound) {
       sound = 1;
@@ -251,11 +355,13 @@ export function createHands(scene, root, at) {
 
   const WAIT = [[7.3, -1.4], [7.5, -2.4]]; // onde esperam, em areia seca
   const wait = (pair) => at(...WAIT[pair]);
+  /** O lugar de cada rapaz, ao lado da caixa. */
+  const waiting = (i) => at(WAIT[i >> 1][0] + (i % 2 ? 0.62 : -0.62), WAIT[i >> 1][1]);
   /** Os dois rapazes ao lado da caixa vazia. */
   function idle(pair) {
     [0, 1].forEach((n) => {
       const man = boys[pair * 2 + n];
-      stand(man, at(WAIT[pair][0] + (n ? 0.62 : -0.62), WAIT[pair][1]), PI * 0.75);
+      stand(man, waiting(pair * 2 + n), PI * 0.75);
       sync(man);
     });
     return { crate: wait(pair), full: false };
@@ -305,7 +411,7 @@ export function createHands(scene, root, at) {
   }
 
   return {
-    /** carrier: { root, small }; from: a arte (root), se está na boia; other: a cuba presa a ela, sem peixe. */
+    /** carrier: { root, small, heap, knot, hold }; from: a arte (root), se está na boia; other: a cuba presa a ela, sem peixe. */
     begin(carrier, from, other) {
       [boat, arte, berthed] = [carrier, from, other];
       riders = !arte ? [] : boat.small ? IN_CUBA : berthed ? [0, 2, 3, 4, 5, 6] : SEATS.map((_, i) => i);
@@ -315,6 +421,7 @@ export function createHands(scene, root, at) {
         sync(man);
       }
       notes.setEnabled(false);
+      tail.show(false);
       for (const mesh of [...scoop.meshes, scoop.fish.mesh, scoop.pole.mesh]) mesh.setEnabled(false);
       drawCrates([]);
     },
@@ -357,13 +464,16 @@ export function createHands(scene, root, at) {
       const times = dumps.flat();
       return { first: Math.min(...times), last: Math.max(...times), dumps };
     },
-    /** t: s desde que o barco pousou. sample: de 0 a 1, a caixa de mostra a caminho do meio da meia-lua. */
+    hide() {
+      tail.show(false);
+      boat?.hold(null);
+    },
+    /** t: s desde que o barco pousou; de -1 a 0, enquanto encalha. sample: de 0 a 1, a caixa de mostra a caminho do meio da meia-lua. */
     ashore(t, sample = null, centre = null) {
       spread(t);
       for (const man of [...inside, ...boys]) show(man, true);
       for (const mesh of [...scoop.meshes, scoop.pole.mesh]) mesh.setEnabled(true);
       const lip = lipAt(-1);
-      fish(sample !== null && sample < 0.25 ? 0.9 : 0, 1, lip);
       const crates = [];
       if (sample === null) crates.push(idle(0));
       else {
@@ -383,6 +493,8 @@ export function createHands(scene, root, at) {
         });
       }
       crates.push(idle(1));
+      const aboard = t < SECURED ? secure(t) : undefined; // depois dos outros, para mandar nos que ainda vão a caminho
+      fish(sample !== null && sample < 0.25 ? 0.9 : 0, 1, lip, aboard);
       drawCrates(crates);
     },
     /** A descarga. t: s desde que começou; left: parte do peixe ainda a bordo. */

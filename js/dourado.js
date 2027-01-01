@@ -27,6 +27,7 @@ const PLANK = { width: 0.4, thick: 0.05, aft: -1.1, fore: 2.5 }; // tábua compr
 const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
 const BITT = { x: 0.9, foot: 1.265, z: -4.36, height: 0.3 }; // cabeços curtos da popa, um de cada lado
 const STRAP_Z = -3.86;   // alças da borda onde os cabos do encalhe se amarram, à beira da tábua da popa
+const HAULED = 1.012;    // comprimento do cabo para a distância, a encalhar: quase esticado
 const JOINT = 0.24;      // parte do caminho até ao poste onde os dois cabos se juntam num só
 const ROPE_RANGE = 220;  // m: de mais longe não se vê o cabo mexer
 const DRAUGHT = 0.2;     // m, altura da origem do barco acima da areia quando a popa pousa
@@ -279,14 +280,17 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
   splice.isPickable = false;
   const { z } = BITT;
   const [x, y] = [BITT.x + 0.115, BITT.foot + 0.06];
-  const draw = () => {
+  /** held: onde os rabuteiros o seguram, enquanto encalha; null: amarrado no poste. */
+  const draw = (held) => {
     const matrix = root.computeWorldMatrix(true);
     const onBoat = (point) => BABYLON.Vector3.TransformCoordinates(point, matrix);
     const cleats = legs.map(({ side }) => onBoat(v3(side * x, y, z)));
     const middle = BABYLON.Vector3.Center(...cleats);
-    const sag = sagOf(BABYLON.Vector3.Distance(middle, knot), length);
+    const end = held ?? knot;
+    const far = BABYLON.Vector3.Distance(middle, end);
+    const sag = sagOf(far, held ? far * HAULED : length);
     const at = (k, from) => {
-      const point = BABYLON.Vector3.Lerp(middle, knot, k);
+      const point = BABYLON.Vector3.Lerp(middle, end, k);
       if (from) point.addInPlace(from.subtract(middle).scale(1 - k / JOINT));
       point.y -= 4 * sag * k * (1 - k);
       if (k > 0.02 && k < 0.99) point.y = Math.max(point.y, surfaceAt(point.x, point.z) + 0.04);
@@ -391,6 +395,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
   let from = START;     // de onde vem encostar, visto da arte
+  let held = null;      // onde os rabuteiros seguram o cabo, a encalhar
   let spot = null;      // onde espera, durante o lanço
   let lance = '';       // '', 'open' ou 'closed': como está a rede da arte
   let pace = 0;         // m/s
@@ -415,7 +420,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     sailing.show(away && !idle);
     stowed.setEnabled(!idle);
     chain.show(idle);
-    cable.show(!away);
+    cable.show(!away || next === 'beaching');
   }
 
   /** Vem pela popa da arte e acaba paralelo a ela, a bombordo. */
@@ -574,8 +579,13 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     /** Parado no mar, com o motor ao ralenti. */
     get still() { return mode === 'escort' && pace < 0.3; },
     get heading() { return heading; },
+    /** A encalhar. */
+    get beaching() { return mode === 'beaching'; },
     /** O nó do poste da beira, onde se amarra o cabo. */
     knot,
+    /** Onde acaba o cabo que vem do barco: nas mãos dos rabuteiros, a encalhar, ou no poste. */
+    get held() { return held ?? knot; },
+    hold(point) { held = point; },
     /** Vai com a arte. close: já ao pé dela, à saída da boia; senão, sai da beira e vai ter com ela. */
     follow(arte, close) {
       host = arte;
@@ -728,7 +738,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;
         men.update(dt, scooping.k, cova, mode === 'beside');
       }
-      if (mode === 'moored' && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw();
+      if ((mode === 'moored' || mode === 'beaching') && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw(held);
     },
   };
 }
