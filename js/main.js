@@ -26,6 +26,7 @@ import { createLanterns } from './lantern.js';
 import { createTorch } from './torch.js';
 import { createStream } from './stream.js';
 import { createLaunch } from './launch.js';
+import { createLeak } from './leak.js';
 import { createOrder } from './order.js';
 import { createJob } from './job.js';
 import { createProposals } from './proposals.js';
@@ -494,6 +495,7 @@ async function start() {
   let sailed = Boolean(saved?.sailed); // já se saiu da boia hoje
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ hulls, tide: () => moon.today.tide, saved: saved?.anchorage, exists: () => job.rapa?.dourado !== false });
+  const leak = createLeak({ left: hulls.left, boats: () => (job.rapa?.dourado === false ? ['arte'] : ['arte', 'dourado']), rested: () => calendar.opening });
   const embark = SAILING ? null : createEmbark({ scene, boat, motor, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
   /** Todos em terra: a arte na boia, o dourado fundeado e as cubas no lugar delas. */
   const layUp = () => {
@@ -528,8 +530,9 @@ async function start() {
     clock,
     roster,
     stamina,
-    hours: createHours(clock, anchorage),
+    hours: createHours(clock, anchorage, leak),
     anchorage,
+    leak,
     away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,
     hiring: createHiring(roster, crewUp),

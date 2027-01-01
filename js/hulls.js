@@ -1,4 +1,4 @@
-// Os cascos dos barcos: o que os estraga, o que isso lhes tira e o conserto na carpintaria. Estragados, andam menos; nunca metem água nem se perdem.
+// Os cascos dos barcos: o que os estraga, o que isso lhes tira e o conserto na carpintaria. Estragados, andam menos e, muito estragados, metem água de noite (ver leak.js); nunca se perdem.
 import { safeNumber } from './save.js';
 
 // wear: pontos que cada saída ao mar tira, de 100. rate: Kz por ponto consertado.

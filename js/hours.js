@@ -8,8 +8,8 @@ const STEP = 0.5;           // h de cada toque
 const HOLD = [450, 110];    // ms com o dedo em cima até as horas correrem, e entre cada uma
 const $ = (id) => document.getElementById(id);
 
-/** anchorage: onde ficou o dourado, que pode atrasar o embarque. */
-export function createHours(clock, anchorage) {
+/** anchorage: onde ficou o dourado; leak: a água que os cascos meteram. As duas coisas podem atrasar o embarque. */
+export function createHours(clock, anchorage, leak) {
   const [dialog, again] = [$('hours'), $('again')];
   let chosen = FIRST;
   let night = false;
@@ -47,7 +47,7 @@ export function createHours(clock, anchorage) {
   $('hours-go').addEventListener('click', () => {
     release();
     dialog.close();
-    clock.embark(departureOf(chosen, night) + anchorage.delay);
+    clock.embark(departureOf(chosen, night) + anchorage.delay + leak.delay);
     then();
   });
   $('again-back').addEventListener('click', () => {
