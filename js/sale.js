@@ -26,7 +26,7 @@ const TALK = {
 
 /**
  * boat, tow e mooring: para a passagem na boia. yard(): a praia. canSell(): nada mais está aberto ou em curso; waiting(): o que ficou no saco, dito a olho.
- * rumour: donde veio o peixe e o que se vai contar. onSold(paid): vão fechar-se as contas.
+ * rumour: donde veio o peixe e o que se vai contar. onSold(paid, boxes): vão fechar-se as contas.
  */
 export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rumour, canSell, onSold }) {
   const [screen, panel, count, unit, money, go] = ['sale', 'sale-panel', 'sale-count', 'sale-unit', 'sale-money', 'sale-go'].map($);
@@ -119,7 +119,7 @@ export function createSale({ hold, dourado, boat, tow, mooring, yard, clock, rum
     document.body.classList.remove('ashore');
     dourado.unloaders = true;
     boat.people(true);
-    onSold(deal.total);
+    onSold(deal.total, total);
   }
 
   screen.addEventListener('pointerdown', () => { if (phases && phases[at].name !== 'end') fast = true; });

@@ -257,10 +257,21 @@
     </div>
   </div>
 
-  <dialog id="accounts" class="cream" aria-labelledby="accounts-title">
-    <h2 id="accounts-title" tabindex="-1" autofocus>CONTAS DA FAINA</h2>
-    <div class="accounts-body"><ul id="accounts-costs"></ul><ul id="accounts-split"></ul></div>
-    <div class="two"><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-rest" type="button">DESCANSAR<small>e voltar ao mar hoje</small></button><button id="accounts-end" type="button">VOLTAR AO MAR</button></div>
+  <!-- Contas em três passos; na mesa está o que falta dividir. -->
+  <dialog id="accounts" class="sea" aria-labelledby="accounts-title">
+    <div class="accounts-head"><h2 id="accounts-title" tabindex="-1" autofocus>Despesas</h2><button id="accounts-mine" type="button" hidden>A tua parte</button></div>
+    <p class="total"><span>Na mesa</span><b id="accounts-table"></b></p>
+    <div class="scrolls"><ul id="accounts-list"></ul></div>
+    <button id="accounts-next" class="go" type="button">SEGUIR</button>
+    <div id="accounts-ways" hidden><button id="accounts-day" type="button">TERMINAR O DIA</button><button id="accounts-rest" type="button">DESCANSAR</button><button id="accounts-end" class="go" type="button">VOLTAR AO MAR</button></div>
+  </dialog>
+
+  <dialog id="share" class="sea" aria-labelledby="share-title">
+    <h2 id="share-title" tabindex="-1" autofocus>A tua parte</h2>
+    <ul id="share-list"></ul>
+    <p class="total"><span>Para ti</span><b id="share-sum"></b></p>
+    <p class="share-all"><span>Tens ao todo</span><b id="share-all"></b></p>
+    <button id="share-back" type="button">VOLTAR</button>
   </dialog>
 
   <dialog id="pause" class="cream" aria-labelledby="pause-title">
@@ -353,7 +364,7 @@
       <h3>Vender e acabar o dia</h3>
       <ul>
         <li><b>Vender:</b> a venda corre sozinha quando voltas à boia, ou com o dourado cheio. O gerente trata do preço: conta o peixe, a hora e a gente que está. Um toque acelera.</li>
-        <li><b>Contas:</b> tiram-se as despesas, 10% para ti e a dívida. Do que resta, 40% divide-se por todos os homens, contigo, e o resto é do dono.</li>
+        <li><b>Contas:</b> saem as despesas, depois os direitos de cada função. Do que resta, 40% é dos marinheiros, contigo, e 60% do dono.</li>
         <li><b>Voltar:</b> quando quiseres, com o que tiveres. O ponto laranja do mapa é a boia de amarração: aponta a arte para ele. A hora a que chegas depende da distância. Com mais de 11 horas no mar, os homens cansam-se.</li>
         <li><b>Descansar:</b> a seguir às contas, se ainda houver tempo, os homens descansam e voltas ao mar no mesmo dia.</li>
         <li><b>Semana:</b> a última noite é a de sexta. No sábado só se pesca de dia, se não saíste nessa noite. Domingo é folga.</li>

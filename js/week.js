@@ -71,7 +71,7 @@ export function createWeek({ tell, job, proposals, player, records, rumour, ship
       calendar.night = night;
       card.close();
       const crew = () => hiring.open(() => {
-        ledger.openDay(night);
+        ledger.openDay(night, night && kit.cubas > 0);
         roster.sail();
         records.sail();
         sail();
@@ -105,7 +105,7 @@ export function createWeek({ tell, job, proposals, player, records, rumour, ship
     hours.rest(slots(), (slot) => {
       stamina.overtime(clock.extra);
       stamina.nap(slot.rest);
-      if (slot.night && !calendar.night) ledger.addNight();
+      if (slot.night && !calendar.night) ledger.addNight(kit.cubas > 0);
       calendar.night = slot.night;
       clock.embark(slot.hour);
       onRest();

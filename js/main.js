@@ -381,6 +381,7 @@ async function start() {
   const search = SAILING ? null : createSearch(scene, boat, mooring, ocean, order, faults, () => calendar.night, clock, moon, upgrades, voyage, () => minimap.at);
   const record = (boxes) => {
     records.lance({ boxes, night: calendar.night, found: search.found, south: minimap.north < 0 });
+    ledger.caught(boxes, search.found === 'light');
     if (boxes > 0) rumour.caught(minimap.at, clock.hour);
   };
   const launch = SAILING ? null : createLaunch({
@@ -587,7 +588,12 @@ async function start() {
       return yard;
     },
     canSell: () => (free() || haul.laden) && (stage === 'sea' || PREPARED) && !preparation && !week.open && !accounts.open && !repair.open && !netway.open,
-    onSold: (paid) => (haul.laden && haul.bag > 0 ? accounts.settle(paid, hold.say(haul.bag)) : mooring.tied && hold.bowFish > 0 ? accounts.settle(paid, hold.say(hold.bowFish), 'Na proa da arte, por vender') : accounts.settle(paid)),
+    onSold(paid, boxes) {
+      const sold = { paid, boxes, lit: search.found === 'light' };
+      if (haul.laden && haul.bag > 0) accounts.settle(sold, hold.say(haul.bag));
+      else if (mooring.tied && hold.bowFish > 0) accounts.settle(sold, hold.say(hold.bowFish), 'Na proa da arte, por vender');
+      else accounts.settle(sold);
+    },
   });
 
   if (week && stage === 'morning' && calendar.opening) motor.begin(LOBA); // a semana ainda não abriu

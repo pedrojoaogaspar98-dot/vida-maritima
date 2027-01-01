@@ -78,7 +78,7 @@
     - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: não há botão de regressar (retirado a pedido do utilizador), nem milhas nem tempo.
     - **Largura:** 8 milhas junto à costa; abre com a distância, até cerca de 26 às 15 milhas, para a costa e a arte caberem sempre.
     - As cubas (pontos claros; verde na que tem muito peixe) e, de perto, a boia estão a metros da arte: ficam à volta da seta, no lado certo, sem escala.
-  - O dinheiro total vê-se nas contas, em "Tens ao todo"; as caixas, só na descarga da venda (ver Quantidade a olho).
+  - O dinheiro total vê-se nas contas, em A tua parte; as caixas, só na descarga da venda (ver Quantidade a olho).
 - **Saída e procura do peixe (feita):** com tudo pronto, SAIR PARA O MAR larga a boia. O cardume está escondido, longe da partida, e muda de sítio em cada saída. Encontra-se pelos sinais do mar, nunca por marcador direto no peixe nem no mini-mapa (os pontos claros marcam as cubas, depois de largadas):
   - **Sinais verdadeiros:** aves baixas a mergulhar, água a ferver e, de perto, mancha escura com brilhos. Quanto mais perto, mais fortes.
   - **Patrulha de dia (feita, pedido do utilizador; `js/patrol.js`, constantes no topo; `node --test tests/patrol.test.mjs`):** o peixe não vem de bandeja. De noite nada disto conta (ver Como se encontra o peixe).
@@ -305,14 +305,16 @@
   - **Posturas:** quem está em terra está direito, de pernas esticadas; quem leva a caixa cheia vai curvado do peso. A câmara vê de longe e quase à altura dos olhos: de cima e de perto a gente parecia inclinada.
   - **Sombras e luz:** todos, carros e barco fazem sombra para o mesmo lado, comprida com o sol baixo. A luz é a da hora do jogo; os candeeiros só acendem já de noite (`LAMP` em `js/yard.js`).
   - Durante a venda a vaga abranda, para não chegar à meia-lua.
-- **Contas (feitas, `js/ledger.js`):** depois de cada venda, por esta ordem:
-  1. **Despesas:** combustível gasto pela arte e pelo dourado (300 Kz por litro), lanternas e pilhas (só de noite), caixas que faltam ou se estragaram, 5% da venda para os homens do dourado e 10% para o mestre. Os valores não são fixos. O que já se pagou nesse dia não se paga outra vez.
-  2. **Dívida ao dono:** 50 mil Kz por cada 500 mil que ficam, só enquanto existir.
-  3. **Marinheiros:** 40% do que resta, a dividir por todos os que foram ao mar (arte, dourado e cubas), com o mestre. Quem está de castigo não entra. **O mestre ganha duas vezes:** é só isso que entra na conta do jogador.
-  4. **Dono:** os outros 60%. Desses, põe 10% de lado para o barco, e é daí que paga material, consertos e renda; o resto é dele.
-  - **Cubas e guincho:** sem pagamento à parte (retirado a pedido do utilizador); entram só nos 40%. Como lhes pagar decide-se noutra tarefa: não inventar.
-  - **Dívida:** num dia sem venda, ou se a venda não chega, o dono adianta combustível, lanternas, pilhas e caixas.
-  - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material e a renda da lobá.
+- **Contas (feitas, divisão do utilizador; todos os números no topo de `js/ledger.js`; `node --test tests/ledger.test.mjs`):** depois de cada venda, em três partes, sempre por esta ordem:
+  1. **Despesas, do bruto:** combustível (300 Kz por litro, arte e dourado), lanternas, pilhas, carregar baterias, caixas novas, reparar o gerador, luzes novas, fios para as luzes, lonas novas (guincho e gerador) e bidões novos. **Só aparece o que se gastou nessa saída.** Lanternas e pilhas, todas as noites; gerador, luzes e fios, só de noite com cubas; o resto calha de vez em quando. O que já se pagou não se paga outra vez.
+  2. **Direitos, do que fica depois das despesas:** guincho, o valor de uma caixa, com 30 caixas ou mais; mestre, 10% (metade para ele, metade para contramestres e arguleiros); lancheiros, 5%; homens da luz; guincheiro e popeiro, o mesmo que um homem da luz e mais 1.000 ou 2.000 cada; rabuteiros, o mesmo que um homem da luz (contam-se 2, da gente na rede; o número não foi dito pelo utilizador).
+     - **Homens da luz, cada um, com o peixe morto na luz:** menos de 30 caixas, 3.000; meia cuba (30), 4.000, no máximo 16.000 para todos; cuba cheia ou meio dourado (52), 6.000, no máximo 22.000; dourado cheio (110), 9.000, no máximo 36.000. Fora da luz, 2.000, 3.000, 4.000 e 6.000. Valem para caixas entre 25 e 46 mil Kz; fora disso seguem o preço.
+  3. **Divisão do restante:** 40% para os marinheiros, 60% para o dono. Dos 60% saem 15% para os gerentes. Dos 40% saem primeiro 30% para os oficiais (metade para o mestre, metade para contramestres e arguleiros) e o que resta divide-se por igual por todos os que foram ao mar, com o mestre. Quem está de castigo não entra.
+  - **Tela (`js/accounts.js`):** modelo `.sea`, um passo de cada vez: em cima o que está na mesa, por baixo cada saída com nome e valor, uma a uma. Um toque mostra logo o resto. No último passo estão os botões de sempre.
+  - **A tua parte:** telinha discreta, só para quem a quiser abrir: o que o mestre tem dos 10%, dos 40%, nos 30% dos 40% e como marinheiro, e "Tens ao todo". Na tela principal nunca se mostra a divisão do que é dele.
+  - **Dívida ao dono:** 50 mil Kz por cada 500 mil que ficam depois dos direitos, antes da divisão, só enquanto existir. Num dia sem venda, ou se a venda não chega, o dono adianta as despesas.
+  - **Dono:** dos 60% põe 10% de lado para o barco, e é daí que paga material, consertos e renda.
+  - **Por conta do dono, nunca do mestre:** conserto da rede, do motor, do guincho e do barco, todo o material da Loja e a renda da lobá.
 - **Loja (feita, lista do utilizador; `js/shop.js`):** no cartão do jogo, em LOJA. **O mestre não compra: pede ao dono**, que aceita e paga ou recusa, numa frase curta com o nome dele.
   - **Só letras, sem símbolos nem ícones.** Cada linha tem só o nome, o preço e PEDIR. Nunca se mostra dinheiro do dono ou do mestre, percentagens, estado das peças ou descrições.
   - **PEDIR nunca fica bloqueado**, nem depois de recusado, nem no que já há: aí o dono diz que já temos. Não se mostra o que é de um dourado ou de cubas que a rapa não tem.
@@ -383,7 +385,7 @@
   - **ARREAR ÂNCORA:** segura a arte, com a proa à corrente. Vem outra arte e deixa um bidão de 60 L, passados 25 a 60 minutos junto à costa e mais 5 por cada milha a que se está dela.
   - **PEDIR REBOQUE:** o dourado vem buscá-la e leva-a à boia, com os bidões cheios. Passam as horas de ele lá ir e de voltar com ela.
   - **Encalhar:** se a corrente a levar à terra ou ao cais, o casco perde 40% (ver Carpintaria) e passam 3 horas. A corrente leva-a às milhas verdadeiras do mapa: quanto mais perto da praia, mais depressa. No mar do jogo ainda não há pedras à vista onde bater.
-- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 1 ou 2 homens cada uma, conforme os chateiros: um à ginga e, havendo dois, outro nas luzes. Entram nos 40%.
+- **Cubas (feitas; o que aqui se diz da luz é só de noite):** duas, ou só uma (ver O que vai para o mar), com 1 ou 2 homens cada uma, conforme os chateiros: um à ginga e, havendo dois, outro nas luzes. Nas contas são os homens da luz e entram também nos 40%.
   - **Modelo:** 4,9 m por 1,8 e 0,9 de alto (medidas em `CUBA`, `js/weight.js`): cerca de metade do comprimento da arte, mais estreita do que ela (2,8) e do que o dourado (2,5), e com o casco menos fundo do que o dela e o do dourado. O mesmo casco e a mesma pintura, mas sem a proa elevada nem motor. Leva à volta de 60 caixas, de uma ponta à outra. **Dentro:** um piso pequeno na popa, onde o chateiro fica de pé a gingar, um piso pequeno na proa e um só banco atravessado. Sem divisões. **Forquilha da ginga (fotografia real):** uma tábua alta com corte em U, pregada por fora da popa, um pouco a estibordo; só as cubas a têm. Nunca inventar outro barco.
   - **Gerador (dito pelo utilizador):** sem peixe, em cima do banco do meio, e os homens sentam-se nas bordas; quando entra peixe, passa para cima do piso da popa.
   - **Luzes:** à volta, em cima da borda, quatro de cada lado, viradas para a água e ligadas ao gerador por um cabo. Nunca numa jangada à parte.
@@ -406,12 +408,12 @@
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
-- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, preparação da arte, hora de embarque, carreira, registos, loja e propostas. As próximas telas de informação usam-no também.
+- **Telas de informação (modelo do utilizador, feito; `.sea` em `css/style.css`):** tripulação, preparação da arte, hora de embarque, carreira, registos, loja, propostas e contas. As próximas telas de informação usam-no também.
   - Painel azul da noite, um pouco transparente, de borda fina e cantos redondos. Nunca painel branco.
   - Título ao centro, em letra simples creme, sem placa. Texto creme e grande, sem símbolos nem setas; linhas finas entre as linhas da lista.
   - Números à direita, num círculo só de contorno (`.ring`); com 3 algarismos ou mais, estica. O total destaca-se, em círculo cheio (`.total`).
   - Um só botão principal, em baixo, e é o único verde (`.go`). Os outros, com VOLTAR e PEDIR, são só contorno.
-- **Cartões (os outros: dia, voltar ao mar, cubas, contas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
+- **Cartões (os outros: dia, voltar ao mar, cubas, pausa e textos):** em creme, com o título em maiúsculas numa placa verde (vermelha só em LANÇO PERDIDO) e as listas em branco. **← VOLTAR** é sempre igual: azul, em cima à esquerda. O verde é para seguir em frente. Ao fazer um cartão novo, usar `.cream`, `.head`, `.back` e `.go`; para texto corrido, `.note`.
 - Maquetes oficiais em `docs/maquetes/` (ler o `README.md` de lá antes de fazer qualquer ecrã).
 - São o esqueleto do jogo: seguir o que elas mostram (ecrãs, barcos, sítios).
 - **Estilo (escolhido pelo utilizador): 3D estilizado, semi-realista.** Medidas, forma dos barcos, rede, manobras e cores da arte continuam reais; pessoas, praia, cidade e peixe têm formas limpas e cores mais vivas. Nunca desenho animado.
@@ -589,8 +591,8 @@
 - `js/hands.js`: os homens da casa na venda: marinheiros a saltar, contagem, salabardo e os rapazes das caixas
 - `js/crates.js`: caixas, banheiras e lonas
 - `js/rumour.js`: donde veio o peixe vendido e o que se conta no dia seguinte
-- `js/accounts.js`: ecrã das contas da faina
-- `js/ledger.js`: o caderno: despesas do dia, dívida, divisão da venda e dinheiro do dono
+- `js/accounts.js`: ecrã das contas da faina, em três passos, e a telinha com a parte do mestre
+- `js/ledger.js`: o caderno: despesas da saída, direitos, divisão do que resta, dívida e dinheiro do dono (constantes no topo)
 - `js/bases.js`: as 12 praias, o que cada uma tem, os meses do peixe e a viagem
 - `js/moving.js`: ecrã de mudar de base
 - `js/fuel.js`: a gasolina e o tempo de cada viagem, conforme o andamento, o peso e a distância (constantes no topo)
