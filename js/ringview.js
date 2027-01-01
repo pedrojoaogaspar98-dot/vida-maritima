@@ -14,10 +14,10 @@ export const CAMARA = { alto: 108, atras: 62, sobe: 10, arte: 0.75, cerco: 0.42,
 export const NAVEGAR = { alto: 48, atras: 30, lado: 0.62 };
 /** O mesmo de noite: mais perto, com a arte grande e alumiada (ver lantern.js). Muda aos poucos com o escuro. */
 export const NOITE = { alto: 31, atras: 22.5 };
-/** Com cubas a reboque da arte, o meio do ecrã chega-se para trás, para elas não ficarem atrás da sonda: parte do comprimento delas, de dia e de noite. */
-export const REBOQUE = { dia: 0.15, noite: 0.5 };
-/** Com o dourado atrás a levar as cubas, a vista recua e chega-se para a popa, para se verem os três: sobe, vezes a distância; chega: m. Só com o dourado, metade. De dia e de noite. */
-export const COMBOIO = { sobe: [1.1, 1.3], chega: [7, 9] };
+/** Com cubas em fila atrás da arte, a vista chega-se para a popa e sobe, para elas não ficarem atrás da sonda. chega: parte do comprimento da fila; sobe: vezes a distância, por cada 10 m de fila. De dia e de noite. */
+export const REBOQUE = { chega: [0.3, 0.42], sobe: [0.03, 0.14] };
+/** O mesmo com o dourado atrás, por cada barco que vai no comboio (ele e as cubas). chega: m; sobe: vezes a distância. */
+export const COMBOIO = { chega: [3.5, 4.5], sobe: [0.05, 0.14] };
 /** A arrear: de perto, por trás da arte e atrás da curva, para se ver a rede a sair e, em frente, o resto da volta. longe: m da câmara à arte; inclina: rad abaixo do horizonte; lado: rad que ela olha para bombordo da proa;
  * bombordo e popa: m que o meio do ecrã se chega para a rede; roda: por segundo, a vista a seguir a proa; abre: rad de alto. O 👁 mostra o cerco todo, de cima. */
 export const ARREAR = { longe: 29, inclina: 0.5, lado: 0.62, bombordo: 7.5, popa: 2.5, roda: 1.4, pressa: 2.6, abre: 0.9 };
@@ -66,7 +66,7 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
   let yaw = 0;         // para onde é o cimo do ecrã
   let astern = 0;      // o mesmo, a arrear: segue sempre a proa
   let tail = 0;        // m de cubas atrás da arte, a mudar aos poucos
-  let convoy = 0;      // de 0 a 1: o dourado e as cubas atrás dela
+  let convoy = 0;      // barcos no comboio: o dourado e as cubas que leva
   let middle = null;   // para onde se olha: o cardume ou, sem ele, onde a rede daria a volta
   let last = { x: 0, z: 0 }; // onde estava o cardume na imagem anterior
   let flight = null;   // o peixe a fugir: { x, z, way, age }
@@ -215,9 +215,9 @@ export function createRingView({ scene, boat, ocean, search, seine, safa }) {
       if (phase === 'mar') {
         const from = yaw - NAVEGAR.lado;
         const now = (day, night) => day + (night - day) * ocean.dusk.night;
-        const up = 1 + (now(...COMBOIO.sobe) - 1) * convoy;
+        const up = 1 + now(...COMBOIO.sobe) * convoy + (now(...REBOQUE.sobe) * tail) / 10;
         const [high, back] = ['alto', 'atras'].map((k) => now(NAVEGAR[k], NOITE[k]) * up);
-        const lag = tail * now(REBOQUE.dia, REBOQUE.noite) + now(...COMBOIO.chega) * convoy;
+        const lag = tail * now(...REBOQUE.chega) + now(...COMBOIO.chega) * convoy;
         const [x, z] = [bx - sin * lag, bz - cos * lag];
         return {
           eye: [x - Math.sin(from) * back, high, z - Math.cos(from) * back],
