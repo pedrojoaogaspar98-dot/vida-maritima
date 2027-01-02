@@ -18,6 +18,7 @@ const PIVOT_CURVE = 3;         // m/s: com a rede a sair e a arte quase parada, 
 const FUEL_CAPACITY = 360;     // litros: os 6 bidões de 60 que vão na arte (com os de 80, mais: ver tanks.js)
 const HALF_LENGTH = 3.6;       // pontos de apoio na água
 const HALF_BEAM = 1.3;
+const HULL = { half: 4.45, beam: 1.36 }; // m: meio comprimento e meia largura, contra outros barcos
 const COLLISION_RADIUS = 1.5;
 const COLLISION_OFFSETS = [2.7, -0.2, -3.1]; // círculos ao longo do casco
 
@@ -37,6 +38,8 @@ export function createBoat(scene, { position, heading }, sun, motor) {
   const nosed = { at: 0, v: 0 };  // rad que o peixe na proa a mergulha
   let listing = 0; // rad para bombordo, pelo peso de cada lado
   const helm = createHelm(MAX_SPEED);
+  const shove = { x: 0, z: 0 };    // m/s que outro casco lhe deu, para o lado
+  const jolt = { roll: 0, v: 0, pitch: 0, w: 0 }; // o balanço de uma pancada
 
   const boat = {
     root,
@@ -100,6 +103,10 @@ export function createBoat(scene, { position, heading }, sun, motor) {
       }
       boat.winch.update(dt);
       drive(dt, input);
+      boat.position.x += shove.x * dt;
+      boat.position.z += shove.z * dt;
+      shove.x *= Math.exp(-1.1 * dt);
+      shove.z *= Math.exp(-1.1 * dt);
       collide(colliders);
       float(dt, ocean);
       pointing = smooth(pointing, boat.order ?? rudder, 4, dt);
@@ -107,6 +114,29 @@ export function createBoat(scene, { position, heading }, sun, motor) {
       if (!boat.handsBusy) boat.deckhands.work(boat.hands ?? boat.gear.busy ?? (boat.winchOn ? 'purse' : boat.gear.paid > 0 && boat.gear.paid < 1 ? 'set' : 'rest'));
       model.animate(dt, { rudder, power, order: pointing, winchOn: boat.winchOn, winch: boat.winch.state, roped: boat.winch.roped, night: boat.night, chief: boat.chief === 'set' && boat.aim !== null ? 'light' : boat.chief, aim: boat.aim });
     },
+  };
+
+  /** O casco dela, para as batidas (ver bump.js). fixed: presa à rede, não sai do sítio. */
+  boat.hull = (fixed = false) => {
+    const [sin, cos] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+    return {
+      craft: boat, kind: 'arte', mine: true, x: boat.position.x, z: boat.position.z, heading: boat.heading, half: HULL.half * boat.grow, beam: HULL.beam * boat.grow, mass: 4, fixed,
+      vx: sin * boat.speed + shove.x, vz: cos * boat.speed + shove.z, spin: helm.spin,
+      move(dx, dz) {
+        boat.position.x += dx;
+        boat.position.z += dz;
+      },
+      /** O que a pancada lhe muda: m/s e rad/s. */
+      kick(vx, vz, spin) {
+        const ahead = vx * sin + vz * cos;
+        boat.speed += ahead;
+        shove.x += vx - sin * ahead;
+        shove.z += vz - cos * ahead;
+        helm.spin = Math.max(-0.9, Math.min(0.9, helm.spin + spin));
+        jolt.v += Math.max(-1.1, Math.min(1.1, 0.3 * (vx * cos - vz * sin)));
+        jolt.w += Math.max(-0.5, Math.min(0.5, -0.1 * ahead));
+      },
+    };
   };
 
   /** Gasta combustível fora da condução. Devolve os litros. */
@@ -190,7 +220,11 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     roll = smooth(roll, targetRoll, 4, dt);
     boat.position.y = smooth(boat.position.y, rest.level + (FLOAT_Y - sunk.at + 0.12 * planing) * boat.grow, 8, dt);
     root.scaling.setAll(boat.grow);
-    root.rotation.set(pitch, boat.heading, roll);
+    for (const [at, v, rate] of [['roll', 'v', 2.6], ['pitch', 'w', 3.2]]) {
+      jolt[v] -= (rate * rate * jolt[at] + 1.1 * jolt[v]) * dt;
+      jolt[at] += jolt[v] * dt;
+    }
+    root.rotation.set(pitch + jolt.pitch, boat.heading, roll + jolt.roll);
   }
 
   return boat;

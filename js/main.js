@@ -35,8 +35,9 @@ import { fameLevel } from './fame.js';
 import { createPlayer } from './player.js';
 import { createRecords } from './records.js';
 import { createSearch } from './search.js';
+import { seabedAt } from './shoal.js';
 import { createSeine } from './seine.js';
-import { createBases, here } from './bases.js';
+import { createBases, here, seedOf } from './bases.js';
 import { createBowFish } from './bowfish.js';
 import { createCargo } from './fish.js';
 import { createCalendar } from './calendar.js';
@@ -56,7 +57,9 @@ import { createStore } from './store.js';
 import { createWeek } from './week.js';
 import { createAccounts } from './accounts.js';
 import { createClock, sayHour, sunAt } from './clock.js';
+import { createBumps } from './bump.js';
 import { createCoast } from './coast.js';
+import { createFleet } from './fleet.js';
 import { createVoyage } from './voyage.js';
 import { createHours } from './hours.js';
 import { createLedger } from './ledger.js';
@@ -266,7 +269,7 @@ async function start() {
   await breathe();
   const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean, motors.dourado);
   await breathe();
-  const colliders = [...port.colliders, beach.collider, dourado.collider];
+  const colliders = [...port.colliders, beach.collider]; // os cascos batem uns nos outros à parte (ver bump.js)
   const zones = SAILING ? createZones(scene) : null;
   const chase = createChaseCamera(scene, engine, boat, canvas);
   const controls = createControls();
@@ -356,7 +359,8 @@ async function start() {
   };
   const kit = createKit(upgrades, saved?.kit, () => job.rapa?.cubas.length ?? 0, tanks, fitTanks);
   const voyage = SAILING ? null : createVoyage({
-    scene, boat, mooring, clock, ocean,
+    onMeet: () => fleet?.pass(),
+    boat, mooring, clock, ocean,
     at: () => minimap.at,
     free: () => free() && !dourado.called && !sewing.busy && !search.ahead,
     onLeave() {
@@ -409,7 +413,23 @@ async function start() {
   crewBoats();
   crewUp();
   search?.join(tow);
-  if (tow) colliders.push(...tow.colliders);
+  // As outras rapas desta praia: vivem por si, também enquanto se está na boia (ver fleet.js).
+  const fleet = SAILING ? null : createFleet({
+    scene, ocean, boat, seabedAt,
+    seed: () => seedOf(here.id),
+    own: () => afloat(),
+    shoals: () => search.schools,
+    ringOf: () => launch.ring,
+    take: (spot) => search.give(spot),
+  });
+  search?.meet(fleet);
+  const stuck = () => haul.active || !(launch.idle || launch.marking || launch.open); // presa à rede, a arte não sai do sítio
+  /** Os cascos do jogador que estão na água. */
+  const afloat = () => (boat.root.isEnabled(false) ? [boat.hull(stuck()), dourado.body, ...tow.bodies].filter(Boolean) : []);
+  let struck = 0; // m/s da pancada desta imagem na arte
+  const bumps = createBumps(({ a, b, closing }) => {
+    if (a.craft === boat || b.craft === boat) struck = Math.max(struck, closing);
+  });
   let stage = ['prep', 'sea'].includes(saved?.stage) ? saved.stage : 'morning'; // do dia: morning, prep (arte por preparar) ou sea
   let preparation = null;
   const today = () => (stage === 'sea' ? calendar.nameAt(clock.hour) : calendar.name); // no mar, o dia muda à meia-noite
@@ -725,7 +745,7 @@ async function start() {
       if (free()) whole = { net: faults.net, winch: faults.has('winch') };
       // Entre lanços também há trabalho: coser, e a proa na âncora ou na boia de amarração.
       if (launch?.idle) boat.hands = sewing.busy ? 'sew' : adrift?.working || mooring.working ? 'bow' : null;
-      boat.update(dt, input, ocean, voyage?.coast ? tow.colliders : colliders);
+      boat.update(dt, input, ocean, voyage?.coast ? [] : colliders);
       ledger.burn(boat.burnt);
       mooring.update(dt, input, ocean, voyage?.coast);
       if (stage === 'sea' && bases.to) depart();
@@ -757,6 +777,13 @@ async function start() {
       tow.update(dt, { moored: mooring.tied, lance, enclosed: haul.trips ? [] : launch.enclosed, gate: launch.gate, light: search.light, blinking: search.blinking, night: calendar.night, isDark: clock.dark, waterAt: launch.waterAt, eye: chase.camera.position });
       if (moored !== mooring.tied) fade(); // as cubas passam da areia para o reboque, ou ao contrário
       moored = mooring.tied;
+    }
+    if (fleet) {
+      fleet.update(dt, { hour: clock.hour, date: calendar.date, leg: voyage.leg, ashore: Boolean(ashore), camera: chase.camera.position, isDark: clock.dark, hidden: Boolean(ashore) && voyage.coast > OUT_OF_SIGHT });
+      dourado.traffic = fleet.near(dourado.position);
+      struck = 0;
+      if (!ashore && !preparation) bumps.update(dt, [...afloat(), ...fleet.bodies], boat.position);
+      boat.impactSpeed = Math.max(boat.impactSpeed, struck);
     }
     sailed ||= !mooring.tied;
     if (voyage && !waiting && !preparation) voyage.update(dt, phaseNow());

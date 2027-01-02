@@ -146,7 +146,7 @@
     - Em NOITE, das 0:00 às 4:30 é já a madrugada do dia seguinte; em DIA, a do próprio dia.
     - O atraso do dourado (ver Dourado ancorado) soma-se à hora escolhida.
   - **Escala (valores do utilizador, `js/scale.js`, com testes: `node tests/scale.test.mjs`):** só o relógio é comprimido; milhas e metros de fundo são os verdadeiros.
-    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra arte ao longe.
+    - **Viagem (`js/voyage.js`):** o peixe morre perto (5 milhas), longe (10) ou muito longe (15). A 6,5 nós são 46, 92 e 138 minutos, e 1 segundo é 1 minuto. O contramestre leva a arte a 6,5 nós e o rumo é do jogador, que também acelera (até 9 nós) e trava (até 4 à ré), na ida e na volta. As milhas da viagem contam pelo que a arte anda, para qualquer lado. **À costa só contam as andadas para o largo:** a norte ou a sul fica-se ao longo dela, a 1 milha no mínimo, com pouco fundo; o mapa, a sonda e a pesca usam essa distância. Sem avanço rápido (×4 retirado a pedido do utilizador). A costa fica para trás de verdade. Pelo caminho pode aparecer uma mancha na sonda, vento ou outra rapa.
     - **No pesqueiro:** cada fase gasta os seus minutos, por muito ou pouco que o jogador demore: procura 60, luz da cuba 30, cerco 15, alar 40 (60 com o guincho velho), arrumar 20. Passado isso, o relógio anda a um quarto, mas nunca pára.
     - **Voltar:** o jogador aponta a arte ao ponto laranja. Ao fim de 90 m a direito, sem nada em curso nem peixe, aves ou cubas à frente da proa, o mapa passa a andar à escala da viagem. O rumo é sempre dele. Dando meia volta, fica outra vez onde estava a pescar. As cubas largadas vêm a reboque passadas 0,6 milhas.
     - **O dourado sozinho com o peixe:** 17 nós, menos com ele carregado.
@@ -426,6 +426,14 @@
 - **Progresso guardado (feito):** no telemóvel, sozinho: dinheiro, dia, renda, peixe no dourado, combustível, avarias, material comprado, peças da rede, do motor e do guincho, cascos, barcos em obra, bidões, castigos, a rapa, a fama, o respeito, as propostas, os registos e os pedidos ao dono, se é dia ou noite, a hora, o vento e as correntes do dia, a força e a moral dos homens, se as luzes já saíram da lobá e se a arte já está preparada. Guarda também a dívida, o dinheiro do dono e as despesas por pagar. Ao voltar, a arte está na boia; um lanço a meio perde-se. No menu e a meio da venda não se grava. Em Opções, COMEÇAR DE NOVO apaga tudo menos o som e a vibração. `?sair` e `?navegar` não gravam nem leem.
 - **Pausa (feita):** PAUSA por baixo do ecrã inteiro pára o jogo todo. O cartão tem CONTINUAR, COMO JOGAR, OPÇÕES e MENU INICIAL (dois toques). O jogo pausa sozinho quando se sai dele ou entra uma chamada.
 - **Som (feito):** todo feito no jogo, sem ficheiros. Contínuos: mar, água no casco, motores da arte e do dourado, guincho, geradores das cubas acesas e carro da rede, mais fortes ao perto. Curtos: gaivotas, argola a sair, boia e cuba a ir à água, peixe a saltar e a cair no dourado, aviso de falha e dinheiro. As gaivotas ouvem-se nos bandos verdadeiros e nos enganadores, por isso não denunciam o peixe, e nunca de noite. Cala-se na pausa e com a opção Som desligada.
+- **Outras rapas no mar (feitas, pedido do utilizador; `js/rapas.js`, `js/fleet.js`, constantes no topo; `node --test tests/rapas.test.mjs`):** 10 por praia, sempre as mesmas. Sem marcadores, setas nem nomes por cima.
+  - **Nenhuma é igual a outra:** tamanho (o dourado e as cubas acompanham a arte), cores, pintura mais ou menos gasta, remendos, nome e dizeres no casco, que só se leem de perto. Completas e incompletas misturadas.
+  - **Fundeadouro espalhado:** cada barco na sua fundura e distância. Cubas com âncora sozinhas no raso; as outras encostadas a quem as leva, com o cabo à vista.
+  - **Horas:** cada uma sai e volta à sua. Mais saídas ao fim da tarde, mais voltas de madrugada; há sempre algumas que ficam na boia. Ao sábado só se sai de dia; ao domingo ninguém.
+  - **No mar:** cruzam-se com o jogador na ida e na volta e, no pesqueiro, andam até 4 ao mesmo tempo. De dia procuram devagar; de noite ficam na luz. Depois cercam, alam e passam o peixe como a nossa. De noite levam luzes de navegação e, ao longe, são só vultos e pontos de luz.
+  - **Peixe delas:** o que têm na luz ou cercado não é do jogador. Um cardume à vista, longe dele, às vezes é tomado por outra rapa. Se cercar esse, o resumo diz "Esse peixe já era de outra rapa."
+  - **Desviam-se** umas das outras, do jogador e dos cercos, e abrandam com o caminho fechado.
+- **Batidas entre barcos (feitas, pedido do utilizador; `js/contact.js`, `js/bump.js`; `node --test tests/contact.test.mjs`):** arte, dourado, cubas e barcos das outras rapas nunca se atravessam. Devagar, encostam, balançam e a madeira range; de lado, raspam e separam-se; depressa, a arte trava, guina e aderna e a outra é empurrada. Ninguém fica preso a outro.
 - **Endereços de teste:** o botão PESCAR e as zonas antigas só existem com `?navegar` no endereço, para experiências. `?sair` começa com a arte já preparada, na boia; `?sair&noite`, de noite.
 
 ## Visual
@@ -622,7 +630,12 @@
 - `js/scale.js`: contas puras do tempo, da distância e da fundura; testes em `tests/`
 - `js/voyage.js`: a viagem entre a boia e o pesqueiro e o regresso
 - `js/coast.js`: a terra a ficar para trás em viagem
-- `js/passing.js`: a outra arte que passa ao longe
+- `js/rapas.js`: as outras rapas da praia: nomes, cores, tamanhos, lugares no fundeadouro e horas a que saem e voltam (sem 3D)
+- `js/craft.js`: os barcos delas: casco, pintura gasta, nomes, material e gente
+- `js/fleet.js`: o que elas fazem: na boia, a sair, em viagem, à procura, na luz, a cercar, a alar e a voltar (constantes no topo)
+- `js/fleetgear.js`: cabos, luzes, boias, rastos e redes delas
+- `js/contact.js`: dois cascos que se tocam: onde, quanto entram e com que força se empurram (contas puras)
+- `js/bump.js`: as batidas entre todos os barcos: separa-os, empurra-os e faz o som (constantes no topo)
 - `js/clock.js`: relógio: hora de embarque, distância e sorte do peixe, escuridão e horas no mar
 - `js/hours.js`: ecrã da hora de embarque, de manhã e depois de descansar
 - `js/kit.js`: ecrã do que vai para o mar: uma ou duas cubas e que luz levam

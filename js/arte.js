@@ -111,7 +111,7 @@ const heightAt = (t) => (t < CHINE.t ? (CHINE.rise * t) / CHINE.t : CHINE.rise +
 const shareAt = (h) => (h < CHINE.rise ? (CHINE.t * h) / CHINE.rise : CHINE.t + ((1 - CHINE.t) * (h - CHINE.rise)) / (1 - CHINE.rise));
 
 /** Ponto do casco: t = 0 na quilha, 1 na borda. */
-function hullPoint(section, t, side, inset = 0) {
+export function hullPoint(section, t, side, inset = 0) {
   const x = section.beam * acrossAt(t);
   const y = section.keel + (section.rail - section.keel) * heightAt(t);
   return v3(side * Math.max(0, x - inset), y + inset * (1 - t), section.z + rakeAt(section.z, t));

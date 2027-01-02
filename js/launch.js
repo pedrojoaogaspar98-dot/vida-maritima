@@ -471,7 +471,7 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     verdict = verdictOf({ ahead: dx * sin + dz * cos, side: dz * sin - dx * cos, share, placed, crossed: search.crossed, swept: water.force > 0 });
     if (share > 0 && net.crooked > CROOKED) note(water.force ? 'A correnteza levou a rede e o cerco saiu torto.' : 'O cerco saiu torto: a rede fechou menos água à volta do peixe.');
     if (share < 0.9) {
-      if (!aimed && share < 0.05) note('Não havia peixe onde largaste a rede.');
+      if (!aimed && share < 0.05) note(search.claimed(middle(), start.radius) ? 'Esse peixe já era de outra rapa.' : 'Não havia peixe onde largaste a rede.');
       else if (water.force) note(share < 0.05 ? 'A correnteza levou o cerco para longe do cardume: não ficou peixe dentro.' : 'A correnteza levou o cerco e parte do peixe ficou de fora.');
       else if (placed <= CLEAN_START) note(share < 0.05 ? 'O peixe procurou a folga e passou todo antes de fechares a volta.' : 'O peixe procurou a folga e parte dele passou antes de fechares a volta.');
       else note(share < 0.05 ? 'O cerco fechou ao lado do cardume: não ficou peixe dentro.' : 'O arco fechou por cima do cardume: parte do peixe ficou de fora.');
@@ -721,6 +721,8 @@ export function createLaunch({ scene, boat, ocean, search, seine, order, faults,
     /** Rede arrumada e nada em curso. */
     get idle() { return stage === 'off'; },
     get enclosed() { return enclosed; },
+    /** A rede do jogador na água: { x, z, radius }, de onde as outras rapas se desviam; null: a bordo. */
+    get ring() { return ['set', 'call', 'purse', 'done', 'lost', 'handed'].includes(stage) ? { ...middle(), radius: start.radius } : null; },
     /** Para onde o mestre aponta a lanterna; null: apagada. */
     get torchAt() { return torchAt(); },
     /** Por onde as cubas saem do cerco, enquanto está aberto (ver gate.js). */

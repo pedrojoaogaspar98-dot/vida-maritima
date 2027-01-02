@@ -42,7 +42,6 @@ const JUMP = 8;                      // m numa só imagem: a arte mudou de síti
 const SETTLING = 3;                  // s até acender, depois de largada
 const AGROUND = 9;                   // m de fundo: daqui para a praia os homens já não a deixam ir
 const LOST = 70;                     // m da arte: o reboque já não a vai buscar, volta por si
-const FAR = 1e6;                     // onde ficam os sólidos quando não contam
 const BLINK = 0.45;                  // s acesa e s apagada, a chamar a arte
 const WAY_OUT = [[-7, 35], [17, 15], [14, -8]]; // saída do cerco e volta à arte, pela proa
 const MARGIN = 8;                    // s de folga, a sair do cerco à frente da arte
@@ -72,7 +71,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   // para o lugar) ou 'aside' (à espera, fora do cerco) ou 'away' (na beira, com o dourado, longe da vista). place: o lugar onde o mestre a pôs.
   const cubas = Array.from({ length: CUBAS }, (_, i) => ({
     ...createCuba(scene, i), rope: createRope(scene, mats.rope, ROPE), index: i, state: '', place: null, x: 0, z: 0, heading: 0, leg: 0, stroke: i, time: 0, load: 0,
-    trail: 0, vx: 0, vz: 0, spin: 0, hitch: null, tug: null, slack: createSlackRope(), roll: { at: 0, v: 0 }, pitch: { at: 0, v: 0 }, seen: null, sunk: { at: 0, v: 0 }, tied: false, sets: 0, leds: true, deep: false, fish: 0, room: 0, was: '', pile: null, men: null, // a reboque: rumo atrasado e se já lá chegou; os geradores que leva, e que luz: na borda ou do fundo
+    trail: 0, vx: 0, vz: 0, spin: 0, shove: { x: 0, z: 0, off: { x: 0, z: 0 } }, hitch: null, tug: null, slack: createSlackRope(), roll: { at: 0, v: 0 }, pitch: { at: 0, v: 0 }, seen: null, sunk: { at: 0, v: 0 }, tied: false, sets: 0, leds: true, deep: false, fish: 0, room: 0, was: '', pile: null, men: null, // a reboque: rumo atrasado e se já lá chegou; os geradores que leva, e que luz: na borda ou do fundo
   }));
   /** As que vão ao mar: com uma só, é a que está presa à arte. */
   const going = () => cubas.slice(CUBAS - kit.cubas);
@@ -93,7 +92,6 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   line0.setEnabled(false);
   const aboard = { towed: false, hitched: (on) => line0.setEnabled(on) };
   const carried = { towed: false, hitched: (on) => dourado.hitched(on) };
-  const colliders = cubas.map(() => ({ minX: FAR, maxX: FAR, minZ: FAR, maxZ: FAR }));
   const last = { x: Infinity, z: 0 };
   const at = { x: 0, z: 0 }; // e onde estava o barco que as leva
   let puller = null;
@@ -402,11 +400,45 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     row(cuba, cuba.spot, dt);
   }
 
-  /** Sólidas enquanto estão fixas, para a arte não as atravessar. */
-  function block(cuba) {
-    const [sin, cos] = [Math.abs(Math.sin(cuba.heading)), Math.abs(Math.cos(cuba.heading))];
-    const [x, z] = (cuba.state === 'post' && cuba.time > SETTLING) || (cuba.state === 'shore' && ours().includes(cuba)) ? [cuba.x, cuba.z] : [FAR, FAR];
-    Object.assign(colliders[cuba.index], { minX: x - 1.6 * sin - 0.8, maxX: x + 1.6 * sin + 0.8, minZ: z - 1.6 * cos - 0.8, maxZ: z + 1.6 * cos + 0.8 });
+  const PARKED = (cuba) => cuba.state === 'shore' || (cuba.state === 'berth' && cuba.beside);
+  /** O que outro casco lhe deu, a desfazer-se; presa, o cabo trá-la outra vez para o lugar. */
+  function yieldTo(cuba, dt) {
+    const { shove } = cuba;
+    const parked = PARKED(cuba);
+    for (const axis of ['x', 'z']) {
+      if (parked) {
+        shove.off[axis] += shove[axis] * dt;
+        shove[axis] -= (0.9 * shove[axis] + 0.5 * shove.off[axis]) * dt;
+        cuba[axis] += shove.off[axis];
+      } else {
+        shove.off[axis] = 0;
+        shove[axis] *= Math.exp(-1.2 * dt);
+        if (cuba.state !== 'berth') cuba[axis] += shove[axis] * dt;
+      }
+    }
+  }
+  /** O casco de uma cuba, para as batidas (ver bump.js). */
+  function bodyOf(cuba) {
+    const [size, towed] = [grown(), cuba.state === 'tow' && cuba.tied];
+    return {
+      craft: cuba, kind: 'cuba', mine: true, x: cuba.x, z: cuba.z, heading: cuba.heading, half: cuba.half * size, beam: 0.88 * size, mass: 0.9 + 1.5 * shareOf(cuba),
+      fixed: cuba.state === 'berth' && !cuba.beside, leader: towed ? leaderOf(cuba) ?? (boat === arte ? arte : dourado.root) : cuba.beside ? (boat === arte ? arte : dourado.root) : null,
+      vx: towed ? cuba.vx : cuba.shove.x + Math.sin(cuba.heading) * (cuba.speed ?? 0), vz: towed ? cuba.vz : cuba.shove.z + Math.cos(cuba.heading) * (cuba.speed ?? 0), spin: towed ? cuba.spin : 0,
+      move(dx, dz) {
+        cuba.x += dx;
+        cuba.z += dz;
+        if (PARKED(cuba)) Object.assign(cuba.shove.off, { x: cuba.shove.off.x + dx, z: cuba.shove.off.z + dz });
+        if (cuba.state === 'post') Object.assign(cuba.place, { x: cuba.place.x + dx, z: cuba.place.z + dz });
+      },
+      kick(vx, vz, spin) {
+        if (towed) Object.assign(cuba, { vx: cuba.vx + vx, vz: cuba.vz + vz, spin: cuba.spin + spin });
+        else {
+          Object.assign(cuba.shove, { x: cuba.shove.x + vx, z: cuba.shove.z + vz });
+          cuba.heading += 0.3 * spin;
+        }
+        cuba.roll.v += Math.max(-1.2, Math.min(1.2, 0.4 * (vx * Math.cos(cuba.heading) - vz * Math.sin(cuba.heading))));
+      },
+    };
   }
 
   const shareOf = ({ fish, room }) => (room ? fish / room : 0);
@@ -559,7 +591,6 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     beach(cuba);
   }
   return {
-    colliders,
     /** Para o dourado, quando não o há: ver small em dourado.js. */
     carriers,
     /** Outra rapa: volta tudo a terra. rooms: caixas que leva cada cuba, a maior primeiro. */
@@ -604,6 +635,8 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     },
     /** Quantas levam luz hoje. */
     get lamps() { return going().filter(({ sets }) => sets).length; },
+    /** Os cascos das que se veem e não são levadas por uma cena. */
+    get bodies() { return cubas.filter((cuba) => ours().includes(cuba) && ['shore', 'berth', 'tow', 'post', 'leave', 'back', 'aside'].includes(cuba.state) && !(far && cuba.state === 'shore')).map(bodyOf); },
     /** As que estão fixas no mar: { x, z }. */
     get posts() { return cubas.filter(({ state }) => state === 'post'); },
     /** Os lugares das que estão fixas ou a caminho de lá: { cuba, x, z }. */
@@ -738,6 +771,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         } else follow(cuba, moved, dt);
       }
       atSale(dt);
+      for (const cuba of cubas) yieldTo(cuba, dt);
       for (const cuba of cubas) {
         const shown = ours().includes(cuba) && cuba.state !== 'away' && !(far && cuba.state === 'shore');
         if (cuba.root.isEnabled(false) !== shown) cuba.root.setEnabled(shown);
@@ -745,7 +779,6 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         else if (!['sell', 'away'].includes(cuba.state)) float(cuba);
         if (cuba.state === 'shore' && shown) drawAnchor(cuba);
         ocean.load(cuba.index, shown && (cuba.fish > 0 || cuba.state === 'carry') ? cuba.root : null);
-        block(cuba);
         const calling = blinking && cuba === light;
         const lit = dark && cuba.sets > 0 && cuba.state === 'post' && cuba.time > SETTLING && (!calling || time % (2 * BLINK) < BLINK);
         cuba.lamps.update(lit && cuba.leds, eye);

@@ -79,6 +79,23 @@ const EFFECTS = {
   alert: { every: 0.6, make(s, v) {
     for (const delay of [0, 0.16]) tone(s, [[0, 520], [0.12, 300]], { shape: 'triangle', volume: 0.5 * v, delay });
   } },
+  /** Casco encostado a casco: a madeira range. */
+  creak: { every: 0.5, make(s, v) {
+    const pitch = 130 + 70 * Math.random();
+    tone(s, [[0, pitch], [0.18, pitch * 1.25], [0.42, pitch * 0.9]], { shape: 'sawtooth', volume: 0.3 * v, through: 640 });
+    tone(s, [[0, 190], [0.09, 110]], { shape: 'triangle', volume: 0.35 * v });
+  } },
+  /** Cascos a raspar um no outro. */
+  scrape: { every: 0.28, make(s, v) {
+    puff(s, { from: 520 + 300 * Math.random(), to: 300, q: 2.2, volume: 0.6 * v, seconds: 0.34 });
+    tone(s, [[0, 210 + 60 * Math.random()], [0.3, 150]], { shape: 'sawtooth', volume: 0.2 * v, through: 760 });
+  } },
+  /** Uma pancada: madeira contra madeira. */
+  thump: { every: 0.2, make(s, v) {
+    tone(s, [[0, 170], [0.3, 48]], { shape: 'triangle', volume: 0.9 * v });
+    puff(s, { type: 'lowpass', from: 1500, to: 300, volume: 0.6 * v, seconds: 0.2 });
+    tone(s, [[0, 430], [0.1, 250]], { shape: 'triangle', volume: 0.35 * v, delay: 0.05 });
+  } },
   /** Uma voz no meio da gente: duas ou três sílabas. */
   murmur: { every: 0.09, make(s, v) {
     const pitch = Math.random() < 0.7 ? 190 + 110 * Math.random() : 95 + 45 * Math.random();

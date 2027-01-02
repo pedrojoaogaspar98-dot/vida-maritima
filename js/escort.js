@@ -70,6 +70,36 @@ export function createEscort(boat) {
     /** A direito para um rumo, a esta pressa. */
     head(dt, heading, speed, boatIs) { drive(dt, speed * Math.max(0.3, Math.cos(wrap(heading - boat.heading))), wrap(heading - boat.heading), boatIs); },
     /**
+     * Até um sítio, sozinho: goal: { x, z }; pace: m/s; near: m a que começa a abrandar. shun e size: como em keep e m do meio dele à ponta. Desvia-se para estibordo de quem vem de frente e, com o caminho fechado, abranda e espera.
+     */
+    go(dt, { goal, pace, near = 14, shun = [], half = 4.2, pull = 1, answer = 1 }) {
+      if (dt <= 0) return;
+      const [dx, dz] = [goal.x - boat.x, goal.z - boat.z];
+      const far = Math.hypot(dx, dz) || 1e-6;
+      const hurry = pace * clamp(far / near, 0, 1);
+      const to = { x: (dx / far) * hurry, z: (dz / far) * hurry };
+      const [hs, hc] = [Math.sin(boat.heading), Math.cos(boat.heading)];
+      let slow = 1;
+      for (const other of shun) {
+        const { vx = 0, vz = 0, room } = other;
+        if (Math.hypot(other.x - boat.x, other.z - boat.z) > (other.half ?? 0) + half + 4 * room + 12) continue;
+        const [ax, az, gap] = between(other, [0, 0], half);
+        const later = ESCOLTA.adivinha * 2;
+        const soon = between(other, [later * (boat.speed * hs - vx), later * (boat.speed * hc - vz)], half)[2];
+        const crowd = clamp((1.8 * room - Math.min(gap, soon)) / (0.8 * room), 0, 1.6);
+        if (!crowd) continue;
+        const [ahead, side] = [-(ax * hs + az * hc), -(ax * hc - az * hs)]; // onde ele fica, visto daqui
+        const way = side > 0.35 ? -1 : 1; // à direita, passa-se pela esquerda dele; de frente, para estibordo
+        const turn = Math.max(0, ahead) * crowd * ESCOLTA.foge;
+        to.x += ax * crowd * ESCOLTA.foge * 0.7 + hc * way * turn;
+        to.z += az * crowd * ESCOLTA.foge * 0.7 - hs * way * turn;
+        slow = Math.min(slow, 1 - 0.55 * clamp(ahead, 0, 1) * Math.min(1, crowd));
+      }
+      const want = Math.min(Math.hypot(to.x, to.z), pace * slow);
+      const turn = want > 0.25 ? wrap(Math.atan2(to.x, to.z) - boat.heading) : 0;
+      drive(dt, want <= 0.25 ? 0 : want * Math.max(0.25, Math.cos(turn)), turn, { pull, answer });
+    },
+    /**
      * arte: { x, z, heading, speed }. spot: { x, z }, onde espera durante o lanço, ou null: acompanha-a. shun: [{ x, z, room }], o que tem de contornar, e a quantos m. swell: ver stationOf.
      * pull e answer: força do motor e resposta ao leme, com o que leva; top: parte da velocidade que o casco ainda dá.
      */

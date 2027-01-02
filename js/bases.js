@@ -32,6 +32,8 @@ const PEAK = [1, 2, 3, 2, 1, 0];        // província onde há mais peixe, mês 
 const AWAY = [1.15, 1, 0.9, 0.8];       // vezes o peixe, conforme as províncias que há até lá
 const [NEAR, PER_PROVINCE] = [20, 40];  // litros a mais numa mudança: dentro da província, e por cada província que se passa
 
+/** Um número de 0 a 1 para cada praia, sempre o mesmo. */
+export const seedOf = (id) => (BASES.findIndex((base) => base.id === id) + 0.5) / BASES.length;
 export const findBase = (id) => BASES.find((base) => base.id === id) ?? null;
 /** O mar onde a arte anda agora. É sempre o mesmo objeto. season: vezes o peixe, neste mês. miles: milhas da costa a que se pesca; out: as que a arte tem agora da costa. */
 export const here = { ...findBase(FIRST), season: 1, miles: 10, out: 0 };

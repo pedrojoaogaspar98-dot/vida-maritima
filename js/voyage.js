@@ -3,7 +3,6 @@
 import { here } from './bases.js';
 import { SEM_GASOLINA, litresIn } from './fuel.js';
 import { KNOTS, MILE, PUSHED, eventsOf, milesIn, offingAfter, tripMinutes } from './scale.js';
-import { createPassing } from './passing.js';
 
 const CLEAR = 22;         // m da boia: a viagem começa
 const ASTRAY = 150;       // m: voltou, não se amarrou e foi-se outra vez embora
@@ -23,9 +22,8 @@ const MARKED = { top: 6, belly: 15, scattered: false, boxes: 40, compact: 0.8, a
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const clamp = (n, from, to) => Math.max(from, Math.min(to, n));
 
-/** at(): onde está a arte no mapa, em milhas da boia. free(): nada em curso no mar, nem à vista à frente da proa. onLeave(): larga-se o pesqueiro, com as cubas outra vez a reboque. onArrive(): chegou-se ao pé da boia. onBurn(litros). */
-export function createVoyage({ scene, boat, mooring, clock, ocean, at, free, onLeave, onArrive, onBurn }) {
-  const passing = createPassing(scene, ocean);
+/** at(): onde está a arte no mapa, em milhas da boia. free(): nada em curso no mar, nem à vista à frente da proa. onLeave(): larga-se o pesqueiro, com as cubas outra vez a reboque. onArrive(): chegou-se ao pé da boia. onBurn(litros). onMeet(): outra rapa cruza-se com a arte. */
+export function createVoyage({ boat, mooring, clock, ocean, at, free, onLeave, onArrive, onBurn, onMeet }) {
   let mode = '';      // '' na boia ou ao pé dela, out (a ir), sea (no pesqueiro), home (a voltar)
   let minutes = 0;    // já feitos desta viagem: os que ela leva a 6,5 nós até aqui
   let offing = 0;     // milhas à costa, no fim do que já se andou da ida: a direito para o largo, são as mesmas
@@ -120,7 +118,6 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, at, free, onL
       } else if (!mooring.tied) clock.idle(dt);
       if (!empty()) dry = voyage.offing;
       last = boat.position.x;
-      passing.update(dt);
       here.miles = mode ? voyage.offing : clock.area.miles;
       here.out = voyage.offing;
     },
@@ -172,14 +169,13 @@ export function createVoyage({ scene, boat, mooring, clock, ocean, at, free, onL
     mode = next;
     minutes = marked = run = 0;
     events = [];
-    passing.stop();
     ocean.setSea(0);
   }
 
   function happen({ id }) {
     if (id === 'mancha') marked = MARK;
     else if (id === 'vento') ocean.setSea(GUST);
-    else passing.start(boat);
+    else onMeet();
   }
 
   return voyage;

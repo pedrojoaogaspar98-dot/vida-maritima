@@ -65,6 +65,7 @@ const ON_SAND = 0.6;     // parte do afundamento com a popa quase na areia, que 
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
 const JUMP = 8;          // m numa só imagem: mudou de sítio, não navegou
+const HULL = { half: 4.45, beam: 1.36 }; // m, nas medidas da arte: meio comprimento e meia largura, contra outros barcos
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -416,6 +417,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
   const captain = createEscort(ship);
   const water = createCubaWater(scene, ocean, [DOURADO_HULL]);
   const sway = { roll: { at: 0, v: 0 }, pitch: { at: 0, v: 0 } };
+  const shove = { x: 0, z: 0, off: { x: 0, z: 0 }, spin: 0, turned: 0 }; // m/s e m que outro casco o empurrou
+  let traffic = []; // os barcos das outras rapas, para se desviar deles
   let was = null;       // onde estava na imagem anterior
   let knots = 0;        // m/s a que se mexe para a frente, amaciado
   let posts = [];       // as cubas largadas, para as contornar
@@ -502,7 +505,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
       spot.z += ocean.current.z * dt;
     } else spot = byArte(APART.closed);
     aboard();
-    captain.keep(dt, { arte: arteNow(), spot, shun: posts, swell, ...force(), top: weight.pace * hull.pace });
+    captain.keep(dt, { arte: arteNow(), spot, shun: [...posts, ...traffic], swell, ...force(), top: weight.pace * hull.pace });
     sailOn();
   }
 
@@ -525,12 +528,30 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
     sail('moored');
   }
 
+  /** O que outro casco lhe deu, a desfazer-se. Fundeado, a âncora trá-lo outra vez para o lugar. */
+  function yieldTo(dt) {
+    const held = mode === 'anchored';
+    for (const axis of ['x', 'z']) {
+      if (held) {
+        shove.off[axis] += shove[axis] * dt;
+        shove[axis] -= (0.9 * shove[axis] + 0.35 * shove.off[axis]) * dt;
+      } else {
+        shove.off[axis] = 0;
+        shove[axis] *= Math.exp(-1.1 * dt);
+        if (mode === 'escort' || mode === 'leaving') position[axis] += shove[axis] * dt;
+      }
+    }
+    shove.turned += (shove.spin - 0.25 * shove.turned) * dt;
+    shove.spin *= Math.exp(-1.2 * dt);
+    if (!held) shove.turned = shove.spin = 0;
+  }
+
   /** Fundeado, com a proa à vaga e a rondar devagar à volta da âncora. */
   function swing(dt) {
     time += dt;
-    heading = -Math.PI / 2 + 0.2 * Math.sin(time * 0.11) + 0.05 * Math.sin(time * 0.37);
-    position.x = berth.x - Math.sin(heading) * 6;
-    position.z = berth.z - Math.cos(heading) * 6;
+    heading = -Math.PI / 2 + 0.2 * Math.sin(time * 0.11) + 0.05 * Math.sin(time * 0.37) + shove.turned;
+    position.x = berth.x - Math.sin(heading) * 6 + shove.off.x;
+    position.z = berth.z - Math.cos(heading) * 6 + shove.off.z;
     if (small) return;
     const bow = BABYLON.Vector3.TransformCoordinates(tie.at, root.computeWorldMatrix(true));
     const [x, z] = [bow.x + Math.sin(heading) * SCOPE, bow.z + Math.cos(heading) * SCOPE];
@@ -640,6 +661,33 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
       captain.place(arteNow(), swell);
       sailOn();
     },
+    /** O casco, para as batidas (ver bump.js); null: agora não conta, ou é a cena que o leva. */
+    get body() {
+      if (small || concealed || !['anchored', 'escort', 'leaving', 'coming', 'beside', 'moored'].includes(mode)) return null;
+      const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+      const loose = mode === 'escort' || mode === 'leaving';
+      return {
+        craft: root, kind: 'dourado', mine: true, x: position.x, z: position.z, heading, half: HULL.half * SCALE * swell, beam: HULL.beam * SCALE * swell, mass: 2.4 + 0.02 * cargo.boxes, fixed: !loose && mode !== 'anchored', busy: !loose && mode !== 'anchored',
+        vx: sin * knots + shove.x, vz: cos * knots + shove.z, spin: loose ? captain.helm.spin : shove.spin,
+        move(dx, dz) {
+          position.x += dx;
+          position.z += dz;
+          if (loose) Object.assign(ship, { x: position.x, z: position.z });
+          else Object.assign(shove.off, { x: shove.off.x + dx, z: shove.off.z + dz });
+        },
+        kick(vx, vz, spin) {
+          const ahead = loose ? vx * sin + vz * cos : 0;
+          ship.speed += ahead;
+          shove.x += vx - sin * ahead;
+          shove.z += vz - cos * ahead;
+          if (loose) captain.helm.spin = Math.max(-0.9, Math.min(0.9, captain.helm.spin + spin));
+          else shove.spin = Math.max(-0.5, Math.min(0.5, shove.spin + spin));
+          sway.roll.v += Math.max(-1.1, Math.min(1.1, 0.32 * (vx * cos - vz * sin)));
+        },
+      };
+    },
+    /** Os barcos das outras rapas ao pé dele: [{ x, z, heading, half, vx, vz, room }]. */
+    set traffic(list) { traffic = list; },
     /** As cubas largadas no mar: passa-lhes ao lado. */
     set shun(list) { posts = list.map(({ x, z }) => ({ x, z, room: 9 * swell })); },
     /** Como está a rede da arte: ver escort. */
@@ -760,6 +808,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
 
     /** A flutuar: sobe, desce, balança e anda preso ao cabo. */
     update(dt) {
+      yieldTo(dt);
       if (mode === 'moored') drift(dt);
       else if (mode === 'anchored') swing(dt);
       else if (mode === 'leaving') depart(dt);
@@ -791,8 +840,11 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
         pitch = rock(sway.pitch, rest.pitch - ROCK.proa * quick - ROCK.puxao * pull, ROCK.pitch, calm, dt);
       } else {
         pitch = follow(pitch, rest.pitch, 5);
-        roll = follow(roll, rest.roll, 4);
-        Object.assign(sway.roll, { at: roll, v: 0 });
+        if (mode === 'anchored') roll = rock(sway.roll, rest.roll, ROCK.roll, ROCK.still * 2, dt);
+        else {
+          roll = follow(roll, rest.roll, 4);
+          Object.assign(sway.roll, { at: roll, v: 0 });
+        }
         Object.assign(sway.pitch, { at: pitch, v: 0 });
       }
       water.update(dt, [{ shown: !small && !concealed && (free || mode === 'beside'), cuba: root, heading, speed: knots, fish: cargo.boxes / this.capacity, size: swell }]);

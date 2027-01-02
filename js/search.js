@@ -57,6 +57,8 @@ const LET_GO = 150;            // m: tão longe, o cardume dos sinais deixa-se p
 const ROOM = 80;               // m entre dois peixes
 const TOO_DEEP = 33;           // m de fundo, no mínimo, para haver peixe fundo de mais para a rede
 const MOST = 8;                // sítios com peixe escondido, no máximo
+const CROWDED = 120;  // m de outra rapa a pescar: mais perto não nasce peixe do jogador
+const BEATEN = [0.3, 230, 170]; // às vezes outra rapa chega primeiro ao cardume que dá sinais: quantas vezes, a quantos m ela o vê e a quantos o jogador ainda tem de estar
 const DRAWN = 0.2;  // parte do peixe já junto na luz, a partir da qual foi ela que o encontrou
 const SHOWN = 0.15; // força da fervura a partir da qual se dá por ela no escuro
 const SUNK = 0.55;             // quanto peixe fica junto quando se assusta debaixo da luz
@@ -135,6 +137,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
   let reading = 1;     // quanto se lê do mar e da sonda, a este andamento
   const mood = { boil: 1, size: 1, stain: 1 };
   let ticket = null;   // como se há de encontrar o cardume novo que ainda não teve lugar
+  let fleet = null;    // as outras rapas (ver fleet.js)
   let soaked = 0;      // s que a luz do fundo já esteve acesa ao pé deste peixe
 
   /** Peixe novo neste sítio, conforme a zona e a sorte do dia. */
@@ -209,7 +212,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     const aim = aimed();
     for (let i = 0; i < count * 3 && hidden.length < count; i++) {
       const inZone = hidden.length < schools; // os cardumes ficam na zona; o peixe espalhado, em qualquer lado
-      const spot = shoal.spotNear(start, clock.area.range.map((m, i) => m + AROUND[i]), (at) => seabedAt(at.x, at.z) > DEEP && apart(at, [school], 110) && apart(at, birds, 70)
+      const spot = shoal.spotNear(start, clock.area.range.map((m, i) => m + AROUND[i]), (at) => seabedAt(at.x, at.z) > DEEP && !busy(at) && apart(at, [school], 110) && apart(at, birds, 70)
         && apart(at, hidden, 80) && distanceTo(boat, at) > LEFT && distanceTo({ position: mooring.mapMarker }, at) > OFFSHORE, inZone && aim ? { ...aim, width: 1.5 * aim.width } : undefined);
       if (spot) hidden.push(born(spot, hidden.length < schools ? { quiet: true } : { scattered: true }));
     }
@@ -225,7 +228,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   function place(kind, today, ticket) {
     const [far, bird] = [(a, b) => Math.hypot(a.x - b.x, a.z - b.z), !clock.dark && Math.random() < today.birds];
-    const free = (at) => seabedAt(at.x, at.z) > DEEP && [shoal, ...hidden].every((fish) => far(fish, at) > ROOM)
+    const free = (at) => seabedAt(at.x, at.z) > DEEP && !busy(at) && [shoal, ...hidden].every((fish) => far(fish, at) > ROOM)
       && !cubas?.places.some((place) => far(place, at) < LIT);
     const ahead = (range, width, fits = free) => shoal.spotNear(boat.position, range, fits, { heading: boat.heading, width });
     const hide = (spot, kind) => {
@@ -256,6 +259,9 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     fishing.head(shoal);
     return true;
   }
+
+  /** Ali já anda outra rapa: o peixe novo nasce longe dela. */
+  const busy = (spot) => Boolean(fleet?.sites.some((site) => Math.hypot(site.x - spot.x, site.z - spot.z) < CROWDED));
 
   /** À procura: a navegar ao largo e sem nada ainda por decidir. */
   const seeking = () => offshore() && boat.speed > UNDERWAY && !elsewhere && !sonar.marks && scared === 0 && !full()
@@ -513,6 +519,21 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
     get found() { return found; },
     /** As cubas que vão a reboque. */
     join(tow) { cubas = tow; },
+    meet(others) { fleet = others; },
+    /** Onde há peixe do jogador, para as outras rapas não o irem buscar. */
+    get schools() { return [shoal, ...hidden]; },
+    /** Este peixe está com outra rapa: cercado ou na luz dela. */
+    claimed: ({ x, z }, radius) => Boolean(fleet?.holds({ x, z }, radius)),
+    /** Uma rapa que anda ali procura peixe. Às vezes chega primeiro ao cardume que dá sinais no mar: fica com ele, { x, z, boxes, radius }, e o do jogador passa a ser outro. */
+    give(spot) {
+      if (clock.dark || paused || light || elsewhere || sonar.marks || shoal.hushed || shoal.fleeing || !voyage.there) return null;
+      if (Math.hypot(shoal.x - spot.x, shoal.z - spot.z) > BEATEN[1] || distanceTo(boat, shoal) < BEATEN[2] || Math.random() > BEATEN[0]) return null;
+      const { x, z, boxes, radius } = shoal;
+      shoal.move((at) => born(at, { quiet: false }), [{ x, z }, { x: boat.position.x, z: boat.position.z }], aimed());
+      fishing.head(shoal);
+      alarm.reset();
+      return { x, z, boxes, radius };
+    },
     /** A cuba onde o peixe se junta; null enquanto não estão no mar todas as que levam luz. */
     get light() { return light ?? idle; },
     /** Já subiu muito peixe nessa luz. */
