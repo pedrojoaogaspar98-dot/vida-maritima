@@ -27,7 +27,7 @@ const BOW_FLOOR_Z = 2.35; // o piso da proa vai daqui até ao pico: mais curto d
 const BENCH_Z = -0.5;    // banco atravessado, a meio do barco
 const FORE_BENCH_Z = 1.1; // segundo banco, mais à proa
 const ANCHOR = [-0.1, 3.08]; // x e z da âncora, em cima do piso da proa
-const PLANK = { width: 0.4, thick: 0.05, aft: -1.1, fore: 2.5 }; // tábua comprida: passa para trás do banco do meio
+const PLANK = { width: 0.34, thick: 0.05, aft: -4.12, fore: 2.5 }; // a madeira comprida de estibordo: do piso da proa à popa, numa peça só
 const STERN_WALL = -2.98; // popa mais curta do que a da arte: a divisão recua até aos bidões
 const BITT = { x: 0.9, foot: 1.265, z: -4.36, height: 0.3 }; // cabeços curtos da popa, um de cada lado
 const STRAP_Z = -3.86;   // alças da borda onde os cabos do encalhe se amarram, à beira da tábua da popa
@@ -96,18 +96,25 @@ export function buildBattens(shop, mats) {
   }
 }
 
-/** A tábua comprida, solta, pousada nos dois bancos e no piso da proa. Devolve onde fica: em diagonal ou encostada a estibordo. */
-function plankSpots() {
-  const rest = [closestSection(BENCH_Z).rail - 0.02, bowDeckY(PLANK.fore)]; // por cima do banco do meio e do piso da proa
-  const slope = (rest[1] - rest[0]) / (PLANK.fore - BENCH_Z);
-  const yAt = (z) => rest[0] + slope * (z - BENCH_Z);
-  const spot = (aft, fore) => {
-    const [from, to] = [[aft, PLANK.aft], [fore, PLANK.fore]].map(([x, z]) => v3(x, yAt(z) + PLANK.thick / 2 + 0.004, z));
-    const along = to.subtract(from);
-    return { at: BABYLON.Vector3.Center(from, to), turn: Math.atan2(along.x, along.z), tilt: -Math.asin(along.y / along.length()), length: along.length() };
-  };
-  const edge = (z) => widthAt(closestSection(z), yAt(z)) - 0.08 - PLANK.width / 2;
-  return { yAt, across: spot(0.95, 0.15), aside: spot(edge(PLANK.aft), edge(PLANK.fore)) };
+/** A altura da madeira comprida de estibordo, pousada nos dois bancos, no piso da proa e na divisão da popa. */
+function plankRise() {
+  const [bench, bow] = [closestSection(BENCH_Z).rail - 0.02, bowDeckY(PLANK.fore)];
+  return (z) => bench + ((bow - bench) * (z - BENCH_Z)) / (PLANK.fore - BENCH_Z);
+}
+
+/** Uma só, contínua, encostada à borda direita e a acompanhar a curva dela. */
+function buildSidePlank(shop, material, yAt) {
+  const rows = Array.from({ length: 25 }, (_, i) => {
+    const z = PLANK.aft + ((PLANK.fore - PLANK.aft) * i) / 24;
+    const low = yAt(z) + 0.004;
+    const out = widthAt(closestSection(z), low) - 0.08;
+    return { out, inn: out - PLANK.width, low, top: low + PLANK.thick, z };
+  });
+  const line = (x, y) => rows.map((row) => v3(row[x], row[y], row.z));
+  shop.surface(material, [line('inn', 'top'), line('out', 'top')]);
+  shop.surface(material, [line('inn', 'low'), line('out', 'low')]);
+  for (const x of ['inn', 'out']) shop.surface(material, [line(x, 'low'), line(x, 'top')]);
+  for (const { out, inn, low, top, z } of [rows[0], rows.at(-1)]) shop.surface(material, [[v3(inn, low, z), v3(out, low, z)], [v3(inn, top, z), v3(out, top, z)]]);
 }
 
 /** Piso da proa, dois bancos atravessados, cada um com o pé ao centro e uma travessa por baixo, e as réguas do fundo. */
@@ -128,27 +135,6 @@ function buildWoodwork(shop, mats, plankAt) {
     const aft = STERN_WALL + 0.06;
     shop.box(mats.trim, [0.1, 0.06, fore - aft], [x, HOLD_Y + 0.03, (aft + fore) / 2]);
   }
-}
-
-/** Tábua comprida, à parte das outras peças porque se desvia para o lado quando se trabalha no peixe. */
-function createPlank(scene, root, mats, { across, aside }) {
-  const node = new BABYLON.TransformNode('dourado-plank', scene);
-  node.parent = root;
-  const shop = createWorkshop(scene);
-  shop.box(mats.deck, [PLANK.width, PLANK.thick, across.length], [0, 0, 0]);
-  shop.finish(node);
-  let k = 0;
-  const place = () => {
-    BABYLON.Vector3.LerpToRef(across.at, aside.at, k, node.position);
-    node.rotation.set(across.tilt + (aside.tilt - across.tilt) * k, across.turn + (aside.turn - across.turn) * k, 0);
-  };
-  place();
-  return (away, dt) => {
-    const next = Math.max(0, Math.min(1, k + (away ? dt : -dt) / 2));
-    if (next === k) return;
-    k = next;
-    place();
-  };
 }
 
 /** Cabo largado num monte solto: voltas desiguais, umas por cima das outras. floorAt(x, z): onde pousa. */
@@ -327,14 +313,14 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildHull(shop, mats, { sternWall: STERN_WALL, sternPlank: STERN_PLANK, bowWall: false });
   buildStern(shop, mats, { wide: true });
   buildBattens(shop, mats);
-  const spots = plankSpots();
-  buildWoodwork(shop, mats, spots.yAt);
+  const plankAt = plankRise();
+  buildWoodwork(shop, mats, plankAt);
+  buildSidePlank(shop, mats.deck, plankAt);
   buildBallast(shop, mats, BALLAST);
   buildBitts(shop, mats);
   buildStraps(shop, mats);
   buildLooseRopes(shop, mats);
   shop.finish(root);
-  const shiftPlank = createPlank(scene, root, mats, spots);
   // A âncora e o cabo dela só estão no piso da proa enquanto não está fundeado.
   const stowed = new BABYLON.TransformNode('dourado-anchor', scene);
   stowed.parent = root;
@@ -769,7 +755,6 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading: bearing(), scale: size * swell, level: position.y / (size * swell), pitch, roll });
       if (small) return;
       pile.update(dt);
-      shiftPlank(this.called || !this.unloaders || cargo.boxes > 0, dt);
       const near = this.unloaders && (mode !== 'anchored' || manned) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
       men.show(near);
       if (near) {

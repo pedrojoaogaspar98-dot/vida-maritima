@@ -493,7 +493,7 @@
 - **Proa:** um piso em cima, na ponta, mais curto do que o da arte. Tem o mesmo salto da borda que a arte, mas sem a borracha da mangueira.
 - **Âncora:** a grande é a do dourado, em cima do piso da proa, já atada ao seu cabo, que é comprido para dar folga e fica às voltas no piso. A bombordo dela, um monte solto de cabos cor de corda e verdes.
 - **Meio (fotografia real do utilizador):** dois bancos atravessados, de borda a borda, cada um com um pé ao centro e uma travessa por baixo, a meia altura. No fundo, réguas grossas ao comprido: uma ao meio e uma de cada lado.
-- **Tábua comprida:** larga e solta, pousada nos dois bancos e no piso da proa, em diagonal: da borda direita, um pouco atrás do banco do meio, até ao meio do piso da proa. Encosta-se à borda direita enquanto se passa o peixe, enquanto houver peixe a bordo e quando leva a rede.
+- **Madeira comprida (corrigida pelo utilizador):** uma só, só do lado direito, por cima dos bancos e encostada à borda. Corre numa peça contínua do piso da proa até à popa, sem parar a meio, e não se mexe.
 - **Popa:** mais curta do que a da arte (cerca de 1,4 m), com os bidões juntos ao motor e as mesmas duas tábuas largas: uma por cima da divisão e outra à frente do corte do motor. Em cima do saco de areia de bombordo, um molho de cabo amarelo.
 - Ripas ao comprido por dentro do casco. O peixe fica em monte a partir do meio, entre os bancos: cresce com as caixas em altura e para os lados, a popa e a proa. Cheio, ocupa o interior todo, de uma ponta à outra e quase plano, sempre abaixo da borda. O mesmo nas cubas, conforme o que cada uma leva.
 - Leva o motor atrás, 6 bidões encostados ao lado dele com a mangueira ligada, e os 2 sacos de areia na popa.
