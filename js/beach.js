@@ -9,8 +9,8 @@ const SHORE_X = 46;      // até aqui o barco flutua; depois encalha na areia
 // Perfil da areia, do fundo para terra: x e altura.
 const PROFILE = [[24, -3], [36, -1.2], [44, -0.25], [50, 0.45], [58, 1.05], [70, 1.62], [84, 1.8], [96, 1.55]];
 
-// Daí para o largo o fundo desce devagar: 3 m onde o dourado fundeia (anchorage.js) e 5 m na boia da arte (mooring.js). Não se desenha: vê-se pela cor da água (ocean.js).
-const SEABED = [[-400, -10], [-70, -5]];
+// Daí para o largo o fundo desce devagar: 2 m onde fundeia a cuba (tow.js), 5 onde fundeia o dourado (anchorage.js) e 8 na boia da arte (mooring.js). Não se desenha: vê-se pela cor da água (ocean.js).
+const SEABED = [[-420, -11], [-100, -8], [-15, -5]];
 
 // Falésia atrás da praia, do sopé ao cimo: x e altura.
 const CLIFF = [[138, 1.2], [150, 4], [157, 9], [160, 17], [165, 21], [169, 28], [182, 31], [300, 32]];

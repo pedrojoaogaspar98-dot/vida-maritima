@@ -569,6 +569,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
     /** Anda no mar com a arte. */
     get escorting() { return mode === 'escort'; },
     get anchored() { return mode === 'anchored'; },
+    /** Donde parte o cabo da âncora, no bico da proa. */
+    bowKnot: tie.at,
     /** Parado, sem nada para fazer: na beira ou fundeado ao largo. */
     get resting() { return mode === 'moored' || mode === 'anchored'; },
     /** Pode ser chamado: está parado ou a seguir a arte. */
@@ -627,10 +629,11 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
     follow(arte, close) {
       host = arte;
       spot = null;
+      const afloat = mode === 'anchored' && !small; // levanta âncora e vai ter com ela, a navegar
       sail('escort');
       if (small) return;
-      if (!close) {
-        ship.speed = 0;
+      if (!close || afloat) {
+        Object.assign(ship, { x: position.x, z: position.z, heading, speed: 0 });
         return void captain.meet(arteNow());
       }
       swell = host().grow ?? 1;

@@ -7,7 +7,7 @@ import { createSeaCheck } from './seacheck.js';
 import { CUBA } from './weight.js';
 
 const FAR = 8000; // m: fora de vista
-const SHELF = 0.0087; // por m: da areia (0) à boia da arte (1) a água escurece com o fundo (SEABED, em beach.js)
+const SHELF = 0.0068; // por m: da areia (0) à boia da arte (1) a água escurece com o fundo (SEABED, em beach.js)
 const SHORE = { x: 46.5, north: -88 }; // m: onde a água acaba na areia (wanderAt, em beach.js) e onde a praia dá lugar ao cais
 
 const GRAVITY = 9.81;

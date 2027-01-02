@@ -1,11 +1,11 @@
 // Onde o dourado passa a noite, ancorado ao largo: o mestre escolhe todos os dias, depois das vendas, perto ou longe da praia.
 import { ADRIFT, AGROUND } from './hulls.js';
 
-// O fundo manda: fica onde há uns 3 m de água (longe, pouco mais), por dentro da boia da arte, que está nos 5 m (ver beach.js).
+// O fundo manda: fica onde há uns 5 m de água (longe, pouco mais), por dentro da boia da arte, que está nos 8 m (ver beach.js).
 // x e z: onde larga a âncora. delay: h a mais no embarque. litres: gasóleo da ida e volta. chance: de correr mal numa noite, com maré média.
 const BERTHS = {
-  near: { x: 16, z: -184, delay: 0, litres: 3, chance: 0.08, words: 'perto' },
-  far: { x: -9, z: -172, delay: 0.5, litres: 10, chance: 0.02, words: 'longe' },
+  near: { x: -21, z: -183, delay: 0, litres: 3, chance: 0.08, words: 'perto' },
+  far: { x: -37, z: -166, delay: 0.5, litres: 10, chance: 0.02, words: 'longe' },
 };
 // O que pode correr mal: perto, a vaga leva-o para a areia; longe, a âncora arrasta e a corrente leva-o.
 const TROUBLES = {

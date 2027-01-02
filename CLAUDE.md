@@ -183,7 +183,7 @@
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 a 4 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. O 3, dureza do fundo, e o 4, fecho a 95%, também estão feitos. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lotes A, B e C feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`.
-- **Fundura (feita, `js/shoal.js`; valores do utilizador):** vem da distância verdadeira à costa: 5 m na boia, 10 logo a seguir (0,4 milhas), 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
+- **Fundura (feita, `js/shoal.js`; valores do utilizador):** vem da distância verdadeira à costa: 8 m na boia, 10 logo a seguir (0,4 milhas), 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Sobe e desce até 3 m, devagar, em cerca de 3 minutos. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo e por cima:** ver Nuvem e lanço. O resumo diz porquê.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
@@ -363,7 +363,7 @@
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a tripulação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
-- **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, nunca na beira. **Fundeadouros (ditos pelo utilizador):** o dourado onde há uns 3 m de água, do lado da praia; a arte na boia dela, nos 5 m, mais fora. Nunca lado a lado: 75 m ou mais entre os dois perto, 55 longe. A água é clara no raso e escurece até à boia (`SHELF` em `js/ocean.js`), sem números. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
+- **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, nunca na beira. **Fundeadouros (ditos pelo utilizador):** a arte na boia dela, nos 8 m; o dourado mais dentro, nos 5; a cuba com âncora ainda mais perto da terra, nos 2. Nunca lado a lado. A água é clara no raso e escurece até à boia (`SHELF` em `js/ocean.js`), sem números. O dourado fica com a âncora grande, sem ninguém, até ao embarque seguinte; largada a boia, levanta-a e vem a navegar ter com a arte.
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: casco com menos 40% e 2 h de atraso.
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: casco com menos 20% e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se num aviso do jogo. Perder o dourado de vez não está feito.
@@ -382,7 +382,7 @@
   - **Passagem do motor:** vai ao meio da cuba, amarrado às bordas. A cuba atravessa-se e encosta a borda à popa, amarra-se um cabo, um homem salta para lá, e dois levantam-no e passam-no por cima da borda, todos a segurar ao mesmo tempo. Desamarra-se, a cuba afasta-se e só então se monta e aperta.
   - **Tempo:** à volta de 6 minutos com dourado e 4 sem ele. Um toque anda 4 vezes mais depressa, outro volta ao normal; PASSAR salta tudo.
   - **Nos outros dias:** só as pessoas, cerca de 25 s. Os rabuteiros e os homens empurram a cuba até onde ela já se pode gingar, e o chateiro leva o lancheiro ao dourado e os outros à arte. Na primeira noite de luz da semana levam-se também os geradores e as luzes, que os homens põem na borda da cuba.
-  - **No fim:** as duas cubas ficam em fila, presas à popa da arte por bombordo, até à saída. Recarregado o jogo a meio, o embarque começa de novo.
+  - **No fim:** as cubas que vão ao mar ficam em fila, presas à popa do dourado (sem ele, da arte) por bombordo, até à saída. Recarregado o jogo a meio, o embarque começa de novo.
 - **Motores (feitos, pedido do utilizador; `js/motor.js`):** dois, o da arte e o do dourado, cada um com um estado que todas as cenas leem: `LOBA`, `CUBA`, `A_CARREGAR` e `MONTADO`. Nunca se salta um estado e nenhuma cena faz outro motor. O jogador monta o da arte com um toque.
   - **Fim da semana:** o da arte sai pelo mesmo caminho, ao contrário, até à lobá; três rabuteiros aguentam o cabo da cuba que chega à areia. Nos outros dias ficam montados.
   - **Cor dourada:** só enquanto se lhe pode tocar, na lobá e ao montar.
@@ -410,7 +410,7 @@
     - **Efeito:** quanto a noite tem de escura × o tempo que já esteve acesa (todo ao fim de 30 minutos do jogo). Chama até 120 m, soma até 0,3 à união e faz o peixe subir até 5 m. O peixe espalhado que está ao alcance dela junta-se ao cardume, sem passar das 160 caixas.
     - **Com luar:** não o compensa. Fora da escura traz só 10% do peixe e, com mais de meia lua, mantém-no assustado (alarme até 0,25).
     - **Só com ela:** a outra cuba vai às escuras e sem gerador, e o peixe demora o tempo todo a juntar-se. Com as duas luzes, o jogo escolhe a que chama de mais longe.
-  - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
+  - **Paradas:** nem todas têm âncora (regra do utilizador). Com duas, a primeira tem: fica sozinha no raso (`ROAD` em `js/tow.js`), e é ela que leva as pessoas. A outra não tem: fica encostada ao dourado (`HUG`), ou à arte se não o houver, com o cabo da proa à vista. Uma cuba só tem sempre âncora. **De noite**, os geradores e as luzes das duas ficam na encostada. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
   - **Os dois homens:** a reboque vão sentados no banco, lado a lado, ou nas bordas, se lá estiver o gerador. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
   - **A reboque, sempre em fila (corrigido pelo utilizador):** uma atrás da outra. A primeira prende-se ao lado esquerdo (bombordo) da popa de quem as leva; a segunda, à popa da primeira. Nada se prende do lado direito. Larga-se primeiro a de trás; a que volta vai para o fim da fila. Remo recolhido para dentro.
     - **Quem as leva (regra do utilizador):** o dourado, se a rapa o tem, e então **a arte vai livre, sem cabo nenhum**; senão, a arte. **Nunca passam quem as leva nem ficam ao lado dele** (`ATRAS` em `js/towing.js`), e o cabo nunca desaparece: uma que volta de longe vem à ginga e só se prende ao chegar.
@@ -664,7 +664,7 @@
 - `js/order.js`: frase curta no ecrã: factos e avisos de empacho, nunca ordens
 - `js/cuba.js`: modelo 3D da cuba: casco do dourado sem elevação nem divisões, com dois pisos pequenos e um banco, gerador, ginga e os dois homens
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, a do fundo e a caixa delas na lobá
-- `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
+- `js/tow.js`: o caminho das cubas: fundeada ou encostada, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/towing.js`: o peso e a inércia da cuba a reboque, puxada só pelo cabo, e o balanço dela (constantes no topo)
 - `js/cubawater.js`: a sombra, a espuma, a onda de proa e o rasto das cubas e do dourado
 - `js/escort.js`: o dourado a navegar sozinho: o lugar dele ao pé da arte, motor, leme e desvios (constantes no topo)

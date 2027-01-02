@@ -29,7 +29,7 @@ const SUNKEN = 0.5;         // quanto mais desce com a Lua Cheia (soma-se a dig)
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const DEEPEST = 60;         // m
-const SHELF = { part: 0.5, miles: 0.4 }; // junto à praia o fundo ainda é baixo: 5 m na boia, e os 10 só a estas milhas dela
+const SHELF = { part: 0.8, miles: 0.4 }; // junto à praia o fundo ainda é baixo: 8 m na boia, e os 10 só a estas milhas dela
 const SWELLS = 0.08;        // parte da fundura que as lombas do fundo tiram ou põem
 
 /** Fundura do mar em metros: é a distância verdadeira à costa que a dá (ver scale.js), com lombas, pedras e covas. base: a praia. miles: milhas da costa. */

@@ -405,7 +405,7 @@ async function start() {
   let whole = { net: faults.net, winch: faults.has('winch') }; // como estavam a rede e o guincho antes do lanço
   const harmed = () => faults.net > whole.net || (faults.has('winch') && !whole.winch);
   await breathe();
-  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt }, kit, () => hulls.pace('cubas'), () => job.rapa?.cubas.length ?? null);
+  const tow = SAILING ? null : createTow(scene, boat, dourado, ocean, { spots: beach.cubaSpots, groundAt: beach.groundAt, bowKnot: () => mooring.bowKnot }, kit, () => hulls.pace('cubas'), () => job.rapa?.cubas.length ?? null);
   crewBoats();
   crewUp();
   search?.join(tow);
