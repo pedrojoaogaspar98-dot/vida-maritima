@@ -8,7 +8,7 @@ import { createDourado } from './dourado.js';
 import { createPort } from './port.js';
 import { createBeach } from './beach.js';
 import { BERTH, createMooring } from './mooring.js';
-import { LOBA, createMotor } from './motor.js';
+import { createMotor } from './motor.js';
 import { createControls } from './controls.js';
 import { DERIVA_DA_ARTE, idling } from './current.js';
 import { SEGURAR } from './torrent.js';
@@ -261,9 +261,10 @@ async function start() {
   const beach = createBeach(scene);
   await breathe();
   const motor = createMotor(scene);
+  const motors = { arte: motor, dourado: createMotor(scene, { size: 0.9, twin: true }) };
   const boat = createBoat(scene, BERTH, environment.sun, motor);
   await breathe();
-  const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean);
+  const dourado = createDourado(scene, beach.douradoSpot, beach.groundAt, ocean, motors.dourado);
   await breathe();
   const colliders = [...port.colliders, beach.collider, dourado.collider];
   const zones = SAILING ? createZones(scene) : null;
@@ -438,11 +439,11 @@ async function start() {
     });
   };
 
-  const loba = createLoba(scene, beach.groundAt, motor);
+  const loba = createLoba(scene, beach.groundAt, motors);
   const shade = createShade(scene, environment.sun);
   const swash = createSwash(scene, beach.shore, ocean.ripples);
   const coast = createCoast(scene, ocean);
-  const store = createStore(scene, loba, motor);
+  const store = createStore(scene, loba, motors, kit, () => ({ truck: job.rapa?.dourado !== false, cubas: job.rapa?.cubas.length ?? 0, cans: tanks.cans, big: tanks.litres > 60, deep: upgrades.has('deep') }));
   store.restore(saved?.lightsOut);
   const mending = createMending(scene, beach.groundAt);
   const owner = createOwner({
@@ -490,7 +491,7 @@ async function start() {
   const inPort = () => free() && sailed && mooring.tied && dourado.moored && !sale.open && !accounts.open && !repair.open && !netway.open;
   const anchorage = createAnchorage({ hulls, tide: () => moon.today.tide, saved: saved?.anchorage, exists: () => job.rapa?.dourado !== false });
   const leak = createLeak({ left: hulls.left, boats: () => (job.rapa?.dourado === false ? ['arte'] : ['arte', 'dourado']), rested: () => calendar.opening });
-  const embark = SAILING ? null : createEmbark({ scene, boat, motor, dourado, tow, spot: beach.cubaSpots[0], groundAt: beach.groundAt, onCut: () => fade() });
+  const embark = SAILING ? null : createEmbark({ scene, boat, motors, dourado, tow, spot: beach.cubaSpots[0], douradoSpot: beach.douradoSpot, anchored: () => anchorage.spot, groundAt: beach.groundAt, onCut: () => fade() });
   /** Todos em terra: a arte na boia, o dourado fundeado e as cubas no lugar delas. */
   const layUp = () => {
     mooring.moor();
@@ -514,6 +515,7 @@ async function start() {
       boat.fitOut(tanks);
       boat.fill();
       crewUp();
+      if (stage === 'morning' && calendar.opening) embark?.bare(); // só o material que esta rapa tem é que está na lobá
       bases.settle(offer.base);
       fade();
     },
@@ -529,12 +531,12 @@ async function start() {
     away: { get hours() { return voyage.back; }, pass: () => voyage.skip() },
     kit,
     hiring: createHiring(roster, crewUp),
-    embark: (then) => embark.start(then),
+    embark: (goods, then) => embark.start(goods, () => { store.settle(); then(); }),
     carry(load, then, again) {
       const open = () => store.start({ load, all: !load || (calendar.opening && !again), night: (calendar.night || bases.to !== null) && job.rapa?.cubas.length !== 0, then }); // numa mudança vai tudo, também as luzes; sem cubas não as há
       if (load) return open();
       // Fim da semana: o motor sai primeiro da arte e vem na cuba para terra.
-      if (bases.travelling) motor.reach(LOBA);
+      if (bases.travelling) embark.settle();
       else {
         mooring.moor();
         dourado.anchor(anchorage.spot);
@@ -592,7 +594,7 @@ async function start() {
     },
   });
 
-  if (week && stage === 'morning' && calendar.opening) motor.begin(LOBA); // a semana ainda não abriu
+  if (week && stage === 'morning' && calendar.opening) embark.bare(); // a semana ainda não abriu
   if (PREPARED) search?.start();
   else if (week) {
     if (!sailed && hold.unsold === 0) dourado.anchor(anchorage.spot); // ainda não se saiu hoje
@@ -772,7 +774,7 @@ async function start() {
     }
     sale?.update(dt);
     week?.update();
-    loba.update(dt);
+    loba.update(dt * store.quick);
     store.update();
     embark?.update(dt);
     if (faults.has('winch') && inPort() && !week.open) mendFirst(() => {});

@@ -63,7 +63,7 @@ export function createWeek({ tell, job, proposals, player, records, rumour, ship
       const words = urgent.join(' ');
       if (words) tell(words, !anchorage.news);
     };
-    carry(true, () => embark(leave));
+    carry(true, (goods) => embark(goods, leave));
   }
 
   for (const [id, night] of [['day-start', false], ['day-night', true]]) {
@@ -110,7 +110,7 @@ export function createWeek({ tell, job, proposals, player, records, rumour, ship
       clock.embark(slot.hour);
       onRest();
       resting = true;
-      carry(true, () => embark(() => {
+      carry(true, (goods) => embark(goods, () => {
         open = resting = false;
         onSail(false);
       }), true);

@@ -4,6 +4,7 @@
 import { createDeckhands } from './deckhands.js';
 import { createMaster } from './master.js';
 import { createMate } from './crew.js';
+import { buildStock } from './cargo.js';
 import { createGear } from './gear.js';
 import { buildMast, createPiloPilo } from './mast.js';
 
@@ -1076,6 +1077,15 @@ function createSmoke(scene, parent) {
 // O de trás fica mais ao centro, porque ali o fundo do casco aperta.
 const FUEL = { xs: [0.39, 0.48, 0.5], zs: [-3.93, -3.555, -3.18], inUse: 1, top: HOLD_Y + 0.6, mouth: 0.08 };
 
+/** O lugar de cada bidão na popa, três de cada lado. i: 0 junto ao motor, debaixo da tábua de trás; 2 junto à divisão. turn: com a boca para o meio. */
+export const DRUMS = [-1, 1].flatMap((side) => FUEL.zs.map((z, i) => ({ side, i, at: [side * FUEL.xs[i], HOLD_Y, z], turn: side > 0 ? 0 : Math.PI })));
+/** Os salva-vidas vão em cima do saco de areia, junto à borda. */
+export const VESTS = (side) => ({ kind: 'vests', at: [side * 0.86, 0.66, -3.38], turn: Math.PI / 2 });
+/** A sonda do mestre, na ponta de bombordo do banco dele. */
+export const SONAR = () => ({ kind: 'sonar', at: [-0.53, benchY() + 0.03, BENCH_Z], turn: 0.5 });
+/** Os bidões de 20 L de reserva. */
+export const CANS = () => [0.17, 0.43].map((x) => [x, bowDeckY(2.72) + 0.02, 2.72]);
+
 const TALL = 1.15; // vezes a altura: os de 80 L, que assim ainda cabem debaixo da tábua da popa
 
 export const FOOTREST = { y: 0.52, z: -3.55 };
@@ -1447,11 +1457,10 @@ function createShadows(sun, meshes) {
 }
 
 // Bidões de 20 L de reserva: deitados no piso da proa, debaixo do banco do mestre, do lado contrário ao da âncora.
-const CANS = [0.17, 0.43];
-function buildCan(scene, mats, root, x) {
+function buildCan(scene, mats, root, at) {
   const node = new BABYLON.TransformNode('fuel-can', scene);
   node.parent = root;
-  node.position.set(x, bowDeckY(2.72) + 0.02, 2.72);
+  node.position.set(...at);
   const shop = createWorkshop(scene);
   shop.rounded(mats.blue, [0.23, 0.13, 0.32], [0, 0.065, 0], 0.3);
   shop.cylinder(mats.white, [0.05, 0.05, 0.04], [0.06, 0.075, 0.175], [Math.PI / 2, 0, 0], 10);
@@ -1495,7 +1504,8 @@ export function createArte(scene, sun, motor) {
   drumNode.parent = root;
   const mast = rig.finish(root);
   const meshes = [...shop.finish(root), ...mast, ...drumShop.finish(drumNode)];
-  const cans = CANS.map((x) => buildCan(scene, mats, root, x));
+  const cans = CANS().map((at) => buildCan(scene, mats, root, at));
+  const goods = buildStock(scene, root, { gear: [VESTS(-1), VESTS(1), SONAR()] });
   // A rede vira-se para o lado certo: os cabos das argolas ficam a bombordo.
   const flip = new BABYLON.TransformNode('net-flip', scene);
   flip.scaling.x = -1;
@@ -1518,8 +1528,15 @@ export function createArte(scene, sun, motor) {
   const mate = createMate(scene, root, outboard.node, FOOTREST);
   const deckhands = createDeckhands(scene, root);
   const shadows = createShadows(sun, [...meshes, ...gear.meshes, ...outboard.meshes, ...drum.meshes, ...tarp.meshes, hose.mesh, ...master.meshes, ...mate.meshes, ...deckhands.meshes]);
+  let [stocked, plugged, spare] = [true, true, 0]; // o material está a bordo; a mangueira está ligada; bidões de reserva
+  const showStock = () => {
+    drumNode.setEnabled(stocked);
+    goods.gear.setEnabled(stocked);
+    cans.forEach((can, i) => can.setEnabled(stocked && i < spare));
+    hose.mesh.setEnabled(motor.fitted && plugged);
+  };
   motor.belongs(root, (fitted) => {
-    hose.mesh.setEnabled(fitted);
+    showStock();
     // Longe daqui já não faz sombra na arte.
     for (const mesh of outboard.meshes) shadows[fitted ? 'addShadowCaster' : 'removeShadowCaster'](mesh, false);
   });
@@ -1537,7 +1554,18 @@ export function createArte(scene, sun, motor) {
       drumNode.scaling.y = times;
       drumNode.position.y = HOLD_Y * (1 - times);
       hose.stretch(times);
-      cans.forEach((can, i) => can.setEnabled(i < count));
+      spare = count;
+      showStock();
+    },
+    /** Com os bidões, os salva-vidas, a sonda e a mangueira a bordo, ou tudo ainda em terra. */
+    stock(on) {
+      stocked = plugged = on;
+      showStock();
+    },
+    /** A mangueira, ligada do bidão ao motor. */
+    plug(on) {
+      plugged = on;
+      showStock();
     },
     /** Sem o mastro nem os cabos dele, que se põem mesmo à frente dos olhos do mestre. */
     bare(on) { for (const mesh of [...mast, ...gear.stays]) mesh.isVisible = !on; },

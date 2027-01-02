@@ -44,6 +44,8 @@ export function createBoat(scene, { position, heading }, sun, motor) {
     deckhands: model.deckhands,
     bare: model.bare,
     people: model.people,
+    stock: model.stock,
+    plug: model.plug,
     bilge: createBilge(scene, root), // água que se vê a bordo, de 0 a 1
     position: root.position,
     heading,

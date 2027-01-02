@@ -102,6 +102,8 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   let train = [];     // as que vão a reboque, em fila: a primeira presa à popa do barco, a bombordo; a outra, presa a ela
   let time = 0;
   let step = 0;       // s desta imagem
+  let loading = null; // no embarque, o que já lá estava da semana: { gens, crates, deep } (ver store.js)
+  let people = 2;     // chateiros
   let dark = false;   // já escureceu: só então se acendem
 
   const seenFrom = ({ position, heading }, side, ahead) => {
@@ -292,9 +294,9 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
   function share(cuba, night) {
     const parked = cuba.state === 'shore' || cuba.state === 'berth' || cuba.state === 'ferry';
     const sure = cuba.index === CUBAS - 1; // esta vai sempre ao mar: é ela que leva a luz do fundo
-    const leds = kit.lights !== 'deep';
-    const sets = !night ? 0 : owned() === 1 ? Number(cuba === cubas[1] && cuba.state !== 'shore' && cuba.state !== 'ferry') : !leds ? Number(sure) : parked ? kit.cubas * cuba.index : 1;
-    cuba.deep = night && sure && kit.lights !== 'leds';
+    const leds = loading ? loading.crates > 0 : kit.lights !== 'deep';
+    const sets = loading ? (sure ? loading.gens : 0) : !night ? 0 : owned() === 1 ? Number(cuba === cubas[1]) : !leds ? Number(sure) : parked ? kit.cubas * cuba.index : 1;
+    cuba.deep = loading ? sure && loading.deep : night && sure && kit.lights !== 'leds';
     if (sets === cuba.sets && leds === cuba.leds) return;
     Object.assign(cuba, { sets, leds });
     cuba.rig(sets, leds);
@@ -547,11 +549,24 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
     },
     /** Quantos chateiros há, para as duas chatas. São 2, um em cada, ou 4, dois em cada. */
     crew(men) {
+      people = men;
       for (const cuba of cubas) {
         cuba.staff(cuba.index ? Math.ceil(men / 2) : Math.floor(men / 2));
         posture(cuba);
       }
     },
+    /** Só com o que já lá estava, enquanto o material vai a caminho; null: com tudo. */
+    set loading(now) { loading = now; },
+    /** A carregar só vai um chateiro em cada, para dar lugar; no fim, os de sempre. */
+    crewed(each = null) {
+      if (each === null) return this.crew(people);
+      for (const cuba of cubas) { cuba.staff(each); posture(cuba); }
+      return undefined;
+    },
+    /** A que leva os geradores e as luzes ao mar. */
+    get lit() { return owned() ? cubas[1] : null; },
+    /** Sai do reboque para ir buscar material. */
+    lend(cuba) { if (cuba.state !== 'ferry') enter(cuba, 'ferry'); },
     /** A que está presa à arte, na boia: { root } ou undefined. */
     get berthed() { return cubas.find(({ state }) => state === 'berth'); },
     /** Caixas nas cubas que vão a reboque da arte. */
@@ -641,7 +656,7 @@ export function createTow(scene, arte, dourado, ocean, ashore, kit = { cubas: CU
         for (const cuba of cubas) if (dourado.small && dourado.moored && cuba.fish > 0 && cuba.state !== 'sell') enter(cuba, 'sell');
         const toSell = (cuba) => cuba.state === 'sell' && cuba.fish > 0;
         if (!toSell(first) && !['shore', 'ferry', 'berth'].includes(first.state)) beach(first);
-        if (toSell(second) || owned() === 0) { /* na beira, ou esta rapa não a tem */ } else if (owned() === 1 ? !['shore', 'ferry', 'berth'].includes(second.state) : second.state !== 'berth') {
+        if (toSell(second) || owned() === 0) { /* na beira, ou esta rapa não a tem */ } else if (owned() === 1 ? !['shore', 'ferry', 'berth'].includes(second.state) : !['berth', 'ferry'].includes(second.state)) {
           boat = arte;
           train = [second];
           enter(second, 'berth');

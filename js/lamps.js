@@ -17,7 +17,7 @@ function buildLamp(shop, mats, [x, y, z], bulb) {
 }
 
 /** Uma luz com o pé dela. at: { x, y, z, side }, o sítio na borda e o lado para onde se vira. Devolve onde fica a lâmpada. */
-function buildLight(shop, mats, { x, y, z, side }, bulb) {
+export function buildLight(shop, mats, { x, y, z, side }, bulb) {
   shop.box(mats.metal, [0.09, 0.025, 0.09], [x, y + 0.012, z]);
   const lamp = [x + side * REACH, y + POST - 0.12, z];
   shop.tube(mats.metal, BABYLON.Curve3.CreateCatmullRomSpline(
@@ -26,14 +26,14 @@ function buildLight(shop, mats, { x, y, z, side }, bulb) {
   return lamp;
 }
 
-/** As luzes de uma cuba guardadas numa caixa, na lobá. */
-export function buildLampCrate(shop, mats) {
+/** As luzes de uma cuba guardadas numa caixa, na lobá. full: com elas lá dentro. */
+export function buildLampCrate(shop, mats, full = true) {
   for (const side of [-1, 1]) {
     shop.box(mats.trim, [0.03, 0.2, 0.86], [side * 0.27, 0.12, 0]);
     shop.box(mats.trim, [0.56, 0.2, 0.03], [0, 0.12, side * 0.43]);
   }
   shop.box(mats.trim, [0.54, 0.03, 0.86], [0, 0.03, 0]);
-  for (const z of [-0.3, -0.1, 0.1, 0.3]) for (const side of [-1, 1]) buildLight(shop, mats, { x: side * 0.05, y: 0.05, z, side: side * 0.5 }, mats.yellow);
+  if (full) for (const z of [-0.3, -0.1, 0.1, 0.3]) for (const side of [-1, 1]) buildLight(shop, mats, { x: side * 0.05, y: 0.05, z, side: side * 0.5 }, mats.yellow);
 }
 
 /** A luz do fundo: uma lâmpada grande de LED, fechada, com a grade à volta. */

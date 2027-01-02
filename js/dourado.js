@@ -9,6 +9,7 @@ import {
 } from './arte.js';
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
+import { buildStock } from './cargo.js';
 import { DOURADO_HULL, createCubaWater } from './cubawater.js';
 import { createEscort } from './escort.js';
 import { restOnWaves } from './ocean.js';
@@ -101,6 +102,9 @@ function plankRise() {
   const [bench, bow] = [closestSection(BENCH_Z).rail - 0.02, bowDeckY(PLANK.fore)];
   return (z) => bench + ((bow - bench) * (z - BENCH_Z)) / (PLANK.fore - BENCH_Z);
 }
+
+/** Os salva-vidas do dourado, em cima do piso da proa. */
+export const VESTS_SPOT = () => ({ kind: 'vests', at: [0.3, bowDeckY(2.66) + 0.02, 2.66], turn: 0.2 });
 
 /** Uma só, contínua, encostada à borda direita e a acompanhar a curva dela. */
 function buildSidePlank(shop, material, yAt) {
@@ -304,14 +308,15 @@ function createSternCable(scene, mats, root, knot, length, surfaceAt) {
  * stern: onde fica a popa, na água rasa. stake: o poste, na beira. A proa fica virada para o mar.
  * Numa rapa sem dourado (small), este barco não se vê: faz só as contas de quem recebe o peixe, e é uma das cubas que anda onde ele diz (ver tow.js).
  */
-export function createDourado(scene, { stern, stake }, groundAt, ocean) {
+export function createDourado(scene, { stern, stake }, groundAt, ocean, motor) {
   const mats = hullMaterials(scene);
   const root = new BABYLON.TransformNode('dourado', scene);
   root.scaling.setAll(SCALE);
 
   const shop = createWorkshop(scene);
   buildHull(shop, mats, { sternWall: STERN_WALL, sternPlank: STERN_PLANK, bowWall: false });
-  buildStern(shop, mats, { wide: true });
+  const drumShop = createWorkshop(scene);
+  buildStern(shop, mats, { wide: true, drums: drumShop });
   buildBattens(shop, mats);
   const plankAt = plankRise();
   buildWoodwork(shop, mats, plankAt);
@@ -321,6 +326,10 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   buildStraps(shop, mats);
   buildLooseRopes(shop, mats);
   shop.finish(root);
+  const drums = new BABYLON.TransformNode('dourado-drums', scene);
+  drums.parent = root;
+  drumShop.finish(drums);
+  const { gear: vests } = buildStock(scene, root, { gear: [VESTS_SPOT()] });
   // A âncora e o cabo dela só estão no piso da proa enquanto não está fundeado.
   const stowed = new BABYLON.TransformNode('dourado-anchor', scene);
   stowed.parent = root;
@@ -339,6 +348,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   showChain(false);
 
   // Na beira tem o motor levantado e o lancheiro virado para terra; em viagem, o motor na água e a mão na cana.
+  let [fitted, plugged] = [true, true]; // tem o motor montado; a mangueira está ligada
   const [landed, sailing] = [true, false].map((raised) => {
     const outboard = buildOutboard(scene, mats, { raised });
     outboard.node.parent = root;
@@ -354,14 +364,20 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
         man.follow();
       },
       /** manned: com o lancheiro lá. */
-      show(on, manned = true) {
-        outboard.node.setEnabled(on);
-        hose.mesh.setEnabled(on);
+      show(on = this.on, manned = this.manned ?? true) {
+        Object.assign(this, { on, manned });
+        outboard.node.setEnabled(on && fitted);
+        hose.mesh.setEnabled(on && fitted && plugged);
         for (const mesh of man.meshes) mesh.setEnabled(on && manned);
       },
     };
   });
   sailing.show(false);
+  motor.belongs(root, (on) => {
+    fitted = on;
+    landed.show();
+    sailing.show();
+  });
   const pile = createPile(createSwarm(scene, 'hold-fish', FISH), FISH, root);
   const men = createUnloaders(scene, root, 1 / SCALE, pile);
   let scooping = { k: 0, from: null };
@@ -387,7 +403,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   const speed = { x: 0, z: 0 };
   let heading = seaward;
   let [pitch, roll] = [0, 0];
-  let mode = 'moored';  // alongside (ao lado da arte, na boia, a receber os homens), beaching (a encalhar), moored, anchored (fundeado ao largo, sem ninguém), escort (a seguir a arte), coming, beside, leaving
+  let mode = 'moored';  // alongside (ao lado da arte, na boia, a receber os homens), beaching (a encalhar), moored, anchored (fundeado ao largo, sem ninguém), escort (a seguir a arte), coming, beside, leaving, led (levado pelo embarque, ver loading.js)
+  let tied = false;      // levado e preso ao poste da beira
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
   let from = START;     // de onde vem encostar, visto da arte
@@ -564,6 +581,31 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       landed.show(false);
       sailing.show(true);
     },
+    /** Com os bidões, os salva-vidas e a mangueira a bordo, ou tudo ainda em terra. */
+    stock(on) {
+      drums.setEnabled(on);
+      vests.setEnabled(on);
+      this.plug(on);
+    },
+    plug(on) {
+      plugged = on;
+      landed.show();
+      sailing.show();
+    },
+    /** No embarque é a cena que diz onde ele está. raised: motor levantado; manned: com o lancheiro na cana; tied: preso ao poste da beira. */
+    lead({ x, z, heading: way, rudder = 0, raised = false, manned: helm = true, tied: fast = false }) {
+      if (mode !== 'led') sail('led');
+      Object.assign(position, { x, z });
+      heading = way;
+      tied = fast;
+      cable.show(tied);
+      if (landed.on !== raised || sailing.on === raised || sailing.manned !== helm) {
+        landed.show(raised, false);
+        sailing.show(!raised, helm);
+      }
+      if (!raised && fitted) sailing.steer(rudder);
+    },
+    get led() { return mode === 'led'; },
     /** Fica fundeado aqui, até ao embarque. */
     anchor(spot) {
       berth = spot;
@@ -720,7 +762,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       else if (mode === 'leaving') depart(dt);
       else if (mode === 'escort') escort(dt);
       else if (mode === 'alongside') rideAlong();
-      else if (mode !== 'beaching') approach(dt);
+      else if (mode !== 'beaching' && mode !== 'led') approach(dt);
       const beside = mode === 'escort' || mode === 'coming' || mode === 'beside' || mode === 'leaving';
       const grown = !small && beside ? host().grow ?? 1 : 1; // no mar, com a arte; na beira e fundeado, do tamanho dele
       swell = beside ? swell + (grown - swell) * (1 - Math.exp(-4 * dt)) : 1;
@@ -735,7 +777,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       const before = knots;
       knots += (going - knots) * ease;
       was = { x: position.x, z: position.z };
-      const free = !small && (mode === 'escort' || mode === 'leaving' || mode === 'coming');
+      const free = !small && (mode === 'led' || mode === 'escort' || mode === 'leaving' || mode === 'coming');
       if (free) {
         time += dt;
         const quick = Math.min(1, Math.abs(knots) / 4);
@@ -756,13 +798,13 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading: bearing(), scale: size * swell, level: position.y / (size * swell), pitch, roll });
       if (small) return;
       pile.update(dt);
-      const near = this.unloaders && (mode !== 'anchored' || manned) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
+      const near = this.unloaders && mode !== 'led' && (mode !== 'anchored' || manned) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < CREW_RANGE;
       men.show(near);
       if (near) {
         const cova = scooping.k > 0 ? BABYLON.Vector3.TransformCoordinates(scooping.from, BABYLON.Matrix.Invert(root.computeWorldMatrix(true))) : null;
         men.update(dt, scooping.k, cova, mode === 'beside');
       }
-      if ((mode === 'moored' || mode === 'beaching') && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw(held);
+      if ((mode === 'moored' || mode === 'beaching' || (mode === 'led' && tied)) && BABYLON.Vector3.Distance(scene.activeCamera.position, position) < ROPE_RANGE) cable.draw(held);
     },
   };
 }

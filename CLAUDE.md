@@ -375,17 +375,20 @@
   - **Meses (4 semanas):** o peixe anda de província em província: Luanda, Cuanza Sul, Benguela, Cuanza Sul, Luanda, Zaire. Onde está, 1,15 vezes o peixe; ao lado, 1; mais longe, 0,9 e 0,8. O ecrã diz "muito peixe", "peixe normal" ou "pouco peixe".
   - **Cenário:** areia, falésia, cais e lobá são iguais em todas. Contentores, grua e cidade só na Ilha de Luanda, no Soyo, em Porto Amboim e na Praia Morena.
   - **Por fazer, só com pedido:** cenário próprio de cada praia, conhecimento da praia e contactos que dão dicas.
-- **Embarque (feito, `js/embark.js`):** todos os dias, depois da tela da tripulação e da lobá, e antes da preparação. A arte está vazia até lá.
-  - **Cenas:** os rabuteiros e os homens empurram a cuba só até onde ela já flutua e se pode gingar; os homens saltam para dentro e os rabuteiros voltam para a areia; o chateiro leva-a, primeiro com o lancheiro ao dourado e depois com os outros à arte. Vai vazia, sem gerador nem luzes. O lancheiro vai no banco e os outros nas bordas, dois de cada lado. Dura cerca de 25 s e PASSAR salta-a.
-  - **No fim:** as duas cubas ficam em fila, presas à popa da arte por bombordo, até à saída.
-- **Motor da arte (feito, pedido do utilizador; `js/motor.js`):** há um só, com um estado único que todas as cenas leem: `LOBA`, `CUBA`, `A_CARREGAR` e `MONTADO`. Nunca se salta um estado e nenhuma cena faz outro motor.
-  - **Segunda:** da lobá vai na cuba com os homens, deitado ao meio, com dois a segurá-lo; ao chegar, os dois passam-no para a popa da arte e o jogador monta-o com um toque. Até lá a arte tem a popa vazia. PASSAR faz os passos todos.
-  - **Fim da semana:** ao contrário, até à lobá; três rabuteiros aguentam o cabo da cuba que chega à areia. Nos outros dias fica montado, na boia.
-  - **Dourado (cor):** só enquanto se lhe pode tocar, na lobá e ao montar. Nunca na cuba, nas mãos ou montado.
-  - O motor do dourado nunca sai do dourado.
-- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda o motor da arte, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras. Os geradores e as luzes só saem para a primeira pesca de noite da semana: nesse dia, se não for segunda, vão sozinhos.
-  - **Segunda de manhã:** depois da tela da tripulação, toca-se em cada material e os homens levam-no aos pares para os barcos. A sonda e as mangueiras são pequenas: leva-as um homem só, na mão. Só com tudo levado se passa à preparação da arte.
-  - **Fim da semana** (depois da noite de sexta ou do sábado de dia): ao terminar, o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
+- **Embarque (feito, pedido do utilizador; `js/embark.js`, `js/loading.js`, `js/dockers.js`):** todos os dias, depois da tripulação e da lobá, e antes da preparação. A arte está vazia até lá.
+  - **Nada aparece já no destino:** tudo se vê a ser levado e pousado, e fica onde foi pousado. Ninguém flutua, atravessa cascos nem desaparece a meio; quem encontra a passagem ocupada espera. Acaba quando está tudo no lugar.
+  - **Quem leva:** bidão de 60 L, gerador e motor, sempre dois homens, devagar e com o corpo inclinado; salva-vidas, sonda e mangueiras, um só, a andar normal.
+  - **Ordem:** o primeiro é sempre o motor. **Com dourado:** monta-se o motor dele, e ele encalha e leva o resto em duas viagens, enquanto a cuba segue para a arte com o motor dela e os primeiros bidões. **Sem dourado:** o primeiro motor é o da arte, e é a cuba que faz as viagens.
+  - **Passagem do motor:** vai ao meio da cuba, amarrado às bordas. A cuba atravessa-se e encosta a borda à popa, amarra-se um cabo, um homem salta para lá, e dois levantam-no e passam-no por cima da borda, todos a segurar ao mesmo tempo. Desamarra-se, a cuba afasta-se e só então se monta e aperta.
+  - **Tempo:** à volta de 6 minutos com dourado e 4 sem ele. Um toque anda 4 vezes mais depressa, outro volta ao normal; PASSAR salta tudo.
+  - **Nos outros dias:** só as pessoas, cerca de 25 s. Os rabuteiros e os homens empurram a cuba até onde ela já se pode gingar, e o chateiro leva o lancheiro ao dourado e os outros à arte. Na primeira noite de luz da semana levam-se também os geradores e as luzes, que os homens põem na borda da cuba.
+  - **No fim:** as duas cubas ficam em fila, presas à popa da arte por bombordo, até à saída. Recarregado o jogo a meio, o embarque começa de novo.
+- **Motores (feitos, pedido do utilizador; `js/motor.js`):** dois, o da arte e o do dourado, cada um com um estado que todas as cenas leem: `LOBA`, `CUBA`, `A_CARREGAR` e `MONTADO`. Nunca se salta um estado e nenhuma cena faz outro motor. O jogador monta o da arte com um toque.
+  - **Fim da semana:** o da arte sai pelo mesmo caminho, ao contrário, até à lobá; três rabuteiros aguentam o cabo da cuba que chega à areia. Nos outros dias ficam montados.
+  - **Cor dourada:** só enquanto se lhe pode tocar, na lobá e ao montar.
+- **Lobá (feita):** casa arrendada na praia, aberta para o mar, com quintal murado onde cabe uma rede grande. Guarda os motores, bidões, salva-vidas, geradores, luzes das cubas, sonda e mangueiras, só o que a rapa tem. Os geradores e as luzes só saem para a primeira pesca de noite da semana.
+  - **Segunda de manhã:** toca-se em cada material e os homens levam-no, primeiro os motores. Só com tudo levado se embarca. Também aqui um toque acelera e PASSAR salta.
+  - **Fim da semana** (depois da noite de sexta ou do sábado de dia): o mesmo ao contrário: tudo volta para a lobá. Nunca nos outros dias.
 - **Avarias e conserto (feito):** não há dia fixo, e conserta-se no quintal da lobá. Mantém-se CONSERTAR premido.
   - **Rede rasgada, por graus (feito, `js/faults.js`):** leve, segura 85% do peixe; moderado, 65%; grande, 40%. **Nunca impede de pescar** (dito pelo utilizador): decide o mestre, e as consequências aumentam. O rasgo grande abre duas vezes mais: 25% e 10%, com a rede a prender no fundo 2 e 2,5 vezes mais (1,5 nos outros).
     - **Em cada lanço com ela rasgada:** 30% de risco de abrir mais um grau; 50% se for grande. Forçar um empacho ou apanhar a hélice abre dois, no máximo até ao grande; daí em diante, um de cada vez.
@@ -642,7 +645,10 @@
 - `js/stuck.js`: rapa presa no fundo: as quatro manobras, o tempo e o risco de cada uma
 - `js/adrift.js`: sem combustível: deriva, âncora, ajuda, reboque e encalhe
 - `js/anchorage.js`: onde o dourado passa a noite: perto ou longe, o que custa e o que pode correr mal
-- `js/embark.js`: o embarque: a cuba empurrada para a água, o chateiro a levar os homens e o motor, e o regresso do motor no fim da semana
+- `js/embark.js`: o embarque: que cenas há e por que ordem, a cuba empurrada para a água, o chateiro a levar os homens e o regresso no fim da semana
+- `js/loading.js`: as cenas do material: carregar a cuba e o dourado, passar o motor e entregar na arte
+- `js/dockers.js`: quem carrega: caminhos, pegas, passar de mão em mão e pousar
+- `js/cargo.js`: o material em si: medidas, pesos, quantos homens leva e modelos
 - `js/sewing.js`: coser a rede a bordo, entre lanços, que só a remenda
 - `js/owner.js`: o dono e o conserto da rede: quanto gasta, ou trabalhar assim ou esperar
 - `js/repair.js`: ecrã do conserto e castigo de quem falta
@@ -664,7 +670,7 @@
 - `js/escort.js`: o dourado a navegar sozinho: o lugar dele ao pé da arte, motor, leme e desvios (constantes no topo)
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
-- `js/motor.js`: o motor da arte: onde está (lobá, cuba, nos braços ou montado) e a cor de se lhe tocar
+- `js/motor.js`: os dois motores: onde está cada um (lobá, cuba, nos braços ou montado) e a cor de se lhe tocar
 - `js/mooring.js`: boia de amarração da arte: largar, voltar a amarrar e ponto de partida do jogador
 - `js/lashing.js`: os cabos amarrados nos barcos: as voltas no bico da proa e a saída por cima da popa
 - `js/ropes.js`: cabos que se mexem (folga, peso e malha) e o cabo mole do reboque, feito de troços

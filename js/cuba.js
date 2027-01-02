@@ -129,11 +129,11 @@ export function createCuba(scene, index) {
     return [name, node];
   }));
 
-  // O material da outra, guardado nesta enquanto a arte está na boia: o gerador atravessado e a caixa das luzes no piso da popa.
+  // O material da outra, guardado nesta enquanto a arte está na boia: o gerador atravessado atrás do banco e a caixa das luzes à frente dele.
   const spare = new BABYLON.TransformNode('cuba-spare', scene);
   spare.parent = root;
   const stowed = createWorkshop(scene);
-  for (const [build, y, z] of [[buildGenerator, floor, -0.9], [buildLampCrate, deck, -1.75]]) {
+  for (const [build, y, z] of [[buildGenerator, floor, -0.9], [buildLampCrate, floor, 1.08]]) {
     const spot = new BABYLON.TransformNode('cuba-stowed', scene);
     spot.position.set(0, y, z);
     spot.rotation.y = PI / 2;
@@ -249,6 +249,8 @@ export function createCuba(scene, index) {
       if (mode) this.pose(mode.split(' ')[0]);
     },
     seats,
+    /** Onde vai cada luz, na borda: { x, y, z, side }. */
+    spots,
     /** A luz do fundo: '' não vai nesta cuba, 'stowed' arrumada, 'sunk' dentro de água; on: acesa. */
     sink(where, on) {
       const key = `${where}${on}`;
