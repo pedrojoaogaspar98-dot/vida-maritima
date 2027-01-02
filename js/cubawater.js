@@ -1,4 +1,4 @@
-// A água à volta das cubas: a sombra por baixo do casco, a espuma encostada aos bordos, a onda que a proa abre e o rasto atrás da popa. Tudo mais fraco do que na arte.
+// A água à volta das cubas e do dourado: a sombra por baixo do casco, a espuma encostada aos bordos, a onda que a proa abre e o rasto atrás da popa. Tudo mais fraco do que na arte.
 // São malhas finas pousadas na água, à parte: a receita do mar (ocean.js) não leva mais contas.
 import { paintFoam } from './stream.js';
 import { CUBA } from './weight.js';
@@ -15,31 +15,36 @@ export const AGUA = {
 
 const [RISE, TILE] = [0.06, 5];      // m acima da água, e m de água que cabem no desenho da espuma
 const [AROUND, ARM, MARKS] = [30, 8, 14]; // pontos à volta do casco, ao comprido de cada bigode e do rasto
-const WIDE = 1.38 * CUBA.wide;       // m do meio à borda
-const [STERN, BOW] = [-2.38, 2.02]; // à linha de água: a proa é lançada para a frente
+/** À linha de água: m do meio à borda, à popa e à proa, que é lançada para a frente; rasto: vezes o da cuba, a durar, a abrir e a ver-se. */
+const CUBA_HULL = { wide: 1.38 * CUBA.wide, stern: -2.38, bow: 2.02, rasto: [1, 1, 1] };
+/** O dourado, no tamanho verdadeiro dele. A sombra já a faz o mar. */
+export const DOURADO_HULL = { wide: 1.14, stern: -4.12, bow: 3.05, rasto: [1.35, 1.5, 2.4], unshaded: true };
 const mix = (a, b, k) => a + (b - a) * k;
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
 /** O contorno do casco à linha de água: { x, z } e para onde fica o lado de fora. */
-const OUTLINE = Array.from({ length: AROUND }, (_, i) => {
-  const k = i / (AROUND - 1); // da popa, por estibordo, à proa, e de volta por bombordo
-  const side = k < 0.5 ? 1 : -1;
-  const along = 1 - Math.abs(2 * k - 1);
-  const z = mix(STERN, BOW, along);
-  const beam = WIDE * (1 - Math.max(0, z / BOW) ** 2.4) * (1 - 0.1 * Math.max(0, z / STERN) ** 2);
-  return { x: side * beam, z };
-});
-// A popa é direita: fecha-se com dois pontos a meio dela.
-OUTLINE.unshift({ x: 0, z: STERN });
-OUTLINE.push({ x: 0, z: STERN });
-OUTLINE.forEach((point, i) => {
-  const [a, b] = [OUTLINE[Math.max(0, i - 1)], OUTLINE[Math.min(OUTLINE.length - 1, i + 1)]];
-  const [dx, dz] = [b.x - a.x, b.z - a.z];
-  const far = Math.hypot(dx, dz) || 1;
-  point.out = { x: dz / far, z: -dx / far };
-});
-Object.assign(OUTLINE[0].out, { x: 0, z: -1 });
-Object.assign(OUTLINE.at(-1).out, { x: 0, z: -1 });
+const outlineOf = ({ wide, stern, bow }) => {
+  const outline = Array.from({ length: AROUND }, (_, i) => {
+    const k = i / (AROUND - 1); // da popa, por estibordo, à proa, e de volta por bombordo
+    const side = k < 0.5 ? 1 : -1;
+    const along = 1 - Math.abs(2 * k - 1);
+    const z = mix(stern, bow, along);
+    const beam = wide * (1 - Math.max(0, z / bow) ** 2.4) * (1 - 0.1 * Math.max(0, z / stern) ** 2);
+    return { x: side * beam, z };
+  });
+  // A popa é direita: fecha-se com dois pontos a meio dela.
+  outline.unshift({ x: 0, z: stern });
+  outline.push({ x: 0, z: stern });
+  outline.forEach((point, i) => {
+    const [a, b] = [outline[Math.max(0, i - 1)], outline[Math.min(outline.length - 1, i + 1)]];
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const far = Math.hypot(dx, dz) || 1;
+    point.out = { x: dz / far, z: -dx / far };
+  });
+  Object.assign(outline[0].out, { x: 0, z: -1 });
+  Object.assign(outline.at(-1).out, { x: 0, z: -1 });
+  return outline;
+};
 
 /** Uma malha de tiras: cada uma com tantos pontos ao comprido e tantos de lado. */
 function buildStrips(scene, name, material, strips, alphaIndex) {
@@ -66,14 +71,17 @@ function buildStrips(scene, name, material, strips, alphaIndex) {
   return { mesh, positions, uvs, colors, starts };
 }
 
-export function createCubaWater(scene, ocean) {
+/** hulls: os cascos, um por barco. */
+export function createCubaWater(scene, ocean, hulls = [CUBA_HULL, CUBA_HULL]) {
   const flat = (name) => Object.assign(new BABYLON.StandardMaterial(name, scene), { disableLighting: true, backFaceCulling: false, specularColor: BABYLON.Color3.Black() });
   const shade = flat('cuba-shade');
   shade.emissiveColor.set(0.005, 0.04, 0.075);
   const foam = Object.assign(flat('cuba-foam'), { diffuseTexture: paintFoam(scene), useAlphaFromDiffuseTexture: true });
-  const waters = [0, 1].map((i) => ({
-    shade: buildStrips(scene, `cuba-shade-${i}`, shade, [[OUTLINE.length, 3]], 1),
-    foam: buildStrips(scene, `cuba-foam-${i}`, foam, [[OUTLINE.length, 3], [ARM, 3], [ARM, 3], [MARKS, 5]], 2),
+  const points = AROUND + 2;
+  const waters = hulls.map((hull, i) => ({
+    hull, outline: outlineOf(hull),
+    shade: buildStrips(scene, `cuba-shade-${i}`, shade, [[points, 3]], 1),
+    foam: buildStrips(scene, `cuba-foam-${i}`, foam, [[points, 3], [ARM, 3], [ARM, 3], [MARKS, 5]], 2),
     trail: [], run: 0, brisk: 0,
   }));
   let time = 0;
@@ -98,8 +106,8 @@ export function createCubaWater(scene, ocean) {
     for (const mark of water.trail) mark.age += dt;
     const last = water.trail.at(-1);
     if (last && Math.hypot(stern.x - last.x, stern.z - last.z) > 12) water.trail = [];
-    water.trail = water.trail.filter(({ age }) => age < AGUA.rasto[1]).slice(-(MARKS - 2));
-    if (!water.trail.length || water.trail.at(-1).age >= AGUA.rasto[1] / (MARKS - 3)) water.trail.push({ ...stern, heading, force: water.brisk, run: water.run, age: 0 });
+    water.trail = water.trail.filter(({ age }) => age < AGUA.rasto[1] * water.hull.rasto[0]).slice(-(MARKS - 2));
+    if (!water.trail.length || water.trail.at(-1).age >= (AGUA.rasto[1] * water.hull.rasto[0]) / (MARKS - 3)) water.trail.push({ ...stern, heading, force: water.brisk, run: water.run, age: 0 });
   }
 
   function draw(water, { cuba, heading, speed, fish, size }, dt) {
@@ -112,7 +120,8 @@ export function createCubaWater(scene, ocean) {
     const { brisk, run } = water;
     const sunk = mix(0.78, 0.95, fish); // a linha de água: mais cheia, mais larga
 
-    OUTLINE.forEach((point, i) => {
+    const { wide: WIDE, stern: STERN, bow: BOW, rasto } = water.hull;
+    water.outline.forEach((point, i) => {
       const [hx, hz] = [point.x * sunk, point.z * mix(0.94, 1, fish)];
       for (let c = 0; c < 3; c += 1) {
         const n = i * 3 + c;
@@ -145,16 +154,17 @@ export function createCubaWater(scene, ocean) {
     const [sx, sz] = at(0, STERN * 0.93);
     leave(water, { x: sx, z: sz }, heading, dt);
     const marks = [...water.trail, { x: sx, z: sz, heading, force: brisk, run, age: 0 }];
-    const [seen, lasts, born, wide] = AGUA.rasto;
+    const [seen, , born, wide] = AGUA.rasto;
+    const lasts = AGUA.rasto[1] * rasto[0];
     const start = water.foam.starts[3];
     for (let a = 0; a < MARKS; a += 1) {
       const mark = marks[Math.max(0, marks.length - MARKS + a)];
       const old = clamp(mark.age / lasts, 0, 1);
-      const half = (born + wide * old) * mix(1, size, 0.6);
+      const half = (born + wide * old) * rasto[1] * mix(1, size, 0.6);
       for (let c = 0; c < 5; c += 1) {
         const side = (c - 2) / 2;
         const [px, pz] = [mark.x + side * half * Math.cos(mark.heading), mark.z - side * half * Math.sin(mark.heading)];
-        put(water.foam, start + a * 5 + c, px, pz, side * half, mark.run, seen * mark.force * (1 - old) ** 1.4 * (1 - side ** 4) * 1.15);
+        put(water.foam, start + a * 5 + c, px, pz, side * half, mark.run, seen * rasto[2] * mark.force * (1 - old) ** 1.4 * (1 - side ** 4) * 1.15);
       }
     }
     flush(water.shade);
@@ -162,7 +172,7 @@ export function createCubaWater(scene, ocean) {
   }
 
   return {
-    /** Uma por cuba: { shown, cuba: a raiz do modelo, heading, speed (m/s, para a frente), fish: parte cheia, size: vezes que se vê maior }. */
+    /** Uma por barco: { shown, cuba: a raiz do modelo, heading, speed (m/s, para a frente), fish: parte cheia, size: vezes que se vê maior }. */
     update(dt, list) {
       time += dt;
       const { night } = ocean.dusk;
@@ -170,7 +180,10 @@ export function createCubaWater(scene, ocean) {
       foam.emissiveColor.set(...[0.9, 0.96, 1].map((v) => v * mix(1, 0.5, night)));
       list.forEach((one, i) => {
         const water = waters[i];
-        for (const { mesh } of [water.shade, water.foam]) if (mesh.isEnabled(false) !== one.shown) mesh.setEnabled(one.shown);
+        for (const { mesh } of [water.shade, water.foam]) {
+          const on = one.shown && !(mesh === water.shade.mesh && water.hull.unshaded);
+          if (mesh.isEnabled(false) !== on) mesh.setEnabled(on);
+        }
         if (one.shown) draw(water, one, dt);
         else Object.assign(water, { trail: [], brisk: 0 });
       });

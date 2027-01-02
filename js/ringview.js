@@ -17,7 +17,7 @@ export const NOITE = { alto: 31, atras: 22.5 };
 /** Com cubas em fila atrás da arte, a vista chega-se para a popa e sobe, para elas não ficarem atrás da sonda. chega: parte do comprimento da fila; sobe: vezes a distância, por cada 10 m de fila. De dia e de noite. */
 export const REBOQUE = { chega: [0.3, 0.42], sobe: [0.03, 0.14] };
 /** O mesmo com o dourado atrás, por cada barco que vai no comboio (ele e as cubas). chega: m; sobe: vezes a distância. */
-export const COMBOIO = { chega: [3.5, 4.5], sobe: [0.05, 0.14] };
+export const COMBOIO = { chega: [7, 7.5], sobe: [0.11, 0.22] };
 /** A arrear: de perto, por trás da arte e atrás da curva, para se ver a rede a sair e, em frente, o resto da volta. longe: m da câmara à arte; inclina: rad abaixo do horizonte; lado: rad que ela olha para bombordo da proa;
  * bombordo e popa: m que o meio do ecrã se chega para a rede; roda: por segundo, a vista a seguir a proa; abre: rad de alto. O 👁 mostra o cerco todo, de cima. */
 export const ARREAR = { longe: 29, inclina: 0.5, lado: 0.62, bombordo: 7.5, popa: 2.5, roda: 1.4, pressa: 2.6, abre: 0.9 };

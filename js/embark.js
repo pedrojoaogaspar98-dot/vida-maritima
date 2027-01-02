@@ -291,11 +291,11 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
 
   function finish() {
     current = null;
-    crowd.mesh.setEnabled(false);
-    line.show(false);
+    crowd?.mesh.setEnabled(false);
+    line?.show(false);
     panel.hidden = skip.hidden = true;
     list.hidden = false;
-    cuba.load = 0;
+    if (cuba) cuba.load = 0;
     motor.reach(ends);
     if (ends === LOBA) tow.part(); // a cuba fica na areia; a arte e o dourado, sem ninguém
     else {
@@ -330,6 +330,10 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
     start(next) {
       wet = false;
       ends = MONTADO;
+      if (!tow.ferries) { // esta rapa não tem cuba nenhuma: não se mostra a dos outros
+        then = next;
+        return finish();
+      }
       open(next, 'Embarque', dourado.anchored && !dourado.small ? ['push', 'off', 'dourado', 'board', 'arte'] : ['push', 'off', 'arte']);
       // Se o motor está em terra, nunca se vai sem ele.
       if (motor.state === LOBA) {
@@ -337,12 +341,16 @@ export function createEmbark({ scene, boat, motor, dourado, tow, spot, groundAt,
         stowed();
         scenes.push('carry', 'mount', 'lower');
       }
-      enter(scenes.shift());
+      return enter(scenes.shift());
     },
     /** Fim da semana: o motor sai da arte e vem para terra. next: o que vem a seguir. */
     fetch(next) {
       if (motor.state !== MONTADO) return next();
       ends = LOBA;
+      if (!tow.ferries) {
+        then = next;
+        return finish();
+      }
       open(next, 'Regresso', ['lift', 'unload', 'leave', 'land']);
       Object.assign(cuba, seenFrom(boat, ALONGSIDE.side, ALONGSIDE.ahead), { heading: boat.heading });
       return enter(scenes.shift());

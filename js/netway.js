@@ -194,7 +194,7 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
       dourado.call(host, HEAD_START);
       share(home ? 0 : 1, home ? 1 : 0, 0);
     }
-    if (name === 'leave') dourado.leave();
+    if (name === 'leave') dourado.leave(true);
     if (name === 'land') {
       dourado.land();
       parkTruck(parked);
@@ -229,7 +229,7 @@ export function createNetway({ scene, boat, dourado, spot: { stern }, gate, grou
     list.hidden = false;
     boat.deckhands.work('rest');
     boat.handsBusy = false;
-    if (home) dourado.leave();
+    if (home) dourado.leave(true);
     else set.aboard.crowd.mesh.setEnabled(false);
     then?.();
   }

@@ -18,7 +18,7 @@ function tow(seconds, path, { fish = 0, speed = 0 } = {}) {
     arte.x += Math.sin(arte.heading) * now.speed * DT;
     arte.z += Math.cos(arte.heading) * now.speed * DT;
     const hitch = hitchOf();
-    towStep(cuba, { hitch: { ...hitch, fromX: from.x, fromZ: from.z }, hull: { ...arte, half: 7.7, beam: 3.2 }, length: LENGTH, ahead: 4.4, half: 5.4, beam: 2, fish, time: t }, DT);
+    towStep(cuba, { hitch: { ...hitch, fromX: from.x, fromZ: from.z }, hull: { ...arte, half: 7.7, beam: 3.2, stern: 9.1 }, length: LENGTH, ahead: 4.4, half: 5.4, beam: 2, fish, time: t }, DT);
     from = hitch;
     const [s, c] = [Math.sin(cuba.heading), Math.cos(cuba.heading)];
     seen.push({ t, arte: { ...arte }, cuba: { ...cuba }, gap: Math.hypot(hitch.x - cuba.x - s * 4.4, hitch.z - cuba.z - c * 4.4), fore: cuba.vx * s + cuba.vz * c });
@@ -39,7 +39,7 @@ test('cheia de peixe custa mais a arrancar', () => {
 });
 test('a travar, continua a andar, chega-se à popa com o cabo mole e não entra pela arte', () => {
   const run = tow(25, (t) => ({ speed: t < 6 ? 4 : Math.max(0, 4 - 2.5 * (t - 6)), turn: 0 }), { speed: 4 });
-  assert.ok(after(run, 9).fore > 1, `${after(run, 9).fore}`);
+  assert.ok(after(run, 7.3).fore > 1, `${after(run, 7.3).fore}`);
   const closest = Math.min(...run.map(({ gap }) => gap));
   assert.ok(closest < LENGTH * 0.6, `${closest}`);
   // o meio dela nunca fica por dentro do casco da arte (mal encostam, um palmo de folga)
@@ -60,6 +60,23 @@ test('a direito, bordeja um pouco, sem andar alinhada', () => {
   const off = run.map(({ cuba }) => cuba.heading);
   const spread = Math.max(...off) - Math.min(...off);
   assert.ok(spread > 0.05 && spread < 0.6, `${spread}`);
+});
+/** m que o ponto dela mais à frente passa da popa de quem a puxa: positivo, já vai ao lado. */
+const past = ({ arte, cuba }) => {
+  const [s, c] = [Math.sin(arte.heading), Math.cos(arte.heading)];
+  return (cuba.x - arte.x) * s + (cuba.z - arte.z) * c + Math.abs(Math.cos(cuba.heading - arte.heading)) * 5.4 + 9.1;
+};
+test('nunca passa à frente de quem a puxa nem fica ao lado: a travar, à ré e às voltas', () => {
+  const plans = {
+    trava: (t) => ({ speed: t < 6 ? 4.6 : Math.max(0, 4.6 - 3 * (t - 6)), turn: 0 }),
+    re: (t) => ({ speed: t < 4 ? 3 : Math.max(-2, 3 - 2 * (t - 4)), turn: t > 10 ? 0.15 : 0 }),
+    voltas: (t) => ({ speed: 4, turn: 0.45 * Math.sign(Math.sin(t / 4)) }),
+    roda: (t) => ({ speed: t < 5 ? 4 : 0.6, turn: 0.3 }),
+  };
+  for (const [name, plan] of Object.entries(plans)) {
+    const worst = Math.max(...tow(40, plan, { speed: 3 }).slice(1).map(past));
+    assert.ok(worst < 0.6, `${name}: ${worst.toFixed(2)} m`);
+  }
 });
 test('à pressa toda não se desmancha', () => {
   const run = tow(40, (t) => ({ speed: 11, turn: 0.3 * Math.sin(t / 2) }), { speed: 11, fish: 1 });
@@ -90,4 +107,15 @@ test('na curva a popa escorrega para fora, ela aderna para fora e perde andament
   assert.ok(helm.slip > 0.05 && helm.slip <= LEME.escorrega);
   assert.ok(helm.lean(9) > 0); // para estibordo: deita-se para bombordo
   assert.ok(helm.drag(6) > helm.drag(3) && helm.drag(3) > 0);
+});
+test('quando outro barco se lhe chega de lado, desvia-se dele', () => {
+  const cuba = { x: -2, z: -19.7, vx: 0, vz: 3, heading: 0, spin: 0 };
+  let least = Infinity;
+  for (let t = 0; t < 12; t += DT) {
+    const at = (time) => ({ x: -2, z: -9.1 + 3 * time });
+    const arte = { x: -14 + Math.min(4, 0.8 * t), z: -18 + 3 * t, heading: 0, half: 8, beam: 4, vx: t < 5 ? 0.8 : 0, vz: 3 };
+    towStep(cuba, { hitch: { ...at(t), fromX: at(t - DT).x, fromZ: at(t - DT).z }, shun: [arte], length: LENGTH, ahead: 4.4, half: 5.4, beam: 2, time: t }, DT);
+    least = Math.min(least, cuba.x - arte.x);
+  }
+  assert.ok(least > 5.6, `${least}`); // a meia largura dos dois são 6 m
 });

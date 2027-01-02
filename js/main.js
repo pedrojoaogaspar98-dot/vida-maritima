@@ -328,7 +328,6 @@ async function start() {
     ocean.settle();
     port.showCity(here.city);
   });
-  dourado.journey = bases.travelling;
   const job = createJob({ saved: saved?.job, old: NEW_GAME ? null : here.id, date: () => calendar.date, here: () => here.id, money: () => player.money });
   const records = createRecords(saved?.records);
   const rumour = createRumour(saved?.rumour);
@@ -418,13 +417,11 @@ async function start() {
     const litres = mooring.tied ? null : bases.depart();
     if (litres === null) return;
     ledger.burn(litres);
-    dourado.journey = true;
     fade();
   };
   /** Amarrada na boia da praia nova: a viagem leva um dia de trabalho, contado desde o embarque. */
   const arrive = () => {
     bases.arrive();
-    dourado.journey = false;
     clock.crossing();
     fade();
   };
@@ -751,7 +748,7 @@ async function start() {
     stream?.update(dt, waiting || ashore || preparation ? null : ocean.stream, ocean.stream ? wetted() : []);
     if (tow && !selling) {
       const lance = launch.open ? 'open' : haul.laden ? 'laden' : haul.active || !(launch.idle || launch.marking) ? 'closed' : '';
-      // O dourado vai com a arte e leva as cubas. Com peixe a bordo, fica na beira até à venda.
+      // O dourado vai com a arte e leva as cubas. Cheio de peixe, vai à beira vender e volta.
       if (mooring.tied && dourado.escorting) dourado.land();
       if (!mooring.tied && dourado.resting && (hold.fish === 0 || dourado.small) && free() && !waiting) dourado.follow(() => boat, moored);
       dourado.lance = lance;

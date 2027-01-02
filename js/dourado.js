@@ -9,6 +9,8 @@ import {
 } from './arte.js';
 import { createBoatman, createBoatmanAtHelm } from './crew.js';
 import { createSwarm } from './catch.js';
+import { DOURADO_HULL, createCubaWater } from './cubawater.js';
+import { createEscort } from './escort.js';
 import { restOnWaves } from './ocean.js';
 import { settleTo, weighCuba, weighDourado } from './weight.js';
 import { FULL_BOXES } from './fish.js';
@@ -16,6 +18,7 @@ import { createPile } from './pile.js';
 import { STERN_HITCH, lashBow, lineAboard } from './lashing.js';
 import { createRope, sagOf } from './ropes.js';
 import { createUnloaders } from './salabardo.js';
+import { rock } from './towing.js';
 
 const SCALE = 0.9;       // tamanho face à arte
 const HALF_LENGTH = 3.2; // m, pontos de apoio na água
@@ -43,25 +46,24 @@ const SIDE_DRAG = 1.3;   // 1/s, de lado a água resiste mais
 const SIDE_HOLD = 0.35;  // 1/s², o lancheiro mantém-no a direito
 
 // Viagem até à arte.
-const ARRIVAL = 13;      // s
+const ARRIVAL = 13;      // s, a vir de longe
+const BRINGS = 4.2;      // m/s, mais ou menos, a vir encostar de ao pé da arte
 const START = [-26, -85]; // m, de onde aparece, à popa da arte
 const CRUISE = 7;        // m/s de volta à beira
-const TURN = 0.32;       // rad/s
 const SCOPE = 13;         // m à frente da proa a que o cabo se perde de vista
 const GONE = 170;        // m da arte: já se perdeu de vista
-const BEHIND = [7, -14]; // m, da arte: por onde a segue, à popa e um pouco a estibordo
-const GROWN = [2.2, 0]; // m a mais, por cada vez que os dois crescem na vista de cima
+const AWAY = 26;         // m da arte: até aí afasta-se a direito, a caminho da beira
+const BEHIND = [7, -14]; // m, da arte: numa rapa sem dourado, onde está o que faz as contas dele
 const APART = { open: [36, -30], closed: [30, -30] }; // onde espera durante o lanço, a estibordo e fora do cerco
-const CATCH_UP = 12;     // m/s, no máximo, a apanhar a arte
-const WHEEL = 0.8;       // rad/s, a segui-la
-const SLACK = 3;         // m do lugar dele: mais perto do que isto, pára
-const ROOM = 8;          // m, no mínimo, entre os dois barcos
+// O balanço dele, fora de ritmo com a arte: rad/s, e quanto amortece parado e a andar; proa: rad que ela levanta a andar; vaivem: rad, parado; puxao: rad por cada m/s² a arrancar ou a travar.
+const ROCK = { roll: 1.9, pitch: 2.3, still: 0.2, going: 0.5, proa: 0.045, vaivem: 0.035, puxao: 0.03 };
 const NEAR = 60;         // m da arte: daqui já vai direto encostar
 const FISH = 520;        // peixes à vista por cima do monte
 const BEACHED = -0.48;    // m da linha da popa do dourado ao meio da cuba: ela encalha de proa, já em cima da areia
 const ON_SAND = 0.6;     // parte do afundamento com a popa quase na areia, que o segura
 const ROWED = 4;         // m/s, no máximo, a cuba a chegar-se à arte
 const OFFSHORE = 15;     // m da beira a que se começa a vê-lo encalhar
+const JUMP = 8;          // m numa só imagem: mudou de sítio, não navegou
 const CREW_RANGE = 150;  // m: de mais longe não se vê quem está de pé
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -403,10 +405,17 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   let host = null;      // () => { position, heading, side }: a arte e a que distância fica o casco dele
   let trip = 0;         // parte da viagem já feita
   let from = START;     // de onde vem encostar, visto da arte
+  let away = false;     // já longe da arte, a caminho da beira
   let held = null;      // onde os rabuteiros seguram o cabo, a encalhar
   let spot = null;      // onde espera, durante o lanço
   let lance = '';       // '', 'open' ou 'closed': como está a rede da arte
-  let pace = 0;         // m/s
+  const ship = { x: 0, z: 0, heading: 0, speed: 0, rudder: 0 }; // ele a navegar (ver escort.js)
+  const captain = createEscort(ship);
+  const water = createCubaWater(scene, ocean, [DOURADO_HULL]);
+  const sway = { roll: { at: 0, v: 0 }, pitch: { at: 0, v: 0 } };
+  let was = null;       // onde estava na imagem anterior
+  let knots = 0;        // m/s a que se mexe para a frente, amaciado
+  let posts = [];       // as cubas largadas, para as contornar
   let berth = null;     // onde está fundeado: { x, z }
   let manned = false;   // fundeado, mas já com os homens dele
   let concealed = false; // na beira ou fundeado, com a arte tão longe que não se vê
@@ -435,7 +444,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
   function approach(dt) {
     const arte = host();
     trip = Math.min(1, trip + dt / (from.seconds ?? ARRIVAL));
-    const t = 1 - (1 - trip) ** 2;
+    const t = from.close && !small ? trip * trip * (3 - 2 * trip) : 1 - (1 - trip) ** 2; // de ao pé arranca devagar
     const x = -(arte.side + halfWidth());
     const along = (k) => {
       const u = 1 - k;
@@ -458,9 +467,6 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     return { x: arte.position.x + side * cos + ahead * sin, z: arte.position.z - side * sin + ahead * cos };
   }
 
-  /** O lugar dele, atrás da arte. */
-  const behind = () => byArte(small ? BEHIND : BEHIND.map((m, i) => m + GROWN[i] * (swell - 1)));
-
   /** Encostado à arte, por bombordo. */
   function rideAlong() {
     const arte = host();
@@ -468,7 +474,22 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     heading = arte.heading;
   }
 
-  /** Segue a arte pela popa; com a rede na água, espera afastado, ao sabor da corrente. */
+  /** Como a arte vai, para ele a acompanhar. */
+  const arteNow = () => {
+    const { position: at, heading: way, speed = 0 } = host();
+    return { x: at.x, z: at.z, heading: way, speed };
+  };
+  /** Força do motor e resposta ao leme, com o que leva e com o casco que tem. */
+  const force = () => ({ pull: weight.pace * hull.pace, answer: weight.turn });
+  const aboard = () => Object.assign(ship, { x: position.x, z: position.z, heading });
+  function sailOn() {
+    position.x = ship.x;
+    position.z = ship.z;
+    heading = ship.heading;
+    sailing.steer(ship.rudder);
+  }
+
+  /** Acompanha a arte, por si; com a rede na água, espera afastado, ao sabor da corrente. */
   function escort(dt) {
     if (small) return void Object.assign(position, byArte(BEHIND)); // vai na cuba, a reboque da arte
     if (!lance) spot = null;
@@ -477,41 +498,20 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       spot.x += ocean.current.x * dt;
       spot.z += ocean.current.z * dt;
     } else spot = byArte(APART.closed);
-    const to = spot ?? behind();
-    const arte = host();
-    const [dx, dz] = [to.x - position.x, to.z - position.z];
-    const far = Math.hypot(dx, dz);
-    const turn = far > SLACK ? wrap(Math.atan2(dx, dz) - heading) : spot ? 0 : wrap(arte.heading - heading) * Math.min(1, pace / 2);
-    const rudder = Math.max(-1, Math.min(1, turn * 1.5));
-    const want = far > SLACK ? Math.min(CATCH_UP * weight.pace * hull.pace, (far - SLACK) * 0.7 + (spot ? 0 : Math.max(0, arte.speed ?? 0) * 0.8)) * Math.max(0.15, Math.cos(turn)) : 0;
-    pace += (want - pace) * (1 - Math.exp(-1.2 * dt));
-    heading += rudder * WHEEL * weight.turn * Math.min(1, 0.2 + pace / 4) * dt;
-    sailing.steer(rudder);
-    position.x += Math.sin(heading) * pace * dt;
-    position.z += Math.cos(heading) * pace * dt;
-    // Nunca em cima da arte, mesmo que ela venha de marcha atrás.
-    const [ax, az] = [position.x - arte.position.x, position.z - arte.position.z];
-    const gap = Math.max(0.01, Math.hypot(ax, az));
-    const room = ROOM * (1 + 0.5 * (swell - 1));
-    if (gap < room) {
-      const push = (room - gap) * (1 - Math.exp(-3 * dt));
-      position.x += (ax / gap) * push;
-      position.z += (az / gap) * push;
-    }
+    aboard();
+    captain.keep(dt, { arte: arteNow(), spot, shun: posts, swell, ...force(), top: weight.pace * hull.pace });
+    sailOn();
   }
 
   /** Afasta-se a direito e depois dá a volta para a beira. */
   function depart(dt) {
-    trip += dt;
-    pace += (CRUISE * weight.pace * hull.pace - pace) * (1 - Math.exp(-0.5 * dt));
-    const want = Math.atan2(home.x - position.x, home.z - position.z) - heading;
-    const turn = trip < 4 ? 0 : Math.max(-1, Math.min(1, Math.atan2(Math.sin(want), Math.cos(want)) * 2));
-    heading += turn * TURN * weight.turn * dt;
-    sailing.steer(turn);
-    position.x += Math.sin(heading) * pace * dt;
-    position.z += Math.cos(heading) * pace * dt;
     const arte = host();
-    if (Math.hypot(position.x - arte.position.x, position.z - arte.position.z) < GONE && position.x < home.x - 12) return;
+    const far = Math.hypot(position.x - arte.position.x, position.z - arte.position.z);
+    away ||= far > AWAY;
+    aboard();
+    captain.head(dt, away ? Math.atan2(home.x - position.x, home.z - position.z) : heading, CRUISE * weight.pace * hull.pace, force());
+    sailOn();
+    if (far < GONE && position.x < home.x - 12) return;
     land();
   }
 
@@ -585,7 +585,7 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       swing(0);
     },
     /** Parado no mar, com o motor ao ralenti. */
-    get still() { return mode === 'escort' && pace < 0.3; },
+    get still() { return mode === 'escort' && Math.abs(ship.speed) < 0.3; },
     get heading() { return heading; },
     /** A encalhar. */
     get beaching() { return mode === 'beaching'; },
@@ -598,12 +598,18 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     follow(arte, close) {
       host = arte;
       spot = null;
-      pace = 0;
       sail('escort');
-      if (!close) return;
-      Object.assign(position, behind());
-      heading = host().heading;
+      if (small) return;
+      if (!close) {
+        ship.speed = 0;
+        return void captain.meet(arteNow());
+      }
+      swell = host().grow ?? 1;
+      captain.place(arteNow(), swell);
+      sailOn();
     },
+    /** As cubas largadas no mar: passa-lhes ao lado. */
+    set shun(list) { posts = list.map(({ x, z }) => ({ x, z, room: 9 * swell })); },
     /** Como está a rede da arte: ver escort. */
     set lance(state) { lance = state; },
     /** Sem dourado nesta rapa: { pick, done, full, load, share, scoop }, as cubas que recebem o peixe (ver tow.js); null: há dourado. */
@@ -644,21 +650,23 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       from = close ? [dx * Math.cos(way) - dz * Math.sin(way), dx * Math.sin(way) + dz * Math.cos(way)] : [START[0] - host().side - halfWidth(), START[1]];
       from.close = close;
       if (small) from.seconds = Math.max(ARRIVAL, Math.hypot(dx, dz) / ROWED);
+      else if (close) from.seconds = Math.max(ARRIVAL, (Math.hypot(from[0], from[1]) + 24) / BRINGS);
       trip = done;
       sail('coming');
     },
-    /** Em viagem para outra praia: o peixe segue com a arte. */
-    journey: false,
     /** Caixas que leva, conforme a cuba da rapa. */
     capacity: FULL_BOXES,
-    leave() {
+    /** Acabou de receber o peixe. Enquanto couber mais, continua com a arte, com as cubas dele; cheio, vai à beira vender. ashore: vai para a beira de qualquer maneira. */
+    leave(ashore = false) {
       if (mode !== 'coming' && mode !== 'beside') return;
       if (small) { // o peixe fica na cuba, que segue com a arte
         small.done();
         return void sail('escort');
       }
-      if (this.journey ? cargo.boxes < this.capacity : from.close && !cargo.boxes) return void sail('escort'); // sem peixe, continua com a arte; em viagem também com ele, enquanto couber mais
-      trip = pace = 0;
+      ship.speed = knots;
+      captain.meet(arteNow());
+      if (!ashore && cargo.boxes < this.capacity) return void sail('escort');
+      away = false;
       mode = 'leaving';
     },
     /** Longe da costa não se vê o que lá ficou. */
@@ -734,8 +742,28 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
       const rest = restOnWaves(support, position, bearing(), (HALF_LENGTH * size * swell) / SCALE, (HALF_BEAM * size * swell) / SCALE);
       const follow = (from, to, rate) => from + (to - from) * (1 - Math.exp(-rate * dt));
       position.y = follow(position.y, rest.level + ((small ? small.size.float * small.size.high : FLOAT_Y * size) - settled.at) * swell, 8);
-      pitch = follow(pitch, rest.pitch, 5);
-      roll = follow(roll, rest.roll, 4);
+      // A navegar, o balanço é dele: as ondas, as curvas e o motor mexem-no como a uma mola; senão, só segue a água.
+      const ease = 1 - Math.exp(-4 * dt);
+      const going = was && dt > 0 && Math.hypot(position.x - was.x, position.z - was.z) < JUMP ? ((position.x - was.x) * Math.sin(heading) + (position.z - was.z) * Math.cos(heading)) / dt : 0;
+      const before = knots;
+      knots += (going - knots) * ease;
+      was = { x: position.x, z: position.z };
+      const free = !small && (mode === 'escort' || mode === 'leaving' || mode === 'coming');
+      if (free) {
+        time += dt;
+        const quick = Math.min(1, Math.abs(knots) / 4);
+        const calm = (ROCK.still + (ROCK.going - ROCK.still) * quick) * (1 + 0.5 * cargo.boxes / this.capacity);
+        const lazy = ROCK.vaivem * (1 - 0.6 * quick) * (Math.sin(time * 0.93 + 1.7) + 0.5 * Math.sin(time * 0.57));
+        const pull = dt > 0 ? Math.max(-1.5, Math.min(1.5, (knots - before) / dt)) : 0;
+        roll = rock(sway.roll, rest.roll * 1.15 + lazy + (mode === 'coming' ? 0 : captain.helm.lean(knots)), ROCK.roll, calm, dt);
+        pitch = rock(sway.pitch, rest.pitch - ROCK.proa * quick - ROCK.puxao * pull, ROCK.pitch, calm, dt);
+      } else {
+        pitch = follow(pitch, rest.pitch, 5);
+        roll = follow(roll, rest.roll, 4);
+        Object.assign(sway.roll, { at: roll, v: 0 });
+        Object.assign(sway.pitch, { at: pitch, v: 0 });
+      }
+      water.update(dt, [{ shown: !small && !concealed && (free || mode === 'beside'), cuba: root, heading, speed: knots, fish: cargo.boxes / this.capacity, size: swell }]);
       root.rotation.set(pitch, bearing(), roll);
       const inside = mode === 'coming' || mode === 'beside' || mode === 'moored' || mode === 'alongside' || mode === 'beaching'; // é aqui que está a cuba, e não a reboque
       ocean.moor(small && !inside ? { x: 1e6, z: 1e6, heading, scale: size, level: 0, pitch, roll } : { x: position.x, z: position.z, heading: bearing(), scale: size * swell, level: position.y / (size * swell), pitch, roll });

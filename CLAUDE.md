@@ -84,7 +84,7 @@
     - **A cuba:** tem peso e inércia seus e só o cabo a puxa; nunca copia a posição nem o rumo da arte. Arranca com um solavanco, a travar chega-se à popa, na curva corta por dentro, e a direito guina um pouco. Não entra por dentro de quem a puxa. Cheia, custa mais a mexer.
     - **O balanço dela:** fora de ritmo com a arte. A andar assenta e levanta a proa; parada balança mais.
     - **O cabo (`createSlackRope` em `js/ropes.js`):** feito de troços, com barriga: mole, cai na água e boia; esticado, vibra. Nunca uma linha direita. Desvia-se dos cascos, também de ré.
-    - **A água à volta (`js/cubawater.js`):** sombra, espuma no casco, onda de proa e rasto, mais fracos do que os da arte. São malhas à parte: a receita do mar não leva mais contas.
+    - **A água à volta (`js/cubawater.js`):** sombra, espuma no casco, onda de proa e rasto, mais fracos do que os da arte. São malhas à parte: a receita do mar não leva mais contas. O dourado usa as mesmas, mais fortes.
   - **Nunca se diz a distância até ao peixe**, nem na faixa nem nos avisos: orienta-se pelo cartão do jogo, pelo mapa e pela sonda.
   - **Mapa (`js/minimap.js`, `js/track.js`):** carta em milhas verdadeiras, norte sempre para cima, com N, S, E e O nas bordas, grelha de 2 milhas, costa de areia e verde a leste, seta vermelha da arte, pequena e discreta e barra "0 — 2 milhas". **Sem GPS: nunca se desenha o caminho feito nem uma rota.** Sem palavras de sítio, sem texto de rumo e sem peixe. Nunca foto de satélite.
     - **Boia de amarração:** ponto laranja de aro branco, sempre no mapa. É só por ele que se chega à boia: não há botão de regressar (retirado a pedido do utilizador), nem milhas nem tempo.
@@ -136,7 +136,7 @@
     - **Fuga pela abertura:** 35% × (0,2 + alarme) ao fechar a volta: 7% calmo, 42% assustado. Junta-se à dos atrasos. O resumo diz o que o assustou e quanto saiu.
   - **Para que servem:** dizem onde vale a pena passar com a sonda e, de noite, largar as cubas com a luz (ver Cubas).
   - **Dia ou noite (feito):** escolhe-se no cartão de cada dia, ☀️ DIA ou 🌙 NOITE. A noite vê-se no mar, na venda e no embarque de quem volta ao mar no mesmo dia; preparação, lobá e conserto são com luz do dia. De noite o mar está escuro, com lua fraca para se ver os barcos.
-  - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Ao ARREAR REDE as cubas soltam o cabo e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
+  - **De dia (feito):** pesca-se à sonda. As cubas vão a reboque, mas sem gerador nem luz, que com claridade não faz efeito: ficam na lobá. A sonda leva uns segundos ao lado do cardume a mostrar o sinal todo. Sem dourado, ao ARREAR REDE as cubas soltam o cabo, porque a arte não dá a volta com elas, e esperam fora do cerco, a estibordo; voltam ao reboque no fim da alagem.
   - **De noite (feito):** as cubas levam gerador e luz, que junta o peixe (ver Cubas). Também se pesca só à sonda: antes de largar as cubas, ou noutro cardume, a 90 a 130 m da luz, sem sinais no mar, que a sonda encontre durante a espera.
   - **Melhor posição:** arte quase parada, com o meio do cardume 25 a 75 m a bombordo: ele é largo e tem de caber todo no cerco.
 - **Hora de embarque e relógio (feitos, `js/clock.js`):** é o mestre que dá a hora, no ecrã a seguir a DIA ou NOITE.
@@ -199,7 +199,7 @@
   - **Condução:** a arte não faz o círculo nem pára sozinha. Sem leme vai a direito; ◀ carregado faz uma curva de 30 m de raio; ▶, uma de 45 para estibordo. Também faz marcha atrás; passar por cima da própria rede leva-a à hélice, para a frente ou para trás.
   - **Vista de cima e vista da proa (feitas, da imagem do utilizador; `js/ringview.js`):** largada a boia, navega-se e procura-se visto de cima, sempre com o mesmo enquadramento, **haja peixe perto ou não: a vista nunca o denuncia**.
     - **Da proa:** só com o 👁, e só quando o jogador quer. Vê-se pelos olhos do mestre: só o bico da arte e o mar limpo, **sem mastro, cabos nem gente à frente**. O longe vê-se mais perto e com menos neblina: o horizonte, as aves e o peixe a ferver. O dedo no mar vira a cabeça. Ao arrear volta a ser de cima.
-    - **De cima, inclinada (pedido do utilizador):** cerca de 60 graus, um pouco para estibordo da popa, para se ver o costado, a proa em bico, a rede e os homens. Nunca a pique. **De noite chega-se mais perto** (`NOITE` em `js/ringview.js`), com a arte grande. Com cubas a reboque, a vista chega-se para a popa e sobe (`REBOQUE`; com o dourado, `COMBOIO`), para elas não ficarem atrás da sonda.
+    - **De cima, inclinada (pedido do utilizador):** cerca de 60 graus, um pouco para estibordo da popa, para se ver o costado, a proa em bico, a rede e os homens. Nunca a pique. **De noite chega-se mais perto** (`NOITE` em `js/ringview.js`), com a arte grande. Com cubas a reboque, a vista chega-se para a popa e sobe (`REBOQUE`; com o dourado, `COMBOIO`), para não ficarem atrás da sonda.
     - **Mar:** azul-escuro e calmo, ondulação discreta, sem brilho de espelho nem cintilação. Só da proa há salpicos (`js/spray.js`) e um brilho leve.
     - **Rasto:** espuma a abrir em leque atrás da popa, cada vez mais larga e rota, até se apagar. Nunca duas linhas direitas.
     - **A arte assenta na água:** linha fina de espuma junto ao casco e sombra suave com a forma dele. Nunca contorno branco nem retângulos.
@@ -265,7 +265,7 @@
   - **Dourado:** vem pela popa e encosta por bombordo. A espia é provisória e removível, nunca costura fixa: segura o saco entre os cascos, e a arte endireita-se.
   - **Transbordo:** com o salabardo, 2 caixas de cada vez (5 num lanço grande), da cova para o dourado. Sem peixe, o dourado não encosta.
   - **Convés:** arruma-se ao mesmo tempo, por ordem: boias e pano, argolas, cabos, atritos.
-  - **Fim:** solta-se a espia, o dourado volta à beira com o peixe e mete-se o saco dentro. O peixe do contador é o que está no dourado, em caixas.
+  - **Fim:** solta-se a espia e mete-se o saco dentro. O dourado continua com a arte ou, cheio, vai à beira (ver Cubas). O peixe do contador é o que está no dourado, em caixas.
 - **Peixe e caixas (feito):** uma caixa são 25 kg, a bordo cabe o que a rapa leva (ver Fase 1; 135 nos jogos antigos) e o que vem em cada lanço depende do cardume (ver Quantidade; no peixe espalhado, 5 a 15), menos as perdas. Se sobrarem menos de 10, soltam-se vivas. O peixe principal é carapau, sardinha, caxuxu ou pescada; corvina, garoupa, choco e peixes grandes são raros. Espécies e preços em `js/fish.js`.
 - **Quantidade (feita, tabela do utilizador, em `js/fish.js`):** pequeno, 35%, 200 a 600 kg; normal, 45%, 600 a 1.500; grande, 15%, 1.500 a 2.500; pejado, 5%, 2.500 a 4.000. Vale desde o primeiro cardume, sem aquecimento, e também na luz das cubas.
   - **Sorte do dia (`js/clock.js`):** 1 em cada 5 saídas é fraca (90% pequeno, 10% normal) e 1 em cada 5 é boa (pejado a 10%). Vale de dia e de noite, guarda-se com o jogo e nunca se diz ao jogador.
@@ -409,8 +409,12 @@
     - **Só com ela:** a outra cuba vai às escuras e sem gerador, e o peixe demora o tempo todo a juntar-se. Com as duas luzes, o jogo escolhe a que chama de mais longe.
   - **Paradas:** enquanto a arte está amarrada, uma cuba fica em terra, na areia, e a outra presa à popa da arte, sem ninguém. **De noite**, os geradores e as luzes das duas ficam na que está presa à arte; a de terra fica vazia, para levar as pessoas. Ao sair para o mar, cada uma leva os seus, e leva-as o dourado, a reboque.
   - **Os dois homens:** a reboque vão sentados no banco, lado a lado, ou nas bordas, se lá estiver o gerador. À ginga, só o chateiro está de pé. Com a cuba fixa, ele senta-se e o outro trata das luzes.
-  - **A reboque, sempre em fila (corrigido pelo utilizador):** uma atrás da outra. A primeira prende-se ao lado esquerdo (bombordo) da popa da arte ou do dourado; a segunda, à popa da primeira. Nada se prende do lado direito. Larga-se primeiro a de trás; a que volta vai para o fim da fila. Remo recolhido para dentro.
-  - **Dourado a acompanhar (feito):** segue atrás da arte, pela popa, com as duas cubas presas a ele, e larga-as em LARGAR CUBA. Durante o lanço espera a estibordo, fora do cerco; com o peixe no saco vem encostar. Sem peixe, continua com a arte. Com peixe, vai à beira e fica lá até à venda; se ainda levava cubas, passam para o reboque da arte.
+  - **A reboque, sempre em fila (corrigido pelo utilizador):** uma atrás da outra. A primeira prende-se ao lado esquerdo (bombordo) da popa de quem as leva; a segunda, à popa da primeira. Nada se prende do lado direito. Larga-se primeiro a de trás; a que volta vai para o fim da fila. Remo recolhido para dentro.
+    - **Quem as leva (regra do utilizador):** o dourado, se a rapa o tem, e então **a arte vai livre, sem cabo nenhum**; senão, a arte. **Nunca passam quem as leva nem ficam ao lado dele** (`ATRAS` em `js/towing.js`), e o cabo nunca desaparece: uma que volta de longe vem à ginga e só se prende ao chegar.
+    - **As cinco rapas:** dourado e duas cubas, dourado e uma, só dourado, duas cubas, uma cuba. Nunca se mostra uma embarcação que a rapa não tem.
+  - **Dourado a acompanhar (feito, regra do utilizador; `js/escort.js`, constantes no topo; `node --test tests/escort.test.mjs`):** navega sozinho, com motor e leme seus, a estibordo e um pouco atrás da arte, **nunca preso a ela nem colado**. Vê-a virar e só depois vira, demora a ganhar e a perder andamento, desvia-se dela e das cubas largadas; tem rasto e balanço próprios. Larga as cubas em LARGAR CUBA.
+    - **No lanço:** espera a estibordo, fora do cerco, com as cubas dele a reboque; com o peixe no saco vem encostar.
+    - **Com peixe:** continua com a arte enquanto couber mais. Cheio, vai à beira vender, com as cubas que levava, e volta. As que estão fixas ficam no mar, e enquanto ele não volta não se levam.
   - **Longe uma da outra:** largam-se uma de cada vez, em LARGAR CUBA. Convém ficarem a 100 m ou mais uma da outra. Cada uma fica fixa, com a luz acesa, enquanto a arte patrulha. **Nem a safa nem o ARREAR REDE acendem a luz.**
   - **Espera:** com todas as que vieram no mar, o peixe vai para a que lhe fica mais perto. A arte patrulha longe, com a sonda; a menos de 55 m espanta o peixe e a luz não rende. Junta-se em 25 a 75 s, mais depressa se a luz estiver perto do cardume.
   - **Aviso:** quando sobe muito peixe, os homens dessa luz piscam-na (arte a menos de 140 m) ou telefonam, e o ponto dela fica verde no mini-mapa. Passar depressa por cima faz o peixe afundar e é preciso esperar outra vez.
@@ -656,7 +660,8 @@
 - `js/lamps.js`: as luzes da cuba, à volta, em cima da borda, a do fundo e a caixa delas na lobá
 - `js/tow.js`: o caminho das cubas: areia, reboque, fixas com a luz, espera fora do cerco, saída do cerco e volta ao lugar
 - `js/towing.js`: o peso e a inércia da cuba a reboque, puxada só pelo cabo, e o balanço dela (constantes no topo)
-- `js/cubawater.js`: a sombra, a espuma, a onda de proa e o rasto das cubas
+- `js/cubawater.js`: a sombra, a espuma, a onda de proa e o rasto das cubas e do dourado
+- `js/escort.js`: o dourado a navegar sozinho: o lugar dele ao pé da arte, motor, leme e desvios (constantes no topo)
 - `js/phone.js`: telefonema dos homens da luz
 - `js/dourado.js`: modelo 3D do dourado, na beira, seguro pelo cabo da popa, e a viagem até à arte (usa peças de `arte.js`)
 - `js/motor.js`: o motor da arte: onde está (lobá, cuba, nos braços ou montado) e a cor de se lhe tocar

@@ -272,7 +272,7 @@ export function createSearch(scene, boat, mooring, ocean, order, faults, night, 
 
   /** A cuba fixa ao pé da arte, que se pode levar para outro lugar. */
   const canTake = () => (night() && running && !paused && !mooring.tied && Math.abs(boat.speed) < STILL_SPEED
-    ? cubas?.posts.find((post) => distanceTo(boat, post) < TAKE) : undefined);
+    ? cubas?.handy && cubas.posts.find((post) => distanceTo(boat, post) < TAKE) : undefined);
 
   // O mesmo botão larga e leva: parada ao pé de uma cuba fixa, a arte leva-a.
   dropButton.addEventListener('click', () => {
