@@ -9,6 +9,9 @@ const SHORE_X = 46;      // até aqui o barco flutua; depois encalha na areia
 // Perfil da areia, do fundo para terra: x e altura.
 const PROFILE = [[24, -3], [36, -1.2], [44, -0.25], [50, 0.45], [58, 1.05], [70, 1.62], [84, 1.8], [96, 1.55]];
 
+// Daí para o largo o fundo desce devagar: 3 m onde o dourado fundeia (anchorage.js) e 5 m na boia da arte (mooring.js). Não se desenha: vê-se pela cor da água (ocean.js).
+const SEABED = [[-400, -10], [-70, -5]];
+
 // Falésia atrás da praia, do sopé ao cimo: x e altura.
 const CLIFF = [[138, 1.2], [150, 4], [157, 9], [160, 17], [165, 21], [169, 28], [182, 31], [300, 32]];
 const CLIFF_END = -105; // perto do porto desce até ao chão, para dar lugar à cidade
@@ -117,9 +120,9 @@ function createMaterials(scene) {
 /** Quanto a linha da areia avança ou recua em z. */
 const wanderAt = (z) => Math.sin(z * 0.045) * 1.6 + Math.sin(z * 0.11 + 1) * 0.7;
 
-/** Altura da areia num ponto da praia. */
+/** Altura da areia num ponto da praia, ou do fundo, na água. */
 function groundAt(x, z) {
-  const rows = sandAt(z);
+  const rows = [...SEABED, ...sandAt(z)];
   const next = Math.max(1, rows.findIndex(([px]) => px >= x));
   const [[ax, ay], [bx, by]] = [rows[next - 1], rows[next]];
   return ay + ((by - ay) * (x - ax)) / (bx - ax);

@@ -183,7 +183,7 @@
   - **ARREAR REDE:** já não se desfaz. O cerco começa na ponta marcada pela boia e a arte volta a ela.
 - **Mecânica realista (lotes 1 a 4 feitos):** o módulo do utilizador está em `docs/mecanica-maritima.md`, com as faixas e o que lá não se segue. O 3, dureza do fundo, e o 4, fecho a 95%, também estão feitos. A largada por bombordo ainda terá ajustes, ditos pelo utilizador.
 - **Faina e recolha (lotes A, B e C feitos):** o segundo módulo do utilizador está em `docs/faina-e-recolha.md`.
-- **Fundura (feita, `js/shoal.js`; valores do utilizador):** vem da distância verdadeira à costa: 10 m junto a ela, 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
+- **Fundura (feita, `js/shoal.js`; valores do utilizador):** vem da distância verdadeira à costa: 5 m na boia, 10 logo a seguir (0,4 milhas), 23 às 5 milhas, 40 às 10 e 60 às 15, com lombas de 8%. Nunca se comprime. A rede tem 26 m de altura: perto arrasta no fundo, longe o peixe pode passar por baixo.
   - **Peixe:** o cimo do cardume anda sempre a 2 a 7 m, por isso os sinais do mar são verdadeiros; até onde desce muda em cada sítio, entre 0,3 e 0,85 da fundura. Sobe e desce até 3 m, devagar, em cerca de 3 minutos. Debaixo da luz das cubas sobe todo, até aos 8 m. O cardume grande não desce a mais de 24 m.
   - **Fuga por baixo e por cima:** ver Nuvem e lanço. O resumo diz porquê.
   - **Dureza do fundo (feita, `js/ground.js`):** areia perto da praia; mais fora, areia com manchas de pedra; muito fundo, lodo. É sempre o mesmo, em todas as saídas.
@@ -363,7 +363,7 @@
   - **Urgente:** dourado encalhado ou à deriva e barco novo que chegou dizem-se num aviso do jogo, já com a arte na boia.
 - **Calendário (feito):** a última noite de pesca é a de **sexta**: acaba no sábado de manhã, guarda-se tudo na lobá e segue-se a folga. Quem pesca na sexta de dia ainda sai no sábado, só de dia. O domingo é sempre folga e passa à frente. O dia da semana muda à meia-noite; se a faina acaba depois dela, nesse dia só se embarca à tarde (DIA fica cinzento). Cada manhã abre o cartão do dia e a tripulação. Na segunda a arte prepara-se outra vez; nos outros dias sai logo da boia. O dia acaba, com todo o peixe vendido, nas contas ou, com a arte amarrada à boia, em TERMINAR O DIA.
   - **Renda da lobá:** 15.000 Kz por mês (4 semanas), na segunda de manhã, paga pelo dono.
-- **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, ao largo e nunca na beira. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
+- **Dourado ancorado (feito, `js/anchorage.js`):** ao acabar cada dia, depois das vendas, escolhe-se onde o lancheiro o deixa, nunca na beira. **Fundeadouros (ditos pelo utilizador):** o dourado onde há uns 3 m de água, do lado da praia; a arte na boia dela, nos 5 m, mais fora. Nunca lado a lado: 75 m ou mais entre os dois perto, 55 longe. A água é clara no raso e escurece até à boia (`SHELF` em `js/ocean.js`), sem números. Fica fundeado com a âncora grande, sem ninguém, até ao embarque seguinte.
   - **PERTO:** embarque rápido e 3 L. 8% de encalhar de noite: casco com menos 40% e 2 h de atraso.
   - **LONGE:** mais 30 minutos e 10 L. 2% de a âncora arrastar e a corrente o levar: casco com menos 20% e mais 3 h.
   - Com maré viva o risco sobe até 1,3 vezes. O que aconteceu diz-se num aviso do jogo. Perder o dourado de vez não está feito.

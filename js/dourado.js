@@ -516,7 +516,8 @@ export function createDourado(scene, { stern, stake }, groundAt, ocean) {
     position.z = berth.z - Math.cos(heading) * 6;
     if (small) return;
     const bow = BABYLON.Vector3.TransformCoordinates(tie.at, root.computeWorldMatrix(true));
-    const deep = v3(bow.x + Math.sin(heading) * SCOPE, -6, bow.z + Math.cos(heading) * SCOPE);
+    const [x, z] = [bow.x + Math.sin(heading) * SCOPE, bow.z + Math.cos(heading) * SCOPE];
+    const deep = v3(x, groundAt(x, z), z);
     chain.draw(Array.from({ length: 13 }, (_, i) => {
       const point = BABYLON.Vector3.Lerp(bow, deep, i / 12);
       point.y -= 1.2 * Math.sin((Math.PI * i) / 12);

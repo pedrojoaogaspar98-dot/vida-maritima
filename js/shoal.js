@@ -29,16 +29,18 @@ const SUNKEN = 0.5;         // quanto mais desce com a Lua Cheia (soma-se a dig)
 const SINK = 1.2;           // s a desaparecer
 const RISE = 5;             // s a voltar à superfície
 const DEEPEST = 60;         // m
+const SHELF = { part: 0.5, miles: 0.4 }; // junto à praia o fundo ainda é baixo: 5 m na boia, e os 10 só a estas milhas dela
 const SWELLS = 0.08;        // parte da fundura que as lombas do fundo tiram ou põem
 
 /** Fundura do mar em metros: é a distância verdadeira à costa que a dá (ver scale.js), com lombas, pedras e covas. base: a praia. miles: milhas da costa. */
 export function seabedAt(x, z, base = here, miles = here.miles) {
   const coast = depthAt(0);
-  const sea = coast + (depthAt(miles) - coast) * base.slope;
+  const out = Math.min(1, miles / SHELF.miles);
+  const sea = coast * (SHELF.part + (1 - SHELF.part) * out) + (depthAt(miles) - coast) * base.slope;
   z += base.shift;
   const bumps = 1.3 * Math.sin(x * 0.045 + z * 0.02) + 0.8 * Math.sin(z * 0.09 - x * 0.03) + 0.35 * Math.sin(x * 0.41 + z * 0.33);
   const swells = SWELLS * sea * Math.sin(x / 47 + 1.4 * Math.sin(z / 71));
-  return Math.min(DEEPEST, sea + swells + bumps);
+  return Math.min(DEEPEST, sea + (swells + bumps) * out);
 }
 
 const between = ([from, to]) => from + (to - from) * Math.random();

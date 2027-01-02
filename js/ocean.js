@@ -7,6 +7,7 @@ import { createSeaCheck } from './seacheck.js';
 import { CUBA } from './weight.js';
 
 const FAR = 8000; // m: fora de vista
+const SHELF = 0.0087; // por m: da areia (0) à boia da arte (1) a água escurece com o fundo (SEABED, em beach.js)
 const SHORE = { x: 46.5, north: -88 }; // m: onde a água acaba na areia (wanderAt, em beach.js) e onde a praia dá lugar ao cais
 
 const GRAVITY = 9.81;
@@ -230,10 +231,12 @@ void main() {
   float fromLine = vPos.x - line - ${glsl(LINE.sway)} * sin(vPos.z / ${glsl(LINE.bend)});
   float stream = 1.0 - smoothstep(${glsl(LINE.half[0])}, ${glsl(LINE.half[1])}, abs(fromLine));
   water = mix(water, vec3(0.09, 0.24, 0.32) * (0.3 + 0.7 * tint.z), stream * 0.45);
-  // Junto à areia a água é baixa e clara, com a espuma a ir e a vir.
+  // A cor diz o fundo: clara no raso, onde o dourado fundeia, e mais escura na boia da arte.
   float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
   float edge = (${glsl(SHORE.x)} + sin(vPos.z * 0.045) * 1.6 + sin(vPos.z * 0.11 + 1.0) * 0.7) + coast - vPos.x; // m até à areia
-  water = mix(water, vec3(0.33, 0.66, 0.64), beach * (1.0 - smoothstep(2.0, 34.0, edge)) * 0.65);
+  float shelf = clamp(edge * ${glsl(SHELF)}, 0.0, 1.0);
+  water *= 1.0 - 0.3 * shelf * (1.0 - deep);
+  water = mix(water, vec3(0.33, 0.66, 0.64), beach * (1.0 - shelf) * (1.0 - shelf) * 0.82);
   // A luz atravessa a crista da onda virada contra o sol.
   float through = pow(max(dot(-V, sunDir), 0.0), 3.0) * clamp(vPos.y + 0.25, 0.0, 1.0);
   water += vec3(0.05, 0.22, 0.18) * through;
@@ -399,7 +402,9 @@ void main() {
   // Junto à areia a água é clara.
   float beach = 1.0 - smoothstep(${glsl(SHORE.north - 8)}, ${glsl(SHORE.north + 6)}, vPos.z);
   float edge = ${glsl(SHORE.x)} + coast - vPos.x;
-  color = mix(color, vec3(0.33, 0.66, 0.64), beach * (1.0 - smoothstep(2.0, 34.0, edge)) * 0.65);
+  float shelf = clamp(edge * ${glsl(SHELF)}, 0.0, 1.0);
+  color *= 1.0 - 0.3 * shelf * (1.0 - deep);
+  color = mix(color, vec3(0.33, 0.66, 0.64), beach * (1.0 - shelf) * (1.0 - shelf) * 0.82);
   color = mix(color, vec3(0.90, 0.95, 0.95), beach * (1.0 - smoothstep(1.5, 4.0, edge + (a.z - 0.5) * 5.0)) * 0.7);
   // Ao longe, de lado, espelha o céu.
   float low = 1.0 - clamp((eye.y - vPos.y) / max(dist, 0.1), 0.0, 1.0);

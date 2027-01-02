@@ -4,7 +4,7 @@ import { boatMaterials, createWorkshop } from './arte.js';
 import { lashBow } from './lashing.js';
 import { createRope, hang } from './ropes.js';
 
-const SPOT = { x: -70, z: -220 };  // ao largo da praia, longe da beira
+const SPOT = { x: -70, z: -220 };  // ao largo da praia, onde há 5 m de água: por fora do dourado
 const WIND = -Math.PI / 2;         // rumo da arte amarrada: a proa contra a vaga
 const YAW = 0.3;                   // rad: fica um pouco atravessada, com a boia à vista ao lado da proa
 const BOW = 4.48;                  // m do centro à proa da arte
@@ -36,7 +36,7 @@ function buildBuoy(scene, mats) {
   shop.cylinder(mats.metal, [0.16, 0.22, 0.08], [0, 0.69, 0], [0, 0, 0], 14);
   shop.ring(mats.metal, 0.2, 0.04, [0, EYE + 0.08, 0], [Math.PI / 2, 0, 0], 16);
   // Corrente para o fundo.
-  shop.tube(mats.metal, [v3(0, -0.4, 0), v3(0, -4, 0)], 0.045, 6);
+  shop.tube(mats.metal, [v3(0, -0.4, 0), v3(0, -5, 0)], 0.045, 6);
   for (const mesh of shop.finish(node)) mesh.isPickable = false;
   return node;
 }
